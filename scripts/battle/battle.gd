@@ -55,6 +55,7 @@ var confirm_pick := 0
 var status_holder: VBoxContainer     # 유닛정보 창 내용 (오른쪽 위, '유닛정보' 버튼으로 열고 닫음)
 var info_panel: PanelContainer
 var info_toggle: Button
+var cancel_button: Button   # 대상 고르기·소환 칸 고르기의 '취소' (맵을 가리지 않게 아래 패널에)
 var range_preview: Dictionary = {}   # 유닛정보에서 누른 공격 {"unit", "action"} → 맵에 사거리(노란 칸)
 var preview_range_cells: Dictionary = {}
 
@@ -1049,8 +1050,82 @@ func _choose_skill(sid: String) -> void:
 
 
 func _choose_summoner_skill(sid: String) -> void:
+	var action := {"type": "sskill", "skill_id": sid}
+	if _script_active():
+		submenu = ""
+		_begin_targeting(action)
+		return
+	_show_action_info(action)
+
+
+## 스킬·도구를 고르면 먼저 설명 창 → [사용하기]를 누르면 대상 고르기 (사용자 요청)
+var action_info: Control = null
+
+
+func _show_action_info(action: Dictionary) -> void:
+	_close_action_info()
+	var u := active
+	var overlay := ColorRect.new()
+	overlay.color = Color(0, 0, 0, 0.4)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	ui_root.add_child(overlay)
+	action_info = overlay
+	var title := ""
+	var lines := PackedStringArray()
+	var reason := ""
+	if str(action["type"]) == "sskill":
+		var sk: Dictionary = GameData.summoner_skills[action["skill_id"]]
+		title = str(sk["name"])
+		var side: String = str({"enemy": "적", "ally": "아군 (자신 포함)", "self": "자신"}.get(str(sk.get("target", "enemy")), ""))
+		var rr := "%d~%d칸" % [int(sk.get("range_min", 0)), int(sk.get("range_max", 0))] if str(sk.get("target", "")) != "self" else "자신"
+		lines.append("MP %d (지금 %d) · 대상 %s · 사거리 %s%s" % [int(sk["mp"]), u.spirit.mp, side, rr,
+			(" · 범위 %d칸" % int(sk["area"])) if int(sk.get("area", 0)) > 0 else ""])
+		match str(sk.get("type", "")):
+			"heal":
+				lines.append("회복: 최대 HP의 %d%% + %d" % [int(round(float(sk.get("heal_ratio", 0.3)) * 100)), int(sk.get("heal_flat", 0)) + u.spirit.level])
+			"buff", "debuff":
+				lines.append("%s %s · %d라운드" % ["올림" if str(sk["type"]) == "buff" else "내림", Spirit.STAT_NAMES.get(str(sk.get("stat", "")), str(sk.get("stat", ""))), int(sk.get("rounds", 2))])
+			"cure":
+				lines.append("상태이상(독·잠·혼란·지체·석화)을 푼다")
+		lines.append(str(sk.get("desc", "")))
+		lines.append("반격을 받지 않는다")
+		reason = _block_reason(u, action, int(sk["mp"]))
+	else:
+		var iid := str(action["item_id"])
+		title = GameData.item_name(iid)
+		lines.append(GameData.item_info(iid).replace("\n", "\n"))
+		lines.append("쓰면 사라지고 이 유닛의 행동이 끝난다")
+		reason = "" if not _item_targets(u, u.cell, iid).is_empty() else "대상 없음"
+	var panel := _window_panel(title)
+	panel.position = Vector2(40, 330)
+	panel.custom_minimum_size = Vector2(640, 0)
+	overlay.add_child(panel)
+	var vb: VBoxContainer = panel.get_child(0)
+	for ln in lines:
+		if ln != "":
+			vb.add_child(UIKit.label(ln, 20, Color(0.9, 0.92, 1.0)))
+	if reason != "":
+		vb.add_child(UIKit.label("지금은 쓸 수 없음: " + reason, 19, UIKit.BAD))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	vb.add_child(row)
+	var ok := UIKit.button("사용하기", _use_from_info.bind(action), reason != "", 60)
+	ok.add_theme_color_override("font_color", UIKit.GOLD)
+	row.add_child(ok)
+	row.add_child(UIKit.button("닫기", _close_action_info, false, 60))
+
+
+func _close_action_info() -> void:
+	if action_info != null:
+		action_info.queue_free()
+		action_info = null
+
+
+func _use_from_info(action: Dictionary) -> void:
+	_close_action_info()
 	submenu = ""
-	_begin_targeting({"type": "sskill", "skill_id": sid})
+	_begin_targeting(action)
 
 
 func _on_dispel() -> void:
@@ -1631,6 +1706,11 @@ func _begin_targeting(action: Dictionary) -> void:
 	_mark_ui()
 
 
+func _on_cancel_button() -> void:
+	if phase in ["targeting", "placing"]:
+		_cancel_targeting()
+
+
 func _cancel_targeting() -> void:
 	phase = "player"
 	submenu = "summon" if summoning else ""
@@ -1883,7 +1963,7 @@ func _build_tool_list() -> void:
 		var iid := str(active.spirit.items[i])
 		var action := {"type": "item", "item_id": iid, "slot": int(i)}
 		var reason := "" if not _item_targets(active, active.cell, iid).is_empty() else "대상 없음"
-		_add_action(_labeled(GameData.item_name(iid), 0, reason), _choose_tab_action.bind(action), reason != "", "tool")
+		_add_action(_labeled(GameData.item_name(iid), 0, reason), _show_action_info.bind(action), false, "tool")
 		lines.append("· " + GameData.item_info(iid).replace("\n", " — "))
 	_add_action("뒤로", _close_submenu, false, "back")
 	hint_label.text = "도구를 고르고 보라색 칸의 대상을 누르세요. 쓰면 사라지고 행동이 끝납니다."
@@ -3559,8 +3639,16 @@ func _build_ui() -> void:
 	status_holder.add_theme_constant_override("separation", 4)
 	info_panel.add_child(status_holder)
 
+	var hrow := HBoxContainer.new()
+	hrow.add_theme_constant_override("separation", 10)
+	vb.add_child(hrow)
 	hint_label = UIKit.label("", 22, UIKit.GOLD)
-	vb.add_child(hint_label)
+	hrow.add_child(hint_label)
+	cancel_button = UIKit.button("취소", _on_cancel_button, false, 56)
+	cancel_button.custom_minimum_size = Vector2(120, 56)
+	cancel_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	cancel_button.visible = false
+	hrow.add_child(cancel_button)
 	detail_label = UIKit.label("", 20, Color(0.85, 0.88, 0.95))
 	detail_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vb.add_child(detail_label)
@@ -4118,7 +4206,6 @@ func _rebuild_ui() -> void:
 				_add_action("취소", _cancel_choose, false, "cancel")
 				hint_label.text = "%s에게 할 행동을 고르세요. (흐린 버튼 = MP 부족 / 사거리 밖)" % choose_target.spirit.display_name()
 		"targeting":
-			_add_action("취소", _cancel_targeting, false, "cancel")
 			match str(pending.get("type", "")):
 				"dispel":
 					hint_label.text = "계약할 정령을 누르세요. (숫자 = 성공 확률, 적 정령사의 정령은 더 어려움)"
@@ -4133,7 +4220,6 @@ func _rebuild_ui() -> void:
 					hint_label.text = "공격할 대상을 누르세요. (숫자 = 예상 피해)"
 			detail_label.text = _action_desc(active, pending)
 		"placing":
-			_add_action("취소", _cancel_targeting, false, "cancel")
 			hint_label.text = "%s을(를) 소환할 칸을 누르세요. (정령사 옆 또는 우리 편이 차지한 파란 마법진)" % (pending["spirit"] as Spirit).display_name()
 		"enemy":
 			hint_label.text = "적이 움직이고 있다..."
@@ -4147,6 +4233,8 @@ func _rebuild_ui() -> void:
 		if sub != script_sub:
 			script_sub = sub
 			_show_script_step()
+	cancel_button.visible = phase in ["targeting", "placing"]
+	cancel_button.disabled = not _script_allows("cancel")
 	cmd_panel.visible = cmd_box.get_child_count() > 0 and anchor != null
 	# 튜토리얼에서 메뉴를 쓸 수 없는 단계(고르기·이동·대기)는 메뉴를 숨겨 칸을 가리지 않게
 	if _script_active() and str(_script_step().get("do", "")) in ["select", "move", "wait"]:

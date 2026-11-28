@@ -30,6 +30,26 @@ func _ready() -> void:
 	await _frames(6)
 	_shot("1b_range_preview")
 	b._clear_range_preview()
+	# 스킬 설명 창, 소환 칸 고르기 (취소 버튼이 아래 패널에)
+	b._select_unit(b.summoner_unit)
+	await _frames(3)
+	b.menu_open = true
+	b._choose_summoner_skill("heal_light")
+	await _frames(8)
+	_shot("1c_skill_info")
+	b._close_action_info()
+	var cands: Array = b._summonable()
+	if not cands.is_empty():
+		b._open_submenu("summon")
+		await _frames(3)
+		b._choose_summon(cands[0])
+		await _frames(8)
+		_shot("1d_placing")
+		b._cancel_targeting()
+	b.summoning = false
+	b.submenu = ""
+	b._deselect()
+	await _frames(3)
 	# 정령사를 고르고 이동 범위
 	b.inspected = null
 	b._select_unit(b.summoner_unit)

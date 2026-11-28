@@ -1,0 +1,28 @@
+extends Node
+## 화면 확인용: 거점 정령 보관소 마당 · 진화 비교 화면 PNG (SHOT_DIR)
+
+func _ready() -> void:
+	var ph := Node.new()
+	get_tree().root.add_child.call_deferred(ph)
+	await get_tree().process_frame
+	get_tree().current_scene = ph
+	var out := OS.get_environment("SHOT_DIR")
+	GameState.new_game("테스트", "water")
+	for sid in ["emberbean", "pebble", "breezebird", "whirlmouse", "ashfox", "mossturtle", "dewdrop"]:
+		GameState.party.append(Spirit.create(sid, 4))
+	(GameState.party[1] as Spirit).level = 9
+	get_tree().change_scene_to_file("res://scenes/hub.tscn")
+	for i in 60:
+		await get_tree().process_frame
+	_shot(out, "h1_yard")
+	var hub := get_tree().current_scene
+	hub._select(GameState.party[1])
+	for i in 20:
+		await get_tree().process_frame
+	_shot(out, "h2_evolve")
+	get_tree().quit()
+
+
+func _shot(out: String, name: String) -> void:
+	get_viewport().get_texture().get_image().save_png(out.path_join(name + ".png"))
+	print("SHOT ", name)

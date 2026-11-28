@@ -42,6 +42,14 @@ func _build_list(vb: VBoxContainer) -> void:
 
 	vb.add_child(UIKit.label("정령사 (쓰러지면 패배)", 24))
 	vb.add_child(_summoner_card())
+	var comp: Spirit = GameState.companion
+	if comp != null:
+		var cb := UIKit.button("동반자  %s Lv.%d (%s) — %s\n▸ 눌러서 소지품 변경 · 정령이 아니라 디스펠·유지비 없음" % [comp.display_name(), GameState.summoner.level,
+			GameData.element_name(comp.element()), _items_short(comp)], func(): _select(comp), false, 84)
+		cb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_set_icon(cb, comp)
+		cb.add_theme_font_size_override("font_size", 20)
+		vb.add_child(cb)
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 8)
 	var hl := UIKit.label("정령 보관소 (%d) · OK! = 진화 가능 · ★ 선봉" % GameState.party.size(), 21)
@@ -262,6 +270,9 @@ func _build_detail(vb: VBoxContainer) -> void:
 		vb.add_child(UIKit.button("뒤로", _on_back))
 		return
 
+	if s == GameState.companion:
+		vb.add_child(UIKit.button("뒤로", _on_back))
+		return
 	list.add_child(UIKit.label("소환 MP: %d%s" % [GameState.summoner.summon_cost(s),
 		" (같은 속성 할인)" if s.element() == GameState.summoner.element() else ""], 24, UIKit.MUTED))
 

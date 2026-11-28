@@ -11,6 +11,7 @@ var captured := false
 var recalled := false      # 정령사 곁으로 귀환함 (전장에서 빠짐)
 var is_summoner := false
 var owned := false         # 적 정령사가 소환한 정령 (주인이 있음)
+var is_companion := false  # 풀·바람 정령사의 동반자 (정령 아님: 디스펠·귀환·유지비 없음)
 var is_guardian := false   # 스토리 보스 수호 정령
 var revealed := false      # 수호 정령의 실이 드러남 (디스펠 가능)
 ## 연출용 (로직에는 영향 없음)

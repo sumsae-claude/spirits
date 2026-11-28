@@ -149,6 +149,7 @@ var tut_tap_label: Label
 var script_steps: Array = []
 var script_i := -1
 var vanguard_unit: BattleUnit = null
+var companion_unit: BattleUnit = null
 var stage_enemy_units: Array = []   # 스테이지 enemies 순서대로 (스크립트의 target 번호)
 var turn_label: Label
 var info_label: Label
@@ -350,6 +351,16 @@ func _setup_units() -> void:
 	_place_treasure()
 	summoner_unit = _add_unit(GameState.summoner, 0, _summoner_cell())
 	summoner_unit.is_summoner = true
+	# 풀·바람 정령사의 동반자: 정령사 옆에서 함께 싸운다 (레벨은 정령사를 따라감)
+	var comp: Spirit = GameState.companion
+	if comp != null:
+		comp.level = GameState.summoner.level
+		comp.clamp_vitals()
+		var cc := Vector2i(_mid(), rows - 1)
+		if grid.blocked.has(cc):
+			cc = Vector2i(_mid() - 2, rows - 1)
+		companion_unit = _add_unit(comp, 0, cc)
+		companion_unit.is_companion = true
 	var bench := _summonable()
 	if not bench.is_empty():
 		vanguard_unit = _summon(bench[0], _vanguard_cell(), false, 0)
@@ -484,7 +495,7 @@ func _summoned_count(team: int = 0) -> int:
 	var n := 0
 	for o in units:
 		var u: BattleUnit = o
-		if u.team == team and not u.is_summoner and u.is_active():
+		if u.team == team and not u.is_summoner and not u.is_companion and u.is_active():
 			n += 1
 	return n
 
@@ -553,7 +564,7 @@ func _pay_upkeep(team: int) -> void:
 		return
 	for o in units.duplicate():
 		var u: BattleUnit = o
-		if u.team != team or u.is_summoner or not u.is_active() or u.is_guardian:
+		if u.team != team or u.is_summoner or u.is_companion or not u.is_active() or u.is_guardian:
 			continue
 		var cost := u.spirit.upkeep()
 		if master.spirit.mp >= cost:
@@ -1325,7 +1336,7 @@ func _on_recall() -> void:
 
 ## 정령은 정령사 바로 옆 칸이나 마법진 위에 있을 때만 귀환할 수 있다 (이동 후 위치 기준)
 func _can_recall(u: BattleUnit) -> bool:
-	if u == null or u.is_summoner or not u.is_active():
+	if u == null or u.is_summoner or u.is_companion or not u.is_active():
 		return false
 	if grid.terrain_at(u.cell) == "circle":
 		return true
@@ -2957,7 +2968,7 @@ func _enemy_dispel_target(u: BattleUnit, m: Summoner) -> BattleUnit:
 	var best_chance := 0.25
 	for o in units:
 		var e: BattleUnit = o
-		if e.team != 0 or e.is_summoner or not e.is_active():
+		if e.team != 0 or e.is_summoner or e.is_companion or not e.is_active():
 			continue
 		if grid.distance(u.cell, e.cell) > m.dispel_range() or e.spirit.hp * 5 > e.spirit.max_hp() * 2:
 			continue
@@ -5133,7 +5144,7 @@ func _terrain_grade_row(tid: String) -> Control:
 
 func _unit_tag(u: BattleUnit) -> String:
 	if u.team == 0:
-		return "정령사" if u.is_summoner else "아군"
+		return "정령사" if u.is_summoner else ("동반자" if u.is_companion else "아군")
 	if u.is_summoner:
 		return "적 정령사"
 	if u.is_guardian:

@@ -23,6 +23,7 @@ var summoner: Summoner = null
 var party: Array = []      # 계약한 정령 전부 = 보관함 (Spirit). 첫 번째가 선봉 (전투 시작 때 자동 소환)
 var storage: Array = []    # 예전 저장 데이터 호환용. 불러올 때 party로 합치므로 늘 비어 있음
 var inventory: Array = []  # 공용 가방: 소지창에 넣지 않은 아이템 id (장비·도구·재료)
+var companion: Spirit = null   # 풀·바람 정령사의 동반자 (정령이 아닌 동료)
 var known_recipes: Array = []  # 합성에 성공해 알게 된 레시피 번호
 var battles_won: int = 0
 var gold: int = 0
@@ -49,6 +50,7 @@ func new_game(p_name: String, element: String) -> void:
 	storage = []
 	inventory = ["wood_wand", "leaf_charm", "conductor_staff", "sage_robe", "herb_potion", "herb", "herb"]
 	summoner.items = ["herb_potion", "", ""]
+	companion = make_companion(element, STARTER_LEVEL)
 	known_recipes = []
 	battles_won = 0
 	gold = 50
@@ -143,6 +145,7 @@ func _write_save(path: String) -> void:
 		"party": party.map(func(s): return s.to_dict()),
 		"storage": storage.map(func(s): return s.to_dict()),
 		"inventory": inventory,
+		"companion": companion.to_dict() if companion != null else {},
 		"known_recipes": known_recipes,
 		"battles_won": battles_won,
 		"gold": gold,
@@ -188,6 +191,12 @@ func _read_save(path: String) -> bool:
 		for e in inv:
 			if GameData.items.has(str(e)):
 				inventory.append(str(e))
+	companion = null
+	var cd = data.get("companion", {})
+	if typeof(cd) == TYPE_DICTIONARY and not cd.is_empty() and GameData.species.has(str(cd.get("species", ""))):
+		companion = Spirit.from_dict(cd)
+	elif summoner != null:
+		companion = make_companion(summoner.element(), summoner.level)   # 동반자가 생기기 전 저장
 	known_recipes = []
 	var kr = data.get("known_recipes", [])
 	if typeof(kr) == TYPE_ARRAY:
@@ -228,6 +237,10 @@ func _load_spirits(arr) -> Array:
 func heal_all() -> void:
 	if summoner != null:
 		summoner.full_heal()
+	if companion != null:
+		if summoner != null:
+			companion.level = summoner.level
+		companion.full_heal()
 	for s in party:
 		s.full_heal()
 	for s in storage:
@@ -265,6 +278,19 @@ func add_captured(s: Spirit) -> String:
 
 
 ## 가방의 아이템을 소지창 idx 칸에 넣는다 (그 칸에 있던 것은 가방으로)
+## 풀·바람 정령사만 동반자가 있다 (물 = 디스펠 특화, 불 = 공격 특화)
+func make_companion(element: String, level: int) -> Spirit:
+	var sid := "companion_" + element
+	if not GameData.species.has(sid):
+		return null
+	var c := Spirit.create(sid, level)
+	if element == "grass":
+		c.items = ["herb_potion", "herb_potion", ""]   # 약초꾼: 회복약을 들고 시작
+	else:
+		c.items = ["", "", ""]
+	return c
+
+
 func equip(s: Spirit, eid: String, idx: int = -1) -> void:
 	if not inventory.has(eid) or not GameData.holdable(eid):
 		return

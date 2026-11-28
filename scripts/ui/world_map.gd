@@ -28,6 +28,8 @@ var _busy := false
 var token_pos := Vector2.ZERO  # 지도 위 정령사 말 (그리기 좌표)
 
 var panel_box: VBoxContainer
+var panel_foot: VBoxContainer
+var info_panel: PanelContainer
 var title_label: Label
 var overlay: Control = null
 var gold_holder: Control       # 오른쪽 위 골드 표시 자리
@@ -150,9 +152,31 @@ func _update_title() -> void:
 
 # ---------------------------------------------------------------- 그리기
 
-func _map_rect() -> Rect2:
+## 가로 화면이면 정보 패널을 오른쪽 세로 칸으로
+func _landscape() -> bool:
 	var vp := get_viewport_rect().size
+	return vp.x > vp.y
+
+
+func _panel_w() -> float:
+	return clampf(get_viewport_rect().size.x * 0.42, 560.0, 760.0)
+
+
+## 지도가 그려지는 영역 (패널을 뺀 곳)
+func _area_rect() -> Rect2:
+	var vp := get_viewport_rect().size
+	if _landscape():
+		return Rect2(Vector2(40, MAP_TOP + 40), Vector2(vp.x - _panel_w() - 80, vp.y - MAP_TOP - 80))
 	return Rect2(Vector2(40, MAP_TOP + 40), Vector2(vp.x - 80, vp.y - PANEL_HEIGHT - MAP_TOP - 90))
+
+
+## 지점 배치 영역: 지도 영역 안에서 세로 화면과 같은 비율(가로:세로 ≈ 0.95)로 맞춰 지점이 겹치지 않게
+func _map_rect() -> Rect2:
+	var a := _area_rect()
+	var ratio := 0.95
+	var w := minf(a.size.x, a.size.y * ratio)
+	var h := minf(a.size.y, w / ratio)
+	return Rect2(a.position + (a.size - Vector2(w, h)) * 0.5, Vector2(w, h))
 
 
 func _node_pos(i: int) -> Vector2:
@@ -367,9 +391,8 @@ func _build_ui() -> void:
 	add_child(gold_holder)
 
 	var panel := PanelContainer.new()
-	panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	panel.offset_top = -PANEL_HEIGHT
-	panel.offset_bottom = 0
+	info_panel = panel
+	_layout_panel()
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.09, 0.1, 0.15, 0.97)
 	style.border_width_top = 3
@@ -382,15 +405,51 @@ func _build_ui() -> void:
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 22)
 	panel.add_child(margin)
+	# 내용은 끌어서 스크롤, 버튼(출발·대륙 지도·거점으로)은 맨 아래 고정
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 10)
+	margin.add_child(outer)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.scroll_deadzone = 14
+	scroll.get_v_scroll_bar().custom_minimum_size = Vector2(12, 0)
+	outer.add_child(scroll)
 	panel_box = VBoxContainer.new()
 	panel_box.add_theme_constant_override("separation", 10)
-	margin.add_child(panel_box)
+	panel_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(panel_box)
+	panel_foot = VBoxContainer.new()
+	panel_foot.add_theme_constant_override("separation", 10)
+	outer.add_child(panel_foot)
+	get_viewport().size_changed.connect(_on_resized)
+
+
+func _layout_panel() -> void:
+	if info_panel == null:
+		return
+	if _landscape():
+		info_panel.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+		info_panel.offset_left = -_panel_w()
+		info_panel.offset_right = 0
+		info_panel.offset_top = MAP_TOP + 40.0
+		info_panel.offset_bottom = 0
+	else:
+		info_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		info_panel.offset_top = -PANEL_HEIGHT
+		info_panel.offset_bottom = 0
+
+
+func _on_resized() -> void:
+	_layout_panel()
+	queue_redraw()
 
 
 func _rebuild_panel() -> void:
 	if panel_box == null:
 		return
 	UIKit.clear(panel_box)
+	UIKit.clear(panel_foot)
 	_update_title()
 	if mode == "continent":
 		_build_continent_panel()
@@ -415,12 +474,11 @@ func _build_continent_panel() -> void:
 			if GameState.is_cleared(str((o as Dictionary)["id"])):
 				done += 1
 		panel_box.add_child(UIKit.label("지나온 지점 %d / %d" % [done, nodes.size()], 21, UIKit.MUTED))
-	panel_box.add_child(UIKit.spacer())
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	row.add_child(UIKit.button("이 지역으로", _on_enter_region, ci < 0 or not GameState.chapter_unlocked(ci) or _busy))
 	row.add_child(UIKit.button("거점으로", _on_hub, _busy))
-	panel_box.add_child(row)
+	panel_foot.add_child(row)
 
 
 func _build_region_panel() -> void:
@@ -475,7 +533,6 @@ func _build_region_panel() -> void:
 	var qlines := GameState.active_quest_lines()
 	if not qlines.is_empty():
 		panel_box.add_child(UIKit.label("의뢰: " + " · ".join(qlines), 19, Color(1.0, 0.85, 0.55)))
-	panel_box.add_child(UIKit.spacer())
 	var action := "출발"
 	var blocked := not unlocked
 	match t:
@@ -491,12 +548,12 @@ func _build_region_panel() -> void:
 		"gather":
 			action = "채집하기"
 			blocked = blocked or not GameState.gather_ready(n)
-	panel_box.add_child(UIKit.button(action, _on_node_action, blocked or _busy))
+	panel_foot.add_child(UIKit.button(action, _on_node_action, blocked or _busy, 68))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
-	row.add_child(UIKit.button("대륙 지도", _on_continent, _busy or GameData.chapters.size() < 2 or not GameState.chapter_complete(0)))
-	row.add_child(UIKit.button("거점으로", _on_hub, _busy))
-	panel_box.add_child(row)
+	row.add_child(UIKit.button("대륙 지도", _on_continent, _busy or GameData.chapters.size() < 2 or not GameState.chapter_complete(0), 60))
+	row.add_child(UIKit.button("거점으로", _on_hub, _busy, 60))
+	panel_foot.add_child(row)
 
 
 ## 등장하는 적의 초상화를 작은 카드로 나열 (보스·정령사는 금테, 무작위 정령은 "?")

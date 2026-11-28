@@ -51,6 +51,15 @@ func _ready() -> void:
 	for i in 8:
 		await get_tree().process_frame
 	_shot(out, "h5_shop")
+	wm._close_overlay()
+	GameState.cleared_stages = ["1-1", "1-2", "1-3", "1-4", "1-5", "1-6", "2-1", "2-e1", "2-2", "2-shop", "2-town", "2-3", "2-e2", "2-4"]
+	wm.chapter = 1
+	wm.selected = wm._nodes().size() - 1
+	wm._rebuild_panel()
+	wm.queue_redraw()
+	for i in 10:
+		await get_tree().process_frame
+	_shot(out, "h6_map")
 	get_tree().quit()
 
 

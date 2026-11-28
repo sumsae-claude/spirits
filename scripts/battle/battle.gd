@@ -9,26 +9,23 @@ extends Node2D
 ## 상대는 야생 정령 무리, 또는 정령을 소환하는 적 정령사.
 ## 정령사가 쓰러지면 패배. 적을 모두 쓰러뜨리거나 계약하면, 또는 적 정령사를 쓰러뜨리면 승리.
 
-const COLS := 8
+var cols := 8     # 맵 크기 (스테이지마다 다름: 1-1 = 8×12, 그 외 기본 12×18)
 const CMD_MIN_WIDTH := 132.0   # 명령 메뉴 버튼 최소 너비
-const ROWS := 12
+var rows := 12
 const HEX_SIZE := 46.0
 const MAP_TOP := 84.0          # 위쪽 HUD(라운드·배속) 높이
 const ENEMY_DELAY := 0.25
 const ACTION_DELAY := 0.3
-const ENEMY_SPAWN_COLS := [3, 4, 2, 5]
-const SUMMONER_CELL := Vector2i(3, 11)   # 맨 아래 행
-const VANGUARD_CELL := Vector2i(3, 10)   # 정령사 바로 위
-const ENEMY_SUMMONER_CELL := Vector2i(4, 1)  # 위에서 둘째 행 (뒤로 물러설 칸을 남김)
-const ENEMY_VANGUARD_CELL := Vector2i(4, 2)  # 적 정령사 바로 아래
+const ENEMY_SPAWN_COLS := [3, 4, 2, 5, 1, 6]   # 8칸 맵 기준 (넓은 맵은 가운데로 옮김)
 const WILD_SPAWN_ROW := 2
+const BOTTOM_PANEL_H := 230.0   # 아래 안내·기록 패널 높이 (맵은 그 위까지 보임)
+var cam: Camera2D
 ## 적 정령사가 아군과 유지하려는 거리
 const ENEMY_SUMMONER_KEEP_DISTANCE := 3.0
 ## 소환되지 않은 계약 정령이 받는 경험치 비율
 ## [지형 id, 덩어리 개수, 덩어리 크기] — 출발 행(0~2, 9~11)을 피해 3~8행에 배치
 const TERRAIN_PLAN := [["circle", 2, 1], ["forest", 3, 4], ["water", 2, 3], ["hill", 2, 3], ["lava", 1, 3], ["rock", 5, 1]]
 const TERRAIN_ROW_MIN := 3
-const TERRAIN_ROW_MAX := 8
 
 const COLOR_BG := Color(0.07, 0.08, 0.11)
 const COLOR_MOVE := Color(0.25, 0.5, 0.9)
@@ -55,6 +52,9 @@ var confirm_pick := 0
 var status_holder: VBoxContainer     # 유닛정보 창 내용 (오른쪽 위, '유닛정보' 버튼으로 열고 닫음)
 var info_panel: PanelContainer
 var info_toggle: Button
+var map_toggle: Button
+var hud_col: VBoxContainer
+var minimap: MiniMap
 var cancel_button: Button   # 대상 고르기·소환 칸 고르기의 '취소' (맵을 가리지 않게 아래 패널에)
 var range_preview: Dictionary = {}   # 유닛정보에서 누른 공격 {"unit", "action"} → 맵에 사거리(노란 칸)
 var preview_range_cells: Dictionary = {}
@@ -67,7 +67,25 @@ var enemy_summoner_unit: BattleUnit = null  # 정령사 대결일 때만
 var enemy_bench: Array = []                 # 적 정령사가 아직 소환하지 않은 정령
 var stage: Dictionary = {}                  # 스토리 스테이지 전투일 때 {"id", "name", "guardian"}
 var guardian_unit: BattleUnit = null        # 수호 정령 보스
-const GUARDIAN_CELL := Vector2i(4, 1)
+## 자리 (맵 크기에 맞춰 가운데): 정령사 = 맨 아래 줄, 적 정령사·수호 정령 = 위에서 둘째 줄
+func _mid() -> int:
+	return cols / 2
+
+
+func _summoner_cell() -> Vector2i:
+	return Vector2i(_mid() - 1, rows - 1)
+
+
+func _vanguard_cell() -> Vector2i:
+	return Vector2i(_mid() - 1, rows - 2)
+
+
+func _enemy_summoner_cell() -> Vector2i:
+	return Vector2i(_mid(), 1)
+
+
+func _enemy_vanguard_cell() -> Vector2i:
+	return Vector2i(_mid(), 2)
 const GUARDIAN_REVEAL_RATIO := 0.4
 const GUARDIAN_DISPEL_BONUS := 0.3
 var active: BattleUnit = null
@@ -160,21 +178,124 @@ func _ready() -> void:
 	Engine.time_scale = float(battle_speed)
 	rng.randomize()
 	font = GameData.ui_font
+	_decide_map_size()
 	var vp_w := get_viewport_rect().size.x
 	var hex_w := HexGrid.SQRT3 * HEX_SIZE
-	var total_w := hex_w * COLS + hex_w * 0.5
-	var origin := Vector2((vp_w - total_w) * 0.5 + hex_w * 0.5, MAP_TOP + HEX_SIZE)
-	grid = HexGrid.new(COLS, ROWS, HEX_SIZE, origin)
-	map_bottom = origin.y + 1.5 * HEX_SIZE * float(ROWS - 1) + HEX_SIZE
+	var total_w := hex_w * cols + hex_w * 0.5
+	var origin := Vector2(maxf(16.0, (vp_w - total_w) * 0.5) + hex_w * 0.5, MAP_TOP + HEX_SIZE)
+	grid = HexGrid.new(cols, rows, HEX_SIZE, origin)
+	map_bottom = get_viewport_rect().size.y - BOTTOM_PANEL_H
+	cam = Camera2D.new()
+	cam.anchor_mode = Camera2D.ANCHOR_MODE_FIXED_TOP_LEFT
+	add_child(cam)
+	cam.make_current()
 	_build_ui()
 	_setup_units()
 	_load_battle_art()
+	_cam_focus(summoner_unit.draw_pos, true)
+	minimap.setup(self)
 	script_steps = stage.get("script", [])
 	_start_round()
 	if not script_steps.is_empty():
 		script_i = 0
 		_show_script_step()
 	_tutorial("start")
+
+
+## 맵 크기: 스테이지 "size" [가로, 세로] > 고정 지형(튜토리얼) = 8×12 > 기본 12×18 (정령사 대결·야생 = 12×16)
+func _decide_map_size() -> void:
+	var st: Dictionary = GameState.current_stage
+	var sz = st.get("size", null)
+	if typeof(sz) == TYPE_ARRAY and (sz as Array).size() == 2:
+		cols = clampi(int(sz[0]), 8, 24)
+		rows = clampi(int(sz[1]), 12, 36)
+	elif not (st.get("terrain", {}) as Dictionary).is_empty():
+		cols = 8
+		rows = 12
+	elif st.is_empty():
+		cols = 12
+		rows = 16
+	else:
+		cols = 12
+		rows = 18
+
+
+# ---------------------------------------------------------------- 카메라 (큰 맵: 끌어서 이동, 두 손가락·휠로 확대)
+
+const ZOOM_MIN := 0.6
+const ZOOM_MAX := 1.4
+var _drag_from := Vector2.ZERO
+var _press_at := Vector2.ZERO
+var _pressing := false
+var _dragged := false
+var _touches: Dictionary = {}   # 손가락 번호 → 위치 (두 손가락 확대)
+var _pinch_dist := 0.0
+
+
+func _view_size() -> Vector2:
+	return Vector2(get_viewport_rect().size.x, map_bottom - MAP_TOP) / cam.zoom.x
+
+
+## 화면 → 맵 좌표
+func _to_world(p: Vector2) -> Vector2:
+	return get_canvas_transform().affine_inverse() * p
+
+
+## 맵 → 화면 좌표
+func _to_screen(p: Vector2) -> Vector2:
+	return get_canvas_transform() * p
+
+
+func _map_rect() -> Rect2:
+	var a := grid.to_pixel(Vector2i(0, 0)) - Vector2(HexGrid.SQRT3 * HEX_SIZE * 0.5 + 16.0, HEX_SIZE + 16.0)
+	var b := grid.to_pixel(Vector2i(cols - 1, rows - 1)) + Vector2(HexGrid.SQRT3 * HEX_SIZE + 16.0, HEX_SIZE + 16.0)
+	return Rect2(a, b - a)
+
+
+## 카메라 위치(화면 왼쪽 위 = 맵 좌표 cam.position, 맵 영역은 MAP_TOP부터)를 맵 밖으로 나가지 않게
+func _clamp_cam() -> void:
+	var r := _map_rect()
+	var view := _view_size()
+	var top := MAP_TOP / cam.zoom.x
+	var p := cam.position
+	if r.size.x <= view.x:
+		p.x = r.position.x + (r.size.x - view.x) * 0.5
+	else:
+		p.x = clampf(p.x, r.position.x, r.end.x - view.x)
+	if r.size.y <= view.y:
+		p.y = r.position.y + (r.size.y - view.y) * 0.5 - top
+	else:
+		p.y = clampf(p.y, r.position.y - top, r.end.y - view.y - top)
+	cam.position = p
+
+
+## 이 맵 좌표가 맵 영역 가운데 오게 카메라 이동 (only_if_hidden: 이미 보이면 그대로)
+func _cam_focus(world: Vector2, instant: bool = false, only_if_hidden: bool = false) -> void:
+	if cam == null:
+		return
+	var view := _view_size()
+	if only_if_hidden:
+		var sp := _to_screen(world)
+		if sp.x > 60.0 and sp.x < get_viewport_rect().size.x - 60.0 and sp.y > MAP_TOP + 60.0 and sp.y < map_bottom - 60.0:
+			return
+	var target := world - Vector2(view.x * 0.5, view.y * 0.5 + MAP_TOP / cam.zoom.x)
+	var old := cam.position
+	cam.position = target
+	_clamp_cam()
+	var goal := cam.position
+	if instant:
+		return
+	cam.position = old
+	var tw := create_tween()
+	tw.tween_property(cam, "position", goal, 0.25).set_trans(Tween.TRANS_SINE)
+
+
+func _zoom_by(f: float, screen_at: Vector2) -> void:
+	var before := _to_world(screen_at)
+	cam.zoom = Vector2.ONE * clampf(cam.zoom.x * f, ZOOM_MIN, ZOOM_MAX)
+	var after := _to_world(screen_at)
+	cam.position += before - after
+	_clamp_cam()
 
 
 func _exit_tree() -> void:
@@ -227,25 +348,25 @@ func _setup_units() -> void:
 				_set_terrain(Vector2i(int(p[0]), int(p[1])), str(tid))
 	rng.randomize()
 	_place_treasure()
-	summoner_unit = _add_unit(GameState.summoner, 0, SUMMONER_CELL)
+	summoner_unit = _add_unit(GameState.summoner, 0, _summoner_cell())
 	summoner_unit.is_summoner = true
 	var bench := _summonable()
 	if not bench.is_empty():
-		vanguard_unit = _summon(bench[0], VANGUARD_CELL, false, 0)
+		vanguard_unit = _summon(bench[0], _vanguard_cell(), false, 0)
 
 	if not GameState.current_rival.is_empty():
 		_setup_rival(GameState.current_rival)
 	else:
 		var cells: Array = stage.get("enemy_cells", [])
 		for i in GameState.current_encounter.size():
-			var cell := Vector2i(ENEMY_SPAWN_COLS[i % ENEMY_SPAWN_COLS.size()], WILD_SPAWN_ROW)
+			var cell := Vector2i(ENEMY_SPAWN_COLS[i % ENEMY_SPAWN_COLS.size()] + _mid() - 4, WILD_SPAWN_ROW + (i / ENEMY_SPAWN_COLS.size()))
 			if i < cells.size() and grid.in_bounds(cells[i]):
 				cell = cells[i]
 			stage_enemy_units.append(_add_unit(GameState.current_encounter[i], 1, cell))
 		if not GameState.current_encounter.is_empty():
 			_log("야생 정령 %d마리가 나타났다!" % GameState.current_encounter.size())
 	if not stage.is_empty() and stage.get("guardian") != null:
-		guardian_unit = _add_unit(stage["guardian"], 1, GUARDIAN_CELL)
+		guardian_unit = _add_unit(stage["guardian"], 1, _enemy_summoner_cell())
 		guardian_unit.is_guardian = true
 		_log("수호 정령 %s이(가) 폭주하고 있다! HP를 %d%% 이하로 줄여 실을 드러내자." % [
 			guardian_unit.spirit.display_name(), int(GUARDIAN_REVEAL_RATIO * 100)])
@@ -260,12 +381,12 @@ func _place_treasure() -> void:
 	if str(stage.get("id", "")) == "1-1":
 		return
 	var cands := []
-	for row in range(4, 9):
-		for col in COLS:
+	for row in range(4, rows - 3):
+		for col in cols:
 			var c := Vector2i(col, row)
 			if not grid.blocked.has(c) and grid.terrain_at(c) != "circle":
 				cands.append(c)
-	var n := 1 + rng.randi() % 2
+	var n := (1 + rng.randi() % 2) * maxi(1, int(round(float(cols * rows) / 96.0 * 0.6)))
 	for i in n:
 		if cands.is_empty():
 			break
@@ -275,19 +396,20 @@ func _place_treasure() -> void:
 
 func _setup_rival(rival: Dictionary) -> void:
 	var m: Summoner = rival["summoner"]
-	enemy_summoner_unit = _add_unit(m, 1, ENEMY_SUMMONER_CELL)
+	enemy_summoner_unit = _add_unit(m, 1, _enemy_summoner_cell())
 	enemy_summoner_unit.is_summoner = true
 	enemy_bench = (rival["party"] as Array).duplicate()
 	for o in enemy_bench:
 		(o as Spirit).affinity = 50   # 적 정령사의 정령은 어느 정도 길들어 있다
 	_log("%s의 정령사 %s이(가) 승부를 걸어왔다!" % [GameData.element_name(m.element()), m.display_name()])
 	if not enemy_bench.is_empty():
-		_summon(enemy_bench[0], ENEMY_VANGUARD_CELL, false, 1)
+		_summon(enemy_bench[0], _enemy_vanguard_cell(), false, 1)
 
 
 func _generate_terrain() -> void:
+	var k := float(cols * rows) / 96.0   # 8×12 맵 기준 양
 	for plan in TERRAIN_PLAN:
-		for i in int(plan[1]):
+		for i in maxi(1, int(round(float(plan[1]) * k))):
 			_grow_cluster(str(plan[0]), int(plan[2]))
 
 
@@ -295,7 +417,7 @@ func _generate_terrain() -> void:
 func _grow_cluster(tid: String, cluster_size: int) -> void:
 	var start := Vector2i(-1, -1)
 	for attempt in 30:
-		var c := Vector2i(rng.randi_range(0, COLS - 1), rng.randi_range(TERRAIN_ROW_MIN, TERRAIN_ROW_MAX))
+		var c := Vector2i(rng.randi_range(0, cols - 1), rng.randi_range(TERRAIN_ROW_MIN, (rows - 4)))
 		if not grid.terrain.has(c):
 			start = c
 			break
@@ -309,7 +431,7 @@ func _grow_cluster(tid: String, cluster_size: int) -> void:
 		var from: Vector2i = cells[rng.randi() % cells.size()]
 		var options: Array = []
 		for n in grid.neighbors(from):
-			if not grid.terrain.has(n) and n.y >= TERRAIN_ROW_MIN and n.y <= TERRAIN_ROW_MAX:
+			if not grid.terrain.has(n) and n.y >= TERRAIN_ROW_MIN and n.y <= (rows - 4):
 				options.append(n)
 		if options.is_empty():
 			continue
@@ -548,6 +670,7 @@ func _clear_selection() -> void:
 
 
 func _select_unit(u: BattleUnit) -> void:
+	_cam_focus(u.draw_pos, false, true)
 	_clear_selection()
 	active = u
 	inspected = null
@@ -791,14 +914,62 @@ func _occupied(exclude: BattleUnit) -> Dictionary:
 # ================================================================ 입력
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventMouseButton):
+	# 두 손가락: 확대·축소
+	if event is InputEventScreenTouch:
+		var t := event as InputEventScreenTouch
+		if t.pressed:
+			_touches[t.index] = t.position
+		else:
+			_touches.erase(t.index)
+		_pinch_dist = 0.0
+		if _touches.size() >= 2:
+			_dragged = true
 		return
-	var mb := event as InputEventMouseButton
-	if not mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT:
+	if event is InputEventScreenDrag:
+		var dr := event as InputEventScreenDrag
+		_touches[dr.index] = dr.position
+		if _touches.size() >= 2:
+			var ps: Array = _touches.values()
+			var d := (ps[0] as Vector2).distance_to(ps[1])
+			if _pinch_dist > 0.0:
+				_zoom_by(d / _pinch_dist, ((ps[0] as Vector2) + (ps[1] as Vector2)) * 0.5)
+			_pinch_dist = d
+			_dragged = true
 		return
-	if mb.position.y > map_bottom + 4.0 or mb.position.y < MAP_TOP:
+	if event is InputEventMagnifyGesture:
+		var mg := event as InputEventMagnifyGesture
+		_zoom_by(mg.factor, mg.position)
 		return
-	_on_tap(mb.position)
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_zoom_by(1.1, mb.position)
+			return
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_zoom_by(1.0 / 1.1, mb.position)
+			return
+		if mb.button_index != MOUSE_BUTTON_LEFT:
+			return
+		if mb.pressed:
+			if mb.position.y > map_bottom + 4.0 or mb.position.y < MAP_TOP:
+				return
+			_pressing = true
+			_dragged = false
+			_press_at = mb.position
+			_drag_from = mb.position
+		elif _pressing:
+			_pressing = false
+			if not _dragged:
+				_on_tap(_to_world(mb.position))
+		return
+	if event is InputEventMouseMotion and _pressing:
+		var mm := event as InputEventMouseMotion
+		if not _dragged and mm.position.distance_to(_press_at) > 14.0:
+			_dragged = true
+		if _dragged and _touches.size() < 2:
+			cam.position -= (mm.position - _drag_from) / cam.zoom.x
+			_clamp_cam()
+		_drag_from = mm.position
 
 
 func _on_tap(pos: Vector2) -> void:
@@ -911,8 +1082,8 @@ func _update_inspect_overlay() -> void:
 	inspect_move = _reachable_for(inspected)
 	inspect_move[inspected.cell] = 0
 	var rmax := _max_attack_range(inspected)
-	for row in ROWS:
-		for col in COLS:
+	for row in rows:
+		for col in cols:
 			var c := Vector2i(col, row)
 			if inspect_move.has(c) or grid.blocked.has(c):
 				continue
@@ -926,8 +1097,8 @@ func _update_inspect_overlay() -> void:
 ## from_cells(칸 -> any) 중 하나에서 거리 1~rmax 안에 드는 칸 (from_cells와 바위 제외)
 func _threat_from(from_cells: Dictionary, rmax: int) -> Dictionary:
 	var result := {}
-	for row in ROWS:
-		for col in COLS:
+	for row in rows:
+		for col in cols:
 			var c := Vector2i(col, row)
 			if from_cells.has(c) or grid.blocked.has(c):
 				continue
@@ -953,8 +1124,8 @@ func _update_active_overlay() -> void:
 		return
 	var rmax := _max_attack_range(active)
 	var origin_cell := preview_cell if grid.in_bounds(preview_cell) else active.cell
-	for row in ROWS:
-		for col in COLS:
+	for row in rows:
+		for col in cols:
 			var c := Vector2i(col, row)
 			var d := grid.distance(origin_cell, c)
 			if not grid.blocked.has(c) and d >= 1 and d <= rmax:
@@ -2684,6 +2855,7 @@ func _animate_move(u: BattleUnit, c: Vector2i) -> void:
 # ================================================================ 적 AI
 
 func _run_enemy_turn(u: BattleUnit) -> void:
+	_cam_focus(u.draw_pos, false, true)
 	await get_tree().create_timer(ENEMY_DELAY).timeout
 	if await _enemy_try_item(u):
 		return
@@ -2698,6 +2870,7 @@ func _run_enemy_turn(u: BattleUnit) -> void:
 ## 적 정령사의 차례: 아군과 거리를 두고 자리를 잡은 뒤
 ## 소환 → (회복/공격) 스킬 → 옆의 적 공격 순으로 할 수 있는 것을 한다.
 func _run_enemy_summoner_turn(u: BattleUnit) -> void:
+	_cam_focus(u.draw_pos, false, true)
 	await get_tree().create_timer(ENEMY_DELAY).timeout
 	var m: Summoner = u.spirit
 	if await _enemy_try_item(u):
@@ -2952,8 +3125,8 @@ func _draw() -> void:
 	_update_active_overlay()
 	_draw_background()
 	var tile_size := Vector2(HexGrid.SQRT3 * HEX_SIZE, HEX_SIZE * 2.0)
-	for row in ROWS:
-		for col in COLS:
+	for row in rows:
+		for col in cols:
 			var c := Vector2i(col, row)
 			var center := grid.to_pixel(c)
 			var pts := grid.corners(center, HEX_SIZE - 1.5)
@@ -3120,13 +3293,15 @@ func _draw_terrain_deco(tid: String, center: Vector2) -> void:
 ## 지역 배경: 화면을 꽉 채우도록 확대 (도트라 NEAREST)
 func _draw_background() -> void:
 	var vp := get_viewport_rect().size
+	draw_set_transform_matrix(get_canvas_transform().affine_inverse())   # 배경은 카메라와 상관없이 화면에 고정
 	if bg_tex == null:
 		draw_rect(Rect2(Vector2.ZERO, vp), COLOR_BG)
-		return
-	var ts := bg_tex.get_size()
-	var k := maxf(vp.x / ts.x, vp.y / ts.y)
-	var sz := ts * k
-	draw_texture_rect(bg_tex, Rect2((vp - sz) * 0.5, sz), false)
+	else:
+		var ts := bg_tex.get_size()
+		var k := maxf(vp.x / ts.x, vp.y / ts.y)
+		var sz := ts * k
+		draw_texture_rect(bg_tex, Rect2((vp - sz) * 0.5, sz), false)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 ## 전투 지역: 스토리 = 고향, 정령사 대결 = 상대 속성, 야생 = 가장 많은 적의 속성
@@ -3581,6 +3756,7 @@ func _build_ui() -> void:
 	col.add_theme_constant_override("separation", 6)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui_root.add_child(col)
+	hud_col = col
 	var right := HBoxContainer.new()
 	right.alignment = BoxContainer.ALIGNMENT_END
 	right.add_theme_constant_override("separation", 8)
@@ -3591,9 +3767,15 @@ func _build_ui() -> void:
 	row2.add_theme_constant_override("separation", 8)
 	row2.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(row2)
+	map_toggle = _hud_button("전체지도", _toggle_minimap)
+	map_toggle.custom_minimum_size = Vector2(0, 48)
+	row2.add_child(map_toggle)
 	info_toggle = _hud_button("유닛정보", _toggle_info_panel)
 	info_toggle.custom_minimum_size = Vector2(0, 48)
 	row2.add_child(info_toggle)
+	minimap = MiniMap.new()
+	minimap.size_flags_horizontal = Control.SIZE_SHRINK_END
+	col.add_child(minimap)
 	info_panel = PanelContainer.new()
 	var ist := StyleBoxFlat.new()
 	ist.bg_color = Color(0.055, 0.063, 0.094, 0.94)
@@ -3914,7 +4096,7 @@ func _show_next_tutorial() -> void:
 	if not tut_focus.is_empty():
 		avg_y = 0.0
 		for c in tut_focus:
-			avg_y += grid.to_pixel(c).y
+			avg_y += _to_screen(grid.to_pixel(c)).y
 		avg_y /= float(tut_focus.size())
 	tut_bubble.anchor_top = 0.0
 	tut_bubble.anchor_bottom = 0.0
@@ -4195,6 +4377,9 @@ func _rebuild_ui() -> void:
 	UIKit.clear(status_holder)
 	var panel_on := _info_panel_on()
 	info_toggle.text = "유닛정보 ▾" if panel_on else "유닛정보 ▸"
+	map_toggle.text = "전체지도 ▾" if _minimap_on() else "전체지도 ▸"
+	minimap.visible = _minimap_on() and phase != "over"
+	map_toggle.visible = grid != null and (cols > 8 or rows > 12)   # 작은 맵(튜토리얼)은 한 화면에 다 보임
 	unit_card.visible = false   # 유닛 상태는 오른쪽 위 유닛정보 창에서
 	if not range_preview.is_empty() and range_preview.get("unit") != shown:
 		_clear_range_preview()
@@ -4210,6 +4395,7 @@ func _rebuild_ui() -> void:
 		if shown != null:
 			status_holder.add_child(_status_card(shown))
 	info_panel.visible = panel_on and status_holder.get_child_count() > 0 and phase != "over"
+	_fit_hud.call_deferred()
 	unit_icon.visible = unit_icon.texture != null
 
 	var anchor: BattleUnit = active
@@ -4282,7 +4468,8 @@ func _place_cmd_menu(anchor: BattleUnit) -> void:
 	cmd_panel.reset_size()
 	var sz := cmd_panel.get_combined_minimum_size()
 	var vp := get_viewport_rect().size
-	var p := anchor.draw_pos
+	var p := _to_screen(anchor.draw_pos)
+	var hs := HEX_SIZE * cam.zoom.x
 	var top_lim := MAP_TOP + 4.0
 	var bottom_lim := maxf(top_lim, map_bottom - sz.y - 4.0)
 	var important := _menu_avoid_cells(anchor)
@@ -4290,15 +4477,15 @@ func _place_cmd_menu(anchor: BattleUnit) -> void:
 	var best_score := INF
 	var sides: Array = [1.0, -1.0] if p.x < vp.x * 0.5 else [-1.0, 1.0]
 	for side in sides:
-		var x := p.x + HEX_SIZE + 6.0 if side > 0.0 else p.x - HEX_SIZE - 6.0 - sz.x
+		var x := p.x + hs + 6.0 if side > 0.0 else p.x - hs - 6.0 - sz.x
 		x = clampf(x, 8.0, vp.x - sz.x - 8.0)
-		for ys in [p.y - sz.y * 0.5, p.y - sz.y + HEX_SIZE * 0.5, p.y - HEX_SIZE * 0.5]:
+		for ys in [p.y - sz.y * 0.5, p.y - sz.y + hs * 0.5, p.y - hs * 0.5]:
 			var y := clampf(float(ys), top_lim, bottom_lim)
 			var rect := Rect2(Vector2(x, y), sz).grow(6.0)
 			var score := 0.0
 			for o in important:
 				var item: Array = o
-				if rect.has_point(grid.to_pixel(item[0])):
+				if rect.has_point(_to_screen(grid.to_pixel(item[0]))):
 					score += float(item[1])
 			if score < best_score - 0.01:
 				best_score = score
@@ -4840,8 +5027,8 @@ func _clear_range_preview() -> void:
 func _action_range_cells(u: BattleUnit, action: Dictionary) -> Dictionary:
 	var rr := _action_range(u, action)
 	var out := {}
-	for row in ROWS:
-		for col in COLS:
+	for row in rows:
+		for col in cols:
 			var c := Vector2i(col, row)
 			var d := grid.distance(u.cell, c)
 			if d >= rr.x and d <= rr.y and not grid.blocked.has(c):
@@ -4879,6 +5066,24 @@ func _range_detail(u: BattleUnit, action: Dictionary) -> String:
 		"dispel":
 			extra = "약해진 정령일수록 잘 걸림"
 	return "%s %s (맵에 노란 칸) — %s" % [_action_name(u, action), rtxt, extra]
+
+
+## 오른쪽 위 묶음이 내용이 줄어도 커진 채로 남지 않게 (오른쪽 위 기준으로 다시 맞춤)
+func _fit_hud() -> void:
+	if hud_col == null:
+		return
+	hud_col.reset_size()
+	hud_col.position.x = get_viewport_rect().size.x - 14.0 - hud_col.size.x
+	hud_col.position.y = 14.0
+
+
+func _minimap_on() -> bool:
+	return bool(GameState.flags.get("minimap", false))
+
+
+func _toggle_minimap() -> void:
+	GameState.flags["minimap"] = not _minimap_on()
+	_mark_ui()
 
 
 func _info_panel_on() -> bool:

@@ -26,6 +26,13 @@ func _ready() -> void:
 	b._mark_ui()
 	await _frames(10)
 	_shot("1_status_summoner")
+	b.tut_queue.clear()
+	b._show_next_tutorial()
+	GameState.flags["minimap"] = true
+	b._mark_ui()
+	await _frames(6)
+	_shot("0_minimap")
+	GameState.flags["minimap"] = false
 	b._toggle_range_preview(b.summoner_unit, {"type": "dispel"})
 	await _frames(6)
 	_shot("1b_range_preview")

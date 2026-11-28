@@ -144,17 +144,22 @@ func _run() -> void:
 	GameState.add_item("herb", 3)
 	var cw := CraftScreen.open(hub)
 	await frames(5)
-	cw._put("herb")
-	cw._put("herb")
+	cw._pick("herb")
+	cw._pick("herb")
 	cw._craft()
 	await frames(5)
 	say("합성: %s, 레시피 %s" % [cw.message, str(GameState.known_recipes)])
 	if GameState.known_recipes.is_empty():
 		fail("합성 성공했는데 레시피가 기록되지 않음")
-	cw.mix = {"herb": 1}
+	GameState.add_item("twig")
+	cw._clear_all()
+	cw._pick("herb")
+	cw._pick("twig")
 	cw._craft()
 	await frames(5)
 	say("합성 실패 시험: %s" % cw.message)
+	cw._open_book()
+	await frames(5)
 	cw._close()
 	# 소지창: 정령사 3칸에 회복약 넣기
 	var sm := GameState.summoner

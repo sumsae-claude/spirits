@@ -1,160 +1,1067 @@
 {
+	"herb": {
+		"name": "약초",
+		"kind": "material",
+		"tab": "medical",
+		"icon": "leaf",
+		"color": "#7ccf5a",
+		"price": 6,
+		"desc": "어디서나 자라는 약초. 회복약의 재료."
+	},
+	"spirit_stone": {
+		"name": "정령석",
+		"kind": "material",
+		"tab": "special",
+		"icon": "stone",
+		"color": "#c8b6ff",
+		"price": 60,
+		"desc": "정령의 힘이 굳은 돌. 귀한 합성 재료."
+	},
+	"ember_shard": {
+		"name": "불씨 조각",
+		"kind": "material",
+		"tab": "special",
+		"icon": "shard",
+		"color": "#e8613f",
+		"price": 12,
+		"desc": "불 정령이 남긴 따뜻한 조각.",
+		"element": "fire"
+	},
+	"dew_crystal": {
+		"name": "이슬 결정",
+		"kind": "material",
+		"tab": "special",
+		"icon": "shard",
+		"color": "#4a8cf0",
+		"price": 12,
+		"desc": "물 정령이 남긴 맑은 결정.",
+		"element": "water"
+	},
+	"gale_plume": {
+		"name": "바람 깃털",
+		"kind": "material",
+		"tab": "special",
+		"icon": "feather",
+		"color": "#9fe0ee",
+		"price": 12,
+		"desc": "바람 정령이 남긴 가벼운 깃털.",
+		"element": "wind"
+	},
+	"sprout_leaf": {
+		"name": "새싹 잎",
+		"kind": "material",
+		"tab": "special",
+		"icon": "leaf",
+		"color": "#62c652",
+		"price": 12,
+		"desc": "풀 정령이 남긴 싱싱한 잎.",
+		"element": "grass"
+	},
+	"twig": {
+		"name": "마른 나뭇가지",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "twig",
+		"color": "#a77b4f",
+		"price": 2,
+		"desc": "가볍다. 들고 있으면 몸이 조금 가볍다.",
+		"bonus": {
+			"spd": 1
+		}
+	},
+	"oak_twig": {
+		"name": "참나무 가지",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "twig",
+		"color": "#7a5a34",
+		"price": 4,
+		"desc": "단단한 가지.",
+		"bonus": {
+			"atk": 1
+		}
+	},
+	"pine_twig": {
+		"name": "솔가지",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "twig",
+		"color": "#3f7a4a",
+		"price": 5,
+		"desc": "송진 냄새가 나는 가지.",
+		"bonus": {
+			"def": 1
+		}
+	},
+	"rough_ore": {
+		"name": "거친 원석",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "ore",
+		"color": "#9a9a9a",
+		"price": 30,
+		"desc": "아무렇게나 깨진 원석.",
+		"bonus": {
+			"spd": 1
+		}
+	},
+	"white_ore": {
+		"name": "흰 원석",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "ore",
+		"color": "#e8e8f0",
+		"price": 80,
+		"desc": "맑은 기운이 도는 흰 돌.",
+		"bonus": {
+			"mp": 2
+		}
+	},
+	"iron_ore": {
+		"name": "철광석",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "ore",
+		"color": "#7b6f66",
+		"price": 40,
+		"desc": "벼리면 무기가 된다.",
+		"bonus": {
+			"atk": 2
+		}
+	},
+	"fire_flower": {
+		"name": "불꽃잎꽃",
+		"kind": "material",
+		"tab": "special",
+		"icon": "flower",
+		"color": "#e8613f",
+		"price": 4,
+		"desc": "불 기운을 머금은 꽃.",
+		"element": "fire"
+	},
+	"fire_perfume": {
+		"name": "불의 향수",
+		"kind": "material",
+		"tab": "special",
+		"icon": "bottle",
+		"color": "#e8613f",
+		"price": 30,
+		"desc": "꽃을 우려낸 향수. 더 진하게 만들 수 있다.",
+		"element": "fire"
+	},
+	"fire_powder": {
+		"name": "불의 가루",
+		"kind": "material",
+		"tab": "special",
+		"icon": "pouch",
+		"color": "#e8613f",
+		"price": 45,
+		"desc": "향수를 말린 고운 가루.",
+		"element": "fire"
+	},
+	"fire_crystal": {
+		"name": "불의 결정",
+		"kind": "equip",
+		"tab": "special",
+		"icon": "crystal",
+		"color": "#e8613f",
+		"price": 60,
+		"desc": "불 기운이 굳은 결정. 장착하면 조금 강해진다.",
+		"element": "fire",
+		"bonus": {
+			"atk": 1
+		}
+	},
+	"fire_orb": {
+		"name": "불의 보주",
+		"kind": "equip",
+		"tab": "special",
+		"icon": "orb",
+		"color": "#e8613f",
+		"price": 300,
+		"desc": "불 기운이 가득한 구슬.",
+		"element": "fire",
+		"bonus": {
+			"atk": 8
+		}
+	},
+	"water_flower": {
+		"name": "물망울꽃",
+		"kind": "material",
+		"tab": "special",
+		"icon": "flower",
+		"color": "#4a8cf0",
+		"price": 4,
+		"desc": "물 기운을 머금은 꽃.",
+		"element": "water"
+	},
+	"water_perfume": {
+		"name": "물의 향수",
+		"kind": "material",
+		"tab": "special",
+		"icon": "bottle",
+		"color": "#4a8cf0",
+		"price": 30,
+		"desc": "꽃을 우려낸 향수. 더 진하게 만들 수 있다.",
+		"element": "water"
+	},
+	"water_powder": {
+		"name": "물의 가루",
+		"kind": "material",
+		"tab": "special",
+		"icon": "pouch",
+		"color": "#4a8cf0",
+		"price": 45,
+		"desc": "향수를 말린 고운 가루.",
+		"element": "water"
+	},
+	"water_crystal": {
+		"name": "물의 결정",
+		"kind": "equip",
+		"tab": "special",
+		"icon": "crystal",
+		"color": "#4a8cf0",
+		"price": 60,
+		"desc": "물 기운이 굳은 결정. 장착하면 조금 강해진다.",
+		"element": "water",
+		"bonus": {
+			"mp": 2
+		}
+	},
+	"water_orb": {
+		"name": "물의 보주",
+		"kind": "equip",
+		"tab": "special",
+		"icon": "orb",
+		"color": "#4a8cf0",
+		"price": 300,
+		"desc": "물 기운이 가득한 구슬.",
+		"element": "water",
+		"bonus": {
+			"mp": 12
+		}
+	},
+	"wind_flower": {
+		"name": "깃바람꽃",
+		"kind": "material",
+		"tab": "special",
+		"icon": "flower",
+		"color": "#9fe0ee",
+		"price": 4,
+		"desc": "바람 기운을 머금은 꽃.",
+		"element": "wind"
+	},
+	"wind_perfume": {
+		"name": "바람의 향수",
+		"kind": "material",
+		"tab": "special",
+		"icon": "bottle",
+		"color": "#9fe0ee",
+		"price": 30,
+		"desc": "꽃을 우려낸 향수. 더 진하게 만들 수 있다.",
+		"element": "wind"
+	},
+	"wind_powder": {
+		"name": "바람의 가루",
+		"kind": "material",
+		"tab": "special",
+		"icon": "pouch",
+		"color": "#9fe0ee",
+		"price": 45,
+		"desc": "향수를 말린 고운 가루.",
+		"element": "wind"
+	},
+	"wind_crystal": {
+		"name": "바람의 결정",
+		"kind": "equip",
+		"tab": "special",
+		"icon": "crystal",
+		"color": "#9fe0ee",
+		"price": 60,
+		"desc": "바람 기운이 굳은 결정. 장착하면 조금 강해진다.",
+		"element": "wind",
+		"bonus": {
+			"spd": 1
+		}
+	},
+	"wind_orb": {
+		"name": "바람의 보주",
+		"kind": "equip",
+		"tab": "special",
+		"icon": "orb",
+		"color": "#9fe0ee",
+		"price": 300,
+		"desc": "바람 기운이 가득한 구슬.",
+		"element": "wind",
+		"bonus": {
+			"spd": 8
+		}
+	},
+	"grass_flower": {
+		"name": "이슬잎꽃",
+		"kind": "material",
+		"tab": "special",
+		"icon": "flower",
+		"color": "#62c652",
+		"price": 4,
+		"desc": "풀 기운을 머금은 꽃.",
+		"element": "grass"
+	},
+	"grass_perfume": {
+		"name": "풀의 향수",
+		"kind": "material",
+		"tab": "special",
+		"icon": "bottle",
+		"color": "#62c652",
+		"price": 30,
+		"desc": "꽃을 우려낸 향수. 더 진하게 만들 수 있다.",
+		"element": "grass"
+	},
+	"grass_powder": {
+		"name": "풀의 가루",
+		"kind": "material",
+		"tab": "special",
+		"icon": "pouch",
+		"color": "#62c652",
+		"price": 45,
+		"desc": "향수를 말린 고운 가루.",
+		"element": "grass"
+	},
+	"grass_crystal": {
+		"name": "풀의 결정",
+		"kind": "equip",
+		"tab": "special",
+		"icon": "crystal",
+		"color": "#62c652",
+		"price": 60,
+		"desc": "풀 기운이 굳은 결정. 장착하면 조금 강해진다.",
+		"element": "grass",
+		"bonus": {
+			"def": 1
+		}
+	},
+	"grass_orb": {
+		"name": "풀의 보주",
+		"kind": "equip",
+		"tab": "special",
+		"icon": "orb",
+		"color": "#62c652",
+		"price": 300,
+		"desc": "풀 기운이 가득한 구슬.",
+		"element": "grass",
+		"bonus": {
+			"def": 8
+		}
+	},
 	"wood_wand": {
 		"name": "나무 지팡이",
+		"kind": "equip",
+		"tab": "weapon",
+		"icon": "staff",
+		"color": "#c79a5a",
+		"price": 30,
+		"desc": "초보 정령사의 지팡이.",
 		"bonus": {
 			"atk": 3
-		},
-		"desc": "초보 정령사의 지팡이.",
-		"kind": "equip"
+		}
+	},
+	"stone_blade": {
+		"name": "돌칼날",
+		"kind": "equip",
+		"tab": "weapon",
+		"icon": "sword",
+		"color": "#c9ced8",
+		"price": 60,
+		"desc": "돌을 갈아 만든 칼날.",
+		"bonus": {
+			"atk": 5
+		}
 	},
 	"iron_claw": {
 		"name": "강철 발톱",
+		"kind": "equip",
+		"tab": "weapon",
+		"icon": "claw",
+		"color": "#c79a5a",
+		"price": 90,
+		"desc": "날카롭게 벼린 발톱.",
 		"bonus": {
 			"atk": 6
-		},
-		"desc": "날카롭게 벼린 발톱.",
-		"kind": "equip"
+		}
+	},
+	"bronze_dagger": {
+		"name": "청동 단검",
+		"kind": "equip",
+		"tab": "weapon",
+		"icon": "sword",
+		"color": "#c9ced8",
+		"price": 130,
+		"desc": "가볍고 손에 잘 맞는 단검.",
+		"bonus": {
+			"atk": 8,
+			"spd": 1
+		}
 	},
 	"crystal_rod": {
 		"name": "수정 막대",
+		"kind": "equip",
+		"tab": "weapon",
+		"icon": "staff",
+		"color": "#c79a5a",
+		"price": 120,
+		"desc": "마력이 깃든 수정.",
 		"bonus": {
 			"atk": 4,
 			"mp": 6
-		},
-		"desc": "마력이 깃든 수정.",
-		"kind": "equip"
+		}
 	},
 	"conductor_staff": {
 		"name": "정령사의 지휘봉",
+		"kind": "equip",
+		"tab": "weapon",
+		"icon": "staff",
+		"color": "#c79a5a",
+		"price": 110,
+		"desc": "정령과 마음을 잇는 지휘봉. 정령사에게 잘 맞는다.",
 		"bonus": {
 			"atk": 3,
 			"mp": 6
-		},
-		"desc": "정령과 마음을 잇는 지휘봉. 정령사에게 잘 맞는다.",
-		"kind": "equip"
+		}
+	},
+	"steel_sword": {
+		"name": "강철 검",
+		"kind": "equip",
+		"tab": "weapon",
+		"icon": "sword",
+		"color": "#c9ced8",
+		"price": 220,
+		"desc": "잘 벼린 강철 검.",
+		"bonus": {
+			"atk": 12
+		}
+	},
+	"silver_sword": {
+		"name": "은빛 검",
+		"kind": "equip",
+		"tab": "weapon",
+		"icon": "sword",
+		"color": "#c9ced8",
+		"price": 380,
+		"desc": "달빛처럼 빛나는 검.",
+		"bonus": {
+			"atk": 18
+		}
+	},
+	"star_sword": {
+		"name": "별빛 검",
+		"kind": "equip",
+		"tab": "weapon",
+		"icon": "sword",
+		"color": "#c9ced8",
+		"price": 620,
+		"desc": "별 조각을 녹여 만든 검.",
+		"bonus": {
+			"atk": 26,
+			"spd": 2
+		}
+	},
+	"spirit_sword": {
+		"name": "정령검",
+		"kind": "equip",
+		"tab": "weapon",
+		"icon": "sword",
+		"color": "#c9ced8",
+		"price": 1000,
+		"desc": "정령의 실로 묶은 전설의 검.",
+		"bonus": {
+			"atk": 36,
+			"mp": 6
+		}
 	},
 	"storm_feather": {
 		"name": "폭풍 깃털",
+		"kind": "equip",
+		"tab": "weapon",
+		"icon": "feather",
+		"color": "#c79a5a",
+		"price": 140,
+		"desc": "바람을 머금은 깃털.",
 		"bonus": {
 			"atk": 4,
 			"spd": 3
-		},
-		"desc": "바람을 머금은 깃털.",
-		"kind": "equip"
-	},
-	"leaf_charm": {
-		"name": "잎사귀 부적",
-		"bonus": {
-			"hp": 10
-		},
-		"desc": "생명력을 북돋는 부적.",
-		"kind": "equip"
-	},
-	"stone_amulet": {
-		"name": "돌 목걸이",
-		"bonus": {
-			"def": 4
-		},
-		"desc": "몸을 단단하게 해준다.",
-		"kind": "equip"
-	},
-	"wind_boots": {
-		"name": "바람 신발",
-		"bonus": {
-			"mov": 1,
-			"spd": 1
-		},
-		"desc": "한 칸 더 멀리 움직인다.",
-		"kind": "equip"
-	},
-	"sage_robe": {
-		"name": "현자의 로브",
-		"bonus": {
-			"hp": 8,
-			"mp": 10
-		},
-		"desc": "마력을 지켜주는 로브. 정령사에게 잘 맞는다.",
-		"kind": "equip"
-	},
-	"mana_pearl": {
-		"name": "마력 진주",
-		"bonus": {
-			"mp": 8,
-			"def": 1
-		},
-		"desc": "마력이 샘솟는 진주.",
-		"kind": "equip"
+		}
 	},
 	"ember_fang": {
 		"name": "불씨 송곳니",
+		"kind": "equip",
+		"tab": "weapon",
+		"icon": "claw",
+		"color": "#c79a5a",
+		"price": 260,
+		"desc": "식지 않는 불씨가 깃든 송곳니.",
 		"bonus": {
 			"atk": 8
-		},
-		"price": 260,
-		"desc": "식지 않는 불씨가 깃든 송곳니. 떠돌이 상인이 판다.",
-		"kind": "equip"
+		}
 	},
 	"reed_flute": {
 		"name": "갈대 피리",
+		"kind": "equip",
+		"tab": "weapon",
+		"icon": "staff",
+		"color": "#c79a5a",
+		"price": 210,
+		"desc": "불면 정령의 발걸음이 가벼워진다.",
 		"bonus": {
 			"atk": 5,
 			"spd": 2
-		},
-		"price": 210,
-		"desc": "불면 정령의 발걸음이 가벼워진다.",
-		"kind": "equip"
+		}
+	},
+	"flame_spear": {
+		"name": "열화의 창",
+		"kind": "equip",
+		"tab": "weapon",
+		"icon": "spear",
+		"color": "#e8613f",
+		"price": 240,
+		"desc": "불 기운이 깃든 무기.",
+		"element": "fire",
+		"bonus": {
+			"atk": 14
+		}
+	},
+	"blaze_halberd": {
+		"name": "업화의 도끼창",
+		"kind": "equip",
+		"tab": "weapon",
+		"icon": "spear",
+		"color": "#e8613f",
+		"price": 560,
+		"desc": "불 기운이 깃든 무기.",
+		"element": "fire",
+		"bonus": {
+			"atk": 24
+		}
+	},
+	"wave_staff": {
+		"name": "물결 지팡이",
+		"kind": "equip",
+		"tab": "weapon",
+		"icon": "staff",
+		"color": "#4a8cf0",
+		"price": 240,
+		"desc": "물 기운이 깃든 무기.",
+		"element": "water",
+		"bonus": {
+			"atk": 8,
+			"mp": 10
+		}
+	},
+	"abyss_trident": {
+		"name": "심해의 삼지창",
+		"kind": "equip",
+		"tab": "weapon",
+		"icon": "spear",
+		"color": "#4a8cf0",
+		"price": 560,
+		"desc": "물 기운이 깃든 무기.",
+		"element": "water",
+		"bonus": {
+			"atk": 15,
+			"mp": 16
+		}
+	},
+	"gale_bow": {
+		"name": "바람깃 활",
+		"kind": "equip",
+		"tab": "weapon",
+		"icon": "bow",
+		"color": "#9fe0ee",
+		"price": 240,
+		"desc": "바람 기운이 깃든 무기.",
+		"element": "wind",
+		"bonus": {
+			"atk": 10,
+			"spd": 3
+		}
+	},
+	"tempest_bow": {
+		"name": "폭풍의 활",
+		"kind": "equip",
+		"tab": "weapon",
+		"icon": "bow",
+		"color": "#9fe0ee",
+		"price": 560,
+		"desc": "바람 기운이 깃든 무기.",
+		"element": "wind",
+		"bonus": {
+			"atk": 17,
+			"spd": 6
+		}
+	},
+	"thorn_whip": {
+		"name": "가시 덩굴채찍",
+		"kind": "equip",
+		"tab": "weapon",
+		"icon": "whip",
+		"color": "#62c652",
+		"price": 240,
+		"desc": "풀 기운이 깃든 무기.",
+		"element": "grass",
+		"bonus": {
+			"atk": 10,
+			"def": 3
+		}
+	},
+	"oak_hammer": {
+		"name": "고목의 망치",
+		"kind": "equip",
+		"tab": "weapon",
+		"icon": "hammer",
+		"color": "#62c652",
+		"price": 560,
+		"desc": "풀 기운이 깃든 무기.",
+		"element": "grass",
+		"bonus": {
+			"atk": 18,
+			"def": 6
+		}
+	},
+	"brass_ring": {
+		"name": "놋쇠 반지",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "ring",
+		"color": "#d8a840",
+		"price": 50,
+		"desc": "아무 무늬 없는 반지. 보석을 박을 수 있다.",
+		"bonus": {}
+	},
+	"silver_ring": {
+		"name": "은 반지",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "ring",
+		"color": "#dfe3ea",
+		"price": 80,
+		"desc": "은으로 만든 반지.",
+		"bonus": {
+			"mp": 2
+		}
+	},
+	"fire_ring": {
+		"name": "홍옥 반지",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "ring",
+		"color": "#e8613f",
+		"price": 150,
+		"desc": "불 결정을 박은 반지.",
+		"element": "fire",
+		"bonus": {
+			"atk": 3
+		}
+	},
+	"fire_ring2": {
+		"name": "태양의 반지",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "ring",
+		"color": "#e8613f",
+		"price": 500,
+		"desc": "불 보주를 박은 반지.",
+		"element": "fire",
+		"bonus": {
+			"atk": 12
+		}
+	},
+	"water_ring": {
+		"name": "청옥 반지",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "ring",
+		"color": "#4a8cf0",
+		"price": 150,
+		"desc": "물 결정을 박은 반지.",
+		"element": "water",
+		"bonus": {
+			"mp": 5
+		}
+	},
+	"water_ring2": {
+		"name": "샘의 반지",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "ring",
+		"color": "#4a8cf0",
+		"price": 500,
+		"desc": "물 보주를 박은 반지.",
+		"element": "water",
+		"bonus": {
+			"mp": 18
+		}
+	},
+	"wind_ring": {
+		"name": "하늘옥 반지",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "ring",
+		"color": "#9fe0ee",
+		"price": 150,
+		"desc": "바람 결정을 박은 반지.",
+		"element": "wind",
+		"bonus": {
+			"spd": 3
+		}
+	},
+	"wind_ring2": {
+		"name": "구름의 반지",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "ring",
+		"color": "#9fe0ee",
+		"price": 500,
+		"desc": "바람 보주를 박은 반지.",
+		"element": "wind",
+		"bonus": {
+			"spd": 12
+		}
+	},
+	"grass_ring": {
+		"name": "녹옥 반지",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "ring",
+		"color": "#62c652",
+		"price": 150,
+		"desc": "풀 결정을 박은 반지.",
+		"element": "grass",
+		"bonus": {
+			"def": 3
+		}
+	},
+	"grass_ring2": {
+		"name": "숲의 반지",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "ring",
+		"color": "#62c652",
+		"price": 500,
+		"desc": "풀 보주를 박은 반지.",
+		"element": "grass",
+		"bonus": {
+			"def": 12
+		}
+	},
+	"leaf_charm": {
+		"name": "잎사귀 부적",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "amulet",
+		"color": "#7ccf5a",
+		"price": 70,
+		"desc": "생명력을 북돋는 부적.",
+		"bonus": {
+			"hp": 10
+		}
+	},
+	"stone_amulet": {
+		"name": "돌 목걸이",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "amulet",
+		"color": "#9a9a9a",
+		"price": 80,
+		"desc": "몸을 단단하게 해준다.",
+		"bonus": {
+			"def": 4
+		}
+	},
+	"wind_boots": {
+		"name": "바람 신발",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "boots",
+		"color": "#9fe0ee",
+		"price": 100,
+		"desc": "한 칸 더 멀리 움직인다.",
+		"bonus": {
+			"mov": 1,
+			"spd": 1
+		}
+	},
+	"swift_greaves": {
+		"name": "질풍 각반",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "boots",
+		"color": "#9fe0ee",
+		"price": 300,
+		"desc": "두 칸 더 멀리 움직인다.",
+		"bonus": {
+			"mov": 2
+		}
+	},
+	"sage_robe": {
+		"name": "현자의 로브",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "cloak",
+		"color": "#8a7ad8",
+		"price": 140,
+		"desc": "마력을 지켜주는 로브. 정령사에게 잘 맞는다.",
+		"bonus": {
+			"hp": 8,
+			"mp": 10
+		}
+	},
+	"mana_pearl": {
+		"name": "마력 진주",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "pearl",
+		"color": "#e8e0ff",
+		"price": 110,
+		"desc": "마력이 샘솟는 진주.",
+		"bonus": {
+			"mp": 8,
+			"def": 1
+		}
 	},
 	"tide_ring": {
 		"name": "물결 반지",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "ring",
+		"color": "#4a8cf0",
+		"price": 180,
+		"desc": "잔잔한 물결 무늬가 새겨진 반지.",
 		"bonus": {
 			"mp": 6,
 			"def": 2
-		},
-		"price": 180,
-		"desc": "잔잔한 물결 무늬가 새겨진 반지.",
-		"kind": "equip"
+		}
 	},
 	"mist_cloak": {
 		"name": "안개 망토",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "cloak",
+		"color": "#b8c4d8",
+		"price": 240,
+		"desc": "안개처럼 공격을 흘려보내는 망토.",
 		"bonus": {
 			"hp": 6,
 			"def": 5
-		},
-		"price": 240,
-		"desc": "안개처럼 공격을 흘려보내는 망토.",
-		"kind": "equip"
+		}
 	},
 	"swift_band": {
 		"name": "질풍 띠",
-		"bonus": {
-			"spd": 4
-		},
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "band",
+		"color": "#9fe0ee",
 		"price": 150,
 		"desc": "몸이 바람처럼 가벼워진다.",
-		"kind": "equip"
+		"bonus": {
+			"spd": 4
+		}
+	},
+	"bond_knot": {
+		"name": "인연의 매듭",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "amulet",
+		"color": "#ffb0c8",
+		"price": 100,
+		"desc": "이 정령의 소환 유지비 −1.",
+		"bonus": {
+			"cost": -1
+		}
+	},
+	"thrift_bead": {
+		"name": "절약의 구슬",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "pearl",
+		"color": "#a8e8d0",
+		"price": 150,
+		"desc": "기술에 드는 MP −1.",
+		"bonus": {
+			"mp_use": -1
+		}
+	},
+	"far_lens": {
+		"name": "멀리보기 렌즈",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "lens",
+		"color": "#d0e8ff",
+		"price": 200,
+		"desc": "사거리 2 이상인 기술의 사거리 +1.",
+		"bonus": {
+			"range": 1
+		}
+	},
+	"life_seed": {
+		"name": "생명의 씨앗",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "seed",
+		"color": "#7ccf5a",
+		"price": 180,
+		"desc": "라운드마다 HP 3 회복.",
+		"bonus": {
+			"hp_regen": 3
+		}
+	},
+	"mana_spring": {
+		"name": "마력의 샘물병",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "bottle",
+		"color": "#6b9cff",
+		"price": 200,
+		"desc": "라운드마다 MP 2 회복.",
+		"bonus": {
+			"mp_regen": 2
+		}
+	},
+	"guard_shell": {
+		"name": "수호의 껍질",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "shell",
+		"color": "#d8c090",
+		"price": 260,
+		"desc": "단단한 껍질로 만든 갑옷 조각.",
+		"bonus": {
+			"def": 6,
+			"hp": 6
+		}
 	},
 	"revive_feather": {
-		"kind": "equip",
 		"name": "부활의 깃털",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "feather",
+		"color": "#fff0a0",
+		"price": 600,
+		"desc": "쓰러지면 HP가 가득 찬 채 되살아난다. 여러 개를 들어도 전투마다 한 번.",
 		"bonus": {
 			"hp": 2
 		},
-		"special": "revive",
-		"price": 600,
-		"desc": "쓰러지면 HP가 가득 찬 채 되살아난다. 여러 개를 들어도 전투마다 한 번."
+		"special": "revive"
 	},
 	"spirit_bell": {
-		"kind": "equip",
 		"name": "계약의 방울",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "bell",
+		"color": "#ffd973",
+		"price": 320,
+		"desc": "디스펠 성공률 +10%. 정령사가 들면 효과가 있다.",
 		"bonus": {
 			"mp": 4
 		},
-		"special": "bind",
-		"price": 320,
-		"desc": "디스펠 성공률 +10%. 정령사가 들면 효과가 있다."
+		"special": "bind"
+	},
+	"bitter_herb": {
+		"name": "쓴풀",
+		"kind": "tool",
+		"tab": "medical",
+		"icon": "leaf",
+		"color": "#5aa84a",
+		"price": 8,
+		"desc": "씹으면 쓰지만 기운이 난다. HP 8 회복.",
+		"effect": {
+			"type": "heal",
+			"amount": 8
+		},
+		"range": [
+			0,
+			1
+		],
+		"area": 0
+	},
+	"sweet_leaf": {
+		"name": "단잎",
+		"kind": "tool",
+		"tab": "medical",
+		"icon": "leaf",
+		"color": "#9ad86a",
+		"price": 12,
+		"desc": "달큰한 잎. HP 12 회복.",
+		"effect": {
+			"type": "heal",
+			"amount": 12
+		},
+		"range": [
+			0,
+			1
+		],
+		"area": 0
+	},
+	"red_berry": {
+		"name": "붉은 열매",
+		"kind": "tool",
+		"tab": "medical",
+		"icon": "fruit",
+		"color": "#e04848",
+		"price": 18,
+		"desc": "새콤한 열매. HP 15 회복.",
+		"effect": {
+			"type": "heal",
+			"amount": 15
+		},
+		"range": [
+			0,
+			1
+		],
+		"area": 0
+	},
+	"gold_gourd": {
+		"name": "황금 박",
+		"kind": "tool",
+		"tab": "medical",
+		"icon": "fruit",
+		"color": "#e8b030",
+		"price": 25,
+		"desc": "속이 꽉 찬 박. MP 10 회복.",
+		"effect": {
+			"type": "mp",
+			"amount": 10
+		},
+		"range": [
+			0,
+			1
+		],
+		"area": 0
+	},
+	"honey_cake": {
+		"name": "꿀떡",
+		"kind": "tool",
+		"tab": "medical",
+		"icon": "cake",
+		"color": "#f0d090",
+		"price": 60,
+		"desc": "마을 할머니의 꿀떡. HP 30 회복.",
+		"effect": {
+			"type": "heal",
+			"amount": 30
+		},
+		"range": [
+			0,
+			1
+		],
+		"area": 0
 	},
 	"herb_potion": {
 		"name": "회복약",
+		"kind": "tool",
+		"tab": "medical",
+		"icon": "potion",
+		"color": "#e85a6a",
+		"price": 30,
+		"desc": "자신이나 옆 칸 1명의 HP를 25 회복.",
 		"effect": {
 			"type": "heal",
 			"amount": 25
@@ -163,13 +1070,16 @@
 			0,
 			1
 		],
-		"area": 0,
-		"price": 30,
-		"desc": "자신이나 옆 칸 1명의 HP를 25 회복.",
-		"kind": "tool"
+		"area": 0
 	},
 	"herb_potion2": {
 		"name": "상급 회복약",
+		"kind": "tool",
+		"tab": "medical",
+		"icon": "potion",
+		"color": "#f07080",
+		"price": 90,
+		"desc": "고른 칸과 그 둘레 아군의 HP를 35 회복.",
 		"effect": {
 			"type": "heal",
 			"amount": 35
@@ -178,13 +1088,16 @@
 			0,
 			1
 		],
-		"area": 1,
-		"price": 90,
-		"desc": "고른 칸과 그 둘레 아군의 HP를 35 회복.",
-		"kind": "tool"
+		"area": 1
 	},
 	"herb_potion3": {
 		"name": "최상급 회복약",
+		"kind": "tool",
+		"tab": "medical",
+		"icon": "potion",
+		"color": "#ff90a0",
+		"price": 240,
+		"desc": "2칸 안을 골라 반경 2칸 아군의 HP를 50 회복.",
 		"effect": {
 			"type": "heal",
 			"amount": 50
@@ -193,13 +1106,34 @@
 			0,
 			2
 		],
-		"area": 2,
-		"price": 240,
-		"desc": "2칸 안을 골라 반경 2칸 아군의 HP를 50 회복.",
-		"kind": "tool"
+		"area": 2
+	},
+	"elixir": {
+		"name": "생명의 비약",
+		"kind": "tool",
+		"tab": "medical",
+		"icon": "potion",
+		"color": "#fff0a0",
+		"price": 500,
+		"desc": "HP를 가득 회복.",
+		"effect": {
+			"type": "heal",
+			"amount": 99
+		},
+		"range": [
+			0,
+			1
+		],
+		"area": 0
 	},
 	"mana_water": {
 		"name": "마력수",
+		"kind": "tool",
+		"tab": "medical",
+		"icon": "bottle",
+		"color": "#6b9cff",
+		"price": 50,
+		"desc": "자신이나 옆 칸 1명의 MP를 20 회복.",
 		"effect": {
 			"type": "mp",
 			"amount": 20
@@ -208,13 +1142,34 @@
 			0,
 			1
 		],
-		"area": 0,
-		"price": 50,
-		"desc": "자신이나 옆 칸 1명의 MP를 20 회복.",
-		"kind": "tool"
+		"area": 0
+	},
+	"mana_water2": {
+		"name": "진한 마력수",
+		"kind": "tool",
+		"tab": "medical",
+		"icon": "bottle",
+		"color": "#4a7aff",
+		"price": 140,
+		"desc": "고른 칸과 그 둘레 아군의 MP를 35 회복.",
+		"effect": {
+			"type": "mp",
+			"amount": 35
+		},
+		"range": [
+			0,
+			1
+		],
+		"area": 1
 	},
 	"clean_herb": {
 		"name": "정화초",
+		"kind": "tool",
+		"tab": "medical",
+		"icon": "leaf",
+		"color": "#c8f0a0",
+		"price": 40,
+		"desc": "자신이나 옆 칸 1명의 상태이상을 푼다.",
 		"effect": {
 			"type": "cure"
 		},
@@ -222,13 +1177,33 @@
 			0,
 			1
 		],
-		"area": 0,
-		"price": 40,
-		"desc": "자신이나 옆 칸 1명의 상태이상을 푼다.",
-		"kind": "tool"
+		"area": 0
+	},
+	"clean_incense": {
+		"name": "정화의 향",
+		"kind": "tool",
+		"tab": "medical",
+		"icon": "incense",
+		"color": "#e0f8c8",
+		"price": 120,
+		"desc": "고른 칸과 그 둘레 아군의 상태이상을 푼다.",
+		"effect": {
+			"type": "cure"
+		},
+		"range": [
+			0,
+			1
+		],
+		"area": 1
 	},
 	"ember_charm": {
 		"name": "불씨 부적",
+		"kind": "tool",
+		"tab": "special",
+		"icon": "charm",
+		"color": "#e8613f",
+		"price": 70,
+		"desc": "1~3칸 떨어진 적 하나에게 불 속성 18 피해(반드시 맞음).",
 		"effect": {
 			"type": "damage",
 			"amount": 18,
@@ -238,13 +1213,16 @@
 			1,
 			3
 		],
-		"area": 0,
-		"price": 70,
-		"desc": "1~3칸 떨어진 적 하나에게 불 속성 18 피해(반드시 맞음).",
-		"kind": "tool"
+		"area": 0
 	},
 	"frost_charm": {
 		"name": "물보라 부적",
+		"kind": "tool",
+		"tab": "special",
+		"icon": "charm",
+		"color": "#4a8cf0",
+		"price": 70,
+		"desc": "1~3칸 떨어진 적 하나에게 물 속성 18 피해(반드시 맞음).",
 		"effect": {
 			"type": "damage",
 			"amount": 18,
@@ -254,13 +1232,187 @@
 			1,
 			3
 		],
-		"area": 0,
+		"area": 0
+	},
+	"gust_charm": {
+		"name": "돌개바람 부적",
+		"kind": "tool",
+		"tab": "special",
+		"icon": "charm",
+		"color": "#9fe0ee",
 		"price": 70,
-		"desc": "1~3칸 떨어진 적 하나에게 물 속성 18 피해(반드시 맞음).",
-		"kind": "tool"
+		"desc": "1~3칸 떨어진 적 하나에게 바람 속성 18 피해(반드시 맞음).",
+		"effect": {
+			"type": "damage",
+			"amount": 18,
+			"element": "wind"
+		},
+		"range": [
+			1,
+			3
+		],
+		"area": 0
+	},
+	"vine_charm": {
+		"name": "덩굴 부적",
+		"kind": "tool",
+		"tab": "special",
+		"icon": "charm",
+		"color": "#62c652",
+		"price": 70,
+		"desc": "1~3칸 떨어진 적 하나에게 풀 속성 18 피해(반드시 맞음).",
+		"effect": {
+			"type": "damage",
+			"amount": 18,
+			"element": "grass"
+		},
+		"range": [
+			1,
+			3
+		],
+		"area": 0
+	},
+	"blaze_charm": {
+		"name": "화염 부적",
+		"kind": "tool",
+		"tab": "special",
+		"icon": "charm",
+		"color": "#e8613f",
+		"price": 200,
+		"desc": "적 하나와 그 둘레에 불 속성 32 피해.",
+		"effect": {
+			"type": "damage",
+			"amount": 32,
+			"element": "fire"
+		},
+		"range": [
+			1,
+			3
+		],
+		"area": 1
+	},
+	"tidal_charm": {
+		"name": "해일 부적",
+		"kind": "tool",
+		"tab": "special",
+		"icon": "charm",
+		"color": "#4a8cf0",
+		"price": 200,
+		"desc": "적 하나와 그 둘레에 물 속성 32 피해.",
+		"effect": {
+			"type": "damage",
+			"amount": 32,
+			"element": "water"
+		},
+		"range": [
+			1,
+			3
+		],
+		"area": 1
+	},
+	"storm_charm": {
+		"name": "폭풍 부적",
+		"kind": "tool",
+		"tab": "special",
+		"icon": "charm",
+		"color": "#9fe0ee",
+		"price": 200,
+		"desc": "적 하나와 그 둘레에 바람 속성 32 피해.",
+		"effect": {
+			"type": "damage",
+			"amount": 32,
+			"element": "wind"
+		},
+		"range": [
+			1,
+			3
+		],
+		"area": 1
+	},
+	"thorn_charm": {
+		"name": "가시숲 부적",
+		"kind": "tool",
+		"tab": "special",
+		"icon": "charm",
+		"color": "#62c652",
+		"price": 200,
+		"desc": "적 하나와 그 둘레에 풀 속성 32 피해.",
+		"effect": {
+			"type": "damage",
+			"amount": 32,
+			"element": "grass"
+		},
+		"range": [
+			1,
+			3
+		],
+		"area": 1
+	},
+	"sleep_powder": {
+		"name": "잠의 가루",
+		"kind": "tool",
+		"tab": "special",
+		"icon": "pouch",
+		"color": "#a0b8ff",
+		"price": 90,
+		"desc": "적 하나를 70% 확률로 잠재운다.",
+		"effect": {
+			"type": "status",
+			"status": "sleep",
+			"chance": 70
+		},
+		"range": [
+			1,
+			2
+		],
+		"area": 0
+	},
+	"poison_powder": {
+		"name": "독 가루",
+		"kind": "tool",
+		"tab": "special",
+		"icon": "pouch",
+		"color": "#b070e0",
+		"price": 80,
+		"desc": "적 하나를 80% 확률로 중독시킨다.",
+		"effect": {
+			"type": "status",
+			"status": "poison",
+			"chance": 80
+		},
+		"range": [
+			1,
+			2
+		],
+		"area": 0
+	},
+	"haze_incense": {
+		"name": "혼란의 향",
+		"kind": "tool",
+		"tab": "special",
+		"icon": "incense",
+		"color": "#ffc070",
+		"price": 110,
+		"desc": "적 하나를 60% 확률로 혼란시킨다.",
+		"effect": {
+			"type": "status",
+			"status": "confusion",
+			"chance": 60
+		},
+		"range": [
+			1,
+			2
+		],
+		"area": 0
 	},
 	"bind_incense": {
 		"name": "매듭 향",
+		"kind": "tool",
+		"tab": "special",
+		"icon": "incense",
+		"color": "#ffd973",
+		"price": 80,
+		"desc": "정령사 자신에게. 이번 전투의 다음 디스펠 성공률 +20%.",
 		"effect": {
 			"type": "bind",
 			"amount": 20
@@ -269,49 +1421,42 @@
 			0,
 			0
 		],
-		"area": 0,
-		"price": 80,
-		"desc": "정령사 자신에게. 이번 전투의 다음 디스펠 성공률 +20%.",
-		"kind": "tool"
+		"area": 0
 	},
-	"herb": {
-		"name": "약초",
-		"desc": "어디서나 자라는 약초. 회복약의 재료.",
-		"kind": "material",
-		"price": 12
+	"bind_incense2": {
+		"name": "굳은 매듭 향",
+		"kind": "tool",
+		"tab": "special",
+		"icon": "incense",
+		"color": "#ffe9a0",
+		"price": 220,
+		"desc": "정령사 자신에게. 다음 디스펠 성공률 +35%.",
+		"effect": {
+			"type": "bind",
+			"amount": 35
+		},
+		"range": [
+			0,
+			0
+		],
+		"area": 0
 	},
-	"ember_shard": {
-		"name": "불씨 조각",
-		"element": "fire",
-		"desc": "불 정령이 남긴 따뜻한 조각.",
+	"old_thread": {
+		"name": "끊어진 실 한 가닥",
 		"kind": "material",
-		"price": 12
+		"tab": "event",
+		"icon": "thread",
+		"color": "#ffd973",
+		"price": 0,
+		"desc": "수호 정령에게서 풀려 나온 금빛 실. 무언가의 단서 같다."
 	},
-	"dew_crystal": {
-		"name": "이슬 결정",
-		"element": "water",
-		"desc": "물 정령이 남긴 맑은 결정.",
+	"grey_badge": {
+		"name": "회색 결사 배지",
 		"kind": "material",
-		"price": 12
-	},
-	"gale_plume": {
-		"name": "바람 깃털",
-		"element": "wind",
-		"desc": "바람 정령이 남긴 가벼운 깃털.",
-		"kind": "material",
-		"price": 12
-	},
-	"sprout_leaf": {
-		"name": "새싹 잎",
-		"element": "grass",
-		"desc": "풀 정령이 남긴 싱싱한 잎.",
-		"kind": "material",
-		"price": 12
-	},
-	"spirit_stone": {
-		"name": "정령석",
-		"desc": "정령의 힘이 굳은 돌. 귀한 합성 재료.",
-		"kind": "material",
-		"price": 60
+		"tab": "event",
+		"icon": "badge",
+		"color": "#8a8a96",
+		"price": 0,
+		"desc": "결사 정찰병이 떨어뜨린 배지."
 	}
 }

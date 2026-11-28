@@ -300,37 +300,33 @@ func add_item(iid: String, n: int = 1) -> void:
 
 # ---------------------------------------------------------------- 합성 (레시피 비공개)
 
-## 재료 묶음 {id: 개수}에 맞는 레시피 번호 (없으면 -1). 개수까지 정확히 같아야 한다
-func find_recipe(mix: Dictionary) -> int:
+## 재료 A + B에 맞는 레시피 번호 (순서 무관, 없으면 -1)
+func find_recipe(a: String, b: String) -> int:
 	for i in GameData.recipes.size():
-		var need: Dictionary = GameData.recipes[i]["in"]
-		if need.size() != mix.size():
-			continue
-		var ok := true
-		for k in need:
-			if int(mix.get(k, 0)) != int(need[k]):
-				ok = false
-				break
-		if ok:
+		var need: Array = GameData.recipes[i]["in"]
+		if (str(need[0]) == a and str(need[1]) == b) or (str(need[0]) == b and str(need[1]) == a):
 			return i
 	return -1
 
 
-## 합성 시도: 성공하면 결과 아이템, 실패하면 재료 하나를 잃는다. {"ok", "out", "lost", "new"}
-func craft(mix: Dictionary) -> Dictionary:
-	for k in mix:
-		if item_count(str(k)) < int(mix[k]):
-			return {"ok": false, "error": "재료가 모자랍니다."}
-	var ri := find_recipe(mix)
+## 레시피 결과를 이미 알고 있나
+func recipe_known(a: String, b: String) -> bool:
+	var ri := find_recipe(a, b)
+	return ri >= 0 and known_recipes.has(ri)
+
+
+## 합성 시도 (A + B): 성공하면 결과 아이템, 실패하면 B를 잃는다. {"ok", "out", "lost", "new"}
+func craft(a: String, b: String) -> Dictionary:
+	var need_a := 2 if a == b else 1
+	if item_count(a) < need_a or item_count(b) < 1:
+		return {"ok": false, "error": "재료가 모자랍니다."}
+	var ri := find_recipe(a, b)
 	if ri < 0:
-		var keys := mix.keys()
-		var lost := str(keys[randi() % keys.size()])
-		inventory.erase(lost)
+		inventory.erase(b)
 		save_game()
-		return {"ok": false, "lost": lost}
-	for k in mix:
-		for i in int(mix[k]):
-			inventory.erase(str(k))
+		return {"ok": false, "lost": b}
+	inventory.erase(a)
+	inventory.erase(b)
 	var out := str(GameData.recipes[ri]["out"])
 	inventory.append(out)
 	var fresh := not known_recipes.has(ri)

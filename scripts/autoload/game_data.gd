@@ -15,6 +15,11 @@ const WEAK_MULT := 0.75
 ## 소지창: 유닛마다 3칸 (장비·도구 아무거나). 나머지는 공용 가방(GameState.inventory)
 const HOLD_SLOTS := 3
 const KIND_NAMES := {"equip": "장비", "tool": "도구", "material": "재료"}
+## 아이템 탭 (원작처럼): 무기 · 장비 · 약품 · 특수 · 이벤트
+const TABS := ["weapon", "equip", "medical", "special", "event"]
+const TAB_NAMES := {"weapon": "무기", "equip": "장비", "medical": "약품", "special": "특수", "event": "이벤트"}
+## 장비 추가 효과 이름 (능력치 외)
+const EXTRA_BONUS := {"cost": "유지비", "mp_use": "소비MP", "range": "사거리", "hp_regen": "HP재생", "mp_regen": "MP재생"}
 
 var species: Dictionary = {}
 var skills: Dictionary = {}
@@ -118,6 +123,23 @@ func speaker_portrait_table() -> Dictionary:
 
 func item_kind(iid: String) -> String:
 	return str(items[iid].get("kind", "")) if items.has(iid) else ""
+
+
+var _item_icon_cache: Dictionary = {}
+
+
+## 아이템 아이콘 (assets/items/<id>.png, 없으면 null)
+func item_icon(iid: String) -> Texture2D:
+	if _item_icon_cache.has(iid):
+		return _item_icon_cache[iid]
+	var path := "res://assets/items/%s.png" % iid
+	var tex: Texture2D = load(path) if ResourceLoader.exists(path) else null
+	_item_icon_cache[iid] = tex
+	return tex
+
+
+func item_tab(iid: String) -> String:
+	return str(items[iid].get("tab", "special")) if items.has(iid) else ""
 
 
 func item_name(iid: String) -> String:
@@ -272,8 +294,45 @@ func bonus_text(bonus: Dictionary) -> String:
 	var parts := PackedStringArray()
 	for key in Spirit.STAT_KEYS:
 		if bonus.has(key):
-			parts.append("%s+%d" % [Spirit.STAT_NAMES[key], int(bonus[key])])
+			parts.append("%s%s%d" % [Spirit.STAT_NAMES[key], "+" if int(bonus[key]) >= 0 else "-", absi(int(bonus[key]))])
+	for key in EXTRA_BONUS:
+		if bonus.has(key):
+			parts.append("%s%s%d" % [EXTRA_BONUS[key], "+" if int(bonus[key]) >= 0 else "-", absi(int(bonus[key]))])
 	return " ".join(parts)
+
+
+## 칸에 쓰는 아주 짧은 요약: "공+5" / "HP+25" / "MP+20" / "정화" / "불 18" / "재료"
+func item_short(iid: String) -> String:
+	if not items.has(iid):
+		return ""
+	var e: Dictionary = items[iid]
+	match str(e.get("kind", "")):
+		"equip":
+			var b: Dictionary = e.get("bonus", {})
+			var short := {"hp": "HP", "mp": "MP", "atk": "공", "def": "방", "spd": "속", "mov": "이동"}
+			var parts := PackedStringArray()
+			for k in b:
+				var nm: String = short.get(k, EXTRA_BONUS.get(k, k))
+				parts.append("%s%s%d" % [nm, "+" if int(b[k]) >= 0 else "-", absi(int(b[k]))])
+			if e.has("special"):
+				parts.append(special_name(str(e["special"])))
+			return " ".join(parts) if not parts.is_empty() else "장비"
+		"tool":
+			var eff: Dictionary = e.get("effect", {})
+			match str(eff.get("type", "")):
+				"heal":
+					return "HP+%d%s" % [int(eff["amount"]), " 범위" if int(e.get("area", 0)) > 0 else ""]
+				"mp":
+					return "MP+%d" % int(eff["amount"])
+				"cure":
+					return "정화"
+				"damage":
+					return "%s %d" % [element_name(str(eff.get("element", ""))), int(eff["amount"])]
+				"status":
+					return "%s %d%%" % [{"sleep": "잠", "poison": "독", "confusion": "혼란"}.get(str(eff["status"]), ""), int(eff["chance"])]
+				"bind":
+					return "디스펠+%d%%" % int(eff["amount"])
+	return "이야기" if str(e.get("tab", "")) == "event" else "재료"
 
 
 # ---------------------------------------------------------------- 지형
@@ -395,7 +454,7 @@ func item_info(iid: String) -> String:
 	if not items.has(iid):
 		return ""
 	var e: Dictionary = items[iid]
-	var head := "%s [%s]" % [e["name"], KIND_NAMES.get(str(e.get("kind", "")), "")]
+	var head := "%s [%s]" % [e["name"], TAB_NAMES.get(str(e.get("tab", "")), KIND_NAMES.get(str(e.get("kind", "")), ""))]
 	if str(e.get("kind", "")) == "tool":
 		var r: Array = e.get("range", [0, 1])
 		head += " 사거리 %d~%d%s" % [int(r[0]), int(r[1]), (" 범위 %d" % int(e.get("area", 0))) if int(e.get("area", 0)) > 0 else ""]

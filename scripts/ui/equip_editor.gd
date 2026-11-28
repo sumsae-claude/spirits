@@ -53,38 +53,32 @@ func _rebuild() -> void:
 func _build_picker(idx: int, fs: int) -> void:
 	var current := str(spirit.items[idx])
 	var counts := {}
-	var order := []
 	for item in GameState.inventory:
 		var iid := str(item)
 		if GameData.holdable(iid):
-			if not counts.has(iid):
-				order.append(iid)
 			counts[iid] = int(counts.get(iid, 0)) + 1
-	order.sort_custom(func(a, b): return GameData.item_kind(a) < GameData.item_kind(b))
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 4)
 	add_child(box)
 	if current != "":
-		box.add_child(UIKit.label(GameData.item_info(current), fs - 3, UIKit.MUTED))
-	for iid in order:
-		var e: Dictionary = GameData.items[iid]
-		var extra := _diff_text(current, iid) if GameData.item_kind(iid) == "equip" else "도구 · " + str(e.get("desc", ""))
-		if e.has("special"):
-			extra += " · " + GameData.special_name(str(e["special"]))
-		var b := UIKit.button("%s ×%d   %s" % [e["name"], int(counts[iid]), extra], _equip.bind(iid), false, 52 if compact else 60)
-		b.focus_mode = Control.FOCUS_NONE
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.clip_text = true
-		b.add_theme_font_size_override("font_size", fs - 1)
-		if GameData.item_kind(iid) == "tool":
-			b.add_theme_color_override("font_color", Color(0.8, 0.7, 1.0))
-		box.add_child(b)
+		box.add_child(UIKit.label("지금: " + GameData.item_info(current).replace("\n", " — "), fs - 4, UIKit.MUTED))
+	var entries := []
+	for iid in counts:
+		var note := _diff_text(current, iid) if GameData.item_kind(iid) == "equip" else ""
+		entries.append({"id": iid, "count": int(counts[iid]), "note": note if note != "능력치 변화 없음" else ""})
+	entries.sort_custom(func(x, y): return str(x["id"]) < str(y["id"]))
+	var grid := ItemGrid.new()
+	grid.columns = 2 if compact else 3
+	grid.custom_minimum_size = Vector2(0, 260 if compact else 320)
+	grid.setup(entries, "equip_pick")
+	grid.picked.connect(_equip)
+	box.add_child(grid)
 	if current != "":
 		var ub := UIKit.button("가방에 넣기 (칸 비우기)", _unequip.bind(idx), false, 48 if compact else 56)
 		ub.focus_mode = Control.FOCUS_NONE
 		ub.add_theme_font_size_override("font_size", fs - 1)
 		box.add_child(ub)
-	if order.is_empty() and current == "":
+	if entries.is_empty() and current == "":
 		box.add_child(UIKit.label("가방에 장비·도구가 없습니다.", fs - 2, UIKit.MUTED))
 
 

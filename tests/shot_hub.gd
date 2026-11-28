@@ -20,6 +20,24 @@ func _ready() -> void:
 	for i in 20:
 		await get_tree().process_frame
 	_shot(out, "h2_evolve")
+	hub._on_back()
+	for i in 5:
+		await get_tree().process_frame
+	for iid in ["herb", "herb", "fire_flower", "iron_ore", "twig", "oak_twig", "rough_ore", "steel_sword", "brass_ring", "fire_crystal", "sleep_powder", "red_berry"]:
+		GameState.add_item(iid)
+	GameState.known_recipes = [0, 4, 30]
+	var cw := CraftScreen.open(hub)
+	for i in 5:
+		await get_tree().process_frame
+	cw._pick("fire_crystal")
+	cw._pick("brass_ring")
+	for i in 8:
+		await get_tree().process_frame
+	_shot(out, "h3_craft")
+	cw._open_book()
+	for i in 8:
+		await get_tree().process_frame
+	_shot(out, "h4_book")
 	get_tree().quit()
 
 

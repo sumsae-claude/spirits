@@ -27,6 +27,16 @@ static func show_items(parent: Node, ids: Array, title: String, note: String = "
 
 ## 아이템 아이콘 (그림이 없으면 종류 색 동그라미 + 이름 첫 글자)
 static func icon_for(iid: String, size: float = 56.0) -> Control:
+	var tex := GameData.item_icon(iid)
+	if tex != null:
+		var tr := TextureRect.new()
+		tr.texture = tex
+		tr.custom_minimum_size = Vector2(size, size)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		return tr
 	var kind := GameData.item_kind(iid)
 	var col: Color = KIND_COLORS.get(kind, Color.WHITE)
 	var el := str(GameData.items.get(iid, {}).get("element", ""))

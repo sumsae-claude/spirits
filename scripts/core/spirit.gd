@@ -114,9 +114,18 @@ func max_mp() -> int:
 	return mini(VITAL_CAP, stat("mp"))
 
 
-## 소환 유지비: 소환해 둔 동안 매 라운드 정령사 MP에서 빠진다 (종족 데이터 "cost")
+## 소환 유지비: 소환해 둔 동안 매 라운드 정령사 MP에서 빠진다 (종족 데이터 "cost", 장비 "cost"로 줄어듦)
 func upkeep() -> int:
-	return int(species().get("cost", 1))
+	return maxi(0, int(species().get("cost", 1)) + extra_bonus("cost"))
+
+
+## 능력치가 아닌 장비 효과 합계: cost(유지비) / mp_use(기술 MP) / range(사거리) / hp_regen / mp_regen
+func extra_bonus(key: String) -> int:
+	var v := 0
+	for o in items:
+		if GameData.equipment.has(str(o)):
+			v += int(GameData.equipment[str(o)].get("bonus", {}).get(key, 0))
+	return v
 
 
 func full_heal() -> void:

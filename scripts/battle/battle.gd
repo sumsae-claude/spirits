@@ -631,6 +631,14 @@ func _apply_round_terrain() -> void:
 		var u: BattleUnit = o
 		if not u.is_active() or u.is_guardian:
 			continue  # 실이 엉킨 수호 정령은 지형(마법진·물가 등)의 힘을 받지 못한다
+		# 장비의 라운드 회복 (생명의 씨앗·마력의 샘물병 등)
+		var hr := u.spirit.extra_bonus("hp_regen")
+		if hr > 0 and u.spirit.hp < u.spirit.max_hp():
+			u.spirit.hp = mini(u.spirit.max_hp(), u.spirit.hp + hr)
+			_effect("+%d" % hr, u.draw_pos + Vector2(0, -6), Color(0.5, 1.0, 0.6))
+		var mr := u.spirit.extra_bonus("mp_regen")
+		if mr > 0 and u.spirit.mp < u.spirit.max_mp():
+			u.spirit.mp = mini(u.spirit.max_mp(), u.spirit.mp + mr)
 		var tid := grid.terrain_at(u.cell)
 		var mp_ratio := GameData.terrain_round_mp(tid)
 		if mp_ratio > 0.0 and u.spirit.mp < u.spirit.max_mp():
@@ -1756,7 +1764,7 @@ func _targets_for(u: BattleUnit, from_cell: Vector2i, action: Dictionary) -> Dic
 			rmin = int(sk["range_min"])
 			rmax = int(sk["range_max"])
 			if rmax >= 2:
-				rmax += GameData.terrain_range_bonus(grid.terrain_at(from_cell))
+				rmax += GameData.terrain_range_bonus(grid.terrain_at(from_cell)) + u.spirit.extra_bonus("range")
 		"dispel":
 			rmax = GameState.summoner.dispel_range()
 	for o in units:
@@ -1815,7 +1823,7 @@ func _pending_targets_allies() -> bool:
 		"recall":
 			return true
 		"item":
-			return str(GameData.items[pending["item_id"]]["effect"]["type"]) != "damage"
+			return not (str(GameData.items[pending["item_id"]]["effect"]["type"]) in ["damage", "status"])
 		"sskill":
 			return str(GameData.summoner_skills[pending["skill_id"]].get("target", "enemy")) != "enemy"
 	return false
@@ -1873,7 +1881,7 @@ func _item_targets(u: BattleUnit, from_cell: Vector2i, iid: String) -> Dictionar
 		var other: BattleUnit = o
 		if not other.is_active():
 			continue
-		if (etype == "damage") == (other.team == u.team):
+		if (etype == "damage" or etype == "status") == (other.team == u.team):
 			continue
 		var d := grid.distance(from_cell, other.cell)
 		if d >= int(r[0]) and d <= int(r[1]):
@@ -1931,13 +1939,28 @@ func _use_item(u: BattleUnit, action: Dictionary, target: BattleUnit) -> void:
 					_effect("정화", t.draw_pos, Color(0.9, 1.0, 0.8))
 		"damage":
 			var el := str(eff.get("element", ""))
-			var dmg := maxi(1, int(round(float(eff["amount"]) * GameData.element_multiplier(el, target.spirit.element()))))
 			_add_fx("burst", target.draw_pos, GameData.element_color(el), 0.4, {"el": el})
-			_hit(u, target, dmg, str(e["name"]), el)
+			for o in _item_area_units(u, target, iid):
+				var t: BattleUnit = o
+				if not t.is_active():
+					continue
+				var dmg := maxi(1, int(round(float(eff["amount"]) * GameData.element_multiplier(el, t.spirit.element()))))
+				_hit(u, t, dmg, str(e["name"]), el)
+		"status":
+			var stt := str(eff["status"])
+			if target.is_summoner and stt in ["confusion", "petrify"]:
+				_effect("면역", target.draw_pos, Color(0.8, 0.8, 0.9))
+			elif rng.randf() * 100.0 < float(eff.get("chance", 50)):
+				target.status = stt
+				target.status_turns = 3
+				_effect(str(BattleUnit.STATUS_NAMES[stt]), target.draw_pos, BattleUnit.STATUS_COLORS[stt])
+				_log("%s은(는) %s 상태가 되었다!" % [target.spirit.display_name(), BattleUnit.STATUS_NAMES[stt]])
+			else:
+				_effect("빗나감", target.draw_pos, Color(0.8, 0.8, 0.9))
 		"bind":
 			u.bind_bonus += float(eff["amount"]) / 100.0
 			_effect("디스펠+%d%%" % int(eff["amount"]), u.draw_pos, UIKit.GOLD)
-	if u.team == 0 and str(eff["type"]) != "damage":
+	if u.team == 0 and not (str(eff["type"]) in ["damage"]):
 		_award_xp(u, BattleLogic.SUPPORT_XP, false)
 
 
@@ -1954,6 +1977,8 @@ func _item_preview(u: BattleUnit, iid: String, t: BattleUnit) -> String:
 			return "-%d" % maxi(1, int(round(float(eff["amount"]) * GameData.element_multiplier(str(eff.get("element", "")), t.spirit.element()))))
 		"bind":
 			return "+%d%%" % int(eff["amount"])
+		"status":
+			return "%s %d%%" % [BattleUnit.STATUS_NAMES.get(str(eff["status"]), ""), int(eff["chance"])]
 	return ""
 
 
@@ -2000,6 +2025,12 @@ func _enemy_try_item(u: BattleUnit) -> bool:
 			"mp":
 				if u.spirit.mp * 3 < u.spirit.max_mp() and cands.has(u.cell):
 					pick = u
+			"status":
+				for c in cands:
+					var t: BattleUnit = cands[c]
+					if t.status == "" and not t.is_summoner and rng.randf() < 0.35:
+						pick = t
+						break
 		if pick != null:
 			await _use_item(u, {"type": "item", "item_id": iid, "slot": int(i)}, pick)
 			await get_tree().create_timer(ACTION_DELAY).timeout
@@ -2020,12 +2051,12 @@ func _tab_attack(u: BattleUnit, target: BattleUnit, action: Dictionary) -> void:
 	var name_text := "공격"
 	if kind == "skill":
 		var sk: Dictionary = GameData.skills[action["skill_id"]]
-		u.spirit.mp = maxi(0, u.spirit.mp - int(sk["mp"]))
+		u.spirit.mp = maxi(0, u.spirit.mp - _action_mp(u, action))
 		power = int(sk["power"])
 		name_text = str(sk["name"])
 	elif kind == "sskill":
 		var ssk: Dictionary = GameData.summoner_skills[action["skill_id"]]
-		u.spirit.mp = maxi(0, u.spirit.mp - int(ssk["mp"]))
+		u.spirit.mp = maxi(0, u.spirit.mp - _action_mp(u, action))
 		power = _ssk_power(u, ssk)
 		name_text = str(ssk["name"])
 	var response: String = await _choose_response(u, target, action)
@@ -2466,7 +2497,7 @@ func _add_fx(kind: String, pos: Vector2, color: Color, dur: float, extra: Dictio
 
 func _cast_summoner_skill(u: BattleUnit, target: BattleUnit, sk: Dictionary) -> void:
 	var s := u.spirit
-	s.mp = maxi(0, s.mp - int(sk["mp"]))
+	s.mp = maxi(0, s.mp - maxi(0, int(sk["mp"]) + s.extra_bonus("mp_use")))
 	var skill_name := str(sk["name"])
 	match str(sk["type"]):
 		"attack":
@@ -4351,9 +4382,9 @@ func _action_mp(u: BattleUnit, action: Dictionary) -> int:
 		"dispel":
 			return GameState.summoner.dispel_cost()
 		"skill":
-			return int(GameData.skills[action["skill_id"]]["mp"])
+			return maxi(0, int(GameData.skills[action["skill_id"]]["mp"]) + u.spirit.extra_bonus("mp_use"))
 		"sskill":
-			return int(GameData.summoner_skills[action["skill_id"]]["mp"])
+			return maxi(0, int(GameData.summoner_skills[action["skill_id"]]["mp"]) + u.spirit.extra_bonus("mp_use"))
 	return 0
 
 

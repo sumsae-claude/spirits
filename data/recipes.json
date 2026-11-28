@@ -1,127 +1,653 @@
 [
 	{
-		"in": {
-			"herb": 2
-		},
-		"out": "herb_potion"
+		"in": [
+			"fire_flower",
+			"herb"
+		],
+		"out": "fire_perfume"
 	},
 	{
-		"in": {
-			"herb_potion": 2,
-			"sprout_leaf": 1
-		},
-		"out": "herb_potion2"
+		"in": [
+			"fire_perfume",
+			"fire_perfume"
+		],
+		"out": "fire_powder"
 	},
 	{
-		"in": {
-			"herb_potion2": 2,
-			"spirit_stone": 1
-		},
-		"out": "herb_potion3"
+		"in": [
+			"fire_powder",
+			"spirit_stone"
+		],
+		"out": "fire_crystal"
 	},
 	{
-		"in": {
-			"dew_crystal": 2
-		},
-		"out": "mana_water"
+		"in": [
+			"fire_crystal",
+			"fire_crystal"
+		],
+		"out": "fire_orb"
 	},
 	{
-		"in": {
-			"herb": 1,
-			"sprout_leaf": 1
-		},
-		"out": "clean_herb"
+		"in": [
+			"fire_crystal",
+			"brass_ring"
+		],
+		"out": "fire_ring"
 	},
 	{
-		"in": {
-			"ember_shard": 2
-		},
+		"in": [
+			"fire_orb",
+			"silver_ring"
+		],
+		"out": "fire_ring2"
+	},
+	{
+		"in": [
+			"water_flower",
+			"herb"
+		],
+		"out": "water_perfume"
+	},
+	{
+		"in": [
+			"water_perfume",
+			"water_perfume"
+		],
+		"out": "water_powder"
+	},
+	{
+		"in": [
+			"water_powder",
+			"spirit_stone"
+		],
+		"out": "water_crystal"
+	},
+	{
+		"in": [
+			"water_crystal",
+			"water_crystal"
+		],
+		"out": "water_orb"
+	},
+	{
+		"in": [
+			"water_crystal",
+			"brass_ring"
+		],
+		"out": "water_ring"
+	},
+	{
+		"in": [
+			"water_orb",
+			"silver_ring"
+		],
+		"out": "water_ring2"
+	},
+	{
+		"in": [
+			"wind_flower",
+			"herb"
+		],
+		"out": "wind_perfume"
+	},
+	{
+		"in": [
+			"wind_perfume",
+			"wind_perfume"
+		],
+		"out": "wind_powder"
+	},
+	{
+		"in": [
+			"wind_powder",
+			"spirit_stone"
+		],
+		"out": "wind_crystal"
+	},
+	{
+		"in": [
+			"wind_crystal",
+			"wind_crystal"
+		],
+		"out": "wind_orb"
+	},
+	{
+		"in": [
+			"wind_crystal",
+			"brass_ring"
+		],
+		"out": "wind_ring"
+	},
+	{
+		"in": [
+			"wind_orb",
+			"silver_ring"
+		],
+		"out": "wind_ring2"
+	},
+	{
+		"in": [
+			"grass_flower",
+			"herb"
+		],
+		"out": "grass_perfume"
+	},
+	{
+		"in": [
+			"grass_perfume",
+			"grass_perfume"
+		],
+		"out": "grass_powder"
+	},
+	{
+		"in": [
+			"grass_powder",
+			"spirit_stone"
+		],
+		"out": "grass_crystal"
+	},
+	{
+		"in": [
+			"grass_crystal",
+			"grass_crystal"
+		],
+		"out": "grass_orb"
+	},
+	{
+		"in": [
+			"grass_crystal",
+			"brass_ring"
+		],
+		"out": "grass_ring"
+	},
+	{
+		"in": [
+			"grass_orb",
+			"silver_ring"
+		],
+		"out": "grass_ring2"
+	},
+	{
+		"in": [
+			"ember_shard",
+			"ember_shard"
+		],
 		"out": "ember_charm"
 	},
 	{
-		"in": {
-			"dew_crystal": 1,
-			"gale_plume": 1
-		},
+		"in": [
+			"ember_charm",
+			"fire_powder"
+		],
+		"out": "blaze_charm"
+	},
+	{
+		"in": [
+			"ember_shard",
+			"herb"
+		],
+		"out": "fire_flower"
+	},
+	{
+		"in": [
+			"flame_spear",
+			"fire_orb"
+		],
+		"out": "blaze_halberd"
+	},
+	{
+		"in": [
+			"dew_crystal",
+			"dew_crystal"
+		],
 		"out": "frost_charm"
 	},
 	{
-		"in": {
-			"gale_plume": 1,
-			"spirit_stone": 1
-		},
-		"out": "bind_incense"
+		"in": [
+			"frost_charm",
+			"water_powder"
+		],
+		"out": "tidal_charm"
 	},
 	{
-		"in": {
-			"gale_plume": 2,
-			"spirit_stone": 2
-		},
-		"out": "revive_feather"
+		"in": [
+			"dew_crystal",
+			"herb"
+		],
+		"out": "water_flower"
 	},
 	{
-		"in": {
-			"wood_wand": 1,
-			"ember_shard": 2
-		},
+		"in": [
+			"wave_staff",
+			"water_orb"
+		],
+		"out": "abyss_trident"
+	},
+	{
+		"in": [
+			"gale_plume",
+			"gale_plume"
+		],
+		"out": "gust_charm"
+	},
+	{
+		"in": [
+			"gust_charm",
+			"wind_powder"
+		],
+		"out": "storm_charm"
+	},
+	{
+		"in": [
+			"gale_plume",
+			"herb"
+		],
+		"out": "wind_flower"
+	},
+	{
+		"in": [
+			"gale_bow",
+			"wind_orb"
+		],
+		"out": "tempest_bow"
+	},
+	{
+		"in": [
+			"sprout_leaf",
+			"sprout_leaf"
+		],
+		"out": "vine_charm"
+	},
+	{
+		"in": [
+			"vine_charm",
+			"grass_powder"
+		],
+		"out": "thorn_charm"
+	},
+	{
+		"in": [
+			"sprout_leaf",
+			"herb"
+		],
+		"out": "grass_flower"
+	},
+	{
+		"in": [
+			"thorn_whip",
+			"grass_orb"
+		],
+		"out": "oak_hammer"
+	},
+	{
+		"in": [
+			"steel_sword",
+			"fire_crystal"
+		],
+		"out": "flame_spear"
+	},
+	{
+		"in": [
+			"crystal_rod",
+			"water_crystal"
+		],
+		"out": "wave_staff"
+	},
+	{
+		"in": [
+			"storm_feather",
+			"wind_crystal"
+		],
+		"out": "gale_bow"
+	},
+	{
+		"in": [
+			"oak_twig",
+			"grass_crystal"
+		],
+		"out": "thorn_whip"
+	},
+	{
+		"in": [
+			"twig",
+			"oak_twig"
+		],
+		"out": "wood_wand"
+	},
+	{
+		"in": [
+			"rough_ore",
+			"oak_twig"
+		],
+		"out": "stone_blade"
+	},
+	{
+		"in": [
+			"stone_blade",
+			"iron_ore"
+		],
+		"out": "iron_claw"
+	},
+	{
+		"in": [
+			"iron_claw",
+			"iron_ore"
+		],
+		"out": "bronze_dagger"
+	},
+	{
+		"in": [
+			"bronze_dagger",
+			"iron_ore"
+		],
+		"out": "steel_sword"
+	},
+	{
+		"in": [
+			"steel_sword",
+			"white_ore"
+		],
+		"out": "silver_sword"
+	},
+	{
+		"in": [
+			"silver_sword",
+			"spirit_stone"
+		],
+		"out": "star_sword"
+	},
+	{
+		"in": [
+			"star_sword",
+			"spirit_bell"
+		],
+		"out": "spirit_sword"
+	},
+	{
+		"in": [
+			"wood_wand",
+			"white_ore"
+		],
+		"out": "crystal_rod"
+	},
+	{
+		"in": [
+			"wood_wand",
+			"spirit_stone"
+		],
+		"out": "conductor_staff"
+	},
+	{
+		"in": [
+			"gale_plume",
+			"twig"
+		],
+		"out": "storm_feather"
+	},
+	{
+		"in": [
+			"iron_claw",
+			"ember_shard"
+		],
 		"out": "ember_fang"
 	},
 	{
-		"in": {
-			"wood_wand": 1,
-			"gale_plume": 2
-		},
+		"in": [
+			"wood_wand",
+			"gale_plume"
+		],
 		"out": "reed_flute"
 	},
 	{
-		"in": {
-			"leaf_charm": 1,
-			"dew_crystal": 2
-		},
-		"out": "tide_ring"
+		"in": [
+			"rough_ore",
+			"rough_ore"
+		],
+		"out": "brass_ring"
 	},
 	{
-		"in": {
-			"stone_amulet": 1,
-			"dew_crystal": 1,
-			"gale_plume": 1
-		},
-		"out": "mist_cloak"
+		"in": [
+			"brass_ring",
+			"white_ore"
+		],
+		"out": "silver_ring"
 	},
 	{
-		"in": {
-			"wind_boots": 1,
-			"gale_plume": 2
-		},
-		"out": "swift_band"
-	},
-	{
-		"in": {
-			"iron_claw": 1,
-			"ember_shard": 2,
-			"spirit_stone": 1
-		},
-		"out": "ember_fang"
-	},
-	{
-		"in": {
-			"mana_pearl": 1,
-			"spirit_stone": 1
-		},
-		"out": "spirit_bell"
-	},
-	{
-		"in": {
-			"sprout_leaf": 2,
-			"spirit_stone": 1
-		},
+		"in": [
+			"sprout_leaf",
+			"spirit_stone"
+		],
 		"out": "leaf_charm"
 	},
 	{
-		"in": {
-			"spirit_stone": 2,
-			"sprout_leaf": 1
-		},
+		"in": [
+			"rough_ore",
+			"pine_twig"
+		],
 		"out": "stone_amulet"
+	},
+	{
+		"in": [
+			"gale_plume",
+			"pine_twig"
+		],
+		"out": "wind_boots"
+	},
+	{
+		"in": [
+			"wind_boots",
+			"wind_orb"
+		],
+		"out": "swift_greaves"
+	},
+	{
+		"in": [
+			"silver_ring",
+			"mana_water"
+		],
+		"out": "sage_robe"
+	},
+	{
+		"in": [
+			"white_ore",
+			"dew_crystal"
+		],
+		"out": "mana_pearl"
+	},
+	{
+		"in": [
+			"brass_ring",
+			"dew_crystal"
+		],
+		"out": "tide_ring"
+	},
+	{
+		"in": [
+			"stone_amulet",
+			"water_perfume"
+		],
+		"out": "mist_cloak"
+	},
+	{
+		"in": [
+			"wind_boots",
+			"gale_plume"
+		],
+		"out": "swift_band"
+	},
+	{
+		"in": [
+			"leaf_charm",
+			"spirit_stone"
+		],
+		"out": "bond_knot"
+	},
+	{
+		"in": [
+			"mana_pearl",
+			"spirit_stone"
+		],
+		"out": "thrift_bead"
+	},
+	{
+		"in": [
+			"white_ore",
+			"wind_crystal"
+		],
+		"out": "far_lens"
+	},
+	{
+		"in": [
+			"leaf_charm",
+			"grass_crystal"
+		],
+		"out": "life_seed"
+	},
+	{
+		"in": [
+			"mana_water",
+			"water_crystal"
+		],
+		"out": "mana_spring"
+	},
+	{
+		"in": [
+			"stone_amulet",
+			"grass_powder"
+		],
+		"out": "guard_shell"
+	},
+	{
+		"in": [
+			"gale_plume",
+			"spirit_stone"
+		],
+		"out": "bind_incense"
+	},
+	{
+		"in": [
+			"bind_incense",
+			"spirit_stone"
+		],
+		"out": "bind_incense2"
+	},
+	{
+		"in": [
+			"bind_incense",
+			"gale_plume"
+		],
+		"out": "revive_feather"
+	},
+	{
+		"in": [
+			"mana_pearl",
+			"bind_incense"
+		],
+		"out": "spirit_bell"
+	},
+	{
+		"in": [
+			"herb",
+			"herb"
+		],
+		"out": "herb_potion"
+	},
+	{
+		"in": [
+			"bitter_herb",
+			"bitter_herb"
+		],
+		"out": "sweet_leaf"
+	},
+	{
+		"in": [
+			"bitter_herb",
+			"herb"
+		],
+		"out": "red_berry"
+	},
+	{
+		"in": [
+			"sweet_leaf",
+			"red_berry"
+		],
+		"out": "honey_cake"
+	},
+	{
+		"in": [
+			"herb_potion",
+			"herb_potion"
+		],
+		"out": "herb_potion2"
+	},
+	{
+		"in": [
+			"herb_potion2",
+			"spirit_stone"
+		],
+		"out": "herb_potion3"
+	},
+	{
+		"in": [
+			"herb_potion3",
+			"grass_orb"
+		],
+		"out": "elixir"
+	},
+	{
+		"in": [
+			"gold_gourd",
+			"dew_crystal"
+		],
+		"out": "mana_water"
+	},
+	{
+		"in": [
+			"mana_water",
+			"mana_water"
+		],
+		"out": "mana_water2"
+	},
+	{
+		"in": [
+			"water_flower",
+			"sweet_leaf"
+		],
+		"out": "gold_gourd"
+	},
+	{
+		"in": [
+			"bitter_herb",
+			"sprout_leaf"
+		],
+		"out": "clean_herb"
+	},
+	{
+		"in": [
+			"clean_herb",
+			"grass_perfume"
+		],
+		"out": "clean_incense"
+	},
+	{
+		"in": [
+			"water_powder",
+			"herb"
+		],
+		"out": "sleep_powder"
+	},
+	{
+		"in": [
+			"grass_powder",
+			"herb"
+		],
+		"out": "poison_powder"
+	},
+	{
+		"in": [
+			"fire_perfume",
+			"wind_perfume"
+		],
+		"out": "haze_incense"
 	}
 ]

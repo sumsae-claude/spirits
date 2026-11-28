@@ -318,6 +318,19 @@ func item_count(iid: String) -> int:
 	return inventory.count(iid)
 
 
+## 전체 보유 수 = 가방 + 모든 유닛(정령사·동반자·계약 정령) 소지창
+func item_total(iid: String) -> int:
+	var n := inventory.count(iid)
+	var holders: Array = party.duplicate()
+	if summoner != null:
+		holders.append(summoner)
+	if companion != null:
+		holders.append(companion)
+	for o in holders:
+		n += (o as Spirit).items.count(iid)
+	return n
+
+
 func add_item(iid: String, n: int = 1) -> void:
 	if GameData.items.has(iid):
 		for i in n:

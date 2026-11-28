@@ -73,7 +73,7 @@ func _rebuild() -> void:
 	var entries := []
 	for iid in counts:
 		var left := _left(iid)
-		entries.append({"id": iid, "count": left, "dim": left <= 0})
+		entries.append({"id": iid, "count": left, "total": GameState.item_total(iid), "dim": left <= 0})
 	entries.sort_custom(func(x, y): return str(x["id"]) < str(y["id"]))
 	_grid = ItemGrid.new()
 	_grid.selected = looking

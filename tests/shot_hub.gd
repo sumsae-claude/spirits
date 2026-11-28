@@ -20,6 +20,17 @@ func _ready() -> void:
 	for i in 20:
 		await get_tree().process_frame
 	_shot(out, "h2_evolve")
+	GameState.add_item("herb_potion", 2)
+	GameState.summoner.items = ["herb_potion", "wood_wand", ""]
+	hub._select(GameState.summoner)
+	for i in 10:
+		await get_tree().process_frame
+	var eds := hub.find_children("*", "EquipEditor", true, false)
+	if not eds.is_empty():
+		eds[0]._toggle(0)
+	for i in 10:
+		await get_tree().process_frame
+	_shot(out, "h2b_picker")
 	hub._on_back()
 	for i in 5:
 		await get_tree().process_frame

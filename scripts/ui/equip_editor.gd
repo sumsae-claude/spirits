@@ -61,11 +61,23 @@ func _build_picker(idx: int, fs: int) -> void:
 	box.add_theme_constant_override("separation", 4)
 	add_child(box)
 	if current != "":
-		box.add_child(UIKit.label("지금: " + GameData.item_info(current).replace("\n", " — "), fs - 4, UIKit.MUTED))
+		# 빼기 버튼을 맨 위에 (목록 아래에 있으면 스크롤해야 보여 못 빼는 것 같음)
+		var top := HBoxContainer.new()
+		top.add_theme_constant_override("separation", 8)
+		box.add_child(top)
+		var cur := UIKit.label("지금: " + GameData.item_name(current) + " — " + GameData.item_short(current), fs - 3, UIKit.MUTED)
+		top.add_child(cur)
+		var ub := UIKit.button("가방에 넣기", _unequip.bind(idx), false, 48 if compact else 54)
+		ub.focus_mode = Control.FOCUS_NONE
+		ub.custom_minimum_size = Vector2(150, 48 if compact else 54)
+		ub.size_flags_horizontal = Control.SIZE_SHRINK_END
+		ub.add_theme_font_size_override("font_size", fs - 2)
+		ub.add_theme_color_override("font_color", UIKit.GOLD)
+		top.add_child(ub)
 	var entries := []
 	for iid in counts:
 		var note := _diff_text(current, iid) if GameData.item_kind(iid) == "equip" else ""
-		entries.append({"id": iid, "count": int(counts[iid]), "note": note if note != "능력치 변화 없음" else ""})
+		entries.append({"id": iid, "count": int(counts[iid]), "total": GameState.item_total(iid), "note": note if note != "능력치 변화 없음" else ""})
 	entries.sort_custom(func(x, y): return str(x["id"]) < str(y["id"]))
 	var grid := ItemGrid.new()
 	grid.columns = 2 if compact else 3
@@ -73,11 +85,6 @@ func _build_picker(idx: int, fs: int) -> void:
 	grid.setup(entries, "equip_pick")
 	grid.picked.connect(_equip)
 	box.add_child(grid)
-	if current != "":
-		var ub := UIKit.button("가방에 넣기 (칸 비우기)", _unequip.bind(idx), false, 48 if compact else 56)
-		ub.focus_mode = Control.FOCUS_NONE
-		ub.add_theme_font_size_override("font_size", fs - 1)
-		box.add_child(ub)
 	if entries.is_empty() and current == "":
 		box.add_child(UIKit.label("가방에 장비·도구가 없습니다.", fs - 2, UIKit.MUTED))
 

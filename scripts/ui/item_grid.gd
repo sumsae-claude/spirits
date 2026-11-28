@@ -45,7 +45,12 @@ func _ready() -> void:
 
 func tab() -> String:
 	var t := str(GameState.flags.get("item_tab_" + context, ""))
-	if t == "":
+	var has_t := false
+	for o in entries:
+		if GameData.item_tab(str(o["id"])) == t:
+			has_t = true
+			break
+	if t == "" or (not has_t and not entries.is_empty()):   # 기억한 탭이 비어 있으면 물건이 있는 탭
 		# 처음엔 물건이 있는 첫 탭
 		for k in GameData.TABS:
 			for o in entries:
@@ -124,7 +129,20 @@ func _card(e: Dictionary) -> Button:
 	var icon := ItemPopup.icon_for(iid, 44.0)
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	icon.modulate = Color(1, 1, 1, 0.45) if b.disabled else Color.WHITE
-	row.add_child(icon)
+	var icon_box := Control.new()
+	icon_box.custom_minimum_size = Vector2(56, 66)
+	icon_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.position = Vector2(2, 8)
+	icon_box.add_child(icon)
+	row.add_child(icon_box)
+	# 아이콘 위 숫자: 오른쪽 위 = 전체 보유, 아래 = 남은 수(아직 아무도 안 든 것)
+	if e.has("total"):
+		var tot := _badge(str(int(e["total"])), Color(0.2, 0.22, 0.32), Color.WHITE)
+		tot.position = Vector2(30, 0)
+		icon_box.add_child(tot)
+		var fr := _badge("남음 %d" % int(e.get("count", 0)), Color(0.25, 0.2, 0.06) if int(e.get("count", 0)) > 0 else Color(0.3, 0.1, 0.1), UIKit.GOLD if int(e.get("count", 0)) > 0 else Color(1.0, 0.6, 0.55))
+		fr.position = Vector2(-2, 44)
+		icon_box.add_child(fr)
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", -2)
 	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -137,13 +155,33 @@ func _card(e: Dictionary) -> Button:
 	var tail := ""
 	if e.has("price"):
 		tail = "%dG" % int(e["price"])
-	elif e.has("count"):
+	elif e.has("count") and not e.has("total"):
 		tail = "×%d" % int(e["count"])
 	if e.has("note"):
 		tail = str(e["note"]) + ("  " + tail if tail != "" else "")
 	if tail != "":
 		vb.add_child(_lbl(tail, 13, UIKit.MUTED))
 	return b
+
+
+func _badge(t: String, bg: Color, fg: Color) -> Control:
+	var p := PanelContainer.new()
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(bg, 0.95)
+	st.border_color = Color(fg, 0.6)
+	st.set_border_width_all(1)
+	st.set_corner_radius_all(6)
+	st.content_margin_left = 4
+	st.content_margin_right = 4
+	p.add_theme_stylebox_override("panel", st)
+	var l := _lbl(t, 12, fg)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.clip_text = false
+	p.add_child(l)
+	# 컨테이너 밖이라 크기를 직접 정한다 (글자 수에 맞춰)
+	p.size = Vector2(10.0 + 8.0 * t.length() + (6.0 if t.length() > 2 else 0.0), 18.0)
+	return p
 
 
 func _lbl(t: String, size: int, col: Color) -> Label:

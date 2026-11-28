@@ -36,9 +36,9 @@ const COLOR_ACTIVE_CELL := Color(0.9, 0.8, 0.3)
 const COLOR_OUTLINE := Color(0.06, 0.06, 0.1, 0.32)
 const COLOR_OWNED_RING := Color(0.75, 0.4, 0.95)
 const COLOR_INSPECT_MOVE := Color(0.95, 0.65, 0.2)
-const COLOR_ADV_GOOD := Color(0.3, 0.9, 0.4)    # 상성 유리
-const COLOR_ADV_EVEN := Color(0.95, 0.8, 0.3)   # 보통
-const COLOR_ADV_BAD := Color(0.5, 0.5, 0.58)    # 불리
+const COLOR_ADV_GOOD := Color(0.3, 0.72, 1.0)   # 상성 유리 = 파랑(하늘색)  (사용자 확정: 초록 보통 · 빨강 불리)
+const COLOR_ADV_EVEN := Color(0.35, 0.9, 0.4)   # 보통 = 초록
+const COLOR_ADV_BAD := Color(1.0, 0.32, 0.3)    # 불리 = 빨강
 const COLOR_INSPECT_THREAT := Color(0.9, 0.25, 0.3)
 const COLOR_TOOL := Color(0.75, 0.5, 1.0)       # 도구 범위
 const COLOR_MOVE_LINE := Color(1.0, 1.0, 1.0, 0.85)  # 이동 범위 = 흰 테두리 (원작처럼)
@@ -58,6 +58,10 @@ var minimap: MiniMap
 var cancel_button: Button   # 대상 고르기·소환 칸 고르기의 '취소' (맵을 가리지 않게 아래 패널에)
 var range_preview: Dictionary = {}   # 유닛정보에서 누른 공격 {"unit", "action"} → 맵에 사거리(노란 칸)
 var preview_range_cells: Dictionary = {}
+var preview_range_color := Color(1.0, 0.85, 0.3)
+var target_range_cells: Dictionary = {}   # 대상 고르기 중인 기술의 사거리 (노란 테두리)
+var item_preview: Dictionary = {}         # 유닛정보에서 누른 소지품 {"unit", "idx"}
+var _blink: Array = []                    # 깜빡이는 표시 (예상 피해 막대)
 
 var grid: HexGrid
 var units: Array = []        # 전장에 있는 BattleUnit (귀환하면 빠진다)
@@ -319,6 +323,10 @@ func _process(delta: float) -> void:
 		f["t"] += delta
 	fx = fx.filter(func(f): return f["t"] < f["dur"])
 	_update_circles(delta)
+	if not _blink.is_empty():
+		_blink = _blink.filter(func(n): return is_instance_valid(n))
+		for n in _blink:
+			(n as CanvasItem).modulate.a = 0.45 + 0.55 * (0.5 + 0.5 * sin(time * 5.0))
 	queue_redraw()
 	if _ui_dirty:
 		_ui_dirty = false
@@ -1023,14 +1031,14 @@ func _on_tap(pos: Vector2) -> void:
 					_log("먼저 행동하거나 이동을 취소하세요.")
 				else:
 					_select_unit(u)
-			elif u != null and u != active and not _target_options(active, u).is_empty():
+			elif u != null and u != active and _has_usable_option(active, u):
 				_open_target_menu(u)
 			elif u == null and not has_moved and submenu == "":
 				_deselect()  # 빈 곳을 누르면 선택 취소
 			else:
 				_inspect(u if u != active else null, c)
 		"choose":
-			if u != null and u != active and not _target_options(active, u).is_empty():
+			if u != null and u != active and _has_usable_option(active, u):
 				_open_target_menu(u)
 			else:
 				_cancel_choose()
@@ -1044,6 +1052,8 @@ func _on_tap(pos: Vector2) -> void:
 				_open_target_menu(tu, pre)
 			elif targets.has(c):
 				_execute_player_action(targets[c])
+			elif u != null and u.team != active.team:
+				_log("사거리 밖이라 고를 수 없습니다.")   # 공격할 수 없는 적은 누를 수 없음
 			else:
 				_cancel_targeting()
 		"placing":
@@ -1457,7 +1467,21 @@ func _on_retreat() -> void:
 
 # ---------------------------------------------------------------- 대상을 눌러 행동 고르기
 
+## 이 대상에게 지금 쓸 수 있는 행동이 하나라도 있나 (없으면 공격 선택 창을 열지 않고 정보만)
+func _has_usable_option(u: BattleUnit, t: BattleUnit) -> bool:
+	for o in _target_options(u, t):
+		if bool(o["ok"]):
+			return true
+	return false
+
+
 func _open_target_menu(t: BattleUnit, preselect: Dictionary = {}) -> void:
+	if not _script_active() and not _has_usable_option(active, t):
+		inspected = t
+		inspected_cell = Vector2i(-1, -1)
+		_log("%s에게는 지금 할 수 있는 행동이 없습니다. (사거리 밖 / MP 부족)" % t.spirit.display_name())
+		_mark_ui()
+		return
 	choose_target = t
 	inspected = t
 	inspected_cell = Vector2i(-1, -1)
@@ -1694,7 +1718,8 @@ func _vital_bar(label: String, cur: int, mx: int, loss: int, col: Color) -> Cont
 	bar.add_child(keep)
 	if loss > 0 and cur > after:
 		var lost := ColorRect.new()
-		lost.color = Color(1.0, 0.3, 0.3, 0.6 + 0.3 * sin(time * 6.0))
+		lost.color = Color(1.0, 0.3, 0.3)
+		_blink.append(lost)   # _process에서 부드럽게 깜빡임
 		lost.position = Vector2(keep.size.x, 0)
 		lost.size = Vector2(w * float(cur - after) / float(maxi(1, mx)), 12)
 		bar.add_child(lost)
@@ -1890,6 +1915,7 @@ func _begin_targeting(action: Dictionary) -> void:
 		return
 	pending = action
 	targets = t
+	target_range_cells = _action_range_cells(active, action) if str(action.get("type", "")) != "item" else {}
 	inspected = null
 	inspected_cell = Vector2i(-1, -1)
 	phase = "targeting"
@@ -1902,6 +1928,7 @@ func _on_cancel_button() -> void:
 
 
 func _cancel_targeting() -> void:
+	target_range_cells = {}
 	phase = "player"
 	submenu = "summon" if summoning else ""
 	pending = {}
@@ -1911,6 +1938,7 @@ func _cancel_targeting() -> void:
 
 
 func _execute_player_action(target: BattleUnit) -> void:
+	target_range_cells = {}
 	var action := pending
 	phase = "busy"
 	pending = {}
@@ -3178,18 +3206,23 @@ func _draw() -> void:
 			if c == inspected_cell:
 				draw_polyline(outline, Color(0.6, 0.9, 1.0), 3.0)
 			if preview_range_cells.has(c):
-				draw_colored_polygon(grid.corners(center, HEX_SIZE - 3.0), Color(1.0, 0.85, 0.3, 0.42 + 0.12 * sin(time * 5.0)))
-			if range_cells.has(c):
+				draw_colored_polygon(grid.corners(center, HEX_SIZE - 3.0), Color(preview_range_color, 0.42 + 0.12 * sin(time * 5.0)))
+			if phase == "targeting" and target_range_cells.has(c):
+				# 사거리는 기술을 골랐을 때만 (사용자 요청)
 				var inner := grid.corners(center, HEX_SIZE - 6.0)
 				inner.append(inner[0])
-				draw_polyline(inner, Color(1.0, 0.35, 0.35, 0.85), 2.5)
+				draw_polyline(inner, Color(1.0, 0.85, 0.35, 0.8), 2.5)
+			if phase in ["select", "player"] and inspect_move.has(c) and (inspected == null or inspected.team != 0 or inspected != active):
+				# 적(또는 고르지 않은 유닛)을 눌렀을 때 이동 범위: 아군보다 연한 흰 테두리
+				var ring2 := grid.corners(center, HEX_SIZE - 5.0)
+				ring2.append(ring2[0])
+				draw_polyline(ring2, Color(1.0, 1.0, 1.0, 0.38), 2.0)
 
 	_draw_preview_ghost()
 	for o in units:
 		var u: BattleUnit = o
 		if u.is_active() or (u.vanishing and u.fade > 0.01):
 			_draw_unit(u)
-	_draw_target_marks()
 	_draw_advantage_marks()
 	_draw_fx()
 	_draw_tutorial_focus()
@@ -3221,8 +3254,6 @@ func _cell_overlay(c: Vector2i) -> Color:
 	if phase == "choose" and choose_target != null and choose_target.cell == c:
 		var tint2 := COLOR_ALLY_TARGET if choose_target.team == 0 else COLOR_TARGET
 		return Color(tint2, 0.5 + 0.2 * pulse)
-	if adv.a > 0.0 and phase == "player" and hit_now.has(c):
-		return Color(adv, 0.45)  # 칸 색칠은 지금(미리보기) 자리에서 실제로 공격할 수 있는 적만
 	if phase == "placing" and place_cells.has(c):
 		return Color(COLOR_PLACE, 0.45 + 0.2 * pulse)
 	if phase == "player" and not has_moved and reachable.has(c):
@@ -3230,11 +3261,6 @@ func _cell_overlay(c: Vector2i) -> Color:
 		return Color(1.0, 1.0, 0.85, 0.42) if c == preview_cell else Color(1.0, 1.0, 1.0, 0.1)
 	if active != null and active.cell == c:
 		return Color(COLOR_ACTIVE_CELL, 0.35)
-	if phase in ["select", "player"]:
-		if inspect_move.has(c):
-			return Color(COLOR_INSPECT_MOVE, 0.4)
-		if inspect_threat.has(c):
-			return Color(COLOR_INSPECT_THREAT, 0.3)
 	return Color(0, 0, 0, 0)
 
 
@@ -3479,6 +3505,7 @@ func _draw_unit(u: BattleUnit) -> void:
 
 ## 고른 아군 기준 상성: 적 머리 위 작은 아이콘 (유리 초록 ▲ / 불리 회색 ▼, 보통은 없음).
 ## 공격할 수 있는지와는 별개 — 공격 가능은 칸 색·조준 표시로만.
+## 적 칸 테두리로 상성 표시 (원작처럼): 파랑 = 유리, 초록 = 보통, 빨강 = 불리. 고른 아군(또는 고른 기술) 기준
 func _draw_advantage_marks() -> void:
 	if active == null or active.team != 0 or not (phase in ["player", "choose", "targeting"]):
 		return
@@ -3493,18 +3520,11 @@ func _draw_advantage_marks() -> void:
 		if e.team == 0 or not e.is_active():
 			continue
 		var mult := GameData.element_multiplier(el, e.spirit.element())
-		if mult == 1.0:
-			continue
-		var up := mult > 1.0
-		var p := e.draw_pos + e.anim_offset + Vector2(22, -40)
-		var col := COLOR_ADV_GOOD if up else COLOR_ADV_BAD
-		var tri := PackedVector2Array([p + Vector2(0, -8), p + Vector2(8, 6), p + Vector2(-8, 6)]) if up \
-			else PackedVector2Array([p + Vector2(0, 8), p + Vector2(8, -6), p + Vector2(-8, -6)])
-		draw_circle(p, 12.0, Color(0, 0, 0, 0.55))
-		draw_colored_polygon(tri, col)
-		var outline := tri.duplicate()
-		outline.append(tri[0])
-		draw_polyline(outline, Color(0, 0, 0, 0.8), 1.5)
+		var col := COLOR_ADV_GOOD if mult > 1.0 else (COLOR_ADV_BAD if mult < 1.0 else COLOR_ADV_EVEN)
+		var ring := grid.corners(grid.to_pixel(e.cell), HEX_SIZE - 2.5)
+		ring.append(ring[0])
+		draw_polyline(ring, Color(0, 0, 0, 0.55), 6.0)
+		draw_polyline(ring, Color(col, 0.95), 3.5)
 
 
 ## 공격·소환·퇴장 시각 효과
@@ -4000,7 +4020,7 @@ func _show_help() -> void:
 	rt.bbcode_enabled = true
 	rt.fit_content = true
 	rt.add_theme_font_size_override("normal_font_size", 22)
-	rt.text = "[b]상성[/b]  %s\n[color=#9aa3b5]▶ 방향으로 공격하면 ×1.5, 반대는 ×0.75[/color]\n아군을 고르면 적 머리 위에 [color=#4de566]▲ 유리[/color] / [color=#80808f]▼ 불리[/color] 표시\n칸이 색칠된 적 = 지금 자리에서 공격할 수 있는 적\n\n[b]지형[/b] (속성 지형)\n숲=풀 · 물가=물 · 용암=불 · 모래밭=바람\n자기 속성 정령: 이동↑ 공격 ×1.2 받는 피해 ×0.8\n다른 속성 정령: 이동↓ 공격 ×0.8 받는 피해 ×1.2\n마법진: 라운드마다 HP·MP 회복, 우리 편이 차지하면 소환 가능\n바위: 지나갈 수 없음\n\n[b]조작[/b]\n아군을 누름 → 파란 칸(이동) → 적을 눌러 행동\n적을 누르면 주황 = 이동 범위, 빨강 = 공격 범위\n공격받으면 반격 또는 방어로 대응 — 반격: 살아남고 상대가 바로 옆이면 되받아침 / 방어: 받는 피해 절반 + 회피↑ (정령사 공격 마법은 그대로)\n명중률: 상성 유리 +20%, 불리 −20%, 지형 등급 반영\n소환한 정령은 매 라운드 유지 MP가 들고, MP가 모자라면 폭주해 야생이 됨\n상태이상: 독(매 라운드 피해)·잠(회복되면 깸)·혼란(제멋대로)·지체(이동 1)·석화(행동 불가)" % GameData.element_chart_bbcode()
+	rt.text = "[b]상성[/b]  %s\n[color=#9aa3b5]▶ 방향으로 공격하면 ×1.5, 반대는 ×0.75[/color]\n아군을 고르면 적 칸 테두리 색: [color=#4db8ff]파랑 = 유리[/color] · [color=#59e666]초록 = 보통[/color] · [color=#ff5250]빨강 = 불리[/color]\n사거리는 공격 탭에서 기술을 고르면 노란 테두리로 보임\n\n[b]지형[/b] (속성 지형)\n숲=풀 · 물가=물 · 용암=불 · 모래밭=바람\n자기 속성 정령: 이동↑ 공격 ×1.2 받는 피해 ×0.8\n다른 속성 정령: 이동↓ 공격 ×0.8 받는 피해 ×1.2\n마법진: 라운드마다 HP·MP 회복, 우리 편이 차지하면 소환 가능\n바위: 지나갈 수 없음\n\n[b]조작[/b]\n아군을 누름 → 파란 칸(이동) → 적을 눌러 행동\n적을 누르면 주황 = 이동 범위, 빨강 = 공격 범위\n공격받으면 반격 또는 방어로 대응 — 반격: 살아남고 상대가 바로 옆이면 되받아침 / 방어: 받는 피해 절반 + 회피↑ (정령사 공격 마법은 그대로)\n명중률: 상성 유리 +20%, 불리 −20%, 지형 등급 반영\n소환한 정령은 매 라운드 유지 MP가 들고, MP가 모자라면 폭주해 야생이 됨\n상태이상: 독(매 라운드 피해)·잠(회복되면 깸)·혼란(제멋대로)·지체(이동 1)·석화(행동 불가)" % GameData.element_chart_bbcode()
 	vb.add_child(rt)
 	vb.add_child(UIKit.label("적이 공격해 올 때 대응", 24, UIKit.GOLD))
 	var rrow := HBoxContainer.new()
@@ -4392,7 +4412,7 @@ func _rebuild_ui() -> void:
 	minimap.visible = _minimap_on() and phase != "over"
 	map_toggle.visible = grid != null and (cols > 8 or rows > 12)   # 작은 맵(튜토리얼)은 한 화면에 다 보임
 	unit_card.visible = false   # 유닛 상태는 오른쪽 위 유닛정보 창에서
-	if not range_preview.is_empty() and range_preview.get("unit") != shown:
+	if (not range_preview.is_empty() and range_preview.get("unit") != shown) or (not item_preview.is_empty() and item_preview.get("unit") != shown):
 		_clear_range_preview()
 	if inspected == null and grid.in_bounds(inspected_cell):
 		info_label.text = _terrain_info(inspected_cell)
@@ -4910,12 +4930,16 @@ func _status_card(u: BattleUnit) -> Control:
 	var irow := HBoxContainer.new()
 	irow.add_theme_constant_override("separation", 5)
 	box.add_child(irow)
-	for o in s.items:
-		var iid := str(o)
+	for k in s.items.size():
+		var iid := str(s.items[k])
 		if iid == "":
 			irow.add_child(_slot_chip("빈 칸", Color(0.3, 0.32, 0.4)))
 		else:
-			irow.add_child(_slot_chip(GameData.item_name(iid), COLOR_TOOL if GameData.item_kind(iid) == "tool" else UIKit.GOLD.darkened(0.2)))
+			irow.add_child(_item_chip(u, k, iid))
+	if not item_preview.is_empty() and item_preview.get("unit") == u:
+		var piid := str(s.items[int(item_preview["idx"])]) if int(item_preview["idx"]) < s.items.size() else ""
+		if piid != "":
+			box.add_child(UIKit.label(GameData.item_info(piid).replace("\n", " — "), 15, Color(0.85, 0.78, 1.0) if GameData.item_kind(piid) == "tool" else Color(1.0, 0.92, 0.6)))
 	# 작은 한 줄
 	var foot := ""
 	if u.is_summoner:
@@ -5009,6 +5033,50 @@ func _attack_chip(u: BattleUnit, action: Dictionary) -> Button:
 	return b
 
 
+## 소지품 칩: 누르면 아래에 설명, 도구면 쓸 수 있는 범위를 맵에 보라색으로
+func _item_chip(u: BattleUnit, k: int, iid: String) -> Button:
+	var col := COLOR_TOOL if GameData.item_kind(iid) == "tool" else UIKit.GOLD.darkened(0.2)
+	var b := Button.new()
+	b.text = GameData.item_name(iid)
+	b.focus_mode = Control.FOCUS_NONE
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size = Vector2(0, 40)
+	b.clip_text = true
+	b.add_theme_font_size_override("font_size", 14)
+	b.add_theme_color_override("font_color", Color.WHITE)
+	var sel: bool = not item_preview.is_empty() and item_preview.get("unit") == u and int(item_preview["idx"]) == k
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(col, 0.2)
+	st.border_color = UIKit.GOLD if sel else Color(col, 0.85)
+	st.set_border_width_all(3 if sel else 1)
+	st.set_corner_radius_all(8)
+	for kk in ["normal", "hover", "pressed"]:
+		b.add_theme_stylebox_override(kk, st)
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.pressed.connect(_toggle_item_preview.bind(u, k))
+	return b
+
+
+func _toggle_item_preview(u: BattleUnit, k: int) -> void:
+	if not item_preview.is_empty() and item_preview.get("unit") == u and int(item_preview["idx"]) == k:
+		_clear_range_preview()
+	else:
+		range_preview = {}
+		item_preview = {"unit": u, "idx": k}
+		preview_range_cells = {}
+		var iid := str(u.spirit.items[k])
+		if GameData.item_kind(iid) == "tool":
+			var r: Array = GameData.items[iid].get("range", [0, 1])
+			preview_range_color = COLOR_TOOL
+			for row in rows:
+				for col in cols:
+					var c := Vector2i(col, row)
+					var d := grid.distance(u.cell, c)
+					if d >= int(r[0]) and d <= int(r[1]) and not grid.blocked.has(c):
+						preview_range_cells[c] = true
+	_mark_ui()
+
+
 func _locked_text(u: BattleUnit, k: int) -> String:
 	if u.is_summoner:
 		return "—"
@@ -5024,6 +5092,8 @@ func _toggle_range_preview(u: BattleUnit, action: Dictionary) -> void:
 		_clear_range_preview()
 	else:
 		range_preview = {"unit": u, "action": action}
+		item_preview = {}
+		preview_range_color = Color(1.0, 0.85, 0.3)
 		preview_range_cells = _action_range_cells(u, action)
 	_mark_ui()
 	queue_redraw()
@@ -5031,6 +5101,7 @@ func _toggle_range_preview(u: BattleUnit, action: Dictionary) -> void:
 
 func _clear_range_preview() -> void:
 	range_preview = {}
+	item_preview = {}
 	preview_range_cells = {}
 
 

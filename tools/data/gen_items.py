@@ -30,8 +30,8 @@ def rec(a, b, out):
 
 
 # ------------------------------------------------------------------ 재료 (특수 탭에 보임: 원작도 꽃·가루·결정이 특수/약품 칸)
-add("herb", "약초", "material", "medical", "leaf", "#7ccf5a", 6, "어디서나 자라는 약초. 회복약의 재료.")
-add("spirit_stone", "정령석", "material", "special", "stone", "#c8b6ff", 60, "정령의 힘이 굳은 돌. 귀한 합성 재료.")
+add("herb", "약초", "material", "medical", "leaf", "#7ccf5a", 6, "어디서나 자라는 약초. 물에 우리면 약이 된다.")
+add("spirit_stone", "정령석", "material", "special", "stone", "#c8b6ff", 60, "정령의 힘이 굳은 돌. 무언가를 굳히거나 힘을 더할 때 쓴다.")
 add("ember_shard", "불씨 조각", "material", "special", "shard", EL_COL["fire"], 12, "불 정령이 남긴 따뜻한 조각.", element="fire")
 add("dew_crystal", "이슬 결정", "material", "special", "shard", EL_COL["water"], 12, "물 정령이 남긴 맑은 결정.", element="water")
 add("gale_plume", "바람 깃털", "material", "special", "feather", EL_COL["wind"], 12, "바람 정령이 남긴 가벼운 깃털.", element="wind")
@@ -43,15 +43,22 @@ add("pine_twig", "솔가지", "equip", "equip", "twig", "#3f7a4a", 5, "송진 �
 add("rough_ore", "거친 원석", "equip", "equip", "ore", "#9a9a9a", 30, "아무렇게나 깨진 원석.", bonus={"spd": 1})
 add("white_ore", "흰 원석", "equip", "equip", "ore", "#e8e8f0", 80, "맑은 기운이 도는 흰 돌.", bonus={"mp": 2})
 add("iron_ore", "철광석", "equip", "equip", "ore", "#7b6f66", 40, "벼리면 무기가 된다.", bonus={"atk": 2})
+# 기본 재료 (상점·채집): 합성에 자연스러운 연결고리
+add("rope", "노끈", "material", "special", "rope", "#c8a46a", 8, "질긴 끈. 돌이나 잎을 꿰어 목에 걸거나, 가지에 매면 쓸 데가 많다.")
+add("clear_water", "맑은 물", "material", "medical", "bottle", "#bfe6ff", 5, "샘에서 뜬 물. 약초나 꽃, 결정을 우려내기 좋다.")
+add("empty_bottle", "빈 병", "material", "special", "bottle", "#e6eef5", 10, "무언가를 담아 두기 좋은 병.")
+add("leather", "가죽 조각", "material", "special", "leather", "#9a6a40", 15, "부드러운 가죽. 신이나 장갑, 갑옷 조각을 만들 수 있다.")
+add("cloth", "천 조각", "material", "special", "cloth", "#d8d0f0", 12, "튼튼한 천. 옷이나 띠, 부적 종이로 쓴다.")
+add("sharp_stone", "날카로운 돌", "material", "special", "shard", "#a8a8b0", 6, "깨진 면이 날카롭다. 가지에 묶으면 칼날이 된다.")
 
 # 속성 계열: 꽃 → 향수 → 가루 → 결정 → 보주 (결정·보주는 장착하면 속성 능력치)
 FLOWER = {"fire": "불꽃잎꽃", "water": "물망울꽃", "wind": "깃바람꽃", "grass": "이슬잎꽃"}
 for e in EL:
     st = EL_STAT[e]
-    add(e + "_flower", FLOWER[e], "material", "special", "flower", EL_COL[e], 4, "%s 기운을 머금은 꽃." % EL_KO[e], element=e)
-    add(e + "_perfume", "%s의 향수" % EL_KO[e], "material", "special", "bottle", EL_COL[e], 30, "꽃을 우려낸 향수. 더 진하게 만들 수 있다.", element=e)
-    add(e + "_powder", "%s의 가루" % EL_KO[e], "material", "special", "pouch", EL_COL[e], 45, "향수를 말린 고운 가루.", element=e)
-    add(e + "_crystal", "%s의 결정" % EL_KO[e], "equip", "special", "crystal", EL_COL[e], 60, "%s 기운이 굳은 결정. 장착하면 조금 강해진다." % EL_KO[e], element=e, bonus={st: 1 if st != "mp" else 2})
+    add(e + "_flower", FLOWER[e], "material", "special", "flower", EL_COL[e], 4, "%s 기운을 머금은 꽃. 물에 우리거나 빻아 쓴다." % EL_KO[e], element=e)
+    add(e + "_perfume", "%s의 향수" % EL_KO[e], "material", "special", "bottle", EL_COL[e], 30, "꽃을 우려낸 향수. 천에 먹이거나 다른 향과 섞는다.", element=e)
+    add(e + "_powder", "%s의 가루" % EL_KO[e], "material", "special", "pouch", EL_COL[e], 45, "꽃을 빻은 고운 가루. 정령석에 굳히면…", element=e)
+    add(e + "_crystal", "%s의 결정" % EL_KO[e], "equip", "special", "crystal", EL_COL[e], 60, "%s 기운이 굳은 결정. 장착하면 조금 강해진다. 반지에 박거나 모아 볼 것." % EL_KO[e], element=e, bonus={st: 1 if st != "mp" else 2})
     add(e + "_orb", "%s의 보주" % EL_KO[e], "equip", "special", "orb", EL_COL[e], 300, "%s 기운이 가득한 구슬." % EL_KO[e], element=e, bonus={st: 8 if st != "mp" else 12})
 
 # ------------------------------------------------------------------ 무기 (공격 위주)
@@ -122,6 +129,8 @@ MED = [  # id, 이름, 아이콘, 색, 가격, 효과, 사거리, 범위, 설명
     ("red_berry", "붉은 열매", "fruit", "#e04848", 18, {"type": "heal", "amount": 15}, [0, 1], 0, "새콤한 열매. HP 15 회복."),
     ("gold_gourd", "황금 박", "fruit", "#e8b030", 25, {"type": "mp", "amount": 10}, [0, 1], 0, "속이 꽉 찬 박. MP 10 회복."),
     ("honey_cake", "꿀떡", "cake", "#f0d090", 60, {"type": "heal", "amount": 30}, [0, 1], 0, "마을 할머니의 꿀떡. HP 30 회복."),
+    ("berry_juice", "열매즙", "bottle", "#e85060", 40, {"type": "heal", "amount": 22}, [0, 1], 0, "붉은 열매를 물에 짠 즙. HP 22 회복."),
+    ("gourd_tea", "박차", "bottle", "#e8c060", 45, {"type": "mp", "amount": 15}, [0, 1], 0, "황금 박을 우린 차. MP 15 회복."),
     ("herb_potion", "회복약", "potion", "#e85a6a", 30, {"type": "heal", "amount": 25}, [0, 1], 0, "자신이나 옆 칸 1명의 HP를 25 회복."),
     ("herb_potion2", "상급 회복약", "potion", "#f07080", 90, {"type": "heal", "amount": 35}, [0, 1], 1, "고른 칸과 그 둘레 아군의 HP를 35 회복."),
     ("herb_potion3", "최상급 회복약", "potion", "#ff90a0", 240, {"type": "heal", "amount": 50}, [0, 2], 2, "2칸 안을 골라 반경 2칸 아군의 HP를 50 회복."),
@@ -157,80 +166,84 @@ for iid, nm, ic, col, pr, eff, rg, ar, ds in SP:
 add("old_thread", "끊어진 실 한 가닥", "material", "event", "thread", "#ffd973", 0, "수호 정령에게서 풀려 나온 금빛 실. 무언가의 단서 같다.")
 add("grey_badge", "회색 결사 배지", "material", "event", "badge", "#8a8a96", 0, "결사 정찰병이 떨어뜨린 배지.")
 
-# ------------------------------------------------------------------ 합성표 (A + B = 결과)
-# 속성 계열
-for e in EL:
-    rec(e + "_flower", "herb", e + "_perfume")
-    rec(e + "_perfume", e + "_perfume", e + "_powder")
-    rec(e + "_powder", "spirit_stone", e + "_crystal")
-    rec(e + "_crystal", e + "_crystal", e + "_orb")
-    rec(e + "_crystal", "brass_ring", e + "_ring")
-    rec(e + "_orb", "silver_ring", e + "_ring2")
+# ------------------------------------------------------------------ 합성표 (A + B = 결과) — 재료와 결과가 말이 되게 (사용자 요청)
 shard = {"fire": "ember_shard", "water": "dew_crystal", "wind": "gale_plume", "grass": "sprout_leaf"}
 charm1 = {"fire": "ember_charm", "water": "frost_charm", "wind": "gust_charm", "grass": "vine_charm"}
 charm2 = {"fire": "blaze_charm", "water": "tidal_charm", "wind": "storm_charm", "grass": "thorn_charm"}
 for e in EL:
-    rec(shard[e], shard[e], charm1[e])
-    rec(charm1[e], e + "_powder", charm2[e])
-    rec(shard[e], "herb", e + "_flower")
-    rec(EW[e][0][0], e + "_orb", EW[e][1][0])
-rec("steel_sword", "fire_crystal", "flame_spear")
+    rec(e + "_flower", "clear_water", e + "_perfume")     # 꽃을 물에 우리면 향수
+    rec(e + "_flower", e + "_flower", e + "_powder")      # 꽃을 빻으면 가루
+    rec(e + "_powder", "spirit_stone", e + "_crystal")    # 가루를 정령석에 굳히면 결정
+    rec(e + "_crystal", e + "_crystal", e + "_orb")       # 결정을 모으면 보주
+    rec(e + "_crystal", "brass_ring", e + "_ring")        # 반지에 결정을 박음
+    rec(e + "_orb", "silver_ring", e + "_ring2")          # 은 반지에 보주를 박음
+    rec(shard[e], "cloth", charm1[e])                     # 천에 정령의 기운을 담은 부적
+    rec(charm1[e], e + "_powder", charm2[e])              # 가루를 더해 센 부적
+    rec(EW[e][0][0], e + "_orb", EW[e][1][0])             # 속성 무기에 보주를 박음
+rec("oak_twig", "fire_crystal", "flame_spear")            # 자루 + 불 결정 창날
 rec("crystal_rod", "water_crystal", "wave_staff")
-rec("storm_feather", "wind_crystal", "gale_bow")
-rec("oak_twig", "grass_crystal", "thorn_whip")
-# 무기 계열
+rec("pine_twig", "rope", "gale_bow")                      # 가지 + 노끈 = 활
+rec("rope", "grass_crystal", "thorn_whip")                # 노끈에 풀 기운 = 덩굴 채찍
+# 무기
 rec("twig", "oak_twig", "wood_wand")
-rec("rough_ore", "oak_twig", "stone_blade")
-rec("stone_blade", "iron_ore", "iron_claw")
-rec("iron_claw", "iron_ore", "bronze_dagger")
+rec("oak_twig", "sharp_stone", "stone_blade")             # 막대기 + 날카로운 돌 = 돌칼날
+rec("leather", "iron_ore", "iron_claw")                   # 가죽 장갑 + 쇠 = 발톱
+rec("stone_blade", "iron_ore", "bronze_dagger")
 rec("bronze_dagger", "iron_ore", "steel_sword")
 rec("steel_sword", "white_ore", "silver_sword")
 rec("silver_sword", "spirit_stone", "star_sword")
-rec("star_sword", "spirit_bell", "spirit_sword")
+rec("star_sword", "old_thread", "spirit_sword")           # 수호 정령의 금빛 실로 묶은 검
 rec("wood_wand", "white_ore", "crystal_rod")
 rec("wood_wand", "spirit_stone", "conductor_staff")
-rec("gale_plume", "twig", "storm_feather")
+rec("gale_plume", "wind_powder", "storm_feather")
 rec("iron_claw", "ember_shard", "ember_fang")
-rec("wood_wand", "gale_plume", "reed_flute")
-# 장비 계열
+rec("twig", "gale_plume", "reed_flute")
+# 장비
 rec("rough_ore", "rough_ore", "brass_ring")
 rec("brass_ring", "white_ore", "silver_ring")
-rec("sprout_leaf", "spirit_stone", "leaf_charm")
-rec("rough_ore", "pine_twig", "stone_amulet")
-rec("gale_plume", "pine_twig", "wind_boots")
+rec("sprout_leaf", "rope", "leaf_charm")                  # 잎을 끈에 꿴 부적
+rec("rough_ore", "rope", "stone_amulet")                  # 돌 + 노끈 = 돌 목걸이
+rec("leather", "gale_plume", "wind_boots")                # 가죽 + 바람 깃털 = 바람 신발
 rec("wind_boots", "wind_orb", "swift_greaves")
-rec("silver_ring", "mana_water", "sage_robe")
-rec("white_ore", "dew_crystal", "mana_pearl")
+rec("cloth", "mana_water", "sage_robe")                   # 마력수에 적신 천
+rec("white_ore", "water_powder", "mana_pearl")
 rec("brass_ring", "dew_crystal", "tide_ring")
-rec("stone_amulet", "water_perfume", "mist_cloak")
-rec("wind_boots", "gale_plume", "swift_band")
-rec("leaf_charm", "spirit_stone", "bond_knot")
+rec("cloth", "water_perfume", "mist_cloak")               # 물 향수를 먹인 천 망토
+rec("cloth", "wind_powder", "swift_band")
+rec("rope", "spirit_stone", "bond_knot")                  # 정령석을 맨 매듭
 rec("mana_pearl", "spirit_stone", "thrift_bead")
 rec("white_ore", "wind_crystal", "far_lens")
-rec("leaf_charm", "grass_crystal", "life_seed")
-rec("mana_water", "water_crystal", "mana_spring")
-rec("stone_amulet", "grass_powder", "guard_shell")
-rec("gale_plume", "spirit_stone", "bind_incense")
+rec("sprout_leaf", "grass_crystal", "life_seed")
+rec("empty_bottle", "water_crystal", "mana_spring")       # 병에 물 결정 = 마르지 않는 마력의 샘물병
+rec("leather", "grass_crystal", "guard_shell")
+rec("herb", "spirit_stone", "bind_incense")               # 약초를 정령석 위에 피운 향
 rec("bind_incense", "spirit_stone", "bind_incense2")
-rec("bind_incense", "gale_plume", "revive_feather")
-rec("mana_pearl", "bind_incense", "spirit_bell")
-# 약품 계열
-rec("herb", "herb", "herb_potion")
-rec("bitter_herb", "bitter_herb", "sweet_leaf")
-rec("bitter_herb", "herb", "red_berry")
-rec("sweet_leaf", "red_berry", "honey_cake")
-rec("herb_potion", "herb_potion", "herb_potion2")
+rec("gale_plume", "herb_potion3", "revive_feather")       # 최상급 회복약을 머금은 깃털
+rec("iron_ore", "bind_incense", "spirit_bell")            # 매듭 향을 담은 쇠 방울
+# 약품
+rec("herb", "clear_water", "herb_potion")                 # 약초 + 맑은 물 = 회복약
+rec("red_berry", "clear_water", "berry_juice")            # 열매 + 물 = 열매즙
+rec("herb_potion", "herb_potion", "herb_potion2")         # 진하게 졸임
 rec("herb_potion2", "spirit_stone", "herb_potion3")
 rec("herb_potion3", "grass_orb", "elixir")
-rec("gold_gourd", "dew_crystal", "mana_water")
+rec("dew_crystal", "clear_water", "mana_water")           # 이슬 결정 + 물 = 마력수
 rec("mana_water", "mana_water", "mana_water2")
-rec("water_flower", "sweet_leaf", "gold_gourd")
-rec("bitter_herb", "sprout_leaf", "clean_herb")
+rec("gold_gourd", "clear_water", "gourd_tea")
+rec("herb", "sprout_leaf", "clean_herb")
 rec("clean_herb", "grass_perfume", "clean_incense")
-# 특수 계열
-rec("water_powder", "herb", "sleep_powder")
-rec("grass_powder", "herb", "poison_powder")
+# 특수
+rec("water_powder", "bitter_herb", "sleep_powder")
+rec("grass_powder", "bitter_herb", "poison_powder")
 rec("fire_perfume", "wind_perfume", "haze_incense")
+
+# 레시피 힌트용 낱말 (레시피 표의 모르는 칸: "[반지] + [결정] → ?")
+WORD = {"ring": "반지", "crystal": "결정", "orb": "보주", "ore": "원석", "twig": "가지", "rope": "노끈", "bottle": "병·물",
+        "leaf": "잎·풀", "flower": "꽃", "pouch": "가루", "shard": "조각", "feather": "깃털", "stone": "정령석", "potion": "회복약",
+        "staff": "지팡이", "sword": "검", "claw": "발톱", "spear": "창", "bow": "활", "whip": "채찍", "hammer": "망치", "amulet": "목걸이",
+        "boots": "신발", "cloak": "망토", "pearl": "구슬", "band": "띠", "lens": "렌즈", "seed": "씨앗", "shell": "껍질", "bell": "방울",
+        "fruit": "열매", "cake": "떡", "charm": "부적", "incense": "향", "thread": "실", "badge": "배지", "leather": "가죽", "cloth": "천"}
+for r in recipes:
+    r["hint"] = ["%s" % WORD.get(items[x]["icon"], "재료") for x in r["in"]]
 
 os.makedirs(os.path.join(ROOT, "data"), exist_ok=True)
 json.dump(items, open(os.path.join(ROOT, "data", "items.json"), "w", encoding="utf-8"), ensure_ascii=False, indent="\t")

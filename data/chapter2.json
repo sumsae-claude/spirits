@@ -97,7 +97,11 @@
 				"@reg_mat",
 				"@reg_mat",
 				"dew_crystal",
-				"spirit_stone"
+				"spirit_stone",
+				"clear_water",
+				"clear_water",
+				"red_berry",
+				"sharp_stone"
 			],
 			"links": []
 		},

@@ -136,6 +136,15 @@ def draw(icon, col):
         d.ellipse([8, 8, 24, 24], outline=col, width=3); d.line([(24, 16), (29, 26)], fill=col, width=2)
     elif icon == "badge":
         d.polygon([(16, 4), (26, 10), (24, 24), (16, 28), (8, 24), (6, 10)], fill=col); d.ellipse([12, 12, 20, 20], fill=lo)
+    elif icon == "rope":
+        d.ellipse([7, 7, 25, 25], outline=col, width=4); d.ellipse([11, 11, 21, 21], outline=lo, width=2)
+        d.line([(22, 22), (28, 28)], fill=col, width=3)
+    elif icon == "leather":
+        d.polygon([(6, 10), (14, 6), (26, 9), (25, 24), (16, 27), (7, 23)], fill=col)
+        d.line([(9, 12), (23, 12)], fill=lo); d.line([(10, 20), (22, 21)], fill=lo)
+    elif icon == "cloth":
+        d.polygon([(6, 8), (26, 6), (24, 26), (8, 25)], fill=col); d.line([(6, 8), (8, 25)], fill=hi, width=2)
+        d.line([(12, 9), (13, 24)], fill=lo); d.line([(19, 8), (19, 25)], fill=lo)
     else:
         d.ellipse([8, 8, 24, 24], fill=col)
     return outline(img)

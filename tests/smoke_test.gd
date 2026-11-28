@@ -144,8 +144,9 @@ func _run() -> void:
 	GameState.add_item("herb", 3)
 	var cw := CraftScreen.open(hub)
 	await frames(5)
+	GameState.add_item("clear_water", 1)
 	cw._pick("herb")
-	cw._pick("herb")
+	cw._pick("clear_water")
 	cw._craft()
 	await frames(5)
 	say("합성: %s, 레시피 %s" % [cw.message, str(GameState.known_recipes)])
@@ -157,7 +158,9 @@ func _run() -> void:
 	cw._pick("twig")
 	cw._craft()
 	await frames(5)
-	say("합성 실패 시험: %s" % cw.message)
+	say("합성 거절 시험: %s" % cw.message)
+	if GameState.item_count("twig") < 1:
+		fail("섞이지 않는 조합인데 재료를 잃음")
 	cw._open_book()
 	await frames(5)
 	cw._close()
@@ -383,8 +386,11 @@ func _play_battle() -> bool:
 			await _ally_turn(b, ready[0])
 		else:
 			await frames()
-		if b.round_num > 25:
+		if b.round_num > 40:   # 큰 맵은 다가가는 데 몇 라운드 걸림
 			say("  라운드 초과 → 후퇴")
+			for o in b.units:
+				if o.is_active():
+					say("    유닛 %s 팀%d 칸%s HP%d/%d 지형%s" % [o.spirit.display_name(), o.team, str(o.cell), o.spirit.hp, o.spirit.max_hp(), b.grid.terrain_at(o.cell)])
 			var fl: Array = b.full_log
 			for k in range(maxi(0, fl.size() - 16), fl.size()):
 				say("    | " + str(fl[k]))
@@ -585,7 +591,9 @@ func _summoner_turn(b: Node, u: Object) -> void:
 		var cands: Array = b._summonable()
 		var cost_ok := false
 		for o in cands:
-			if m.mp >= m.summon_cost(o):
+			# 사람처럼: 소환 뒤에도 다음 라운드 유지비를 낼 수 있을 때만 (안 그러면 정령이 폭주)
+			var after: int = m.mp - m.summon_cost(o) + m.mp_regen()
+			if m.mp >= m.summon_cost(o) and after >= int(b._upkeep_total(0)) + (o as Spirit).upkeep():
 				b._choose_summon(o)
 				cost_ok = true
 				break
@@ -612,7 +620,14 @@ func _summoner_turn(b: Node, u: Object) -> void:
 				best_d = d
 				best_act = act
 				best_t = ts[c]
-	if best_t != null and (m.hp * 2 > m.max_hp() or best_d >= best_t.spirit.hp):
+	# 물러설 곳이 없으면(더 안전한 칸이 없으면) HP가 적어도 맞서 싸운다
+	var cornered := true
+	var here: int = _threat(b, u.cell)
+	for c in b.reachable:
+		if _threat(b, c) < here:
+			cornered = false
+			break
+	if best_t != null and (m.hp * 2 > m.max_hp() or best_d >= best_t.spirit.hp or cornered):
 		b._open_target_menu(best_t, best_act)
 		await frames(2)
 		b._confirm_attack()

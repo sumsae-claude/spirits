@@ -681,6 +681,7 @@ var shop_qty := 1
 
 ## 어느 상점에나 있는 기본 물건 (원작처럼 무기·장비·약품·재료를 섞어 판다)
 const SHOP_BASE := ["wood_wand", "stone_blade", "brass_ring", "leaf_charm", "twig", "oak_twig", "pine_twig", "rough_ore", "iron_ore",
+	"rope", "clear_water", "empty_bottle", "leather", "cloth", "sharp_stone", "red_berry",
 	"herb", "bitter_herb", "sweet_leaf", "herb_potion", "mana_water", "clean_herb", "fire_flower", "water_flower", "wind_flower", "grass_flower"]
 
 

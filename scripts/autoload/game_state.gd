@@ -348,22 +348,34 @@ func find_recipe(a: String, b: String) -> int:
 	return -1
 
 
+## 재료 iid와 함께 이미 성공해 본 조합의 짝들 (합성창 짝 표시용 — 안 해 본 조합은 알려 주지 않음)
+func known_partners(iid: String) -> Array:
+	var out := []
+	for ri in known_recipes:
+		if int(ri) >= GameData.recipes.size():
+			continue
+		var need: Array = GameData.recipes[int(ri)]["in"]
+		if str(need[0]) == iid:
+			out.append(str(need[1]))
+		elif str(need[1]) == iid:
+			out.append(str(need[0]))
+	return out
+
+
 ## 레시피 결과를 이미 알고 있나
 func recipe_known(a: String, b: String) -> bool:
 	var ri := find_recipe(a, b)
 	return ri >= 0 and known_recipes.has(ri)
 
 
-## 합성 시도 (A + B): 성공하면 결과 아이템, 실패하면 B를 잃는다. {"ok", "out", "lost", "new"}
+## 합성 시도 (A + B): 맞는 레시피면 결과 아이템, 아니면 거절(재료 그대로). {"ok", "out", "new"} / {"ok": false, "refused": true}
 func craft(a: String, b: String) -> Dictionary:
 	var need_a := 2 if a == b else 1
 	if item_count(a) < need_a or item_count(b) < 1:
 		return {"ok": false, "error": "재료가 모자랍니다."}
 	var ri := find_recipe(a, b)
 	if ri < 0:
-		inventory.erase(b)
-		save_game()
-		return {"ok": false, "lost": b}
+		return {"ok": false, "refused": true}   # 섞이지 않는 조합: 재료는 그대로 (사용자 요청)
 	inventory.erase(a)
 	inventory.erase(b)
 	var out := str(GameData.recipes[ri]["out"])

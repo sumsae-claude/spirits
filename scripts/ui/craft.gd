@@ -1,7 +1,8 @@
 class_name CraftScreen
 extends ColorRect
 ## 아이템 합성 창 (원작처럼): 왼쪽 위 = 재료 A + 재료 B = 결과, 아래 = 탭별 아이템 칸, 맨 아래 = 상세.
-## 레시피는 비공개 — 결과 칸은 이미 알아낸 조합일 때만 보이고 나머지는 "?". 틀리면 재료 B를 잃는다.
+## 레시피는 비공개 — 결과 칸은 이미 알아낸 조합일 때만 보이고 나머지는 "?". 섞이지 않는 조합은 거절(재료 그대로).
+## 재료 A를 올리면 '이미 성공해 본 조합'의 짝에만 ★ 표시. 레시피 표의 모르는 칸은 "[반지] + [결정] → ?" 힌트.
 ## '레시피 표': 만들 수 있는 결과물 전부, 모르는 건 "?" (원작 합성표처럼).
 
 signal closed
@@ -43,6 +44,7 @@ func _left(iid: String) -> int:
 func _rebuild() -> void:
 	UIKit.clear(_body)
 	_body.add_child(UIKit.label("아이템 합성", 34, UIKit.GOLD, true))
+	_body.add_child(UIKit.label("섞이지 않는 조합은 재료를 잃지 않아요. 설명과 레시피 표의 힌트를 참고하세요.", 16, UIKit.MUTED, true))
 	# 재료 A + 재료 B = 결과
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -71,9 +73,13 @@ func _rebuild() -> void:
 	for o in GameState.inventory:
 		counts[str(o)] = int(counts.get(str(o), 0)) + 1
 	var entries := []
+	var partners := GameState.known_partners(a) if a != "" and b == "" else []
 	for iid in counts:
 		var left := _left(iid)
-		entries.append({"id": iid, "count": left, "total": GameState.item_total(iid), "dim": left <= 0})
+		var en := {"id": iid, "count": left, "total": GameState.item_total(iid), "dim": left <= 0}
+		if partners.has(iid):
+			en["note"] = "★짝"
+		entries.append(en)
 	entries.sort_custom(func(x, y): return str(x["id"]) < str(y["id"]))
 	_grid = ItemGrid.new()
 	_grid.selected = looking
@@ -182,9 +188,8 @@ func _craft() -> void:
 			a = ""
 			b = ""
 	else:
-		_say("실패… 아무 일도 일어나지 않았다. (%s 1개를 잃음)" % GameData.item_name(str(res["lost"])), UIKit.BAD)
-		if GameState.item_count(b) < (2 if a == b else 1):
-			b = ""
+		_say("%s와(과) %s은(는) 섞이지 않는다. (재료는 그대로)" % [GameData.item_name(a), GameData.item_name(b)], Color(1.0, 0.8, 0.5))
+		b = ""
 
 
 ## 레시피 표: 결과물 전부 (모르는 건 ?), 아는 걸 누르면 재료를 채운다
@@ -196,7 +201,7 @@ func _open_book() -> void:
 	add_child(ov)
 	var vb := UIKit.screen(ov, 60, 40, false)
 	vb.add_child(UIKit.label("레시피 표 — 알아낸 %d / %d" % [GameState.known_recipes.size(), GameData.recipes.size()], 28, UIKit.GOLD, true))
-	vb.add_child(UIKit.label("? = 아직 모르는 조합. 아는 칸을 누르면 재료 칸에 넣습니다.", 17, UIKit.MUTED, true))
+	vb.add_child(UIKit.label("[ ] = 아직 모르는 조합의 재료 종류 힌트. 아는 칸을 누르면 재료 칸에 넣습니다.", 17, UIKit.MUTED, true))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -229,7 +234,8 @@ func _open_book() -> void:
 				ov.queue_free()
 				_rebuild.call_deferred())
 		else:
-			btn.text = "?  +  ?  →  ?"
+			var hint: Array = r.get("hint", ["?", "?"])
+			btn.text = "[%s] + [%s] → ?" % [str(hint[0]), str(hint[1])]
 			btn.disabled = true
 		grid.add_child(btn)
 	vb.add_child(UIKit.button("닫기", ov.queue_free, false, 60))

@@ -6,7 +6,7 @@
 		"icon": "leaf",
 		"color": "#7ccf5a",
 		"price": 6,
-		"desc": "어디서나 자라는 약초. 회복약의 재료."
+		"desc": "어디서나 자라는 약초. 물에 우리면 약이 된다."
 	},
 	"spirit_stone": {
 		"name": "정령석",
@@ -15,7 +15,7 @@
 		"icon": "stone",
 		"color": "#c8b6ff",
 		"price": 60,
-		"desc": "정령의 힘이 굳은 돌. 귀한 합성 재료."
+		"desc": "정령의 힘이 굳은 돌. 무언가를 굳히거나 힘을 더할 때 쓴다."
 	},
 	"ember_shard": {
 		"name": "불씨 조각",
@@ -129,6 +129,60 @@
 			"atk": 2
 		}
 	},
+	"rope": {
+		"name": "노끈",
+		"kind": "material",
+		"tab": "special",
+		"icon": "rope",
+		"color": "#c8a46a",
+		"price": 8,
+		"desc": "질긴 끈. 돌이나 잎을 꿰어 목에 걸거나, 가지에 매면 쓸 데가 많다."
+	},
+	"clear_water": {
+		"name": "맑은 물",
+		"kind": "material",
+		"tab": "medical",
+		"icon": "bottle",
+		"color": "#bfe6ff",
+		"price": 5,
+		"desc": "샘에서 뜬 물. 약초나 꽃, 결정을 우려내기 좋다."
+	},
+	"empty_bottle": {
+		"name": "빈 병",
+		"kind": "material",
+		"tab": "special",
+		"icon": "bottle",
+		"color": "#e6eef5",
+		"price": 10,
+		"desc": "무언가를 담아 두기 좋은 병."
+	},
+	"leather": {
+		"name": "가죽 조각",
+		"kind": "material",
+		"tab": "special",
+		"icon": "leather",
+		"color": "#9a6a40",
+		"price": 15,
+		"desc": "부드러운 가죽. 신이나 장갑, 갑옷 조각을 만들 수 있다."
+	},
+	"cloth": {
+		"name": "천 조각",
+		"kind": "material",
+		"tab": "special",
+		"icon": "cloth",
+		"color": "#d8d0f0",
+		"price": 12,
+		"desc": "튼튼한 천. 옷이나 띠, 부적 종이로 쓴다."
+	},
+	"sharp_stone": {
+		"name": "날카로운 돌",
+		"kind": "material",
+		"tab": "special",
+		"icon": "shard",
+		"color": "#a8a8b0",
+		"price": 6,
+		"desc": "깨진 면이 날카롭다. 가지에 묶으면 칼날이 된다."
+	},
 	"fire_flower": {
 		"name": "불꽃잎꽃",
 		"kind": "material",
@@ -136,7 +190,7 @@
 		"icon": "flower",
 		"color": "#e8613f",
 		"price": 4,
-		"desc": "불 기운을 머금은 꽃.",
+		"desc": "불 기운을 머금은 꽃. 물에 우리거나 빻아 쓴다.",
 		"element": "fire"
 	},
 	"fire_perfume": {
@@ -146,7 +200,7 @@
 		"icon": "bottle",
 		"color": "#e8613f",
 		"price": 30,
-		"desc": "꽃을 우려낸 향수. 더 진하게 만들 수 있다.",
+		"desc": "꽃을 우려낸 향수. 천에 먹이거나 다른 향과 섞는다.",
 		"element": "fire"
 	},
 	"fire_powder": {
@@ -156,7 +210,7 @@
 		"icon": "pouch",
 		"color": "#e8613f",
 		"price": 45,
-		"desc": "향수를 말린 고운 가루.",
+		"desc": "꽃을 빻은 고운 가루. 정령석에 굳히면…",
 		"element": "fire"
 	},
 	"fire_crystal": {
@@ -166,7 +220,7 @@
 		"icon": "crystal",
 		"color": "#e8613f",
 		"price": 60,
-		"desc": "불 기운이 굳은 결정. 장착하면 조금 강해진다.",
+		"desc": "불 기운이 굳은 결정. 장착하면 조금 강해진다. 반지에 박거나 모아 볼 것.",
 		"element": "fire",
 		"bonus": {
 			"atk": 1
@@ -192,7 +246,7 @@
 		"icon": "flower",
 		"color": "#4a8cf0",
 		"price": 4,
-		"desc": "물 기운을 머금은 꽃.",
+		"desc": "물 기운을 머금은 꽃. 물에 우리거나 빻아 쓴다.",
 		"element": "water"
 	},
 	"water_perfume": {
@@ -202,7 +256,7 @@
 		"icon": "bottle",
 		"color": "#4a8cf0",
 		"price": 30,
-		"desc": "꽃을 우려낸 향수. 더 진하게 만들 수 있다.",
+		"desc": "꽃을 우려낸 향수. 천에 먹이거나 다른 향과 섞는다.",
 		"element": "water"
 	},
 	"water_powder": {
@@ -212,7 +266,7 @@
 		"icon": "pouch",
 		"color": "#4a8cf0",
 		"price": 45,
-		"desc": "향수를 말린 고운 가루.",
+		"desc": "꽃을 빻은 고운 가루. 정령석에 굳히면…",
 		"element": "water"
 	},
 	"water_crystal": {
@@ -222,7 +276,7 @@
 		"icon": "crystal",
 		"color": "#4a8cf0",
 		"price": 60,
-		"desc": "물 기운이 굳은 결정. 장착하면 조금 강해진다.",
+		"desc": "물 기운이 굳은 결정. 장착하면 조금 강해진다. 반지에 박거나 모아 볼 것.",
 		"element": "water",
 		"bonus": {
 			"mp": 2
@@ -248,7 +302,7 @@
 		"icon": "flower",
 		"color": "#9fe0ee",
 		"price": 4,
-		"desc": "바람 기운을 머금은 꽃.",
+		"desc": "바람 기운을 머금은 꽃. 물에 우리거나 빻아 쓴다.",
 		"element": "wind"
 	},
 	"wind_perfume": {
@@ -258,7 +312,7 @@
 		"icon": "bottle",
 		"color": "#9fe0ee",
 		"price": 30,
-		"desc": "꽃을 우려낸 향수. 더 진하게 만들 수 있다.",
+		"desc": "꽃을 우려낸 향수. 천에 먹이거나 다른 향과 섞는다.",
 		"element": "wind"
 	},
 	"wind_powder": {
@@ -268,7 +322,7 @@
 		"icon": "pouch",
 		"color": "#9fe0ee",
 		"price": 45,
-		"desc": "향수를 말린 고운 가루.",
+		"desc": "꽃을 빻은 고운 가루. 정령석에 굳히면…",
 		"element": "wind"
 	},
 	"wind_crystal": {
@@ -278,7 +332,7 @@
 		"icon": "crystal",
 		"color": "#9fe0ee",
 		"price": 60,
-		"desc": "바람 기운이 굳은 결정. 장착하면 조금 강해진다.",
+		"desc": "바람 기운이 굳은 결정. 장착하면 조금 강해진다. 반지에 박거나 모아 볼 것.",
 		"element": "wind",
 		"bonus": {
 			"spd": 1
@@ -304,7 +358,7 @@
 		"icon": "flower",
 		"color": "#62c652",
 		"price": 4,
-		"desc": "풀 기운을 머금은 꽃.",
+		"desc": "풀 기운을 머금은 꽃. 물에 우리거나 빻아 쓴다.",
 		"element": "grass"
 	},
 	"grass_perfume": {
@@ -314,7 +368,7 @@
 		"icon": "bottle",
 		"color": "#62c652",
 		"price": 30,
-		"desc": "꽃을 우려낸 향수. 더 진하게 만들 수 있다.",
+		"desc": "꽃을 우려낸 향수. 천에 먹이거나 다른 향과 섞는다.",
 		"element": "grass"
 	},
 	"grass_powder": {
@@ -324,7 +378,7 @@
 		"icon": "pouch",
 		"color": "#62c652",
 		"price": 45,
-		"desc": "향수를 말린 고운 가루.",
+		"desc": "꽃을 빻은 고운 가루. 정령석에 굳히면…",
 		"element": "grass"
 	},
 	"grass_crystal": {
@@ -334,7 +388,7 @@
 		"icon": "crystal",
 		"color": "#62c652",
 		"price": 60,
-		"desc": "풀 기운이 굳은 결정. 장착하면 조금 강해진다.",
+		"desc": "풀 기운이 굳은 결정. 장착하면 조금 강해진다. 반지에 박거나 모아 볼 것.",
 		"element": "grass",
 		"bonus": {
 			"def": 1
@@ -1047,6 +1101,42 @@
 		"effect": {
 			"type": "heal",
 			"amount": 30
+		},
+		"range": [
+			0,
+			1
+		],
+		"area": 0
+	},
+	"berry_juice": {
+		"name": "열매즙",
+		"kind": "tool",
+		"tab": "medical",
+		"icon": "bottle",
+		"color": "#e85060",
+		"price": 40,
+		"desc": "붉은 열매를 물에 짠 즙. HP 22 회복.",
+		"effect": {
+			"type": "heal",
+			"amount": 22
+		},
+		"range": [
+			0,
+			1
+		],
+		"area": 0
+	},
+	"gourd_tea": {
+		"name": "박차",
+		"kind": "tool",
+		"tab": "medical",
+		"icon": "bottle",
+		"color": "#e8c060",
+		"price": 45,
+		"desc": "황금 박을 우린 차. MP 15 회복.",
+		"effect": {
+			"type": "mp",
+			"amount": 15
 		},
 		"range": [
 			0,

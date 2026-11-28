@@ -378,7 +378,9 @@ func _setup_units() -> void:
 	else:
 		var cells: Array = stage.get("enemy_cells", [])
 		for i in GameState.current_encounter.size():
-			var cell := Vector2i(ENEMY_SPAWN_COLS[i % ENEMY_SPAWN_COLS.size()] + _mid() - 4, WILD_SPAWN_ROW + (i / ENEMY_SPAWN_COLS.size()))
+			# 큰 맵에서는 야생 정령이 맵 위쪽 1/3쯤에 있어 너무 오래 걸어가지 않게
+			var spawn_row := maxi(WILD_SPAWN_ROW, rows / 3 - 1) if rows > 12 else WILD_SPAWN_ROW
+			var cell := Vector2i(ENEMY_SPAWN_COLS[i % ENEMY_SPAWN_COLS.size()] + _mid() - 4, spawn_row + (i / ENEMY_SPAWN_COLS.size()))
 			if i < cells.size() and grid.in_bounds(cells[i]):
 				cell = cells[i]
 			stage_enemy_units.append(_add_unit(GameState.current_encounter[i], 1, cell))

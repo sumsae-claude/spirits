@@ -350,7 +350,8 @@
 			},
 			"rewards": {
 				"items": [
-					"storm_feather"
+					"storm_feather",
+					"old_thread"
 				]
 			},
 			"dialogue_pre": "1-6_pre",
@@ -620,7 +621,10 @@
 				"herb",
 				"herb",
 				"@reg_mat",
-				"sprout_leaf"
+				"sprout_leaf",
+				"clear_water",
+				"rope",
+				"bitter_herb"
 			]
 		}
 	]

@@ -36,7 +36,7 @@ func _ready() -> void:
 		await get_tree().process_frame
 	for iid in ["herb", "herb", "fire_flower", "iron_ore", "twig", "oak_twig", "rough_ore", "steel_sword", "brass_ring", "fire_crystal", "sleep_powder", "red_berry"]:
 		GameState.add_item(iid)
-	GameState.known_recipes = [0, 4, 30]
+	GameState.known_recipes = [0, 4, 30, 50]
 	var cw := CraftScreen.open(hub)
 	for i in 5:
 		await get_tree().process_frame

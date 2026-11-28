@@ -2,652 +2,958 @@
 	{
 		"in": [
 			"fire_flower",
-			"herb"
+			"clear_water"
 		],
-		"out": "fire_perfume"
+		"out": "fire_perfume",
+		"hint": [
+			"꽃",
+			"병·물"
+		]
 	},
 	{
 		"in": [
-			"fire_perfume",
-			"fire_perfume"
+			"fire_flower",
+			"fire_flower"
 		],
-		"out": "fire_powder"
+		"out": "fire_powder",
+		"hint": [
+			"꽃",
+			"꽃"
+		]
 	},
 	{
 		"in": [
 			"fire_powder",
 			"spirit_stone"
 		],
-		"out": "fire_crystal"
+		"out": "fire_crystal",
+		"hint": [
+			"가루",
+			"정령석"
+		]
 	},
 	{
 		"in": [
 			"fire_crystal",
 			"fire_crystal"
 		],
-		"out": "fire_orb"
+		"out": "fire_orb",
+		"hint": [
+			"결정",
+			"결정"
+		]
 	},
 	{
 		"in": [
 			"fire_crystal",
 			"brass_ring"
 		],
-		"out": "fire_ring"
+		"out": "fire_ring",
+		"hint": [
+			"결정",
+			"반지"
+		]
 	},
 	{
 		"in": [
 			"fire_orb",
 			"silver_ring"
 		],
-		"out": "fire_ring2"
-	},
-	{
-		"in": [
-			"water_flower",
-			"herb"
-		],
-		"out": "water_perfume"
-	},
-	{
-		"in": [
-			"water_perfume",
-			"water_perfume"
-		],
-		"out": "water_powder"
-	},
-	{
-		"in": [
-			"water_powder",
-			"spirit_stone"
-		],
-		"out": "water_crystal"
-	},
-	{
-		"in": [
-			"water_crystal",
-			"water_crystal"
-		],
-		"out": "water_orb"
-	},
-	{
-		"in": [
-			"water_crystal",
-			"brass_ring"
-		],
-		"out": "water_ring"
-	},
-	{
-		"in": [
-			"water_orb",
-			"silver_ring"
-		],
-		"out": "water_ring2"
-	},
-	{
-		"in": [
-			"wind_flower",
-			"herb"
-		],
-		"out": "wind_perfume"
-	},
-	{
-		"in": [
-			"wind_perfume",
-			"wind_perfume"
-		],
-		"out": "wind_powder"
-	},
-	{
-		"in": [
-			"wind_powder",
-			"spirit_stone"
-		],
-		"out": "wind_crystal"
-	},
-	{
-		"in": [
-			"wind_crystal",
-			"wind_crystal"
-		],
-		"out": "wind_orb"
-	},
-	{
-		"in": [
-			"wind_crystal",
-			"brass_ring"
-		],
-		"out": "wind_ring"
-	},
-	{
-		"in": [
-			"wind_orb",
-			"silver_ring"
-		],
-		"out": "wind_ring2"
-	},
-	{
-		"in": [
-			"grass_flower",
-			"herb"
-		],
-		"out": "grass_perfume"
-	},
-	{
-		"in": [
-			"grass_perfume",
-			"grass_perfume"
-		],
-		"out": "grass_powder"
-	},
-	{
-		"in": [
-			"grass_powder",
-			"spirit_stone"
-		],
-		"out": "grass_crystal"
-	},
-	{
-		"in": [
-			"grass_crystal",
-			"grass_crystal"
-		],
-		"out": "grass_orb"
-	},
-	{
-		"in": [
-			"grass_crystal",
-			"brass_ring"
-		],
-		"out": "grass_ring"
-	},
-	{
-		"in": [
-			"grass_orb",
-			"silver_ring"
-		],
-		"out": "grass_ring2"
+		"out": "fire_ring2",
+		"hint": [
+			"보주",
+			"반지"
+		]
 	},
 	{
 		"in": [
 			"ember_shard",
-			"ember_shard"
+			"cloth"
 		],
-		"out": "ember_charm"
+		"out": "ember_charm",
+		"hint": [
+			"조각",
+			"천"
+		]
 	},
 	{
 		"in": [
 			"ember_charm",
 			"fire_powder"
 		],
-		"out": "blaze_charm"
-	},
-	{
-		"in": [
-			"ember_shard",
-			"herb"
-		],
-		"out": "fire_flower"
+		"out": "blaze_charm",
+		"hint": [
+			"부적",
+			"가루"
+		]
 	},
 	{
 		"in": [
 			"flame_spear",
 			"fire_orb"
 		],
-		"out": "blaze_halberd"
+		"out": "blaze_halberd",
+		"hint": [
+			"창",
+			"보주"
+		]
+	},
+	{
+		"in": [
+			"water_flower",
+			"clear_water"
+		],
+		"out": "water_perfume",
+		"hint": [
+			"꽃",
+			"병·물"
+		]
+	},
+	{
+		"in": [
+			"water_flower",
+			"water_flower"
+		],
+		"out": "water_powder",
+		"hint": [
+			"꽃",
+			"꽃"
+		]
+	},
+	{
+		"in": [
+			"water_powder",
+			"spirit_stone"
+		],
+		"out": "water_crystal",
+		"hint": [
+			"가루",
+			"정령석"
+		]
+	},
+	{
+		"in": [
+			"water_crystal",
+			"water_crystal"
+		],
+		"out": "water_orb",
+		"hint": [
+			"결정",
+			"결정"
+		]
+	},
+	{
+		"in": [
+			"water_crystal",
+			"brass_ring"
+		],
+		"out": "water_ring",
+		"hint": [
+			"결정",
+			"반지"
+		]
+	},
+	{
+		"in": [
+			"water_orb",
+			"silver_ring"
+		],
+		"out": "water_ring2",
+		"hint": [
+			"보주",
+			"반지"
+		]
 	},
 	{
 		"in": [
 			"dew_crystal",
-			"dew_crystal"
+			"cloth"
 		],
-		"out": "frost_charm"
+		"out": "frost_charm",
+		"hint": [
+			"조각",
+			"천"
+		]
 	},
 	{
 		"in": [
 			"frost_charm",
 			"water_powder"
 		],
-		"out": "tidal_charm"
-	},
-	{
-		"in": [
-			"dew_crystal",
-			"herb"
-		],
-		"out": "water_flower"
+		"out": "tidal_charm",
+		"hint": [
+			"부적",
+			"가루"
+		]
 	},
 	{
 		"in": [
 			"wave_staff",
 			"water_orb"
 		],
-		"out": "abyss_trident"
+		"out": "abyss_trident",
+		"hint": [
+			"지팡이",
+			"보주"
+		]
+	},
+	{
+		"in": [
+			"wind_flower",
+			"clear_water"
+		],
+		"out": "wind_perfume",
+		"hint": [
+			"꽃",
+			"병·물"
+		]
+	},
+	{
+		"in": [
+			"wind_flower",
+			"wind_flower"
+		],
+		"out": "wind_powder",
+		"hint": [
+			"꽃",
+			"꽃"
+		]
+	},
+	{
+		"in": [
+			"wind_powder",
+			"spirit_stone"
+		],
+		"out": "wind_crystal",
+		"hint": [
+			"가루",
+			"정령석"
+		]
+	},
+	{
+		"in": [
+			"wind_crystal",
+			"wind_crystal"
+		],
+		"out": "wind_orb",
+		"hint": [
+			"결정",
+			"결정"
+		]
+	},
+	{
+		"in": [
+			"wind_crystal",
+			"brass_ring"
+		],
+		"out": "wind_ring",
+		"hint": [
+			"결정",
+			"반지"
+		]
+	},
+	{
+		"in": [
+			"wind_orb",
+			"silver_ring"
+		],
+		"out": "wind_ring2",
+		"hint": [
+			"보주",
+			"반지"
+		]
 	},
 	{
 		"in": [
 			"gale_plume",
-			"gale_plume"
+			"cloth"
 		],
-		"out": "gust_charm"
+		"out": "gust_charm",
+		"hint": [
+			"깃털",
+			"천"
+		]
 	},
 	{
 		"in": [
 			"gust_charm",
 			"wind_powder"
 		],
-		"out": "storm_charm"
-	},
-	{
-		"in": [
-			"gale_plume",
-			"herb"
-		],
-		"out": "wind_flower"
+		"out": "storm_charm",
+		"hint": [
+			"부적",
+			"가루"
+		]
 	},
 	{
 		"in": [
 			"gale_bow",
 			"wind_orb"
 		],
-		"out": "tempest_bow"
+		"out": "tempest_bow",
+		"hint": [
+			"활",
+			"보주"
+		]
+	},
+	{
+		"in": [
+			"grass_flower",
+			"clear_water"
+		],
+		"out": "grass_perfume",
+		"hint": [
+			"꽃",
+			"병·물"
+		]
+	},
+	{
+		"in": [
+			"grass_flower",
+			"grass_flower"
+		],
+		"out": "grass_powder",
+		"hint": [
+			"꽃",
+			"꽃"
+		]
+	},
+	{
+		"in": [
+			"grass_powder",
+			"spirit_stone"
+		],
+		"out": "grass_crystal",
+		"hint": [
+			"가루",
+			"정령석"
+		]
+	},
+	{
+		"in": [
+			"grass_crystal",
+			"grass_crystal"
+		],
+		"out": "grass_orb",
+		"hint": [
+			"결정",
+			"결정"
+		]
+	},
+	{
+		"in": [
+			"grass_crystal",
+			"brass_ring"
+		],
+		"out": "grass_ring",
+		"hint": [
+			"결정",
+			"반지"
+		]
+	},
+	{
+		"in": [
+			"grass_orb",
+			"silver_ring"
+		],
+		"out": "grass_ring2",
+		"hint": [
+			"보주",
+			"반지"
+		]
 	},
 	{
 		"in": [
 			"sprout_leaf",
-			"sprout_leaf"
+			"cloth"
 		],
-		"out": "vine_charm"
+		"out": "vine_charm",
+		"hint": [
+			"잎·풀",
+			"천"
+		]
 	},
 	{
 		"in": [
 			"vine_charm",
 			"grass_powder"
 		],
-		"out": "thorn_charm"
-	},
-	{
-		"in": [
-			"sprout_leaf",
-			"herb"
-		],
-		"out": "grass_flower"
+		"out": "thorn_charm",
+		"hint": [
+			"부적",
+			"가루"
+		]
 	},
 	{
 		"in": [
 			"thorn_whip",
 			"grass_orb"
 		],
-		"out": "oak_hammer"
+		"out": "oak_hammer",
+		"hint": [
+			"채찍",
+			"보주"
+		]
 	},
 	{
 		"in": [
-			"steel_sword",
+			"oak_twig",
 			"fire_crystal"
 		],
-		"out": "flame_spear"
+		"out": "flame_spear",
+		"hint": [
+			"가지",
+			"결정"
+		]
 	},
 	{
 		"in": [
 			"crystal_rod",
 			"water_crystal"
 		],
-		"out": "wave_staff"
+		"out": "wave_staff",
+		"hint": [
+			"지팡이",
+			"결정"
+		]
 	},
 	{
 		"in": [
-			"storm_feather",
-			"wind_crystal"
+			"pine_twig",
+			"rope"
 		],
-		"out": "gale_bow"
+		"out": "gale_bow",
+		"hint": [
+			"가지",
+			"노끈"
+		]
 	},
 	{
 		"in": [
-			"oak_twig",
+			"rope",
 			"grass_crystal"
 		],
-		"out": "thorn_whip"
+		"out": "thorn_whip",
+		"hint": [
+			"노끈",
+			"결정"
+		]
 	},
 	{
 		"in": [
 			"twig",
 			"oak_twig"
 		],
-		"out": "wood_wand"
+		"out": "wood_wand",
+		"hint": [
+			"가지",
+			"가지"
+		]
 	},
 	{
 		"in": [
-			"rough_ore",
-			"oak_twig"
+			"oak_twig",
+			"sharp_stone"
 		],
-		"out": "stone_blade"
+		"out": "stone_blade",
+		"hint": [
+			"가지",
+			"조각"
+		]
+	},
+	{
+		"in": [
+			"leather",
+			"iron_ore"
+		],
+		"out": "iron_claw",
+		"hint": [
+			"가죽",
+			"원석"
+		]
 	},
 	{
 		"in": [
 			"stone_blade",
 			"iron_ore"
 		],
-		"out": "iron_claw"
-	},
-	{
-		"in": [
-			"iron_claw",
-			"iron_ore"
-		],
-		"out": "bronze_dagger"
+		"out": "bronze_dagger",
+		"hint": [
+			"검",
+			"원석"
+		]
 	},
 	{
 		"in": [
 			"bronze_dagger",
 			"iron_ore"
 		],
-		"out": "steel_sword"
+		"out": "steel_sword",
+		"hint": [
+			"검",
+			"원석"
+		]
 	},
 	{
 		"in": [
 			"steel_sword",
 			"white_ore"
 		],
-		"out": "silver_sword"
+		"out": "silver_sword",
+		"hint": [
+			"검",
+			"원석"
+		]
 	},
 	{
 		"in": [
 			"silver_sword",
 			"spirit_stone"
 		],
-		"out": "star_sword"
+		"out": "star_sword",
+		"hint": [
+			"검",
+			"정령석"
+		]
 	},
 	{
 		"in": [
 			"star_sword",
-			"spirit_bell"
+			"old_thread"
 		],
-		"out": "spirit_sword"
+		"out": "spirit_sword",
+		"hint": [
+			"검",
+			"실"
+		]
 	},
 	{
 		"in": [
 			"wood_wand",
 			"white_ore"
 		],
-		"out": "crystal_rod"
+		"out": "crystal_rod",
+		"hint": [
+			"지팡이",
+			"원석"
+		]
 	},
 	{
 		"in": [
 			"wood_wand",
 			"spirit_stone"
 		],
-		"out": "conductor_staff"
+		"out": "conductor_staff",
+		"hint": [
+			"지팡이",
+			"정령석"
+		]
 	},
 	{
 		"in": [
 			"gale_plume",
-			"twig"
+			"wind_powder"
 		],
-		"out": "storm_feather"
+		"out": "storm_feather",
+		"hint": [
+			"깃털",
+			"가루"
+		]
 	},
 	{
 		"in": [
 			"iron_claw",
 			"ember_shard"
 		],
-		"out": "ember_fang"
+		"out": "ember_fang",
+		"hint": [
+			"발톱",
+			"조각"
+		]
 	},
 	{
 		"in": [
-			"wood_wand",
+			"twig",
 			"gale_plume"
 		],
-		"out": "reed_flute"
+		"out": "reed_flute",
+		"hint": [
+			"가지",
+			"깃털"
+		]
 	},
 	{
 		"in": [
 			"rough_ore",
 			"rough_ore"
 		],
-		"out": "brass_ring"
+		"out": "brass_ring",
+		"hint": [
+			"원석",
+			"원석"
+		]
 	},
 	{
 		"in": [
 			"brass_ring",
 			"white_ore"
 		],
-		"out": "silver_ring"
+		"out": "silver_ring",
+		"hint": [
+			"반지",
+			"원석"
+		]
 	},
 	{
 		"in": [
 			"sprout_leaf",
-			"spirit_stone"
+			"rope"
 		],
-		"out": "leaf_charm"
+		"out": "leaf_charm",
+		"hint": [
+			"잎·풀",
+			"노끈"
+		]
 	},
 	{
 		"in": [
 			"rough_ore",
-			"pine_twig"
+			"rope"
 		],
-		"out": "stone_amulet"
+		"out": "stone_amulet",
+		"hint": [
+			"원석",
+			"노끈"
+		]
 	},
 	{
 		"in": [
-			"gale_plume",
-			"pine_twig"
+			"leather",
+			"gale_plume"
 		],
-		"out": "wind_boots"
+		"out": "wind_boots",
+		"hint": [
+			"가죽",
+			"깃털"
+		]
 	},
 	{
 		"in": [
 			"wind_boots",
 			"wind_orb"
 		],
-		"out": "swift_greaves"
+		"out": "swift_greaves",
+		"hint": [
+			"신발",
+			"보주"
+		]
 	},
 	{
 		"in": [
-			"silver_ring",
+			"cloth",
 			"mana_water"
 		],
-		"out": "sage_robe"
+		"out": "sage_robe",
+		"hint": [
+			"천",
+			"병·물"
+		]
 	},
 	{
 		"in": [
 			"white_ore",
-			"dew_crystal"
+			"water_powder"
 		],
-		"out": "mana_pearl"
+		"out": "mana_pearl",
+		"hint": [
+			"원석",
+			"가루"
+		]
 	},
 	{
 		"in": [
 			"brass_ring",
 			"dew_crystal"
 		],
-		"out": "tide_ring"
+		"out": "tide_ring",
+		"hint": [
+			"반지",
+			"조각"
+		]
 	},
 	{
 		"in": [
-			"stone_amulet",
+			"cloth",
 			"water_perfume"
 		],
-		"out": "mist_cloak"
+		"out": "mist_cloak",
+		"hint": [
+			"천",
+			"병·물"
+		]
 	},
 	{
 		"in": [
-			"wind_boots",
-			"gale_plume"
+			"cloth",
+			"wind_powder"
 		],
-		"out": "swift_band"
+		"out": "swift_band",
+		"hint": [
+			"천",
+			"가루"
+		]
 	},
 	{
 		"in": [
-			"leaf_charm",
+			"rope",
 			"spirit_stone"
 		],
-		"out": "bond_knot"
+		"out": "bond_knot",
+		"hint": [
+			"노끈",
+			"정령석"
+		]
 	},
 	{
 		"in": [
 			"mana_pearl",
 			"spirit_stone"
 		],
-		"out": "thrift_bead"
+		"out": "thrift_bead",
+		"hint": [
+			"구슬",
+			"정령석"
+		]
 	},
 	{
 		"in": [
 			"white_ore",
 			"wind_crystal"
 		],
-		"out": "far_lens"
+		"out": "far_lens",
+		"hint": [
+			"원석",
+			"결정"
+		]
 	},
 	{
 		"in": [
-			"leaf_charm",
+			"sprout_leaf",
 			"grass_crystal"
 		],
-		"out": "life_seed"
+		"out": "life_seed",
+		"hint": [
+			"잎·풀",
+			"결정"
+		]
 	},
 	{
 		"in": [
-			"mana_water",
+			"empty_bottle",
 			"water_crystal"
 		],
-		"out": "mana_spring"
+		"out": "mana_spring",
+		"hint": [
+			"병·물",
+			"결정"
+		]
 	},
 	{
 		"in": [
-			"stone_amulet",
-			"grass_powder"
+			"leather",
+			"grass_crystal"
 		],
-		"out": "guard_shell"
-	},
-	{
-		"in": [
-			"gale_plume",
-			"spirit_stone"
-		],
-		"out": "bind_incense"
-	},
-	{
-		"in": [
-			"bind_incense",
-			"spirit_stone"
-		],
-		"out": "bind_incense2"
-	},
-	{
-		"in": [
-			"bind_incense",
-			"gale_plume"
-		],
-		"out": "revive_feather"
-	},
-	{
-		"in": [
-			"mana_pearl",
-			"bind_incense"
-		],
-		"out": "spirit_bell"
+		"out": "guard_shell",
+		"hint": [
+			"가죽",
+			"결정"
+		]
 	},
 	{
 		"in": [
 			"herb",
-			"herb"
+			"spirit_stone"
 		],
-		"out": "herb_potion"
+		"out": "bind_incense",
+		"hint": [
+			"잎·풀",
+			"정령석"
+		]
 	},
 	{
 		"in": [
-			"bitter_herb",
-			"bitter_herb"
+			"bind_incense",
+			"spirit_stone"
 		],
-		"out": "sweet_leaf"
+		"out": "bind_incense2",
+		"hint": [
+			"향",
+			"정령석"
+		]
 	},
 	{
 		"in": [
-			"bitter_herb",
-			"herb"
+			"gale_plume",
+			"herb_potion3"
 		],
-		"out": "red_berry"
+		"out": "revive_feather",
+		"hint": [
+			"깃털",
+			"회복약"
+		]
 	},
 	{
 		"in": [
-			"sweet_leaf",
-			"red_berry"
+			"iron_ore",
+			"bind_incense"
 		],
-		"out": "honey_cake"
+		"out": "spirit_bell",
+		"hint": [
+			"원석",
+			"향"
+		]
+	},
+	{
+		"in": [
+			"herb",
+			"clear_water"
+		],
+		"out": "herb_potion",
+		"hint": [
+			"잎·풀",
+			"병·물"
+		]
+	},
+	{
+		"in": [
+			"red_berry",
+			"clear_water"
+		],
+		"out": "berry_juice",
+		"hint": [
+			"열매",
+			"병·물"
+		]
 	},
 	{
 		"in": [
 			"herb_potion",
 			"herb_potion"
 		],
-		"out": "herb_potion2"
+		"out": "herb_potion2",
+		"hint": [
+			"회복약",
+			"회복약"
+		]
 	},
 	{
 		"in": [
 			"herb_potion2",
 			"spirit_stone"
 		],
-		"out": "herb_potion3"
+		"out": "herb_potion3",
+		"hint": [
+			"회복약",
+			"정령석"
+		]
 	},
 	{
 		"in": [
 			"herb_potion3",
 			"grass_orb"
 		],
-		"out": "elixir"
+		"out": "elixir",
+		"hint": [
+			"회복약",
+			"보주"
+		]
 	},
 	{
 		"in": [
-			"gold_gourd",
-			"dew_crystal"
+			"dew_crystal",
+			"clear_water"
 		],
-		"out": "mana_water"
+		"out": "mana_water",
+		"hint": [
+			"조각",
+			"병·물"
+		]
 	},
 	{
 		"in": [
 			"mana_water",
 			"mana_water"
 		],
-		"out": "mana_water2"
+		"out": "mana_water2",
+		"hint": [
+			"병·물",
+			"병·물"
+		]
 	},
 	{
 		"in": [
-			"water_flower",
-			"sweet_leaf"
+			"gold_gourd",
+			"clear_water"
 		],
-		"out": "gold_gourd"
+		"out": "gourd_tea",
+		"hint": [
+			"열매",
+			"병·물"
+		]
 	},
 	{
 		"in": [
-			"bitter_herb",
+			"herb",
 			"sprout_leaf"
 		],
-		"out": "clean_herb"
+		"out": "clean_herb",
+		"hint": [
+			"잎·풀",
+			"잎·풀"
+		]
 	},
 	{
 		"in": [
 			"clean_herb",
 			"grass_perfume"
 		],
-		"out": "clean_incense"
+		"out": "clean_incense",
+		"hint": [
+			"잎·풀",
+			"병·물"
+		]
 	},
 	{
 		"in": [
 			"water_powder",
-			"herb"
+			"bitter_herb"
 		],
-		"out": "sleep_powder"
+		"out": "sleep_powder",
+		"hint": [
+			"가루",
+			"잎·풀"
+		]
 	},
 	{
 		"in": [
 			"grass_powder",
-			"herb"
+			"bitter_herb"
 		],
-		"out": "poison_powder"
+		"out": "poison_powder",
+		"hint": [
+			"가루",
+			"잎·풀"
+		]
 	},
 	{
 		"in": [
 			"fire_perfume",
 			"wind_perfume"
 		],
-		"out": "haze_incense"
+		"out": "haze_incense",
+		"hint": [
+			"병·물",
+			"병·물"
+		]
 	}
 ]

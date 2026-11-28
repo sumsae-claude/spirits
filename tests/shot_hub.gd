@@ -38,6 +38,19 @@ func _ready() -> void:
 	for i in 8:
 		await get_tree().process_frame
 	_shot(out, "h4_book")
+	GameState.gold = 600
+	get_tree().change_scene_to_file("res://scenes/world_map.tscn")
+	for i in 40:
+		await get_tree().process_frame
+	var wm := get_tree().current_scene
+	var shop: Dictionary = GameData.find_node("2-shop")["node"]
+	wm._open_shop(shop)
+	for i in 5:
+		await get_tree().process_frame
+	wm._shop_select(str(wm._shop_stock()[0]))
+	for i in 8:
+		await get_tree().process_frame
+	_shot(out, "h5_shop")
 	get_tree().quit()
 
 

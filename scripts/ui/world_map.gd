@@ -598,7 +598,7 @@ func _on_node_action() -> void:
 func _open_overlay(title: String) -> VBoxContainer:
 	_close_overlay()
 	overlay = ColorRect.new()
-	(overlay as ColorRect).color = Color(0, 0, 0, 0.75)
+	(overlay as ColorRect).color = Color(0.03, 0.035, 0.06, 0.94)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(overlay)
@@ -617,102 +617,216 @@ func _close_overlay() -> void:
 # ---- 상점: 몇 번 싸우고 오면 물건이 바뀐다. 사기 / 팔기(반값)
 
 var shop_node: Dictionary = {}
-var shop_tab := "buy"
+var shop_tab := "buy"        # buy = 상점 물건 / sell = 내 물건
 var shop_msg := ""
+var shop_pick := ""          # 고른 아이템 (아래 상세·수량)
+var shop_qty := 1
+
+## 어느 상점에나 있는 기본 물건 (원작처럼 무기·장비·약품·재료를 섞어 판다)
+const SHOP_BASE := ["wood_wand", "stone_blade", "brass_ring", "leaf_charm", "twig", "oak_twig", "pine_twig", "rough_ore", "iron_ore",
+	"herb", "bitter_herb", "sweet_leaf", "herb_potion", "mana_water", "clean_herb", "fire_flower", "water_flower", "wind_flower", "grass_flower"]
 
 
 func _open_shop(n: Dictionary) -> void:
 	shop_node = n
 	shop_tab = "buy"
 	shop_msg = ""
+	shop_pick = ""
+	shop_qty = 1
 	_rebuild_shop()
 
 
+## 상점 물건: 기본 물건 + 이 상점만의 물건(pool 중 일부, 승리 3회마다 바뀜)
 func _shop_stock() -> Array:
 	var pool: Array = (shop_node.get("pool", []) as Array).duplicate()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%s:%d" % [str(shop_node["id"]), GameState.battles_won / 3])
 	var stock: Array = []
-	var count := mini(int(shop_node.get("count", 4)), pool.size())
+	var count := mini(int(shop_node.get("count", 6)) + 2, pool.size())
 	while stock.size() < count and not pool.is_empty():
 		var i := rng.randi() % pool.size()
 		var eid := str(pool[i])
 		pool.remove_at(i)
 		if GameData.items.has(eid):
 			stock.append(eid)
-	# 기본 도구·재료는 늘 판다
-	for eid in ["herb_potion", "mana_water", "clean_herb", "herb"]:
-		if not stock.has(eid):
+	for eid in SHOP_BASE:
+		if not stock.has(eid) and GameData.items.has(eid):
 			stock.append(eid)
 	return stock
 
 
 func _rebuild_shop() -> void:
 	var vb := _open_overlay(GameState.fill_text(str(shop_node.get("name", "상점"))))
-	var have := UIKit.gold_badge(GameState.gold, 28, "", "보유")
-	vb.add_child(have)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 10)
+	vb.add_child(top)
+	var who := VBoxContainer.new()
+	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(who)
+	who.add_child(UIKit.label("상인: " + GameState.fill_text(str(shop_node.get("merchant", "떠돌이 상인 보름"))), 20, Color(1.0, 0.85, 0.6)))
+	who.add_child(UIKit.label(str(shop_node.get("greeting", "어서 오시게. 싸게 쳐 드리지!")), 17, UIKit.MUTED))
+	var have := UIKit.gold_badge(GameState.gold, 26, "", "보유")
+	have.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(have)
 	if shop_msg != "":
-		vb.add_child(UIKit.label(shop_msg, 22, UIKit.GOOD, true))
+		vb.add_child(UIKit.label(shop_msg, 20, UIKit.GOOD, true))
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 10)
-	tabs.add_child(UIKit.button("사기", _set_shop_tab.bind("buy"), shop_tab == "buy", 64))
-	tabs.add_child(UIKit.button("팔기", _set_shop_tab.bind("sell"), shop_tab == "sell", 64))
+	tabs.add_child(UIKit.button("상점 물건 (사기)", _set_shop_tab.bind("buy"), shop_tab == "buy", 56))
+	tabs.add_child(UIKit.button("내 물건 (팔기)", _set_shop_tab.bind("sell"), shop_tab == "sell", 56))
 	vb.add_child(tabs)
-	var list := UIKit.scroll_list(vb)
+	var entries := []
 	if shop_tab == "buy":
-		list.add_child(UIKit.label("전투를 몇 번 하고 오면 물건이 바뀝니다.", 20, UIKit.MUTED))
 		for o in _shop_stock():
 			var eid := str(o)
 			var price := GameData.equipment_price(eid)
-			list.add_child(_shop_row(eid, price, "", "사기", _buy.bind(eid), GameState.gold < price))
+			entries.append({"id": eid, "price": price, "dim": GameState.gold < price, "note": "가방 %d" % GameState.item_count(eid)})
 	else:
 		var counts := {}
 		for o in GameState.inventory:
 			counts[str(o)] = int(counts.get(str(o), 0)) + 1
-		if counts.is_empty():
-			list.add_child(UIKit.label("팔 수 있는 물건이 없습니다. (소지창에 든 것은 팔 수 없어요)", 22, UIKit.MUTED))
 		for eid in counts:
-			var sell := GameData.equipment_price(str(eid)) / 2
-			list.add_child(_shop_row(str(eid), sell, "×%d" % int(counts[eid]), "팔기", _sell.bind(str(eid)), false))
-	vb.add_child(UIKit.button("나가기", _close_overlay))
+			var sellable := GameData.item_tab(str(eid)) != "event"
+			entries.append({"id": str(eid), "price": GameData.equipment_price(str(eid)) / 2, "note": "×%d" % int(counts[eid]), "dim": not sellable})
+		entries.sort_custom(func(x, y): return str(x["id"]) < str(y["id"]))
+	var grid := ItemGrid.new()
+	grid.selected = shop_pick
+	grid.setup(entries, "shop_" + shop_tab)
+	grid.picked.connect(_shop_select)
+	vb.add_child(grid)
+	if entries.is_empty() and shop_tab == "sell":
+		vb.add_child(UIKit.label("팔 수 있는 물건이 없습니다. (소지창에 든 것은 팔 수 없어요)", 19, UIKit.MUTED))
+	# 아래: 상세 + 수량 + 사기/팔기/버리기
+	var det := PanelContainer.new()
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.03, 0.04, 0.07, 0.96)
+	st.border_color = UIKit.GOLD.darkened(0.5)
+	st.set_border_width_all(2)
+	st.set_corner_radius_all(8)
+	st.content_margin_left = 10
+	st.content_margin_right = 10
+	st.content_margin_top = 6
+	st.content_margin_bottom = 6
+	det.add_theme_stylebox_override("panel", st)
+	vb.add_child(det)
+	var dvb := VBoxContainer.new()
+	dvb.add_theme_constant_override("separation", 6)
+	det.add_child(dvb)
+	if shop_pick == "":
+		dvb.add_child(UIKit.label("물건을 누르면 자세한 설명과 수량이 나옵니다.", 18, UIKit.MUTED))
+	else:
+		var hb := HBoxContainer.new()
+		hb.add_theme_constant_override("separation", 10)
+		dvb.add_child(hb)
+		hb.add_child(ItemPopup.icon_for(shop_pick, 60.0))
+		hb.add_child(UIKit.label(ItemGrid.detail_text(shop_pick), 17, Color(0.88, 0.9, 1.0)))
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		dvb.add_child(row)
+		var unit := GameData.equipment_price(shop_pick) if shop_tab == "buy" else GameData.equipment_price(shop_pick) / 2
+		var max_q := 99 if shop_tab == "buy" else GameState.item_count(shop_pick)
+		if shop_tab == "buy" and unit > 0:
+			max_q = mini(99, GameState.gold / unit)
+		shop_qty = clampi(shop_qty, 1, maxi(1, max_q))
+		row.add_child(_qty_btn("−", -1))
+		var ql := UIKit.label("%d개" % shop_qty, 24, Color.WHITE, true)
+		ql.custom_minimum_size = Vector2(70, 0)
+		ql.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		row.add_child(ql)
+		row.add_child(_qty_btn("+", 1))
+		row.add_child(_qty_btn("최대", 99))
+		var total := unit * shop_qty
+		if shop_tab == "buy":
+			row.add_child(UIKit.button("사기 %dG" % total, _buy_qty, GameState.gold < total or max_q < 1, 56))
+		else:
+			var sellable := GameData.item_tab(shop_pick) != "event" and GameState.item_count(shop_pick) > 0
+			row.add_child(UIKit.button("팔기 +%dG" % total, _sell_qty, not sellable, 56))
+			row.add_child(UIKit.button("버리기", _discard, GameState.item_count(shop_pick) < 1, 56))
+	vb.add_child(UIKit.button("상점을 떠난다", _close_overlay, false, 60))
 
 
-func _shop_row(eid: String, price: int, extra: String, verb: String, cb: Callable, disabled: bool) -> Control:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	var e: Dictionary = GameData.items[eid]
-	var kind := str(e.get("kind", ""))
-	var line2 := GameData.bonus_text(e.get("bonus", {})) if kind == "equip" else str(e.get("desc", ""))
-	if e.has("special"):
-		line2 += " · " + GameData.special_name(str(e["special"]))
-	var info := UIKit.label("%s [%s] %s\n%s" % [e["name"], GameData.KIND_NAMES.get(kind, ""), extra, line2], 21)
-	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(info)
-	var tag := UIKit.gold_badge(price, 20)
-	tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(tag)
-	var b := UIKit.button(verb, cb, disabled, 70)
-	b.size_flags_horizontal = Control.SIZE_SHRINK_END
-	b.custom_minimum_size = Vector2(130, 70)
-	row.add_child(b)
-	return row
+func _qty_btn(t: String, d: int) -> Button:
+	var b := UIKit.button(t, func():
+		shop_qty = 99 if d == 99 else shop_qty + d
+		_rebuild_shop.call_deferred(), false, 56)
+	b.custom_minimum_size = Vector2(64 if t != "최대" else 84, 56)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	return b
+
+
+func _shop_select(eid: String) -> void:
+	if shop_pick != eid:
+		shop_qty = 1
+	shop_pick = eid
+	shop_msg = ""
+	_rebuild_shop.call_deferred()
 
 
 func _set_shop_tab(tab: String) -> void:
 	shop_tab = tab
 	shop_msg = ""
+	shop_pick = ""
+	shop_qty = 1
 	_rebuild_shop.call_deferred()
 
 
-func _buy(eid: String) -> void:
+func _buy_qty() -> void:
+	var n := 0
+	for i in shop_qty:
+		if not _buy_one(shop_pick):
+			break
+		n += 1
+	if n > 0:
+		GameState.save_game()
+		shop_msg = "%s %d개를 샀습니다." % [GameData.item_name(shop_pick), n]
+	_rebuild_shop.call_deferred()
+
+
+func _sell_qty() -> void:
+	var n := 0
+	var got := 0
+	for i in shop_qty:
+		if not GameState.inventory.has(shop_pick):
+			break
+		GameState.inventory.erase(shop_pick)
+		got += GameData.equipment_price(shop_pick) / 2
+		n += 1
+	GameState.gold += got
+	GameState.save_game()
+	if n > 0:
+		shop_msg = "%s %d개를 %d골드에 팔았습니다." % [GameData.item_name(shop_pick), n, got]
+	if not GameState.inventory.has(shop_pick):
+		shop_pick = ""
+	_rebuild_shop.call_deferred()
+
+
+func _discard() -> void:
+	var n := 0
+	for i in shop_qty:
+		if not GameState.inventory.has(shop_pick):
+			break
+		GameState.inventory.erase(shop_pick)
+		n += 1
+	GameState.save_game()
+	shop_msg = "%s %d개를 버렸습니다." % [GameData.item_name(shop_pick), n]
+	if not GameState.inventory.has(shop_pick):
+		shop_pick = ""
+	_rebuild_shop.call_deferred()
+
+
+func _buy_one(eid: String) -> bool:
 	var price := GameData.equipment_price(eid)
 	if GameState.gold < price:
-		return
+		return false
 	GameState.gold -= price
 	GameState.inventory.append(eid)
-	GameState.save_game()
-	shop_msg = "%s을(를) 샀습니다." % GameData.item_name(eid)
+	return true
+
+
+func _buy(eid: String) -> void:
+	if _buy_one(eid):
+		GameState.save_game()
+		shop_msg = "%s을(를) 샀습니다." % GameData.item_name(eid)
 	_rebuild_shop.call_deferred()
 
 

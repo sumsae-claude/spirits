@@ -156,12 +156,34 @@
 				"reed_flute",
 				"tide_ring",
 				"mist_cloak",
-				"swift_band"
+				"swift_band",
+				"bronze_dagger",
+				"steel_sword",
+				"silver_ring",
+				"fire_crystal",
+				"water_crystal",
+				"wind_crystal",
+				"grass_crystal",
+				"bond_knot",
+				"far_lens",
+				"life_seed",
+				"herb_potion2",
+				"mana_water2",
+				"ember_charm",
+				"frost_charm",
+				"gust_charm",
+				"vine_charm",
+				"sleep_powder",
+				"white_ore",
+				"spirit_stone",
+				"bind_incense"
 			],
-			"count": 4,
+			"count": 8,
 			"links": [
 				"2-town"
-			]
+			],
+			"merchant": "떠돌이 상인 보름",
+			"greeting": "허허, 안개 속까지 잘 오셨소. 물건은 몇 번 싸우고 오면 바뀐다오."
 		},
 		{
 			"id": "2-town",

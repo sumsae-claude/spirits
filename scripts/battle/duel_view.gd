@@ -83,8 +83,8 @@ func _build(left: Spirit, right: Spirit, bg: Texture2D, left_col: Color, right_c
 	for i in 2:
 		var s: Spirit = spirits[i]
 		var tr := TextureRect.new()
-		tr.texture = GameData.sprite_for(s)
-		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		tr.texture = GameData.portrait_for(s)
+		tr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		tr.size = Vector2(112, 112)

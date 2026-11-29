@@ -5,7 +5,7 @@ extends Node2D
 ## 라운드 = 아군 턴 → 적 턴. 아군 턴에는 행동할 유닛을 원하는 순서로 골라 움직인다.
 ##  - 정령사: (이동) → 소환 / 귀환 / 디스펠 / 스킬 / 공격 / 대기
 ##  - 정령:   (이동) → 공격 / 스킬 / 귀환 / 대기   ※ 소환된 다음 라운드부터 행동
-##  - 이동 후 행동 전이면 이동 취소 가능. 모두 행동하거나 '턴 종료'하면 적 턴.
+##  - 이동 후 행동 전이면 이동 취소 가능. '턴 종료'(확인 창)를 눌러야 적 턴 — 모두 행동해도 자동으로 넘어가지 않음.
 ## 상대는 야생 정령 무리, 또는 정령을 소환하는 적 정령사.
 ## 정령사가 쓰러지면 패배. 적을 모두 쓰러뜨리거나 계약하면, 또는 적 정령사를 쓰러뜨리면 승리.
 
@@ -656,9 +656,6 @@ func _flush_popups() -> void:
 func _start_player_phase() -> void:
 	_flush_popups()   # 적 턴(반격 등)에 떨어진 아이템 — 팝업이 떠 있는 동안은 맵을 누를 수 없다
 	_clear_selection()
-	if _ready_allies().is_empty():
-		_start_enemy_phase()
-		return
 	phase = "select"
 	_mark_ui()
 
@@ -719,22 +716,35 @@ func _finish_unit() -> void:
 	_clear_selection()
 	if _check_end():
 		return
-	if _ready_allies().is_empty():
-		_start_enemy_phase()
-	else:
-		phase = "select"
-		_mark_ui()
+	# 모두 행동해도 자동으로 넘어가지 않는다 — '턴 종료'를 눌러야 적 턴 (사용자 요청)
+	phase = "select"
+	_mark_ui()
+
+
+func _can_end_phase() -> bool:
+	return phase == "select" or (phase == "player" and not has_moved)
+
+
+## '턴 종료' 버튼: 확인 창을 띄운다
+func _confirm_end_phase() -> void:
+	if not _can_end_phase():
+		if phase == "player" and has_moved:
+			_log("먼저 행동하거나 이동을 취소하세요.")
+		return
+	var left := _ready_allies().size()
+	var body := "모든 아군이 행동했습니다." if left == 0 else "아직 행동하지 않은 아군이 %d명 있습니다.\n턴을 종료하면 모두 대기합니다." % left
+	_confirm_popup("턴을 종료할까요?", body, "턴 종료", _on_end_phase, "취소")
 
 
 func _on_end_phase() -> void:
-	if phase != "select" and phase != "player":
-		return
-	if phase == "player" and has_moved:
-		_log("먼저 행동하거나 이동을 취소하세요.")
+	if not _can_end_phase():
+		if phase == "player" and has_moved:
+			_log("먼저 행동하거나 이동을 취소하세요.")
 		return
 	for o in _ready_allies():
 		var bu: BattleUnit = o
 		bu.done = true
+	_script_event("end_turn")
 	_start_enemy_phase()
 
 
@@ -1432,6 +1442,11 @@ func _can_retreat() -> bool:
 func _confirm_retreat() -> void:
 	if not _can_retreat():
 		return
+	_confirm_popup("후퇴할까요?", "이번 전투에서 계약한 정령은 데려갑니다.\n경험치와 보상은 받지 못합니다.", "후퇴", _on_retreat, "계속 싸우기")
+
+
+## 가운데 확인 창 (제목·설명·[확인][취소])
+func _confirm_popup(title: String, body: String, ok_text: String, on_ok: Callable, cancel_text: String) -> void:
 	var overlay := ColorRect.new()
 	overlay.color = Color(0, 0, 0, 0.65)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -1446,13 +1461,19 @@ func _confirm_retreat() -> void:
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 16)
 	box.add_child(vb)
-	vb.add_child(UIKit.label("후퇴할까요?", 32, UIKit.GOLD, true))
-	vb.add_child(UIKit.label("이번 전투에서 계약한 정령은 데려갑니다.\n경험치와 보상은 받지 못합니다.", 22, Color.WHITE, true))
+	vb.add_child(UIKit.label(title, 32, UIKit.GOLD, true))
+	vb.add_child(UIKit.label(body, 22, Color.WHITE, true))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	vb.add_child(row)
-	row.add_child(UIKit.button("후퇴", _on_retreat))
-	row.add_child(UIKit.button("계속 싸우기", overlay.queue_free))
+	var ok := UIKit.button(ok_text, func():
+		overlay.queue_free()
+		on_ok.call())
+	ok.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(ok)
+	var no := UIKit.button(cancel_text, overlay.queue_free)
+	no.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(no)
 
 
 ## 후퇴해도 디스펠로 계약한 정령은 데려간다. (경험치·장비 보상은 없음)
@@ -1493,7 +1514,7 @@ func _open_target_menu(t: BattleUnit, preselect: Dictionary = {}) -> void:
 	targets = {t.cell: t}
 	submenu = ""
 	phase = "choose"
-	if t.team != active.team and not _script_active():
+	if t.team != active.team:
 		# 원작처럼 '공격 선택' 창: 쓸 기술을 고르고 명중·피해·반격을 비교한 뒤 확인
 		var opts := _target_options(active, t)
 		confirm_pick = 0
@@ -1827,7 +1848,12 @@ func _target_options(u: BattleUnit, t: BattleUnit) -> Array:
 
 func _make_option(u: BattleUnit, t: BattleUnit, action: Dictionary, name_text: String, mp_cost: int) -> Dictionary:
 	var reason := ""
-	if str(action.get("type", "")) == "dispel" and t.is_guardian and not t.revealed:
+	var atype := str(action.get("type", ""))
+	if _script_active() and _script_step_is("attack") and atype != "attack":
+		reason = "지금은 '기본 공격'"
+	elif _script_active() and _script_step_is("dispel") and atype != "dispel":
+		reason = "지금은 '디스펠'"
+	elif atype == "dispel" and t.is_guardian and not t.revealed:
 		reason = "HP %d%% 이하에서 가능" % int(GUARDIAN_REVEAL_RATIO * 100)
 	elif u.spirit.mp < mp_cost:
 		reason = "MP 부족"
@@ -3479,9 +3505,8 @@ func _draw_unit(u: BattleUnit) -> void:
 	draw_rect(Rect2(bar.position, Vector2(56.0 * ratio, 6)), hp_color)
 
 
-## 고른 아군 기준 상성: 적 머리 위 작은 아이콘 (유리 초록 ▲ / 불리 회색 ▼, 보통은 없음).
-## 공격할 수 있는지와는 별개 — 공격 가능은 칸 색·조준 표시로만.
 ## 적 칸 테두리로 상성 표시 (원작처럼): 파랑 = 유리, 초록 = 보통, 빨강 = 불리. 고른 아군(또는 고른 기술) 기준
+## 지금 자리에서 공격이 닿는 적에게만 칠한다 (사거리 밖은 표시 없음)
 func _draw_advantage_marks() -> void:
 	if active == null or active.team != 0 or not (phase in ["player", "choose", "targeting"]):
 		return
@@ -3494,6 +3519,12 @@ func _draw_advantage_marks() -> void:
 	for o in units:
 		var e: BattleUnit = o
 		if e.team == 0 or not e.is_active():
+			continue
+		# 사거리 밖(지금 자리에서 쓸 수 있는 공격이 닿지 않는) 적은 상성 색을 칠하지 않는다
+		if phase == "targeting":
+			if not targets.has(e.cell):
+				continue
+		elif not _has_usable_option(active, e):
 			continue
 		var mult := GameData.element_multiplier(el, e.spirit.element())
 		var col := COLOR_ADV_GOOD if mult > 1.0 else (COLOR_ADV_BAD if mult < 1.0 else COLOR_ADV_EVEN)
@@ -3799,9 +3830,15 @@ func _build_ui() -> void:
 	info_panel.custom_minimum_size = Vector2(430, 0)
 	info_panel.size_flags_horizontal = Control.SIZE_SHRINK_END
 	col.add_child(info_panel)
-	end_button = _hud_button("턴 종료", _on_end_phase)
-	end_button.custom_minimum_size = Vector2(0, 56)
-	right.add_child(end_button)
+	tut_skip_btn = _hud_button("튜토리얼 건너뛰기", _skip_script)
+	tut_skip_btn.custom_minimum_size = Vector2(0, 56)
+	tut_skip_btn.visible = false
+	right.add_child(tut_skip_btn)
+	# 턴 종료: 맵 왼쪽 아래 (아래 패널 바로 위) — 위치는 _rebuild_ui에서 맞춤
+	end_button = _hud_button("턴 종료", _confirm_end_phase)
+	end_button.custom_minimum_size = Vector2(170, 64)
+	end_button.add_theme_font_size_override("font_size", 24)
+	ui_root.add_child(end_button)
 	retreat_button = _hud_button("후퇴", _confirm_retreat)
 	retreat_button.custom_minimum_size = Vector2(0, 56)
 	right.add_child(retreat_button)
@@ -4061,9 +4098,6 @@ func _build_tutorial_bubble() -> void:
 	var foot := HBoxContainer.new()
 	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(foot)
-	tut_skip_btn = UIKit.button("튜토리얼 건너뛰기", _skip_script, false, 40)
-	tut_skip_btn.add_theme_font_size_override("font_size", 17)
-	foot.add_child(tut_skip_btn)
 	tut_tap_label = UIKit.label("눌러서 닫기 ▶", 19, Color(0.5, 0.4, 0.3))
 	tut_tap_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	tut_tap_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -4124,8 +4158,12 @@ func _show_next_tutorial() -> void:
 	# 고정 튜토리얼 진행 중에는 말풍선이 터치를 막지 않는다 (아래 칸·유닛을 그대로 누를 수 있게)
 	var guided := _script_active()
 	tut_bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE if guided else Control.MOUSE_FILTER_STOP
-	tut_skip_btn.visible = guided
-	tut_tap_label.text = "▶ 금빛 표시를 눌러 진행" if guided else "눌러서 닫기 ▶"
+	if guided and _script_step_is("end"):
+		tut_tap_label.text = "▶ 왼쪽 아래 '턴 종료'를 눌러 진행"
+	elif guided and _script_step_is("wait"):
+		tut_tap_label.text = "적 턴 진행 중…"
+	else:
+		tut_tap_label.text = "▶ 금빛 표시를 눌러 진행" if guided else "눌러서 닫기 ▶"
 	if avg_y < (MAP_TOP + map_bottom) * 0.5:
 		tut_bubble.offset_top = map_bottom - 196.0
 	else:
@@ -4336,6 +4374,8 @@ func _script_event(event: String, data: Dictionary = {}) -> void:
 			done = event == "acted" and str(data.get("type", "")) in ["attack", "skill", "sskill"] and data.get("target") == _script_target()
 		"dispel":
 			done = event == "acted" and str(data.get("type", "")) == "dispel"
+		"end":
+			done = event == "end_turn"
 		"wait":
 			done = event == str(step.get("until", ""))
 		"summon":
@@ -4359,7 +4399,10 @@ func _script_tap(c: Vector2i, u: BattleUnit) -> void:
 			if t == null or u != t:
 				return
 			if phase == "targeting" and targets.has(c):
-				_execute_player_action(t)
+				var pre := pending
+				pending = {}
+				targets = {}
+				_open_target_menu(t, pre)   # 튜토리얼도 공격 선택 창(확인)을 거친다
 			elif phase in ["player", "choose"]:
 				_open_target_menu(t)
 		"summon":
@@ -4406,7 +4449,12 @@ func _rebuild_ui() -> void:
 	else:
 		turn_label.text = "R%d 아군 턴 · 행동 %d" % [round_num, _ready_allies().size()]
 		turn_label.add_theme_color_override("font_color", Color(0.7, 0.9, 1.0))
-	end_button.visible = (phase == "select" or (phase == "player" and not has_moved)) and not _script_active()
+	end_button.visible = _can_end_phase() and (not _script_active() or _script_step_is("end"))
+	var all_done := phase == "select" and _ready_allies().is_empty()
+	end_button.add_theme_color_override("font_color", UIKit.GOLD if all_done else Color.WHITE)
+	end_button.text = "턴 종료 ◀" if all_done else "턴 종료"
+	tut_skip_btn.visible = _script_active()
+	end_button.position = Vector2(16, map_bottom - maxf(end_button.size.y, end_button.custom_minimum_size.y) - 14.0)
 	retreat_button.disabled = not _can_retreat()
 
 	var shown: BattleUnit = inspected if inspected != null else (null if grid.in_bounds(inspected_cell) else active)
@@ -4444,7 +4492,10 @@ func _rebuild_ui() -> void:
 	var anchor: BattleUnit = active
 	match phase:
 		"select":
-			hint_label.text = "행동할 아군을 고르세요. 초록 점 = 행동 가능, 순서 자유.\n모두 행동하면 적 턴. 일찍 끝내려면 위쪽 '턴 종료'."
+			if _ready_allies().is_empty():
+				hint_label.text = "모든 아군이 행동했습니다.\n왼쪽 아래 '턴 종료'를 누르면 적 턴으로 넘어갑니다."
+			else:
+				hint_label.text = "행동할 아군을 고르세요. 초록 점 = 행동 가능, 순서 자유.\n다 끝나면 왼쪽 아래 '턴 종료'를 눌러 적 턴으로."
 		"player":
 			if has_moved or menu_open or summoning or submenu != "":
 				if active.is_summoner:
@@ -4497,7 +4548,7 @@ func _rebuild_ui() -> void:
 	cancel_button.disabled = not _script_allows("cancel")
 	cmd_panel.visible = cmd_box.get_child_count() > 0 and anchor != null
 	# 튜토리얼에서 메뉴를 쓸 수 없는 단계(고르기·이동·대기)는 메뉴를 숨겨 칸을 가리지 않게
-	if _script_active() and str(_script_step().get("do", "")) in ["select", "move", "wait"]:
+	if _script_active() and str(_script_step().get("do", "")) in ["select", "move", "wait", "end"]:
 		cmd_panel.visible = false
 	if cmd_panel.visible:
 		_place_cmd_menu.call_deferred(anchor)

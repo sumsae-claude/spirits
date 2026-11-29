@@ -20,11 +20,6 @@
 		"per_levels": 4,
 		"max": 6
 	},
-	"summon_cost": {
-		"base": 4,
-		"per_level": 1,
-		"same_element": 0.7
-	},
 	"dispel_mp": 4,
 	"dispel_range": 3,
 	"mp_regen": 3,

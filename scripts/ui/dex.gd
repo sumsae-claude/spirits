@@ -118,11 +118,11 @@ func _cell(sid: String, no: int) -> Button:
 	var tex := TextureRect.new()
 	var probe := Spirit.new()
 	probe.species_id = sid
-	tex.texture = GameData.sprite_for(probe)
+	tex.texture = GameData.portrait_for(probe)
 	tex.custom_minimum_size = Vector2(76, 76)
 	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	tex.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if not seen:
 		tex.modulate = Color(0, 0, 0, 0.85)      # 실루엣

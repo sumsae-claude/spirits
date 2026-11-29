@@ -384,6 +384,7 @@ func _play_battle() -> bool:
 		if str(b.phase) == "select":
 			var ready: Array = b._ready_allies()
 			if ready.is_empty():
+				b._on_end_phase()   # 모두 행동해도 자동으로 안 넘어감 — 턴 종료
 				await frames()
 				continue
 			await _ally_turn(b, ready[0])
@@ -460,7 +461,9 @@ func _play_tutorial_script(b: Node) -> void:
 	await frames(3)
 	if str(b.phase) != "choose":
 		fail("튜토리얼: 적을 눌러도 행동 메뉴가 안 열림 (%s)" % str(b.phase))
-	b._choose_option({"type": "attack"})
+	if b.attack_confirm == null:
+		fail("튜토리얼: 공격 선택 창이 안 열림")
+	b._confirm_attack()
 	await _wait_phase(b, ["select"])
 	await frames(5)
 	await _expect_step(b, 3)
@@ -476,19 +479,28 @@ func _play_tutorial_script(b: Node) -> void:
 	await _expect_step(b, 5)
 	_tap_cell(b, prey.cell)
 	await frames(3)
-	b._choose_option({"type": "dispel"})
+	if b.attack_confirm == null:
+		fail("튜토리얼: 디스펠 선택 창이 안 열림")
+	b._confirm_attack()
 	await frames(5)
-	await _wait_phase(b, ["select", "enemy", "player"], 3000)
-	# 7. 적 턴을 지나 라운드 2
 	await _wait_phase(b, ["select"], 3000)
 	await frames(5)
 	if not prey.captured:
 		fail("튜토리얼: 디스펠이 실패함 (반드시 성공해야 함)")
-	await _expect_step(b, 7)
+	# 7. 턴 종료를 눌러야 적 턴 (자동으로 넘어가지 않음)
+	await _expect_step(b, 6)
+	if not b.end_button.visible:
+		fail("튜토리얼: 턴 종료 단계인데 버튼이 안 보임")
+	b._on_end_phase()
+	# 8. 적 턴을 지나 라운드 2
+	await _wait_phase(b, ["enemy"], 300)
+	await _wait_phase(b, ["select"], 3000)
+	await frames(5)
+	await _expect_step(b, 8)
 	# 8~9. 정령사 → 소환
 	_tap_cell(b, b.summoner_unit.cell)
 	await frames(5)
-	await _expect_step(b, 8)
+	await _expect_step(b, 9)
 	b._open_submenu("summon")
 	await frames(5)
 	var cands: Array = b._summonable()
@@ -503,7 +515,7 @@ func _play_tutorial_script(b: Node) -> void:
 		if b.summoning:
 			b._on_summon_done()
 	await frames(10)
-	await _expect_step(b, 9)
+	await _expect_step(b, 10)
 	# 자유 전투로
 	b.script_i = b.script_steps.size()
 	b._show_next_tutorial()

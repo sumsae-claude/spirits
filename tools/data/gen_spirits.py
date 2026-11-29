@@ -203,6 +203,12 @@ for el, lines in ROSTER.items():
                 e["hidden_skill"] = hid
             species[sid] = e
 
+# 소환 MP: 레벨과 상관없이 정령마다 고정 (사용자 요청) — 단계/희귀도(cost 1·2·3)에 따라 6·10·15
+SUMMON_MP = {1: 6, 2: 10, 3: 15}
+for k, v in species.items():
+    if v.get("guardian") or v.get("companion"):
+        continue
+    v.setdefault("summon_mp", SUMMON_MP.get(int(v.get("cost", 1)), 10))
 json.dump(species, open(SP, "w", encoding="utf-8"), ensure_ascii=False, indent="\t")
 json.dump(skills, open(SK, "w", encoding="utf-8"), ensure_ascii=False, indent="\t")
 n = len([k for k in species if not species[k].get("guardian") and not species[k].get("companion")])

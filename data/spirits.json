@@ -4,7 +4,7 @@
 		"element": "fire",
 		"wild": true,
 		"catch": 1.0,
-		"desc": "콩알만 한 불씨 정령. 기분이 좋으면 머리 위 불꽃이 커진다.",
+		"desc": "밤톨 껍질을 뒤집어쓴 불씨 정령. 기분이 좋으면 머리 위 불꽃이 크게 휘날린다.",
 		"base": {
 			"hp": 30,
 			"mp": 12,
@@ -24,7 +24,8 @@
 		"skills": [],
 		"hidden_skill": "bean_firework",
 		"evolves_to": "blazebean",
-		"evolve_level": 10
+		"evolve_level": 10,
+		"summon_mp": 6
 	},
 	"blazebean": {
 		"name": "화염콩",
@@ -59,7 +60,8 @@
 			}
 		],
 		"evolves_to": "sunbean",
-		"evolve_level": 20
+		"evolve_level": 20,
+		"summon_mp": 10
 	},
 	"ashfox": {
 		"name": "잿불여우",
@@ -91,7 +93,8 @@
 		],
 		"hidden_skill": "foxfire_dance",
 		"evolves_to": "crimsonfox",
-		"evolve_level": 10
+		"evolve_level": 10,
+		"summon_mp": 6
 	},
 	"crimsonfox": {
 		"name": "홍련여우",
@@ -126,14 +129,15 @@
 			}
 		],
 		"evolves_to": "heavenfox",
-		"evolve_level": 20
+		"evolve_level": 20,
+		"summon_mp": 10
 	},
 	"dewdrop": {
 		"name": "물방울이",
 		"element": "water",
 		"wild": true,
 		"catch": 1.0,
-		"desc": "아침 이슬에서 태어난 말랑한 정령.",
+		"desc": "달팽이 껍데기에 올라앉아 다니는 말랑한 물방울 정령.",
 		"base": {
 			"hp": 32,
 			"mp": 14,
@@ -153,7 +157,8 @@
 		"skills": [],
 		"hidden_skill": "drop_fall",
 		"evolves_to": "tidesprite",
-		"evolve_level": 10
+		"evolve_level": 10,
+		"summon_mp": 6
 	},
 	"tidesprite": {
 		"name": "파도정령",
@@ -188,7 +193,8 @@
 			}
 		],
 		"evolves_to": "tsunamisprite",
-		"evolve_level": 20
+		"evolve_level": 20,
+		"summon_mp": 10
 	},
 	"mistwhale": {
 		"name": "안개고래",
@@ -220,7 +226,8 @@
 		],
 		"hidden_skill": "mist_breath",
 		"evolves_to": "abysswhale",
-		"evolve_level": 10
+		"evolve_level": 10,
+		"summon_mp": 6
 	},
 	"abysswhale": {
 		"name": "심해고래",
@@ -255,14 +262,15 @@
 			}
 		],
 		"evolves_to": "oceanwhale",
-		"evolve_level": 20
+		"evolve_level": 20,
+		"summon_mp": 10
 	},
 	"pebble": {
 		"name": "새싹이",
 		"element": "grass",
 		"wild": true,
 		"catch": 1.0,
-		"desc": "머리에 새싹 두 장을 단 풀의 정령. 햇볕을 쬐면 기운이 난다.",
+		"desc": "머리에 큰 잎 두 장을 단 씨앗 정령. 햇볕을 쬐면 기운이 난다.",
 		"base": {
 			"hp": 34,
 			"mp": 10,
@@ -282,7 +290,8 @@
 		"skills": [],
 		"hidden_skill": "sprout_spin",
 		"evolves_to": "boulder",
-		"evolve_level": 10
+		"evolve_level": 10,
+		"summon_mp": 6
 	},
 	"boulder": {
 		"name": "덩굴거인",
@@ -317,7 +326,8 @@
 			}
 		],
 		"evolves_to": "earthgiant",
-		"evolve_level": 20
+		"evolve_level": 20,
+		"summon_mp": 10
 	},
 	"mossturtle": {
 		"name": "이끼거북",
@@ -349,7 +359,8 @@
 		],
 		"hidden_skill": "moss_bash",
 		"evolves_to": "oaktortoise",
-		"evolve_level": 10
+		"evolve_level": 10,
+		"summon_mp": 6
 	},
 	"oaktortoise": {
 		"name": "고목거북",
@@ -384,14 +395,15 @@
 			}
 		],
 		"evolves_to": "worldtortoise",
-		"evolve_level": 20
+		"evolve_level": 20,
+		"summon_mp": 10
 	},
 	"breezebird": {
 		"name": "산들새",
 		"element": "wind",
 		"wild": true,
 		"catch": 1.0,
-		"desc": "산들바람을 타고 다니는 작은 새 정령.",
+		"desc": "머리깃이 돌돌 말린 청록 꼬마새. 산들바람을 타고 다닌다.",
 		"base": {
 			"hp": 28,
 			"mp": 12,
@@ -411,7 +423,8 @@
 		"skills": [],
 		"hidden_skill": "feather_whirl",
 		"evolves_to": "stormhawk",
-		"evolve_level": 10
+		"evolve_level": 10,
+		"summon_mp": 6
 	},
 	"stormhawk": {
 		"name": "폭풍매",
@@ -446,7 +459,8 @@
 			}
 		],
 		"evolves_to": "thundereagle",
-		"evolve_level": 20
+		"evolve_level": 20,
+		"summon_mp": 10
 	},
 	"whirlmouse": {
 		"name": "회오리쥐",
@@ -478,7 +492,8 @@
 		],
 		"hidden_skill": "tail_cyclone",
 		"evolves_to": "galemouse",
-		"evolve_level": 10
+		"evolve_level": 10,
+		"summon_mp": 6
 	},
 	"galemouse": {
 		"name": "질풍쥐",
@@ -513,7 +528,8 @@
 			}
 		],
 		"evolves_to": "typhoonmouse",
-		"evolve_level": 20
+		"evolve_level": 20,
+		"summon_mp": 10
 	},
 	"guardian_wind": {
 		"name": "실피아",
@@ -764,7 +780,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"heavenfox": {
 		"name": "천화여우",
@@ -799,7 +816,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"cindernewt": {
 		"name": "숯도롱이",
@@ -831,7 +849,8 @@
 		],
 		"evolves_to": "lavanewt",
 		"evolve_level": 10,
-		"hidden_skill": "magma_tail"
+		"hidden_skill": "magma_tail",
+		"summon_mp": 6
 	},
 	"lavanewt": {
 		"name": "용암뇽",
@@ -866,7 +885,8 @@
 			}
 		],
 		"evolves_to": "volcadrake",
-		"evolve_level": 20
+		"evolve_level": 20,
+		"summon_mp": 10
 	},
 	"volcadrake": {
 		"name": "화산룡",
@@ -901,7 +921,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"torchimp": {
 		"name": "횃불깨비",
@@ -933,7 +954,8 @@
 		],
 		"evolves_to": "wispimp",
 		"evolve_level": 10,
-		"hidden_skill": "torch_swing"
+		"hidden_skill": "torch_swing",
+		"summon_mp": 6
 	},
 	"wispimp": {
 		"name": "귀화깨비",
@@ -968,7 +990,8 @@
 			}
 		],
 		"evolves_to": "soulking",
-		"evolve_level": 20
+		"evolve_level": 20,
+		"summon_mp": 10
 	},
 	"soulking": {
 		"name": "혼불왕",
@@ -1003,7 +1026,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"glowfairy": {
 		"name": "반딧불요정",
@@ -1035,7 +1059,8 @@
 		],
 		"evolves_to": "flamemoth",
 		"evolve_level": 10,
-		"hidden_skill": "moth_dance"
+		"hidden_skill": "moth_dance",
+		"summon_mp": 6
 	},
 	"flamemoth": {
 		"name": "불꽃나비",
@@ -1070,7 +1095,8 @@
 			}
 		],
 		"evolves_to": "skyfiremoth",
-		"evolve_level": 20
+		"evolve_level": 20,
+		"summon_mp": 10
 	},
 	"skyfiremoth": {
 		"name": "염천나비",
@@ -1105,7 +1131,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"matchkid": {
 		"name": "성냥꼬마",
@@ -1137,7 +1164,8 @@
 		],
 		"evolves_to": "flamemage",
 		"evolve_level": 10,
-		"hidden_skill": "magic_trick"
+		"hidden_skill": "magic_trick",
+		"summon_mp": 6
 	},
 	"flamemage": {
 		"name": "화염마술사",
@@ -1172,7 +1200,8 @@
 			}
 		],
 		"evolves_to": "infernomage",
-		"evolve_level": 20
+		"evolve_level": 20,
+		"summon_mp": 10
 	},
 	"infernomage": {
 		"name": "업화대마법사",
@@ -1207,7 +1236,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"lanternfairy": {
 		"name": "초롱꽃요정",
@@ -1243,7 +1273,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 10
 	},
 	"emberbear": {
 		"name": "불곰",
@@ -1279,7 +1310,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 10
 	},
 	"firesnake": {
 		"name": "불뱀",
@@ -1315,7 +1347,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"goldlion": {
 		"name": "금염사자",
@@ -1351,7 +1384,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"tsunamisprite": {
 		"name": "해일령",
@@ -1386,7 +1420,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"jellykid": {
 		"name": "해파리꼬마",
@@ -1418,7 +1453,8 @@
 		],
 		"evolves_to": "venomjelly",
 		"evolve_level": 10,
-		"hidden_skill": "jelly_glow"
+		"hidden_skill": "jelly_glow",
+		"summon_mp": 6
 	},
 	"venomjelly": {
 		"name": "독해파리",
@@ -1453,7 +1489,8 @@
 			}
 		],
 		"evolves_to": "jellyking",
-		"evolve_level": 20
+		"evolve_level": 20,
+		"summon_mp": 10
 	},
 	"jellyking": {
 		"name": "해파리왕",
@@ -1488,7 +1525,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"tadpole": {
 		"name": "올챙이",
@@ -1520,7 +1558,8 @@
 		],
 		"evolves_to": "frogknight",
 		"evolve_level": 10,
-		"hidden_skill": "tongue_lash"
+		"hidden_skill": "tongue_lash",
+		"summon_mp": 6
 	},
 	"frogknight": {
 		"name": "청개구리검사",
@@ -1555,7 +1594,8 @@
 			}
 		],
 		"evolves_to": "froggeneral",
-		"evolve_level": 20
+		"evolve_level": 20,
+		"summon_mp": 10
 	},
 	"froggeneral": {
 		"name": "개구리장군",
@@ -1590,7 +1630,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"gatoregg": {
 		"name": "악어알",
@@ -1622,7 +1663,8 @@
 		],
 		"evolves_to": "babygator",
 		"evolve_level": 10,
-		"hidden_skill": "death_roll"
+		"hidden_skill": "death_roll",
+		"summon_mp": 6
 	},
 	"babygator": {
 		"name": "새끼악어",
@@ -1657,7 +1699,8 @@
 			}
 		],
 		"evolves_to": "swampgator",
-		"evolve_level": 20
+		"evolve_level": 20,
+		"summon_mp": 10
 	},
 	"swampgator": {
 		"name": "늪악어왕",
@@ -1692,7 +1735,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"minnow": {
 		"name": "송사리",
@@ -1724,7 +1768,8 @@
 		],
 		"evolves_to": "streamserpent",
 		"evolve_level": 10,
-		"hidden_skill": "scale_flash"
+		"hidden_skill": "scale_flash",
+		"summon_mp": 6
 	},
 	"streamserpent": {
 		"name": "물살뱀",
@@ -1759,7 +1804,8 @@
 			}
 		],
 		"evolves_to": "lightdragon",
-		"evolve_level": 20
+		"evolve_level": 20,
+		"summon_mp": 10
 	},
 	"lightdragon": {
 		"name": "물빛용",
@@ -1794,7 +1840,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"oceanwhale": {
 		"name": "창해고래",
@@ -1829,7 +1876,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"pearlclam": {
 		"name": "진주조개",
@@ -1865,7 +1913,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 10
 	},
 	"icefairy": {
 		"name": "얼음요정",
@@ -1901,7 +1950,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 10
 	},
 	"frostwolf": {
 		"name": "서리늑대",
@@ -1937,7 +1987,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"moonmermaid": {
 		"name": "달빛인어",
@@ -1973,7 +2024,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"earthgiant": {
 		"name": "대지거인",
@@ -2008,7 +2060,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"budling": {
 		"name": "꽃봉오리",
@@ -2040,7 +2093,8 @@
 		],
 		"evolves_to": "flowerfairy",
 		"evolve_level": 10,
-		"hidden_skill": "pollen_cloud"
+		"hidden_skill": "pollen_cloud",
+		"summon_mp": 6
 	},
 	"flowerfairy": {
 		"name": "꽃요정",
@@ -2075,7 +2129,8 @@
 			}
 		],
 		"evolves_to": "gardenqueen",
-		"evolve_level": 20
+		"evolve_level": 20,
+		"summon_mp": 10
 	},
 	"gardenqueen": {
 		"name": "화원여왕",
@@ -2110,7 +2165,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"rockling": {
 		"name": "바위돌이",
@@ -2142,7 +2198,8 @@
 		],
 		"evolves_to": "rockshell",
 		"evolve_level": 10,
-		"hidden_skill": "stone_skin"
+		"hidden_skill": "stone_skin",
+		"summon_mp": 6
 	},
 	"rockshell": {
 		"name": "바위등껍질",
@@ -2177,7 +2234,8 @@
 			}
 		],
 		"evolves_to": "rockfort",
-		"evolve_level": 20
+		"evolve_level": 20,
+		"summon_mp": 10
 	},
 	"rockfort": {
 		"name": "바위성채",
@@ -2212,7 +2270,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"mudball": {
 		"name": "흙방울",
@@ -2244,7 +2303,8 @@
 		],
 		"evolves_to": "mudlump",
 		"evolve_level": 10,
-		"hidden_skill": "mud_shower"
+		"hidden_skill": "mud_shower",
+		"summon_mp": 6
 	},
 	"mudlump": {
 		"name": "진흙덩이",
@@ -2279,7 +2339,8 @@
 			}
 		],
 		"evolves_to": "mudgiant",
-		"evolve_level": 20
+		"evolve_level": 20,
+		"summon_mp": 10
 	},
 	"mudgiant": {
 		"name": "진흙거인",
@@ -2314,7 +2375,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"leafkid": {
 		"name": "잎새꼬마",
@@ -2346,7 +2408,8 @@
 		],
 		"evolves_to": "leafwarrior",
 		"evolve_level": 10,
-		"hidden_skill": "leaf_storm"
+		"hidden_skill": "leaf_storm",
+		"summon_mp": 6
 	},
 	"leafwarrior": {
 		"name": "잎새전사",
@@ -2381,7 +2444,8 @@
 			}
 		],
 		"evolves_to": "thornknight",
-		"evolve_level": 20
+		"evolve_level": 20,
+		"summon_mp": 10
 	},
 	"thornknight": {
 		"name": "가시기사",
@@ -2416,7 +2480,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"worldtortoise": {
 		"name": "세계수거북",
@@ -2451,7 +2516,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"toadstool": {
 		"name": "웃음버섯",
@@ -2487,7 +2553,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 10
 	},
 	"ginsengsage": {
 		"name": "천년인삼",
@@ -2523,7 +2590,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 10
 	},
 	"mantisblade": {
 		"name": "사마귀검객",
@@ -2559,7 +2627,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"stonegate": {
 		"name": "돌문지기",
@@ -2595,7 +2664,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"thundereagle": {
 		"name": "뇌우독수리",
@@ -2630,7 +2700,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"typhoonmouse": {
 		"name": "태풍쥐",
@@ -2665,7 +2736,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"cloudegg": {
 		"name": "구름알",
@@ -2697,7 +2769,8 @@
 		],
 		"evolves_to": "thundercloud",
 		"evolve_level": 10,
-		"hidden_skill": "thunder_crack"
+		"hidden_skill": "thunder_crack",
+		"summon_mp": 6
 	},
 	"thundercloud": {
 		"name": "번개구름",
@@ -2732,7 +2805,8 @@
 			}
 		],
 		"evolves_to": "stormdjinn",
-		"evolve_level": 20
+		"evolve_level": 20,
+		"summon_mp": 10
 	},
 	"stormdjinn": {
 		"name": "폭풍마인",
@@ -2767,7 +2841,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"fluffball": {
 		"name": "솜뭉치",
@@ -2799,7 +2874,8 @@
 		],
 		"evolves_to": "cloudfluff",
 		"evolve_level": 10,
-		"hidden_skill": "cotton_wrap"
+		"hidden_skill": "cotton_wrap",
+		"summon_mp": 6
 	},
 	"cloudfluff": {
 		"name": "구름솜",
@@ -2834,7 +2910,8 @@
 			}
 		],
 		"evolves_to": "skyfluff",
-		"evolve_level": 20
+		"evolve_level": 20,
+		"summon_mp": 10
 	},
 	"skyfluff": {
 		"name": "하늘솜",
@@ -2869,7 +2946,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"batling": {
 		"name": "아기박쥐",
@@ -2901,7 +2979,8 @@
 		],
 		"evolves_to": "nightbat",
 		"evolve_level": 10,
-		"hidden_skill": "sonic_cry"
+		"hidden_skill": "sonic_cry",
+		"summon_mp": 6
 	},
 	"nightbat": {
 		"name": "밤박쥐",
@@ -2936,7 +3015,8 @@
 			}
 		],
 		"evolves_to": "shadowbat",
-		"evolve_level": 20
+		"evolve_level": 20,
+		"summon_mp": 10
 	},
 	"shadowbat": {
 		"name": "그림자박쥐",
@@ -2971,7 +3051,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"dragonfly": {
 		"name": "잠자리",
@@ -3003,7 +3084,8 @@
 		],
 		"evolves_to": "kingdragonfly",
 		"evolve_level": 10,
-		"hidden_skill": "compound_eye"
+		"hidden_skill": "compound_eye",
+		"summon_mp": 6
 	},
 	"kingdragonfly": {
 		"name": "왕잠자리",
@@ -3038,7 +3120,8 @@
 			}
 		],
 		"evolves_to": "stormdragonfly",
-		"evolve_level": 20
+		"evolve_level": 20,
+		"summon_mp": 10
 	},
 	"stormdragonfly": {
 		"name": "폭풍잠자리",
@@ -3073,7 +3156,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"windflower": {
 		"name": "바람꽃",
@@ -3109,7 +3193,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 10
 	},
 	"whitecrane": {
 		"name": "선학",
@@ -3145,7 +3230,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 10
 	},
 	"galeblade": {
 		"name": "칼바람검령",
@@ -3181,7 +3267,8 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	},
 	"cloudpegasus": {
 		"name": "구름천마",
@@ -3217,6 +3304,7 @@
 			}
 		],
 		"evolves_to": "",
-		"evolve_level": 0
+		"evolve_level": 0,
+		"summon_mp": 15
 	}
 }

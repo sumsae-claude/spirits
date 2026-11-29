@@ -184,13 +184,16 @@ func _wait(sec: float) -> void:
 	await get_tree().create_timer(sec).timeout
 
 
-## side(0/1)가 상대에게 공격: melee = 돌진, 아니면 투사체
-func attack(side: int, melee: bool, col: Color) -> void:
+## side(0/1)가 상대에게 공격: melee = 돌진, 아니면 투사체. fx가 있으면 기술별 연출(DuelFx)
+func attack(side: int, melee: bool, col: Color, fx: String = "") -> void:
 	if skip:
 		return
 	var spr: TextureRect = _sprites[side]
 	var other: TextureRect = _sprites[1 - side]
 	var dir := 1.0 if side == 0 else -1.0
+	if fx != "":
+		await _attack_fx(side, fx, col)
+		return
 	if melee:
 		var tw := create_tween()
 		tw.tween_property(spr, "position", _home[side] + Vector2(-14.0 * dir, 0), 0.1)
@@ -217,6 +220,57 @@ func attack(side: int, melee: bool, col: Color) -> void:
 		orb.queue_free()
 		_spark(other.position + Vector2(56, 56), col)
 	await _wait(0.05)
+
+
+func _attack_fx(side: int, fx: String, col: Color) -> void:
+	var spr: TextureRect = _sprites[side]
+	var other: TextureRect = _sprites[1 - side]
+	var dir := 1.0 if side == 0 else -1.0
+	var f := DuelFx.new()
+	f.kind = fx
+	f.col = col
+	f.size = _field.custom_minimum_size
+	if DuelFx.is_contact(fx):
+		var tw := create_tween()
+		tw.tween_property(spr, "position", _home[side] + Vector2(-14.0 * dir, 0), 0.1)
+		tw.tween_property(spr, "position", _home[1 - side] + Vector2(-70.0 * dir, 0), 0.16).set_ease(Tween.EASE_IN)
+		await tw.finished
+		f.from = spr.position + Vector2(56, 56)
+		f.to = other.position + Vector2(56, 56)
+		_field.add_child(f)
+		_shake(other)
+		var back := create_tween()
+		back.tween_interval(0.12)
+		back.tween_property(spr, "position", _home[side], 0.2)
+		await f.play(DuelFx.duration(fx))
+	else:
+		# 기 모으기 → 연출
+		var hop := create_tween()
+		hop.tween_property(spr, "position", _home[side] + Vector2(-8.0 * dir, -18), 0.12)
+		hop.tween_property(spr, "position", _home[side], 0.1)
+		await hop.finished
+		f.from = spr.position + Vector2(56, 56)
+		f.to = other.position + Vector2(56, 56)
+		_field.add_child(f)
+		var sec := DuelFx.duration(fx)
+		get_tree().create_timer(sec * 0.6).timeout.connect(_shake_later.bind(other))
+		await f.play(sec)
+	_spark(other.position + Vector2(56, 56), col)
+	await _wait(0.05)
+
+
+func _shake_later(spr: TextureRect) -> void:
+	if is_instance_valid(spr) and is_inside_tree():
+		_shake(spr)
+
+
+## 맞은 쪽이 흔들린다
+func _shake(spr: TextureRect) -> void:
+	var base := spr.position
+	var tw := create_tween()
+	for i in 4:
+		tw.tween_property(spr, "position", base + Vector2(8.0 if i % 2 == 0 else -8.0, 0), 0.04)
+	tw.tween_property(spr, "position", base, 0.04)
 
 
 func _spark(at: Vector2, col: Color) -> void:

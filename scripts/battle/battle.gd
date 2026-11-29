@@ -5,7 +5,7 @@ extends Node2D
 ## 라운드 = 아군 턴 → 적 턴. 아군 턴에는 행동할 유닛을 원하는 순서로 골라 움직인다.
 ##  - 정령사: (이동) → 소환 / 귀환 / 디스펠 / 스킬 / 공격 / 대기
 ##  - 정령:   (이동) → 공격 / 스킬 / 귀환 / 대기   ※ 소환된 다음 라운드부터 행동
-##  - 이동 후 행동 전이면 이동 취소 가능. 모두 행동하거나 '턴 종료'하면 적 턴.
+##  - 이동 후 행동 전이면 이동 취소 가능. '턴 종료'(확인 창)를 눌러야 적 턴 — 모두 행동해도 자동으로 넘어가지 않음.
 ## 상대는 야생 정령 무리, 또는 정령을 소환하는 적 정령사.
 ## 정령사가 쓰러지면 패배. 적을 모두 쓰러뜨리거나 계약하면, 또는 적 정령사를 쓰러뜨리면 승리.
 
@@ -656,9 +656,6 @@ func _flush_popups() -> void:
 func _start_player_phase() -> void:
 	_flush_popups()   # 적 턴(반격 등)에 떨어진 아이템 — 팝업이 떠 있는 동안은 맵을 누를 수 없다
 	_clear_selection()
-	if _ready_allies().is_empty():
-		_start_enemy_phase()
-		return
 	phase = "select"
 	_mark_ui()
 
@@ -719,22 +716,35 @@ func _finish_unit() -> void:
 	_clear_selection()
 	if _check_end():
 		return
-	if _ready_allies().is_empty():
-		_start_enemy_phase()
-	else:
-		phase = "select"
-		_mark_ui()
+	# 모두 행동해도 자동으로 넘어가지 않는다 — '턴 종료'를 눌러야 적 턴 (사용자 요청)
+	phase = "select"
+	_mark_ui()
+
+
+func _can_end_phase() -> bool:
+	return phase == "select" or (phase == "player" and not has_moved)
+
+
+## '턴 종료' 버튼: 확인 창을 띄운다
+func _confirm_end_phase() -> void:
+	if not _can_end_phase():
+		if phase == "player" and has_moved:
+			_log("먼저 행동하거나 이동을 취소하세요.")
+		return
+	var left := _ready_allies().size()
+	var body := "모든 아군이 행동했습니다." if left == 0 else "아직 행동하지 않은 아군이 %d명 있습니다.\n턴을 종료하면 모두 대기합니다." % left
+	_confirm_popup("턴을 종료할까요?", body, "턴 종료", _on_end_phase, "취소")
 
 
 func _on_end_phase() -> void:
-	if phase != "select" and phase != "player":
-		return
-	if phase == "player" and has_moved:
-		_log("먼저 행동하거나 이동을 취소하세요.")
+	if not _can_end_phase():
+		if phase == "player" and has_moved:
+			_log("먼저 행동하거나 이동을 취소하세요.")
 		return
 	for o in _ready_allies():
 		var bu: BattleUnit = o
 		bu.done = true
+	_script_event("end_turn")
 	_start_enemy_phase()
 
 
@@ -1432,6 +1442,11 @@ func _can_retreat() -> bool:
 func _confirm_retreat() -> void:
 	if not _can_retreat():
 		return
+	_confirm_popup("후퇴할까요?", "이번 전투에서 계약한 정령은 데려갑니다.\n경험치와 보상은 받지 못합니다.", "후퇴", _on_retreat, "계속 싸우기")
+
+
+## 가운데 확인 창 (제목·설명·[확인][취소])
+func _confirm_popup(title: String, body: String, ok_text: String, on_ok: Callable, cancel_text: String) -> void:
 	var overlay := ColorRect.new()
 	overlay.color = Color(0, 0, 0, 0.65)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -1446,13 +1461,19 @@ func _confirm_retreat() -> void:
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 16)
 	box.add_child(vb)
-	vb.add_child(UIKit.label("후퇴할까요?", 32, UIKit.GOLD, true))
-	vb.add_child(UIKit.label("이번 전투에서 계약한 정령은 데려갑니다.\n경험치와 보상은 받지 못합니다.", 22, Color.WHITE, true))
+	vb.add_child(UIKit.label(title, 32, UIKit.GOLD, true))
+	vb.add_child(UIKit.label(body, 22, Color.WHITE, true))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	vb.add_child(row)
-	row.add_child(UIKit.button("후퇴", _on_retreat))
-	row.add_child(UIKit.button("계속 싸우기", overlay.queue_free))
+	var ok := UIKit.button(ok_text, func():
+		overlay.queue_free()
+		on_ok.call())
+	ok.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(ok)
+	var no := UIKit.button(cancel_text, overlay.queue_free)
+	no.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(no)
 
 
 ## 후퇴해도 디스펠로 계약한 정령은 데려간다. (경험치·장비 보상은 없음)
@@ -1493,7 +1514,7 @@ func _open_target_menu(t: BattleUnit, preselect: Dictionary = {}) -> void:
 	targets = {t.cell: t}
 	submenu = ""
 	phase = "choose"
-	if t.team != active.team and not _script_active():
+	if t.team != active.team:
 		# 원작처럼 '공격 선택' 창: 쓸 기술을 고르고 명중·피해·반격을 비교한 뒤 확인
 		var opts := _target_options(active, t)
 		confirm_pick = 0
@@ -1518,6 +1539,7 @@ func _close_attack_confirm() -> void:
 
 func _show_attack_confirm() -> void:
 	_close_attack_confirm()
+	_count_fns.clear()
 	var u := active
 	var t := choose_target
 	var overlay := ColorRect.new()
@@ -1559,7 +1581,10 @@ func _show_attack_confirm() -> void:
 	var action: Dictionary = opts[confirm_pick]["action"] if confirm_pick < opts.size() else {"type": "attack"}
 	if _is_tab_attack(action):
 		var resp := _predict_response(u, t, action)
-		var rtext := "방어\n피해 절반 · 회피↑" if resp == "defend" else "반격 — 기본 공격\n명중 %d%% · 피해 %d" % [int(_hit_chance(t, u, {"type": "attack"}, false)), _counter_damage(t, u, false)]
+		var bc := _best_counter(t, u)
+		var rtext := "방어\n피해 절반 · 회피↑"
+		if resp != "defend" and not bc.is_empty():
+			rtext = "반격 — %s\n명중 %d%% · 피해 %d" % [_action_name(t, bc), int(_hit_chance(t, u, bc, false)), _counter_damage(t, u, false, bc)]
 		if resp == "counter" and _expected_damage(u, u.cell, t, action) >= t.spirit.hp:
 			rtext = "반격 (쓰러지면 못 함)"
 		right.add_child(_window_button(rtext, Callable(), true, true))
@@ -1576,6 +1601,9 @@ func _show_attack_confirm() -> void:
 	ok.add_theme_color_override("font_color", UIKit.GOLD)
 	row.add_child(ok)
 	row.add_child(UIKit.button("취소", _cancel_choose, false, 62))
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	panel.gui_input.connect(_on_count_tap)
+	_start_count(overlay)
 
 
 func _confirm_select(i: int) -> void:
@@ -1615,7 +1643,7 @@ func _action_detail(u: BattleUnit, t: BattleUnit, action: Dictionary) -> String:
 
 
 ## 가운데 비교 카드: [공격 측] 사거리 · 명중/피해 ↔ 반격 [방어 측], HP 막대 (지금 → 예상)
-func _compare_card(u: BattleUnit, t: BattleUnit, action: Dictionary, resp: String) -> Control:
+func _compare_card(u: BattleUnit, t: BattleUnit, action: Dictionary, resp: String, defending: bool = false, c_action: Dictionary = {}) -> Control:
 	var card := PanelContainer.new()
 	var st := StyleBoxFlat.new()
 	st.bg_color = Color(0.03, 0.04, 0.07)
@@ -1634,15 +1662,18 @@ func _compare_card(u: BattleUnit, t: BattleUnit, action: Dictionary, resp: Strin
 	var hit := 0
 	var c_dmg := 0
 	var c_hit := 0
+	var c_name := ""
 	var kind := str(action.get("type", ""))
 	if _is_tab_attack(action):
 		dmg = _expected_damage(u, u.cell, t, action)
 		if resp == "defend" and kind != "sskill":
 			dmg = maxi(1, int(round(dmg * BattleLogic.DEFEND_MULT)))
 		hit = int(_hit_chance(u, t, action, resp == "defend"))
-		if resp == "counter" and dmg < t.spirit.hp and _can_counter(t, u):
-			c_dmg = _counter_damage(t, u, false)
-			c_hit = int(_hit_chance(t, u, {"type": "attack"}, false))
+		var cact := c_action if not c_action.is_empty() else _best_counter(t, u)
+		if resp == "counter" and dmg < t.spirit.hp and not cact.is_empty():
+			c_dmg = _counter_damage(t, u, false, cact)
+			c_hit = int(_hit_chance(t, u, cact, false))
+			c_name = _action_name(t, cact)
 	row.add_child(_compare_side(u, c_dmg, _action_mp(u, action)))
 	var mid := VBoxContainer.new()
 	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1654,13 +1685,15 @@ func _compare_card(u: BattleUnit, t: BattleUnit, action: Dictionary, resp: Strin
 	if kind == "dispel":
 		var dc := int(round(_dispel_chance(u, t) * 100.0))
 		mid.add_child(UIKit.label("디스펠 (내 공격) →", 16, me_col.lightened(0.3), true))
-		mid.add_child(HitArrow.make(dc, true, UIKit.GOLD.darkened(0.2), "성공 %d%%" % dc))
+		mid.add_child(_count_arrow(HitArrow.make(dc, true, UIKit.GOLD.darkened(0.2), "성공 %d%%" % dc), [dc]))
 	elif _is_tab_attack(action):
-		mid.add_child(UIKit.label("내 공격 →", 16, me_col.lightened(0.3), true))
-		mid.add_child(HitArrow.make(hit, true, me_col, "명중 %d%% · 피해 %d" % [hit, dmg]))
-		mid.add_child(UIKit.label("← 상대 반격", 16, foe_col.lightened(0.3), true))
+		# 방어 선택 창에서는 왼쪽(공격자)이 적이다
+		mid.add_child(UIKit.label("상대 공격 →" if defending else "내 공격 →", 16, me_col.lightened(0.3), true))
+		mid.add_child(_count_arrow(HitArrow.make(hit, true, me_col, "명중 %d%% · 피해 %d" % [hit, dmg]), [hit, dmg]))
+		var ctag := ("← 내 반격" if defending else "← 상대 반격") + ((" · " + c_name) if c_name != "" else "")
+		mid.add_child(UIKit.label(ctag, 16, foe_col.lightened(0.3), true))
 		if c_dmg > 0:
-			mid.add_child(HitArrow.make(c_hit, false, foe_col, "명중 %d%% · 피해 %d" % [c_hit, c_dmg]))
+			mid.add_child(_count_arrow(HitArrow.make(c_hit, false, foe_col, "명중 %d%% · 피해 %d" % [c_hit, c_dmg]), [c_hit, c_dmg]))
 		elif resp == "defend":
 			mid.add_child(HitArrow.make(0, false, foe_col, "방어 (반격 없음)"))
 		else:
@@ -1672,6 +1705,68 @@ func _compare_card(u: BattleUnit, t: BattleUnit, action: Dictionary, resp: Strin
 		mid.add_child(UIKit.label(_preview_for(u, action, t), 26, UIKit.GOOD, true))
 	row.add_child(_compare_side(t, dmg, 0))
 	return card
+
+
+## 공격·방어 선택 창이 열릴 때의 카운트업 연출 (원작처럼). 창을 한 번 더 누르면 끝 상태로.
+var _count_fns: Array = []
+var _count_tween: Tween = null
+
+
+func _count_arrow(a: HitArrow, nums: Array) -> HitArrow:
+	var fmt := a.text
+	_count_fns.append(func(p: float):
+		if not is_instance_valid(a):
+			return
+		a.prog = p
+		var vals := []
+		for n in nums:
+			vals.append(int(round(float(n) * p)))
+		a.text = _fill_nums(fmt, vals)
+		a.queue_redraw())
+	return a
+
+
+## "명중 89% · 피해 9" 같은 글의 숫자를 차례로 바꿔 끼운다
+func _fill_nums(fmt: String, vals: Array) -> String:
+	var re := RegEx.new()
+	re.compile("\\d+")
+	var out := ""
+	var last := 0
+	var i := 0
+	for m in re.search_all(fmt):
+		out += fmt.substr(last, m.get_start() - last)
+		out += str(vals[i]) if i < vals.size() else m.get_string()
+		last = m.get_end()
+		i += 1
+	return out + fmt.substr(last)
+
+
+func _apply_count(p: float) -> void:
+	for f in _count_fns:
+		(f as Callable).call(p)
+
+
+## 창을 다 만든 뒤 호출: 0 → 1로 채움. 연출 끄기면 바로 끝 상태
+func _start_count(win: Control) -> void:
+	if _count_tween != null and _count_tween.is_valid():
+		_count_tween.kill()
+	if _count_fns.is_empty():
+		return
+	if not bool(GameState.flags.get("battle_anim", true)):
+		_apply_count(1.0)
+		return
+	_apply_count(0.0)
+	_count_tween = create_tween()
+	_count_tween.tween_method(_apply_count, 0.0, 1.0, 1.1).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	if not win.gui_input.is_connected(_on_count_tap):
+		win.gui_input.connect(_on_count_tap)
+
+
+func _on_count_tap(event: InputEvent) -> void:
+	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed and _count_tween != null and _count_tween.is_running():
+		_count_tween.kill()
+		_apply_count(1.0)
+		get_viewport().set_input_as_handled()
 
 
 ## 비교 카드 한쪽: 도트 + 이름·Lv·속성 + HP 막대(예상 피해만큼 붉게) + MP
@@ -1723,8 +1818,9 @@ func _vital_bar(label: String, cur: int, mx: int, loss: int, col: Color) -> Cont
 	keep.color = col
 	keep.size = Vector2(w * float(after) / float(maxi(1, mx)), 12)
 	bar.add_child(keep)
+	var lost: ColorRect = null
 	if loss > 0 and cur > after:
-		var lost := ColorRect.new()
+		lost = ColorRect.new()
 		lost.color = Color(1.0, 0.3, 0.3)
 		_blink.append(lost)   # _process에서 부드럽게 깜빡임
 		lost.position = Vector2(keep.size.x, 0)
@@ -1733,6 +1829,17 @@ func _vital_bar(label: String, cur: int, mx: int, loss: int, col: Color) -> Cont
 	row.add_child(bar)
 	var num := UIKit.label("%d→%d" % [cur, maxi(0, cur - loss)] if loss > 0 else "%d/%d" % [cur, mx], 14,
 		Color(1.0, 0.6, 0.55) if loss > 0 else Color.WHITE)
+	if lost != null:
+		# 창이 열릴 때 막대가 cur → after로 줄어들고 숫자도 따라 내려감 (탭하면 끝 상태)
+		var fmx := float(maxi(1, mx))
+		_count_fns.append(func(p: float):
+			if not is_instance_valid(keep):
+				return
+			var v := lerpf(float(cur), float(after), p)
+			keep.size.x = w * v / fmx
+			lost.position.x = keep.size.x
+			lost.size.x = w * (float(cur) - v) / fmx
+			num.text = "%d→%d" % [cur, int(round(v))])
 	num.autowrap_mode = TextServer.AUTOWRAP_OFF
 	num.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	row.add_child(num)
@@ -1827,7 +1934,12 @@ func _target_options(u: BattleUnit, t: BattleUnit) -> Array:
 
 func _make_option(u: BattleUnit, t: BattleUnit, action: Dictionary, name_text: String, mp_cost: int) -> Dictionary:
 	var reason := ""
-	if str(action.get("type", "")) == "dispel" and t.is_guardian and not t.revealed:
+	var atype := str(action.get("type", ""))
+	if _script_active() and _script_step_is("attack") and atype != "attack":
+		reason = "지금은 '기본 공격'"
+	elif _script_active() and _script_step_is("dispel") and atype != "dispel":
+		reason = "지금은 '디스펠'"
+	elif atype == "dispel" and t.is_guardian and not t.revealed:
 		reason = "HP %d%% 이하에서 가능" % int(GUARDIAN_REVEAL_RATIO * 100)
 	elif u.spirit.mp < mp_cost:
 		reason = "MP 부족"
@@ -2259,7 +2371,7 @@ func _enemy_try_item(u: BattleUnit) -> bool:
 
 ## 공격 탭의 공격 하나를 처리한다. 맞는 쪽은 먼저 '반격' 또는 '방어'로 대응한다 (원작과 같음).
 ##  - 방어: 받는 피해 절반 + 회피 보너스, 반격 없음. 정령사의 공격 마법은 방어로 줄지 않는다.
-##  - 반격: 피해는 그대로, 살아남고 상대가 바로 옆이면 기본 공격으로 되받아친다.
+##  - 반격: 피해는 그대로, 살아남으면 가진 공격(기본 공격·스킬) 중 상대에게 닿는 것으로 되받아친다 (MP 소비, 위력 60%). 닿는 게 없으면 방어.
 func _tab_attack(u: BattleUnit, target: BattleUnit, action: Dictionary) -> void:
 	var kind := str(action.get("type", ""))
 	var mp_before := u.spirit.mp
@@ -2285,9 +2397,10 @@ func _tab_attack(u: BattleUnit, target: BattleUnit, action: Dictionary) -> void:
 		var est := _expected_damage(u, u.cell, target, action)
 		if response == "defend" and kind != "sskill":
 			est = maxi(1, int(round(est * BattleLogic.DEFEND_MULT)))
-		var right := "방어 (피해 절반)" if response == "defend" else "반격 (기본 공격)"
-		if response == "counter" and _can_counter(target, u):
-			right += "\n명중 %d%% · 피해 %d" % [int(_hit_chance(target, u, {"type": "attack"}, false)), _counter_damage(target, u, false)]
+		var cpick := _pick_counter(target, u)
+		var right := "방어 (피해 절반)" if response == "defend" else "반격 (%s)" % (_action_name(target, cpick) if not cpick.is_empty() else "기본 공격")
+		if response == "counter" and not cpick.is_empty():
+			right += "\n명중 %d%% · 피해 %d" % [int(_hit_chance(target, u, cpick, false)), _counter_damage(target, u, false, cpick)]
 		elif response == "counter":
 			right = "반격 불가 (거리)"
 		duel.set_header("%s · %s\n명중 %d%% · 피해 %d" % [u.spirit.display_name(), name_text, int(chance), est],
@@ -2299,7 +2412,7 @@ func _tab_attack(u: BattleUnit, target: BattleUnit, action: Dictionary) -> void:
 		if duel != null:
 			await duel.show_text(1, "방어", Color(0.7, 0.85, 1.0))
 	if duel != null:
-		await duel.attack(0, kind == "attack", GameData.element_color(element))
+		await duel.attack(0, kind == "attack", GameData.element_color(element), _action_fx(action, element))
 	elif kind == "attack":
 		await _anim_melee(u, target, element)
 	else:
@@ -2349,11 +2462,12 @@ func _choose_response(attacker: BattleUnit, target: BattleUnit, action: Dictiona
 	if not _status_can_counter(target):
 		return "defend"   # 잠·석화 상태에선 방어만 (원작과 같음)
 	var can_counter := _can_counter(target, attacker)
+	counter_action = {}
 	if target.team == 1:
 		if not can_counter:
 			return "defend"
 		var expected := _expected_damage(attacker, attacker.cell, target, action)
-		return "defend" if expected >= target.spirit.hp else "counter"   # 맞으면 쓰러질 때만 방어
+		return "defend" if expected >= target.spirit.hp else "counter"   # 맞으면 쓰러질 때만 방어 (반격은 가장 센 기술)
 	match response_mode():
 		"defend":
 			return "defend"
@@ -2395,7 +2509,13 @@ func _hit_chance(u: BattleUnit, target: BattleUnit, action: Dictionary, defendin
 
 ## '매번 묻기': 적이 공격해 올 때 '공격 선택'과 같은 창에서 반격/방어를 직접 고른다
 func _ask_response(attacker: BattleUnit, target: BattleUnit, action: Dictionary, can_counter: bool) -> String:
-	var choice := {"v": "", "pick": "counter" if can_counter else "defend"}
+	var first := "defend"
+	var copts := _counter_options(target, attacker)
+	var bc := _best_counter(target, attacker)
+	for i in copts.size():
+		if not bc.is_empty() and _same_action(copts[i]["action"], bc):
+			first = "c%d" % i
+	var choice := {"v": "", "pick": first}
 	var overlay := ColorRect.new()
 	overlay.color = Color(0, 0, 0, 0.45)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -2416,10 +2536,15 @@ func _ask_response(attacker: BattleUnit, target: BattleUnit, action: Dictionary,
 			_fill_defence_window(holder, attacker, target, action, can_counter, choice)
 	Engine.time_scale = old_scale
 	overlay.queue_free()
-	return str(choice["v"])
+	var v := str(choice["v"])
+	if v.begins_with("c"):
+		counter_action = copts[int(v.substr(1))]["action"]
+		return "counter"
+	return "defend"
 
 
 func _fill_defence_window(holder: VBoxContainer, attacker: BattleUnit, target: BattleUnit, action: Dictionary, can_counter: bool, choice: Dictionary) -> void:
+	_count_fns.clear()
 	var panel := _window_panel("방어 선택 — %s이(가) %s을(를) 노린다!" % [attacker.spirit.display_name(), target.spirit.display_name()])
 	holder.add_child(panel)
 	var vb: VBoxContainer = panel.get_child(0)
@@ -2439,17 +2564,30 @@ func _fill_defence_window(holder: VBoxContainer, attacker: BattleUnit, target: B
 	var set_pick := func(v: String):
 		choice["pick"] = v
 		choice["dirty"] = true
-	var cb := _window_button("반격 — 기본 공격\n%s" % ("명중 %d%% · 피해 %d" % [int(_hit_chance(target, attacker, {"type": "attack"}, false)), _counter_damage(target, attacker, false)] if can_counter else "거리가 멀어 불가"),
-		set_pick.bind("counter"), not can_counter, str(choice["pick"]) == "counter")
-	right.add_child(cb)
+	# 반격: 이 유닛이 가진 공격을 모두 보여 주고, 닿는 것만 고를 수 있다 (하나도 안 닿으면 방어만)
+	var copts := _counter_options(target, attacker)
+	var picked: Dictionary = {}
+	for i in copts.size():
+		var o: Dictionary = copts[i]
+		var a: Dictionary = o["action"]
+		var key := "c%d" % i
+		var mp := _action_mp(target, a)
+		var title := "반격 · %s%s" % [_action_name(target, a), ("  MP%d" % mp) if mp > 0 else ""]
+		var line := "명중 %d%% · 피해 %d" % [int(_hit_chance(target, attacker, a, false)), _counter_damage(target, attacker, false, a)] if bool(o["ok"]) else str(o["reason"])
+		right.add_child(_window_button("%s\n%s" % [title, line], set_pick.bind(key), not bool(o["ok"]), str(choice["pick"]) == key))
+		if str(choice["pick"]) == key:
+			picked = a
 	var db := _window_button("방어\n받는 피해 절반 · 회피↑", set_pick.bind("defend"), false, str(choice["pick"]) == "defend")
 	right.add_child(db)
-	vb.add_child(_compare_card(attacker, target, action, str(choice["pick"])))
+	var resp := "defend" if str(choice["pick"]) == "defend" else "counter"
+	vb.add_child(_compare_card(attacker, target, action, resp, true, picked))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	vb.add_child(row)
 	var ok := UIKit.button("확인", func(): choice["v"] = choice["pick"], false, 60)
 	row.add_child(ok)
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	_start_count(panel)
 
 
 # ---------------------------------------------------------------- 상태이상 (원작 5종)
@@ -2545,30 +2683,43 @@ func _run_confused_turn(u: BattleUnit) -> void:
 
 # ---------------------------------------------------------------- 반격
 
-## '반격'으로 대응한 쪽이 살아남고 공격자가 기본 공격 사거리(1) 안이면 기본 공격으로 되받아친다.
-## 반격에도 명중 판정이 있고, 반격에는 다시 반격하지 않는다. 원거리 스킬로 떨어져서 치면 반격을 피할 수 있다.
+## 반격으로 대응한 쪽이 살아남으면 고른 반격 기술(없으면 가장 센 것)로 되받아친다.
+## 반격에도 명중 판정이 있고, 반격에는 다시 반격하지 않는다. 상대가 가진 공격의 사거리 밖에서 치면 반격을 피할 수 있다.
 func _try_counter(attacker: BattleUnit, defender: BattleUnit, duel: DuelView = null) -> void:
-	if not _can_counter(defender, attacker):
+	var ca := _pick_counter(defender, attacker)
+	counter_action = {}
+	if ca.is_empty():
 		return
 	await get_tree().create_timer(0.12).timeout
-	_log("%s의 반격!" % defender.spirit.display_name())
+	var cname := _action_name(defender, ca)
+	var el := _action_element(defender, ca)
+	var mp_before := defender.spirit.mp
+	var cost := _action_mp(defender, ca)
+	if cost > 0:
+		defender.spirit.mp = maxi(0, defender.spirit.mp - cost)
+	_log("%s의 반격! (%s)" % [defender.spirit.display_name(), cname])
 	_tutorial("counter")
 	if duel != null:
-		await duel.banner("반격!", Color(1.0, 0.35, 0.3))
-		await duel.attack(1, true, GameData.element_color(defender.spirit.element()))
+		await duel.banner("반격! %s" % cname, Color(1.0, 0.35, 0.3))
+		if cost > 0:
+			await duel.spend_mp(1, mp_before, defender.spirit.mp)
+		await duel.attack(1, str(ca["type"]) == "attack", GameData.element_color(el), _action_fx(ca, el))
+	elif str(ca["type"]) == "attack":
+		await _anim_melee(defender, attacker, el)
 	else:
-		await _anim_melee(defender, attacker, defender.spirit.element())
-	if rng.randf() * 100.0 >= _hit_chance(defender, attacker, {"type": "attack"}, false):
+		await _anim_cast(defender, attacker, el)
+	if rng.randf() * 100.0 >= _hit_chance(defender, attacker, ca, false):
 		_log("%s의 반격이 빗나갔다." % defender.spirit.display_name())
 		_effect("빗나감", attacker.draw_pos, Color(0.8, 0.8, 0.9))
 		if duel != null:
 			await duel.show_miss(0)
 		return
-	var dmg := _counter_damage(defender, attacker, true)
+	var dmg := _counter_damage(defender, attacker, true, ca)
 	var before := attacker.spirit.hp
-	_hit(defender, attacker, dmg, "반격", defender.spirit.element())
+	_hit(defender, attacker, dmg, "반격", el)
 	if duel != null:
 		await duel.show_hit(0, maxi(dmg, before - attacker.spirit.hp), attacker.spirit.hp if attacker.alive else 0)
+	_apply_skill_status(defender, attacker, ca)
 
 
 ## 디스펠 연출 창 열기 (연출이 꺼져 있으면 null): 실이 뻗는 데까지 보여 준다
@@ -2585,6 +2736,18 @@ func _dispel_duel_open(u: BattleUnit, target: BattleUnit, chance: float, mp_befo
 	return duel
 
 
+## 기술별 연출 종류 (기본 공격은 "" = 돌진)
+func _action_fx(action: Dictionary, element: String) -> String:
+	match str(action.get("type", "")):
+		"skill":
+			var sk: Dictionary = GameData.skills[action["skill_id"]]
+			return str(sk.get("fx", DuelFx.kind_for(str(sk["name"]), element, int(sk.get("range_max", 1)))))
+		"sskill":
+			var ssk: Dictionary = GameData.summoner_skills[action["skill_id"]]
+			return str(ssk.get("fx", DuelFx.kind_for(str(ssk["name"]), element, 3)))
+	return ""
+
+
 ## 전투 연출 창을 띄우는가: 설정(flags.battle_anim, 기본 켬). 튜토리얼 스크립트 중에는 말풍선과 겹치지 않게 끔
 func _duel_enabled() -> bool:
 	return bool(GameState.flags.get("battle_anim", true)) and not _script_active()
@@ -2596,13 +2759,87 @@ func _toggle_battle_anim(overlay: Control) -> void:
 	_show_help()
 
 
+## 반격 = 맞는 쪽이 가진 공격(기본 공격·스킬·공격 마법) 중 하나로 되받아친다 (원작처럼).
+## 공격자가 그 공격의 사거리 안에 있고 MP가 되면 쓸 수 있다. 하나도 닿지 않으면 방어만.
+var counter_action: Dictionary = {}   # 이번 공격에서 고른 반격 기술 (비면 가장 센 것)
+
+
+## at = 공격자가 서 있는(또는 서 있을) 칸
+func _counter_options(defender: BattleUnit, attacker: BattleUnit, at: Vector2i = Vector2i(-999, -999)) -> Array:
+	var opts := []
+	if defender == null or attacker == null or not defender.is_active() or not attacker.is_active():
+		return opts
+	var cell := attacker.cell if at.x == -999 else at
+	var d := grid.distance(defender.cell, cell)
+	for o in _attack_tab(defender):
+		var a: Dictionary = o
+		if str(a["type"]) == "dispel":
+			continue
+		var rr := _action_range(defender, a)
+		var rmax := rr.y
+		if str(a["type"]) == "skill" and rmax >= 2:
+			rmax += GameData.terrain_range_bonus(grid.terrain_at(defender.cell)) + defender.spirit.extra_bonus("range")
+		var reason := ""
+		if defender.spirit.mp < _action_mp(defender, a):
+			reason = "MP 부족"
+		elif d < rr.x or d > rmax:
+			reason = "사거리 밖"
+		opts.append({"action": a, "ok": reason == "", "reason": reason})
+	return opts
+
+
+## 가장 큰 피해를 주는 반격 (못 하면 {})
+func _best_counter(defender: BattleUnit, attacker: BattleUnit, at: Vector2i = Vector2i(-999, -999)) -> Dictionary:
+	var best: Dictionary = {}
+	var best_d := -1
+	for o in _counter_options(defender, attacker, at):
+		if not bool(o["ok"]):
+			continue
+		var dm := _counter_damage(defender, attacker, false, o["action"], at)
+		if dm > best_d:
+			best_d = dm
+			best = o["action"]
+	return best
+
+
 func _can_counter(defender: BattleUnit, attacker: BattleUnit) -> bool:
-	return defender.is_active() and attacker.is_active() \
-		and grid.distance(defender.cell, attacker.cell) <= BattleLogic.BASIC_ATTACK_RANGE
+	return not _best_counter(defender, attacker).is_empty()
 
 
-func _counter_damage(defender: BattleUnit, attacker: BattleUnit, use_rng: bool) -> int:
-	var dmg := _damage(defender, defender.cell, attacker, _attack_power(defender), defender.spirit.element(), use_rng)
+## 이번에 쓸 반격 기술: 고른 것이 아직 쓸 수 있으면 그것, 아니면 가장 센 것
+func _pick_counter(defender: BattleUnit, attacker: BattleUnit) -> Dictionary:
+	if not counter_action.is_empty():
+		for o in _counter_options(defender, attacker):
+			if bool(o["ok"]) and _same_action(o["action"], counter_action):
+				return counter_action
+	return _best_counter(defender, attacker)
+
+
+func _same_action(a: Dictionary, b: Dictionary) -> bool:
+	return str(a.get("type", "")) == str(b.get("type", "")) and str(a.get("skill_id", "")) == str(b.get("skill_id", ""))
+
+
+func _action_power(u: BattleUnit, action: Dictionary) -> int:
+	match str(action.get("type", "")):
+		"skill":
+			return int(GameData.skills[action["skill_id"]]["power"])
+		"sskill":
+			return _ssk_power(u, GameData.summoner_skills[action["skill_id"]])
+	return _attack_power(u)
+
+
+## 반격 피해 (반격은 위력 COUNTER_RATIO배). action이 비면 가장 센 반격
+func _counter_damage(defender: BattleUnit, attacker: BattleUnit, use_rng: bool, action: Dictionary = {}, at: Vector2i = Vector2i(-999, -999)) -> int:
+	var a := action
+	if a.is_empty():
+		a = _best_counter(defender, attacker, at)
+	if a.is_empty():
+		a = {"type": "attack"}
+	var target_cell := attacker.cell if at.x == -999 else at
+	var saved := attacker.cell
+	attacker.cell = target_cell   # 지형 보정을 예정 칸 기준으로
+	var dmg := _damage(defender, defender.cell, attacker, _action_power(defender, a), _action_element(defender, a), use_rng)
+	attacker.cell = saved
 	return maxi(1, int(round(dmg * BattleLogic.COUNTER_RATIO)))
 
 
@@ -3086,9 +3323,10 @@ func _plan_enemy(u: BattleUnit) -> Dictionary:
 					score += 50.0
 				if target.is_summoner:
 					score += 12.0
-				if expected < target.spirit.hp and target.is_active() and grid.distance(cell, target.cell) <= BattleLogic.BASIC_ATTACK_RANGE:
-					# 바로 옆에서 치면 반격 받을 피해도 고려 (떨어져서 스킬로 치면 반격 없음)
-					var ce := _counter_damage(target, u, false)
+				var cbest := _best_counter(target, u, cell) if expected < target.spirit.hp and target.is_active() else {}
+				if not cbest.is_empty():
+					# 상대 반격(가진 기술 중 닿는 것)으로 받을 피해도 고려 — 사거리 밖에서 치면 반격 없음
+					var ce := _counter_damage(target, u, false, cbest, cell)
 					score -= ce * 0.6
 					if ce >= u.spirit.hp:
 						score -= 30.0
@@ -3479,9 +3717,8 @@ func _draw_unit(u: BattleUnit) -> void:
 	draw_rect(Rect2(bar.position, Vector2(56.0 * ratio, 6)), hp_color)
 
 
-## 고른 아군 기준 상성: 적 머리 위 작은 아이콘 (유리 초록 ▲ / 불리 회색 ▼, 보통은 없음).
-## 공격할 수 있는지와는 별개 — 공격 가능은 칸 색·조준 표시로만.
 ## 적 칸 테두리로 상성 표시 (원작처럼): 파랑 = 유리, 초록 = 보통, 빨강 = 불리. 고른 아군(또는 고른 기술) 기준
+## 지금 자리에서 공격이 닿는 적에게만 칠한다 (사거리 밖은 표시 없음)
 func _draw_advantage_marks() -> void:
 	if active == null or active.team != 0 or not (phase in ["player", "choose", "targeting"]):
 		return
@@ -3494,6 +3731,12 @@ func _draw_advantage_marks() -> void:
 	for o in units:
 		var e: BattleUnit = o
 		if e.team == 0 or not e.is_active():
+			continue
+		# 사거리 밖(지금 자리에서 쓸 수 있는 공격이 닿지 않는) 적은 상성 색을 칠하지 않는다
+		if phase == "targeting":
+			if not targets.has(e.cell):
+				continue
+		elif not _has_usable_option(active, e):
 			continue
 		var mult := GameData.element_multiplier(el, e.spirit.element())
 		var col := COLOR_ADV_GOOD if mult > 1.0 else (COLOR_ADV_BAD if mult < 1.0 else COLOR_ADV_EVEN)
@@ -3799,9 +4042,15 @@ func _build_ui() -> void:
 	info_panel.custom_minimum_size = Vector2(430, 0)
 	info_panel.size_flags_horizontal = Control.SIZE_SHRINK_END
 	col.add_child(info_panel)
-	end_button = _hud_button("턴 종료", _on_end_phase)
-	end_button.custom_minimum_size = Vector2(0, 56)
-	right.add_child(end_button)
+	tut_skip_btn = _hud_button("튜토리얼 건너뛰기", _skip_script)
+	tut_skip_btn.custom_minimum_size = Vector2(0, 56)
+	tut_skip_btn.visible = false
+	right.add_child(tut_skip_btn)
+	# 턴 종료: 맵 왼쪽 아래 (아래 패널 바로 위) — 위치는 _rebuild_ui에서 맞춤
+	end_button = _hud_button("턴 종료", _confirm_end_phase)
+	end_button.custom_minimum_size = Vector2(170, 64)
+	end_button.add_theme_font_size_override("font_size", 24)
+	ui_root.add_child(end_button)
 	retreat_button = _hud_button("후퇴", _confirm_retreat)
 	retreat_button.custom_minimum_size = Vector2(0, 56)
 	right.add_child(retreat_button)
@@ -4061,9 +4310,6 @@ func _build_tutorial_bubble() -> void:
 	var foot := HBoxContainer.new()
 	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(foot)
-	tut_skip_btn = UIKit.button("튜토리얼 건너뛰기", _skip_script, false, 40)
-	tut_skip_btn.add_theme_font_size_override("font_size", 17)
-	foot.add_child(tut_skip_btn)
 	tut_tap_label = UIKit.label("눌러서 닫기 ▶", 19, Color(0.5, 0.4, 0.3))
 	tut_tap_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	tut_tap_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -4124,8 +4370,12 @@ func _show_next_tutorial() -> void:
 	# 고정 튜토리얼 진행 중에는 말풍선이 터치를 막지 않는다 (아래 칸·유닛을 그대로 누를 수 있게)
 	var guided := _script_active()
 	tut_bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE if guided else Control.MOUSE_FILTER_STOP
-	tut_skip_btn.visible = guided
-	tut_tap_label.text = "▶ 금빛 표시를 눌러 진행" if guided else "눌러서 닫기 ▶"
+	if guided and _script_step_is("end"):
+		tut_tap_label.text = "▶ 왼쪽 아래 '턴 종료'를 눌러 진행"
+	elif guided and _script_step_is("wait"):
+		tut_tap_label.text = "적 턴 진행 중…"
+	else:
+		tut_tap_label.text = "▶ 금빛 표시를 눌러 진행" if guided else "눌러서 닫기 ▶"
 	if avg_y < (MAP_TOP + map_bottom) * 0.5:
 		tut_bubble.offset_top = map_bottom - 196.0
 	else:
@@ -4336,6 +4586,8 @@ func _script_event(event: String, data: Dictionary = {}) -> void:
 			done = event == "acted" and str(data.get("type", "")) in ["attack", "skill", "sskill"] and data.get("target") == _script_target()
 		"dispel":
 			done = event == "acted" and str(data.get("type", "")) == "dispel"
+		"end":
+			done = event == "end_turn"
 		"wait":
 			done = event == str(step.get("until", ""))
 		"summon":
@@ -4359,7 +4611,10 @@ func _script_tap(c: Vector2i, u: BattleUnit) -> void:
 			if t == null or u != t:
 				return
 			if phase == "targeting" and targets.has(c):
-				_execute_player_action(t)
+				var pre := pending
+				pending = {}
+				targets = {}
+				_open_target_menu(t, pre)   # 튜토리얼도 공격 선택 창(확인)을 거친다
 			elif phase in ["player", "choose"]:
 				_open_target_menu(t)
 		"summon":
@@ -4406,7 +4661,12 @@ func _rebuild_ui() -> void:
 	else:
 		turn_label.text = "R%d 아군 턴 · 행동 %d" % [round_num, _ready_allies().size()]
 		turn_label.add_theme_color_override("font_color", Color(0.7, 0.9, 1.0))
-	end_button.visible = (phase == "select" or (phase == "player" and not has_moved)) and not _script_active()
+	end_button.visible = _can_end_phase() and (not _script_active() or _script_step_is("end"))
+	var all_done := phase == "select" and _ready_allies().is_empty()
+	end_button.add_theme_color_override("font_color", UIKit.GOLD if all_done else Color.WHITE)
+	end_button.text = "턴 종료 ◀" if all_done else "턴 종료"
+	tut_skip_btn.visible = _script_active()
+	end_button.position = Vector2(16, map_bottom - maxf(end_button.size.y, end_button.custom_minimum_size.y) - 14.0)
 	retreat_button.disabled = not _can_retreat()
 
 	var shown: BattleUnit = inspected if inspected != null else (null if grid.in_bounds(inspected_cell) else active)
@@ -4444,7 +4704,10 @@ func _rebuild_ui() -> void:
 	var anchor: BattleUnit = active
 	match phase:
 		"select":
-			hint_label.text = "행동할 아군을 고르세요. 초록 점 = 행동 가능, 순서 자유.\n모두 행동하면 적 턴. 일찍 끝내려면 위쪽 '턴 종료'."
+			if _ready_allies().is_empty():
+				hint_label.text = "모든 아군이 행동했습니다.\n왼쪽 아래 '턴 종료'를 누르면 적 턴으로 넘어갑니다."
+			else:
+				hint_label.text = "행동할 아군을 고르세요. 초록 점 = 행동 가능, 순서 자유.\n다 끝나면 왼쪽 아래 '턴 종료'를 눌러 적 턴으로."
 		"player":
 			if has_moved or menu_open or summoning or submenu != "":
 				if active.is_summoner:
@@ -4497,7 +4760,7 @@ func _rebuild_ui() -> void:
 	cancel_button.disabled = not _script_allows("cancel")
 	cmd_panel.visible = cmd_box.get_child_count() > 0 and anchor != null
 	# 튜토리얼에서 메뉴를 쓸 수 없는 단계(고르기·이동·대기)는 메뉴를 숨겨 칸을 가리지 않게
-	if _script_active() and str(_script_step().get("do", "")) in ["select", "move", "wait"]:
+	if _script_active() and str(_script_step().get("do", "")) in ["select", "move", "wait", "end"]:
 		cmd_panel.visible = false
 	if cmd_panel.visible:
 		_place_cmd_menu.call_deferred(anchor)

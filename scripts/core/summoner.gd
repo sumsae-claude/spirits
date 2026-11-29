@@ -121,13 +121,12 @@ func summon_limit() -> int:
 	return mini(int(cfg.get("max", 4)), int(cfg.get("base", 2)) + floori(float(level) / per))
 
 
-## 정령 하나를 소환하는 데 드는 MP. 같은 속성 정령은 할인.
+## 정령 하나를 소환하는 데 드는 MP — 레벨과 상관없이 종족마다 고정 (spirits.json "summon_mp")
 func summon_cost(sp: Spirit) -> int:
-	var cfg: Dictionary = _cfg("summon_cost")
-	var cost := float(cfg.get("base", 4)) + float(cfg.get("per_level", 1)) * float(sp.level)
-	if sp.element() == element_id:
-		cost *= float(cfg.get("same_element", 0.7))
-	return maxi(1, int(round(cost)))
+	var sp_data: Dictionary = sp.species()
+	if sp_data.has("summon_mp"):
+		return maxi(1, int(sp_data["summon_mp"]))
+	return [6, 10, 15][clampi(int(sp_data.get("cost", 1)), 1, 3) - 1]
 
 
 func dispel_cost() -> int:

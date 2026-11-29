@@ -24,7 +24,7 @@
 		"skills": [],
 		"hidden_skill": "bean_firework",
 		"evolves_to": "blazebean",
-		"evolve_level": 8
+		"evolve_level": 10
 	},
 	"blazebean": {
 		"name": "화염콩",
@@ -58,8 +58,8 @@
 				"level": 12
 			}
 		],
-		"evolves_to": "",
-		"evolve_level": 0
+		"evolves_to": "sunbean",
+		"evolve_level": 20
 	},
 	"ashfox": {
 		"name": "잿불여우",
@@ -91,7 +91,7 @@
 		],
 		"hidden_skill": "foxfire_dance",
 		"evolves_to": "crimsonfox",
-		"evolve_level": 12
+		"evolve_level": 10
 	},
 	"crimsonfox": {
 		"name": "홍련여우",
@@ -125,8 +125,8 @@
 				"level": 15
 			}
 		],
-		"evolves_to": "",
-		"evolve_level": 0
+		"evolves_to": "heavenfox",
+		"evolve_level": 20
 	},
 	"dewdrop": {
 		"name": "물방울이",
@@ -153,7 +153,7 @@
 		"skills": [],
 		"hidden_skill": "drop_fall",
 		"evolves_to": "tidesprite",
-		"evolve_level": 8
+		"evolve_level": 10
 	},
 	"tidesprite": {
 		"name": "파도정령",
@@ -187,8 +187,8 @@
 				"level": 12
 			}
 		],
-		"evolves_to": "",
-		"evolve_level": 0
+		"evolves_to": "tsunamisprite",
+		"evolve_level": 20
 	},
 	"mistwhale": {
 		"name": "안개고래",
@@ -220,7 +220,7 @@
 		],
 		"hidden_skill": "mist_breath",
 		"evolves_to": "abysswhale",
-		"evolve_level": 12
+		"evolve_level": 10
 	},
 	"abysswhale": {
 		"name": "심해고래",
@@ -254,8 +254,8 @@
 				"level": 15
 			}
 		],
-		"evolves_to": "",
-		"evolve_level": 0
+		"evolves_to": "oceanwhale",
+		"evolve_level": 20
 	},
 	"pebble": {
 		"name": "새싹이",
@@ -282,7 +282,7 @@
 		"skills": [],
 		"hidden_skill": "sprout_spin",
 		"evolves_to": "boulder",
-		"evolve_level": 8
+		"evolve_level": 10
 	},
 	"boulder": {
 		"name": "덩굴거인",
@@ -316,8 +316,8 @@
 				"level": 12
 			}
 		],
-		"evolves_to": "",
-		"evolve_level": 0
+		"evolves_to": "earthgiant",
+		"evolve_level": 20
 	},
 	"mossturtle": {
 		"name": "이끼거북",
@@ -349,7 +349,7 @@
 		],
 		"hidden_skill": "moss_bash",
 		"evolves_to": "oaktortoise",
-		"evolve_level": 12
+		"evolve_level": 10
 	},
 	"oaktortoise": {
 		"name": "고목거북",
@@ -383,8 +383,8 @@
 				"level": 15
 			}
 		],
-		"evolves_to": "",
-		"evolve_level": 0
+		"evolves_to": "worldtortoise",
+		"evolve_level": 20
 	},
 	"breezebird": {
 		"name": "산들새",
@@ -411,7 +411,7 @@
 		"skills": [],
 		"hidden_skill": "feather_whirl",
 		"evolves_to": "stormhawk",
-		"evolve_level": 8
+		"evolve_level": 10
 	},
 	"stormhawk": {
 		"name": "폭풍매",
@@ -445,8 +445,8 @@
 				"level": 12
 			}
 		],
-		"evolves_to": "",
-		"evolve_level": 0
+		"evolves_to": "thundereagle",
+		"evolve_level": 20
 	},
 	"whirlmouse": {
 		"name": "회오리쥐",
@@ -478,7 +478,7 @@
 		],
 		"hidden_skill": "tail_cyclone",
 		"evolves_to": "galemouse",
-		"evolve_level": 12
+		"evolve_level": 10
 	},
 	"galemouse": {
 		"name": "질풍쥐",
@@ -512,8 +512,8 @@
 				"level": 15
 			}
 		],
-		"evolves_to": "",
-		"evolve_level": 0
+		"evolves_to": "typhoonmouse",
+		"evolve_level": 20
 	},
 	"guardian_wind": {
 		"name": "실피아",
@@ -726,6 +726,2494 @@
 			{
 				"id": "gale_volley",
 				"level": 6
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"sunbean": {
+		"name": "태양콩",
+		"element": "fire",
+		"wild": false,
+		"catch": 0.45,
+		"desc": "작은 태양 모습의 정령. 고르게 잘 싸운다.",
+		"base": {
+			"hp": 51,
+			"mp": 20,
+			"atk": 19,
+			"def": 12,
+			"spd": 15,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 7.0,
+			"mp": 1.57,
+			"atk": 4.37,
+			"def": 2.35,
+			"spd": 1.54
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "inferno",
+				"level": 1
+			},
+			{
+				"id": "solar_flare",
+				"level": 25
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"heavenfox": {
+		"name": "천화여우",
+		"element": "fire",
+		"wild": false,
+		"catch": 0.45,
+		"desc": "하늘불 아홉꼬리 모습의 정령. 빠르게 파고들어 공격한다.",
+		"base": {
+			"hp": 44,
+			"mp": 20,
+			"atk": 20,
+			"def": 8,
+			"spd": 22,
+			"mov": 5
+		},
+		"growth": {
+			"hp": 5.88,
+			"mp": 1.46,
+			"atk": 5.1,
+			"def": 1.68,
+			"spd": 2.24
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "inferno",
+				"level": 1
+			},
+			{
+				"id": "nine_tail_fire",
+				"level": 25
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"cindernewt": {
+		"name": "숯도롱이",
+		"element": "fire",
+		"wild": true,
+		"catch": 1.0,
+		"desc": "숯 도롱뇽 모습의 정령. 튼튼해서 앞에 세우기 좋다.",
+		"base": {
+			"hp": 38,
+			"mp": 12,
+			"atk": 9,
+			"def": 11,
+			"spd": 6,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 5.8,
+			"mp": 1.04,
+			"atk": 2.34,
+			"def": 2.4,
+			"spd": 0.8
+		},
+		"cost": 1,
+		"skills": [
+			{
+				"id": "ember_spit",
+				"level": 5
+			}
+		],
+		"evolves_to": "lavanewt",
+		"evolve_level": 10,
+		"hidden_skill": "magma_tail"
+	},
+	"lavanewt": {
+		"name": "용암뇽",
+		"element": "fire",
+		"wild": false,
+		"catch": 0.7,
+		"desc": "용암 도롱뇽 모습의 정령. 튼튼해서 앞에 세우기 좋다.",
+		"base": {
+			"hp": 51,
+			"mp": 16,
+			"atk": 12,
+			"def": 15,
+			"spd": 8,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 6.96,
+			"mp": 1.25,
+			"atk": 2.81,
+			"def": 2.88,
+			"spd": 0.96
+		},
+		"cost": 2,
+		"skills": [
+			{
+				"id": "ember_spit",
+				"level": 1
+			},
+			{
+				"id": "lava_breath",
+				"level": 15
+			}
+		],
+		"evolves_to": "volcadrake",
+		"evolve_level": 20
+	},
+	"volcadrake": {
+		"name": "화산룡",
+		"element": "fire",
+		"wild": false,
+		"catch": 0.45,
+		"desc": "화산 등껍질 용 모습의 정령. 튼튼해서 앞에 세우기 좋다.",
+		"base": {
+			"hp": 65,
+			"mp": 20,
+			"atk": 15,
+			"def": 19,
+			"spd": 10,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 8.12,
+			"mp": 1.46,
+			"atk": 3.28,
+			"def": 3.36,
+			"spd": 1.12
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "lava_breath",
+				"level": 1
+			},
+			{
+				"id": "volcano_roar",
+				"level": 25
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"torchimp": {
+		"name": "횃불깨비",
+		"element": "fire",
+		"wild": true,
+		"catch": 1.0,
+		"desc": "횃불 든 도깨비 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"base": {
+			"hp": 26,
+			"mp": 16,
+			"atk": 11,
+			"def": 5,
+			"spd": 10,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 4.0,
+			"mp": 1.6,
+			"atk": 3.12,
+			"def": 1.2,
+			"spd": 1.2
+		},
+		"cost": 1,
+		"skills": [
+			{
+				"id": "wisp_light",
+				"level": 5
+			}
+		],
+		"evolves_to": "wispimp",
+		"evolve_level": 10,
+		"hidden_skill": "torch_swing"
+	},
+	"wispimp": {
+		"name": "귀화깨비",
+		"element": "fire",
+		"wild": false,
+		"catch": 0.7,
+		"desc": "도깨비불 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"base": {
+			"hp": 35,
+			"mp": 22,
+			"atk": 15,
+			"def": 7,
+			"spd": 14,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 4.8,
+			"mp": 1.92,
+			"atk": 3.74,
+			"def": 1.44,
+			"spd": 1.44
+		},
+		"cost": 2,
+		"skills": [
+			{
+				"id": "wisp_light",
+				"level": 1
+			},
+			{
+				"id": "ghost_fire",
+				"level": 15
+			}
+		],
+		"evolves_to": "soulking",
+		"evolve_level": 20
+	},
+	"soulking": {
+		"name": "혼불왕",
+		"element": "fire",
+		"wild": false,
+		"catch": 0.45,
+		"desc": "푸른 혼불 왕 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"base": {
+			"hp": 44,
+			"mp": 27,
+			"atk": 19,
+			"def": 8,
+			"spd": 17,
+			"mov": 4
+		},
+		"growth": {
+			"hp": 5.6,
+			"mp": 2.24,
+			"atk": 4.37,
+			"def": 1.68,
+			"spd": 1.68
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "ghost_fire",
+				"level": 1
+			},
+			{
+				"id": "soul_blaze",
+				"level": 25
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"glowfairy": {
+		"name": "반딧불요정",
+		"element": "fire",
+		"wild": true,
+		"catch": 1.0,
+		"desc": "반딧불 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"base": {
+			"hp": 26,
+			"mp": 16,
+			"atk": 11,
+			"def": 5,
+			"spd": 10,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 4.0,
+			"mp": 1.6,
+			"atk": 3.12,
+			"def": 1.2,
+			"spd": 1.2
+		},
+		"cost": 1,
+		"skills": [
+			{
+				"id": "glow_dust",
+				"level": 5
+			}
+		],
+		"evolves_to": "flamemoth",
+		"evolve_level": 10,
+		"hidden_skill": "moth_dance"
+	},
+	"flamemoth": {
+		"name": "불꽃나비",
+		"element": "fire",
+		"wild": false,
+		"catch": 0.7,
+		"desc": "불꽃 나방 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"base": {
+			"hp": 35,
+			"mp": 22,
+			"atk": 15,
+			"def": 7,
+			"spd": 14,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 4.8,
+			"mp": 1.92,
+			"atk": 3.74,
+			"def": 1.44,
+			"spd": 1.44
+		},
+		"cost": 2,
+		"skills": [
+			{
+				"id": "glow_dust",
+				"level": 1
+			},
+			{
+				"id": "wing_flare",
+				"level": 15
+			}
+		],
+		"evolves_to": "skyfiremoth",
+		"evolve_level": 20
+	},
+	"skyfiremoth": {
+		"name": "염천나비",
+		"element": "fire",
+		"wild": false,
+		"catch": 0.45,
+		"desc": "하늘 불꽃나비 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"base": {
+			"hp": 44,
+			"mp": 27,
+			"atk": 19,
+			"def": 8,
+			"spd": 17,
+			"mov": 4
+		},
+		"growth": {
+			"hp": 5.6,
+			"mp": 2.24,
+			"atk": 4.37,
+			"def": 1.68,
+			"spd": 1.68
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "wing_flare",
+				"level": 1
+			},
+			{
+				"id": "sky_flare",
+				"level": 25
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"matchkid": {
+		"name": "성냥꼬마",
+		"element": "fire",
+		"wild": true,
+		"catch": 1.0,
+		"desc": "성냥머리 꼬마 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"base": {
+			"hp": 26,
+			"mp": 16,
+			"atk": 11,
+			"def": 5,
+			"spd": 10,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 4.0,
+			"mp": 1.6,
+			"atk": 3.12,
+			"def": 1.2,
+			"spd": 1.2
+		},
+		"cost": 1,
+		"skills": [
+			{
+				"id": "match_flick",
+				"level": 5
+			}
+		],
+		"evolves_to": "flamemage",
+		"evolve_level": 10,
+		"hidden_skill": "magic_trick"
+	},
+	"flamemage": {
+		"name": "화염마술사",
+		"element": "fire",
+		"wild": false,
+		"catch": 0.7,
+		"desc": "불꽃 지팡이 마술사 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"base": {
+			"hp": 35,
+			"mp": 22,
+			"atk": 15,
+			"def": 7,
+			"spd": 14,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 4.8,
+			"mp": 1.92,
+			"atk": 3.74,
+			"def": 1.44,
+			"spd": 1.44
+		},
+		"cost": 2,
+		"skills": [
+			{
+				"id": "match_flick",
+				"level": 1
+			},
+			{
+				"id": "fire_ring",
+				"level": 15
+			}
+		],
+		"evolves_to": "infernomage",
+		"evolve_level": 20
+	},
+	"infernomage": {
+		"name": "업화대마법사",
+		"element": "fire",
+		"wild": false,
+		"catch": 0.45,
+		"desc": "업화를 부리는 대마법사 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"base": {
+			"hp": 44,
+			"mp": 27,
+			"atk": 19,
+			"def": 8,
+			"spd": 17,
+			"mov": 4
+		},
+		"growth": {
+			"hp": 5.6,
+			"mp": 2.24,
+			"atk": 4.37,
+			"def": 1.68,
+			"spd": 1.68
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "fire_ring",
+				"level": 1
+			},
+			{
+				"id": "hellfire",
+				"level": 25
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"lanternfairy": {
+		"name": "초롱꽃요정",
+		"element": "fire",
+		"wild": true,
+		"rare": false,
+		"catch": 0.8,
+		"desc": "초롱꽃 모자 요정 모습의 정령. 한 방이 묵직하다.",
+		"base": {
+			"hp": 46,
+			"mp": 14,
+			"atk": 26,
+			"def": 10,
+			"spd": 12,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 6.5,
+			"mp": 1.1,
+			"atk": 7.02,
+			"def": 1.95,
+			"spd": 1.25
+		},
+		"cost": 2,
+		"skills": [
+			{
+				"id": "lantern_bonk",
+				"level": 1
+			},
+			{
+				"id": "lantern_blaze",
+				"level": 12
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"emberbear": {
+		"name": "불곰",
+		"element": "fire",
+		"wild": true,
+		"rare": false,
+		"catch": 0.8,
+		"desc": "불 갈기 곰 모습의 정령. 튼튼해서 앞에 세우기 좋다.",
+		"base": {
+			"hp": 55,
+			"mp": 17,
+			"atk": 13,
+			"def": 16,
+			"spd": 9,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 7.25,
+			"mp": 1.3,
+			"atk": 2.93,
+			"def": 3.0,
+			"spd": 1.0
+		},
+		"cost": 2,
+		"skills": [
+			{
+				"id": "bear_paw",
+				"level": 1
+			},
+			{
+				"id": "magma_maul",
+				"level": 12
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"firesnake": {
+		"name": "불뱀",
+		"element": "fire",
+		"wild": true,
+		"rare": true,
+		"catch": 0.5,
+		"desc": "불꽃 비늘 뱀 모습의 정령. 고르게 잘 싸운다.",
+		"base": {
+			"hp": 49,
+			"mp": 19,
+			"atk": 18,
+			"def": 11,
+			"spd": 15,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 6.88,
+			"mp": 1.54,
+			"atk": 4.29,
+			"def": 2.31,
+			"spd": 1.51
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "fang_strike",
+				"level": 1
+			},
+			{
+				"id": "medusa_glare",
+				"level": 12
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"goldlion": {
+		"name": "금염사자",
+		"element": "fire",
+		"wild": true,
+		"rare": true,
+		"catch": 0.5,
+		"desc": "금빛 불갈기 사자 모습의 정령. 빠르게 파고들어 공격한다.",
+		"base": {
+			"hp": 42,
+			"mp": 19,
+			"atk": 19,
+			"def": 8,
+			"spd": 21,
+			"mov": 4
+		},
+		"growth": {
+			"hp": 5.78,
+			"mp": 1.43,
+			"atk": 5.0,
+			"def": 1.65,
+			"spd": 2.2
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "lion_claw",
+				"level": 1
+			},
+			{
+				"id": "golden_roar",
+				"level": 12
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"tsunamisprite": {
+		"name": "해일령",
+		"element": "water",
+		"wild": false,
+		"catch": 0.45,
+		"desc": "해일 모습의 정령. 고르게 잘 싸운다.",
+		"base": {
+			"hp": 51,
+			"mp": 20,
+			"atk": 19,
+			"def": 12,
+			"spd": 15,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 5.95,
+			"mp": 2.94,
+			"atk": 2.86,
+			"def": 1.96,
+			"spd": 1.69
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "tidal_crash",
+				"level": 1
+			},
+			{
+				"id": "great_tsunami",
+				"level": 25
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"jellykid": {
+		"name": "해파리꼬마",
+		"element": "water",
+		"wild": true,
+		"catch": 1.0,
+		"desc": "아기 해파리 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"base": {
+			"hp": 26,
+			"mp": 16,
+			"atk": 11,
+			"def": 5,
+			"spd": 10,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 3.4,
+			"mp": 3.0,
+			"atk": 2.04,
+			"def": 1.0,
+			"spd": 1.32
+		},
+		"cost": 1,
+		"skills": [
+			{
+				"id": "jelly_bump",
+				"level": 5
+			}
+		],
+		"evolves_to": "venomjelly",
+		"evolve_level": 10,
+		"hidden_skill": "jelly_glow"
+	},
+	"venomjelly": {
+		"name": "독해파리",
+		"element": "water",
+		"wild": false,
+		"catch": 0.7,
+		"desc": "독침 해파리 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"base": {
+			"hp": 35,
+			"mp": 22,
+			"atk": 15,
+			"def": 7,
+			"spd": 14,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 4.08,
+			"mp": 3.6,
+			"atk": 2.45,
+			"def": 1.2,
+			"spd": 1.58
+		},
+		"cost": 2,
+		"skills": [
+			{
+				"id": "jelly_bump",
+				"level": 1
+			},
+			{
+				"id": "venom_sting",
+				"level": 15
+			}
+		],
+		"evolves_to": "jellyking",
+		"evolve_level": 20
+	},
+	"jellyking": {
+		"name": "해파리왕",
+		"element": "water",
+		"wild": false,
+		"catch": 0.45,
+		"desc": "왕관 해파리 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"base": {
+			"hp": 44,
+			"mp": 27,
+			"atk": 19,
+			"def": 8,
+			"spd": 17,
+			"mov": 4
+		},
+		"growth": {
+			"hp": 4.76,
+			"mp": 4.2,
+			"atk": 2.86,
+			"def": 1.4,
+			"spd": 1.85
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "venom_sting",
+				"level": 1
+			},
+			{
+				"id": "jelly_storm",
+				"level": 25
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"tadpole": {
+		"name": "올챙이",
+		"element": "water",
+		"wild": true,
+		"catch": 1.0,
+		"desc": "올챙이 모습의 정령. 빠르게 파고들어 공격한다.",
+		"base": {
+			"hp": 26,
+			"mp": 12,
+			"atk": 12,
+			"def": 5,
+			"spd": 13,
+			"mov": 4
+		},
+		"growth": {
+			"hp": 3.57,
+			"mp": 1.95,
+			"atk": 2.38,
+			"def": 1.0,
+			"spd": 1.76
+		},
+		"cost": 1,
+		"skills": [
+			{
+				"id": "tail_flick",
+				"level": 5
+			}
+		],
+		"evolves_to": "frogknight",
+		"evolve_level": 10,
+		"hidden_skill": "tongue_lash"
+	},
+	"frogknight": {
+		"name": "청개구리검사",
+		"element": "water",
+		"wild": false,
+		"catch": 0.7,
+		"desc": "검 든 개구리 모습의 정령. 빠르게 파고들어 공격한다.",
+		"base": {
+			"hp": 35,
+			"mp": 16,
+			"atk": 16,
+			"def": 7,
+			"spd": 18,
+			"mov": 4
+		},
+		"growth": {
+			"hp": 4.28,
+			"mp": 2.34,
+			"atk": 2.86,
+			"def": 1.2,
+			"spd": 2.11
+		},
+		"cost": 2,
+		"skills": [
+			{
+				"id": "tail_flick",
+				"level": 1
+			},
+			{
+				"id": "frog_slash",
+				"level": 15
+			}
+		],
+		"evolves_to": "froggeneral",
+		"evolve_level": 20
+	},
+	"froggeneral": {
+		"name": "개구리장군",
+		"element": "water",
+		"wild": false,
+		"catch": 0.45,
+		"desc": "창 든 개구리 장군 모습의 정령. 빠르게 파고들어 공격한다.",
+		"base": {
+			"hp": 44,
+			"mp": 20,
+			"atk": 20,
+			"def": 8,
+			"spd": 22,
+			"mov": 5
+		},
+		"growth": {
+			"hp": 5.0,
+			"mp": 2.73,
+			"atk": 3.33,
+			"def": 1.4,
+			"spd": 2.46
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "frog_slash",
+				"level": 1
+			},
+			{
+				"id": "lance_charge",
+				"level": 25
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"gatoregg": {
+		"name": "악어알",
+		"element": "water",
+		"wild": true,
+		"catch": 1.0,
+		"desc": "알 껍질 쓴 새끼 모습의 정령. 튼튼해서 앞에 세우기 좋다.",
+		"base": {
+			"hp": 38,
+			"mp": 12,
+			"atk": 9,
+			"def": 11,
+			"spd": 6,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 4.93,
+			"mp": 1.95,
+			"atk": 1.53,
+			"def": 2.0,
+			"spd": 0.88
+		},
+		"cost": 1,
+		"skills": [
+			{
+				"id": "shell_bump",
+				"level": 5
+			}
+		],
+		"evolves_to": "babygator",
+		"evolve_level": 10,
+		"hidden_skill": "death_roll"
+	},
+	"babygator": {
+		"name": "새끼악어",
+		"element": "water",
+		"wild": false,
+		"catch": 0.7,
+		"desc": "꼬마 악어 모습의 정령. 튼튼해서 앞에 세우기 좋다.",
+		"base": {
+			"hp": 51,
+			"mp": 16,
+			"atk": 12,
+			"def": 15,
+			"spd": 8,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 5.92,
+			"mp": 2.34,
+			"atk": 1.84,
+			"def": 2.4,
+			"spd": 1.06
+		},
+		"cost": 2,
+		"skills": [
+			{
+				"id": "shell_bump",
+				"level": 1
+			},
+			{
+				"id": "jaw_bite",
+				"level": 15
+			}
+		],
+		"evolves_to": "swampgator",
+		"evolve_level": 20
+	},
+	"swampgator": {
+		"name": "늪악어왕",
+		"element": "water",
+		"wild": false,
+		"catch": 0.45,
+		"desc": "늪의 악어왕 모습의 정령. 튼튼해서 앞에 세우기 좋다.",
+		"base": {
+			"hp": 65,
+			"mp": 20,
+			"atk": 15,
+			"def": 19,
+			"spd": 10,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 6.9,
+			"mp": 2.73,
+			"atk": 2.14,
+			"def": 2.8,
+			"spd": 1.23
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "jaw_bite",
+				"level": 1
+			},
+			{
+				"id": "swamp_crush",
+				"level": 25
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"minnow": {
+		"name": "송사리",
+		"element": "water",
+		"wild": true,
+		"catch": 1.0,
+		"desc": "송사리 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"base": {
+			"hp": 26,
+			"mp": 16,
+			"atk": 11,
+			"def": 5,
+			"spd": 10,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 3.4,
+			"mp": 3.0,
+			"atk": 2.04,
+			"def": 1.0,
+			"spd": 1.32
+		},
+		"cost": 1,
+		"skills": [
+			{
+				"id": "bubble_shot",
+				"level": 5
+			}
+		],
+		"evolves_to": "streamserpent",
+		"evolve_level": 10,
+		"hidden_skill": "scale_flash"
+	},
+	"streamserpent": {
+		"name": "물살뱀",
+		"element": "water",
+		"wild": false,
+		"catch": 0.7,
+		"desc": "물살 뱀 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"base": {
+			"hp": 35,
+			"mp": 22,
+			"atk": 15,
+			"def": 7,
+			"spd": 14,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 4.08,
+			"mp": 3.6,
+			"atk": 2.45,
+			"def": 1.2,
+			"spd": 1.58
+		},
+		"cost": 2,
+		"skills": [
+			{
+				"id": "bubble_shot",
+				"level": 1
+			},
+			{
+				"id": "stream_whip",
+				"level": 15
+			}
+		],
+		"evolves_to": "lightdragon",
+		"evolve_level": 20
+	},
+	"lightdragon": {
+		"name": "물빛용",
+		"element": "water",
+		"wild": false,
+		"catch": 0.45,
+		"desc": "물빛 용 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"base": {
+			"hp": 44,
+			"mp": 27,
+			"atk": 19,
+			"def": 8,
+			"spd": 17,
+			"mov": 4
+		},
+		"growth": {
+			"hp": 4.76,
+			"mp": 4.2,
+			"atk": 2.86,
+			"def": 1.4,
+			"spd": 1.85
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "stream_whip",
+				"level": 1
+			},
+			{
+				"id": "aqua_beam",
+				"level": 25
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"oceanwhale": {
+		"name": "창해고래",
+		"element": "water",
+		"wild": false,
+		"catch": 0.45,
+		"desc": "푸른 바다 고래 모습의 정령. 튼튼해서 앞에 세우기 좋다.",
+		"base": {
+			"hp": 65,
+			"mp": 20,
+			"atk": 15,
+			"def": 19,
+			"spd": 10,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 6.9,
+			"mp": 2.73,
+			"atk": 2.14,
+			"def": 2.8,
+			"spd": 1.23
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "tidal_crash",
+				"level": 1
+			},
+			{
+				"id": "ocean_song",
+				"level": 25
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"pearlclam": {
+		"name": "진주조개",
+		"element": "water",
+		"wild": true,
+		"rare": false,
+		"catch": 0.8,
+		"desc": "진주 품은 조개 모습의 정령. 동료를 돕는 힘이 있다.",
+		"base": {
+			"hp": 44,
+			"mp": 26,
+			"atk": 12,
+			"def": 10,
+			"spd": 13,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 5.1,
+			"mp": 4.5,
+			"atk": 1.7,
+			"def": 1.75,
+			"spd": 1.51
+		},
+		"cost": 2,
+		"skills": [
+			{
+				"id": "pearl_shot",
+				"level": 1
+			},
+			{
+				"id": "tide_heal",
+				"level": 12
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"icefairy": {
+		"name": "얼음요정",
+		"element": "water",
+		"wild": true,
+		"rare": false,
+		"catch": 0.8,
+		"desc": "눈꽃 요정 모습의 정령. 상태이상으로 상대를 괴롭힌다.",
+		"base": {
+			"hp": 41,
+			"mp": 23,
+			"atk": 13,
+			"def": 9,
+			"spd": 14,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 4.67,
+			"mp": 3.75,
+			"atk": 2.12,
+			"def": 1.5,
+			"spd": 1.79
+		},
+		"cost": 2,
+		"skills": [
+			{
+				"id": "snow_flake",
+				"level": 1
+			},
+			{
+				"id": "frost_lullaby",
+				"level": 12
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"frostwolf": {
+		"name": "서리늑대",
+		"element": "water",
+		"wild": true,
+		"rare": true,
+		"catch": 0.5,
+		"desc": "서리 갈기 늑대 모습의 정령. 빠르게 파고들어 공격한다.",
+		"base": {
+			"hp": 42,
+			"mp": 19,
+			"atk": 23,
+			"def": 8,
+			"spd": 21,
+			"mov": 4
+		},
+		"growth": {
+			"hp": 4.91,
+			"mp": 2.68,
+			"atk": 4.25,
+			"def": 1.38,
+			"spd": 2.42
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "frost_fang",
+				"level": 1
+			},
+			{
+				"id": "blizzard_howl",
+				"level": 12
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"moonmermaid": {
+		"name": "달빛인어",
+		"element": "water",
+		"wild": true,
+		"rare": true,
+		"catch": 0.5,
+		"desc": "달빛 인어 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"base": {
+			"hp": 42,
+			"mp": 26,
+			"atk": 18,
+			"def": 8,
+			"spd": 16,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 4.67,
+			"mp": 4.12,
+			"atk": 2.8,
+			"def": 1.38,
+			"spd": 1.81
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "moon_ripple",
+				"level": 1
+			},
+			{
+				"id": "moon_song",
+				"level": 12
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"earthgiant": {
+		"name": "대지거인",
+		"element": "grass",
+		"wild": false,
+		"catch": 0.45,
+		"desc": "숲을 업은 거인 모습의 정령. 튼튼해서 앞에 세우기 좋다.",
+		"base": {
+			"hp": 65,
+			"mp": 20,
+			"atk": 15,
+			"def": 19,
+			"spd": 10,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 9.74,
+			"mp": 1.46,
+			"atk": 2.77,
+			"def": 3.92,
+			"spd": 0.9
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "quake",
+				"level": 1
+			},
+			{
+				"id": "earth_rumble",
+				"level": 25
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"budling": {
+		"name": "꽃봉오리",
+		"element": "grass",
+		"wild": true,
+		"catch": 1.0,
+		"desc": "꽃봉오리 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"base": {
+			"hp": 26,
+			"mp": 16,
+			"atk": 11,
+			"def": 5,
+			"spd": 10,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 4.8,
+			"mp": 1.6,
+			"atk": 2.64,
+			"def": 1.4,
+			"spd": 0.96
+		},
+		"cost": 1,
+		"skills": [
+			{
+				"id": "seed_missile",
+				"level": 5
+			}
+		],
+		"evolves_to": "flowerfairy",
+		"evolve_level": 10,
+		"hidden_skill": "pollen_cloud"
+	},
+	"flowerfairy": {
+		"name": "꽃요정",
+		"element": "grass",
+		"wild": false,
+		"catch": 0.7,
+		"desc": "꽃 요정 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"base": {
+			"hp": 35,
+			"mp": 22,
+			"atk": 15,
+			"def": 7,
+			"spd": 14,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 5.76,
+			"mp": 1.92,
+			"atk": 3.17,
+			"def": 1.68,
+			"spd": 1.15
+		},
+		"cost": 2,
+		"skills": [
+			{
+				"id": "seed_missile",
+				"level": 1
+			},
+			{
+				"id": "petal_blade",
+				"level": 15
+			}
+		],
+		"evolves_to": "gardenqueen",
+		"evolve_level": 20
+	},
+	"gardenqueen": {
+		"name": "화원여왕",
+		"element": "grass",
+		"wild": false,
+		"catch": 0.45,
+		"desc": "꽃밭 여왕 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"base": {
+			"hp": 44,
+			"mp": 27,
+			"atk": 19,
+			"def": 8,
+			"spd": 17,
+			"mov": 4
+		},
+		"growth": {
+			"hp": 6.72,
+			"mp": 2.24,
+			"atk": 3.7,
+			"def": 1.96,
+			"spd": 1.34
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "petal_blade",
+				"level": 1
+			},
+			{
+				"id": "garden_bloom",
+				"level": 25
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"rockling": {
+		"name": "바위돌이",
+		"element": "grass",
+		"wild": true,
+		"catch": 1.0,
+		"desc": "작은 바위 모습의 정령. 무엇보다 단단해서 쉽게 쓰러지지 않는다.",
+		"base": {
+			"hp": 40,
+			"mp": 10,
+			"atk": 7,
+			"def": 15,
+			"spd": 4,
+			"mov": 2
+		},
+		"growth": {
+			"hp": 7.2,
+			"mp": 0.88,
+			"atk": 1.54,
+			"def": 3.92,
+			"spd": 0.48
+		},
+		"cost": 1,
+		"skills": [
+			{
+				"id": "pebble_toss",
+				"level": 5
+			}
+		],
+		"evolves_to": "rockshell",
+		"evolve_level": 10,
+		"hidden_skill": "stone_skin"
+	},
+	"rockshell": {
+		"name": "바위등껍질",
+		"element": "grass",
+		"wild": false,
+		"catch": 0.7,
+		"desc": "바위 등껍질 모습의 정령. 무엇보다 단단해서 쉽게 쓰러지지 않는다.",
+		"base": {
+			"hp": 54,
+			"mp": 14,
+			"atk": 9,
+			"def": 20,
+			"spd": 5,
+			"mov": 2
+		},
+		"growth": {
+			"hp": 8.64,
+			"mp": 1.06,
+			"atk": 1.85,
+			"def": 4.7,
+			"spd": 0.58
+		},
+		"cost": 2,
+		"skills": [
+			{
+				"id": "pebble_toss",
+				"level": 1
+			},
+			{
+				"id": "shell_slam",
+				"level": 15
+			}
+		],
+		"evolves_to": "rockfort",
+		"evolve_level": 20
+	},
+	"rockfort": {
+		"name": "바위성채",
+		"element": "grass",
+		"wild": false,
+		"catch": 0.45,
+		"desc": "걸어 다니는 바위 성 모습의 정령. 무엇보다 단단해서 쉽게 쓰러지지 않는다.",
+		"base": {
+			"hp": 68,
+			"mp": 17,
+			"atk": 12,
+			"def": 26,
+			"spd": 7,
+			"mov": 2
+		},
+		"growth": {
+			"hp": 10.08,
+			"mp": 1.23,
+			"atk": 2.16,
+			"def": 5.49,
+			"spd": 0.67
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "shell_slam",
+				"level": 1
+			},
+			{
+				"id": "fortress_quake",
+				"level": 25
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"mudball": {
+		"name": "흙방울",
+		"element": "grass",
+		"wild": true,
+		"catch": 1.0,
+		"desc": "흙 방울 모습의 정령. 상태이상으로 상대를 괴롭힌다.",
+		"base": {
+			"hp": 28,
+			"mp": 16,
+			"atk": 9,
+			"def": 6,
+			"spd": 10,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 5.28,
+			"mp": 1.6,
+			"atk": 2.2,
+			"def": 1.68,
+			"spd": 1.04
+		},
+		"cost": 1,
+		"skills": [
+			{
+				"id": "mud_splash",
+				"level": 5
+			}
+		],
+		"evolves_to": "mudlump",
+		"evolve_level": 10,
+		"hidden_skill": "mud_shower"
+	},
+	"mudlump": {
+		"name": "진흙덩이",
+		"element": "grass",
+		"wild": false,
+		"catch": 0.7,
+		"desc": "진흙 덩이 모습의 정령. 상태이상으로 상대를 괴롭힌다.",
+		"base": {
+			"hp": 38,
+			"mp": 22,
+			"atk": 12,
+			"def": 8,
+			"spd": 14,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 6.34,
+			"mp": 1.92,
+			"atk": 2.64,
+			"def": 2.02,
+			"spd": 1.25
+		},
+		"cost": 2,
+		"skills": [
+			{
+				"id": "mud_splash",
+				"level": 1
+			},
+			{
+				"id": "mud_hug",
+				"level": 15
+			}
+		],
+		"evolves_to": "mudgiant",
+		"evolve_level": 20
+	},
+	"mudgiant": {
+		"name": "진흙거인",
+		"element": "grass",
+		"wild": false,
+		"catch": 0.45,
+		"desc": "진흙 거인 모습의 정령. 상태이상으로 상대를 괴롭힌다.",
+		"base": {
+			"hp": 48,
+			"mp": 27,
+			"atk": 15,
+			"def": 10,
+			"spd": 17,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 7.39,
+			"mp": 2.24,
+			"atk": 3.08,
+			"def": 2.35,
+			"spd": 1.46
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "mud_hug",
+				"level": 1
+			},
+			{
+				"id": "mudslide",
+				"level": 25
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"leafkid": {
+		"name": "잎새꼬마",
+		"element": "grass",
+		"wild": true,
+		"catch": 1.0,
+		"desc": "잎사귀 꼬마 모습의 정령. 빠르게 파고들어 공격한다.",
+		"base": {
+			"hp": 26,
+			"mp": 12,
+			"atk": 12,
+			"def": 5,
+			"spd": 13,
+			"mov": 4
+		},
+		"growth": {
+			"hp": 5.04,
+			"mp": 1.04,
+			"atk": 3.08,
+			"def": 1.4,
+			"spd": 1.28
+		},
+		"cost": 1,
+		"skills": [
+			{
+				"id": "leaf_cut",
+				"level": 5
+			}
+		],
+		"evolves_to": "leafwarrior",
+		"evolve_level": 10,
+		"hidden_skill": "leaf_storm"
+	},
+	"leafwarrior": {
+		"name": "잎새전사",
+		"element": "grass",
+		"wild": false,
+		"catch": 0.7,
+		"desc": "잎 방패 전사 모습의 정령. 빠르게 파고들어 공격한다.",
+		"base": {
+			"hp": 35,
+			"mp": 16,
+			"atk": 16,
+			"def": 7,
+			"spd": 18,
+			"mov": 4
+		},
+		"growth": {
+			"hp": 6.05,
+			"mp": 1.25,
+			"atk": 3.7,
+			"def": 1.68,
+			"spd": 1.54
+		},
+		"cost": 2,
+		"skills": [
+			{
+				"id": "leaf_cut",
+				"level": 1
+			},
+			{
+				"id": "leaf_shield",
+				"level": 15
+			}
+		],
+		"evolves_to": "thornknight",
+		"evolve_level": 20
+	},
+	"thornknight": {
+		"name": "가시기사",
+		"element": "grass",
+		"wild": false,
+		"catch": 0.45,
+		"desc": "가시 갑옷 기사 모습의 정령. 빠르게 파고들어 공격한다.",
+		"base": {
+			"hp": 44,
+			"mp": 20,
+			"atk": 20,
+			"def": 8,
+			"spd": 22,
+			"mov": 5
+		},
+		"growth": {
+			"hp": 7.06,
+			"mp": 1.46,
+			"atk": 4.31,
+			"def": 1.96,
+			"spd": 1.79
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "leaf_shield",
+				"level": 1
+			},
+			{
+				"id": "thorn_lance",
+				"level": 25
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"worldtortoise": {
+		"name": "세계수거북",
+		"element": "grass",
+		"wild": false,
+		"catch": 0.45,
+		"desc": "나무를 품은 거북 모습의 정령. 튼튼해서 앞에 세우기 좋다.",
+		"base": {
+			"hp": 65,
+			"mp": 20,
+			"atk": 15,
+			"def": 19,
+			"spd": 10,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 9.74,
+			"mp": 1.46,
+			"atk": 2.77,
+			"def": 3.92,
+			"spd": 0.9
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "quake",
+				"level": 1
+			},
+			{
+				"id": "worldtree_shell",
+				"level": 25
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"toadstool": {
+		"name": "웃음버섯",
+		"element": "grass",
+		"wild": true,
+		"rare": false,
+		"catch": 0.8,
+		"desc": "익살맞은 버섯 모습의 정령. 상태이상으로 상대를 괴롭힌다.",
+		"base": {
+			"hp": 41,
+			"mp": 23,
+			"atk": 13,
+			"def": 9,
+			"spd": 14,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 6.6,
+			"mp": 2.0,
+			"atk": 2.75,
+			"def": 2.1,
+			"spd": 1.3
+		},
+		"cost": 2,
+		"skills": [
+			{
+				"id": "spore_puff",
+				"level": 1
+			},
+			{
+				"id": "mush_dance",
+				"level": 12
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"ginsengsage": {
+		"name": "천년인삼",
+		"element": "grass",
+		"wild": true,
+		"rare": false,
+		"catch": 0.8,
+		"desc": "천년 묵은 인삼 모습의 정령. 동료를 돕는 힘이 있다.",
+		"base": {
+			"hp": 44,
+			"mp": 26,
+			"atk": 12,
+			"def": 10,
+			"spd": 13,
+			"mov": 3
+		},
+		"growth": {
+			"hp": 7.2,
+			"mp": 2.4,
+			"atk": 2.2,
+			"def": 2.45,
+			"spd": 1.1
+		},
+		"cost": 2,
+		"skills": [
+			{
+				"id": "root_whip",
+				"level": 1
+			},
+			{
+				"id": "elixir_mist",
+				"level": 12
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"mantisblade": {
+		"name": "사마귀검객",
+		"element": "grass",
+		"wild": true,
+		"rare": true,
+		"catch": 0.5,
+		"desc": "쌍낫 사마귀 모습의 정령. 빠르게 파고들어 공격한다.",
+		"base": {
+			"hp": 42,
+			"mp": 19,
+			"atk": 19,
+			"def": 8,
+			"spd": 21,
+			"mov": 4
+		},
+		"growth": {
+			"hp": 6.93,
+			"mp": 1.43,
+			"atk": 4.24,
+			"def": 1.92,
+			"spd": 1.76
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "twin_scythe",
+				"level": 1
+			},
+			{
+				"id": "mantis_rush",
+				"level": 12
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"stonegate": {
+		"name": "돌문지기",
+		"element": "grass",
+		"wild": true,
+		"rare": true,
+		"catch": 0.5,
+		"desc": "말하는 돌문 모습의 정령. 무엇보다 단단해서 쉽게 쓰러지지 않는다.",
+		"base": {
+			"hp": 65,
+			"mp": 16,
+			"atk": 11,
+			"def": 24,
+			"spd": 6,
+			"mov": 2
+		},
+		"growth": {
+			"hp": 9.9,
+			"mp": 1.21,
+			"atk": 2.12,
+			"def": 5.39,
+			"spd": 0.66
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "gate_slam",
+				"level": 1
+			},
+			{
+				"id": "ancient_seal",
+				"level": 12
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"thundereagle": {
+		"name": "뇌우독수리",
+		"element": "wind",
+		"wild": false,
+		"catch": 0.45,
+		"desc": "번개 독수리 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"base": {
+			"hp": 44,
+			"mp": 27,
+			"atk": 19,
+			"def": 8,
+			"spd": 17,
+			"mov": 5
+		},
+		"growth": {
+			"hp": 4.76,
+			"mp": 3.36,
+			"atk": 2.86,
+			"def": 1.4,
+			"spd": 2.35
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "tempest",
+				"level": 1
+			},
+			{
+				"id": "thunder_dive",
+				"level": 25
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"typhoonmouse": {
+		"name": "태풍쥐",
+		"element": "wind",
+		"wild": false,
+		"catch": 0.45,
+		"desc": "태풍 쥐 모습의 정령. 빠르게 파고들어 공격한다.",
+		"base": {
+			"hp": 44,
+			"mp": 20,
+			"atk": 20,
+			"def": 8,
+			"spd": 22,
+			"mov": 6
+		},
+		"growth": {
+			"hp": 5.0,
+			"mp": 2.18,
+			"atk": 3.33,
+			"def": 1.4,
+			"spd": 3.14
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "tempest",
+				"level": 1
+			},
+			{
+				"id": "typhoon_tail",
+				"level": 25
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"cloudegg": {
+		"name": "구름알",
+		"element": "wind",
+		"wild": true,
+		"catch": 1.0,
+		"desc": "구름 껍질 알 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"base": {
+			"hp": 26,
+			"mp": 16,
+			"atk": 11,
+			"def": 5,
+			"spd": 10,
+			"mov": 4
+		},
+		"growth": {
+			"hp": 3.4,
+			"mp": 2.4,
+			"atk": 2.04,
+			"def": 1.0,
+			"spd": 1.68
+		},
+		"cost": 1,
+		"skills": [
+			{
+				"id": "egg_roll",
+				"level": 5
+			}
+		],
+		"evolves_to": "thundercloud",
+		"evolve_level": 10,
+		"hidden_skill": "thunder_crack"
+	},
+	"thundercloud": {
+		"name": "번개구름",
+		"element": "wind",
+		"wild": false,
+		"catch": 0.7,
+		"desc": "번개 구름 꼬마 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"base": {
+			"hp": 35,
+			"mp": 22,
+			"atk": 15,
+			"def": 7,
+			"spd": 14,
+			"mov": 4
+		},
+		"growth": {
+			"hp": 4.08,
+			"mp": 2.88,
+			"atk": 2.45,
+			"def": 1.2,
+			"spd": 2.02
+		},
+		"cost": 2,
+		"skills": [
+			{
+				"id": "egg_roll",
+				"level": 1
+			},
+			{
+				"id": "zap_kick",
+				"level": 15
+			}
+		],
+		"evolves_to": "stormdjinn",
+		"evolve_level": 20
+	},
+	"stormdjinn": {
+		"name": "폭풍마인",
+		"element": "wind",
+		"wild": false,
+		"catch": 0.45,
+		"desc": "구름 항아리 마인 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"base": {
+			"hp": 44,
+			"mp": 27,
+			"atk": 19,
+			"def": 8,
+			"spd": 17,
+			"mov": 5
+		},
+		"growth": {
+			"hp": 4.76,
+			"mp": 3.36,
+			"atk": 2.86,
+			"def": 1.4,
+			"spd": 2.35
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "zap_kick",
+				"level": 1
+			},
+			{
+				"id": "storm_lamp",
+				"level": 25
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"fluffball": {
+		"name": "솜뭉치",
+		"element": "wind",
+		"wild": true,
+		"catch": 1.0,
+		"desc": "솜털 뭉치 모습의 정령. 동료를 돕는 힘이 있다.",
+		"base": {
+			"hp": 30,
+			"mp": 18,
+			"atk": 8,
+			"def": 7,
+			"spd": 9,
+			"mov": 4
+		},
+		"growth": {
+			"hp": 4.08,
+			"mp": 2.88,
+			"atk": 1.36,
+			"def": 1.4,
+			"spd": 1.54
+		},
+		"cost": 1,
+		"skills": [
+			{
+				"id": "fluff_puff",
+				"level": 5
+			}
+		],
+		"evolves_to": "cloudfluff",
+		"evolve_level": 10,
+		"hidden_skill": "cotton_wrap"
+	},
+	"cloudfluff": {
+		"name": "구름솜",
+		"element": "wind",
+		"wild": false,
+		"catch": 0.7,
+		"desc": "구름 솜 모습의 정령. 동료를 돕는 힘이 있다.",
+		"base": {
+			"hp": 40,
+			"mp": 24,
+			"atk": 11,
+			"def": 9,
+			"spd": 12,
+			"mov": 4
+		},
+		"growth": {
+			"hp": 4.9,
+			"mp": 3.46,
+			"atk": 1.63,
+			"def": 1.68,
+			"spd": 1.85
+		},
+		"cost": 2,
+		"skills": [
+			{
+				"id": "fluff_puff",
+				"level": 1
+			},
+			{
+				"id": "cloud_bounce",
+				"level": 15
+			}
+		],
+		"evolves_to": "skyfluff",
+		"evolve_level": 20
+	},
+	"skyfluff": {
+		"name": "하늘솜",
+		"element": "wind",
+		"wild": false,
+		"catch": 0.45,
+		"desc": "날개 달린 하늘 솜 모습의 정령. 동료를 돕는 힘이 있다.",
+		"base": {
+			"hp": 51,
+			"mp": 31,
+			"atk": 14,
+			"def": 12,
+			"spd": 15,
+			"mov": 4
+		},
+		"growth": {
+			"hp": 5.71,
+			"mp": 4.03,
+			"atk": 1.9,
+			"def": 1.96,
+			"spd": 2.16
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "cloud_bounce",
+				"level": 1
+			},
+			{
+				"id": "sky_fluff_wind",
+				"level": 25
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"batling": {
+		"name": "아기박쥐",
+		"element": "wind",
+		"wild": true,
+		"catch": 1.0,
+		"desc": "아기 박쥐 모습의 정령. 빠르게 파고들어 공격한다.",
+		"base": {
+			"hp": 26,
+			"mp": 12,
+			"atk": 12,
+			"def": 5,
+			"spd": 13,
+			"mov": 5
+		},
+		"growth": {
+			"hp": 3.57,
+			"mp": 1.56,
+			"atk": 2.38,
+			"def": 1.0,
+			"spd": 2.24
+		},
+		"cost": 1,
+		"skills": [
+			{
+				"id": "bat_bite",
+				"level": 5
+			}
+		],
+		"evolves_to": "nightbat",
+		"evolve_level": 10,
+		"hidden_skill": "sonic_cry"
+	},
+	"nightbat": {
+		"name": "밤박쥐",
+		"element": "wind",
+		"wild": false,
+		"catch": 0.7,
+		"desc": "밤 박쥐 모습의 정령. 빠르게 파고들어 공격한다.",
+		"base": {
+			"hp": 35,
+			"mp": 16,
+			"atk": 16,
+			"def": 7,
+			"spd": 18,
+			"mov": 5
+		},
+		"growth": {
+			"hp": 4.28,
+			"mp": 1.87,
+			"atk": 2.86,
+			"def": 1.2,
+			"spd": 2.69
+		},
+		"cost": 2,
+		"skills": [
+			{
+				"id": "bat_bite",
+				"level": 1
+			},
+			{
+				"id": "night_wing",
+				"level": 15
+			}
+		],
+		"evolves_to": "shadowbat",
+		"evolve_level": 20
+	},
+	"shadowbat": {
+		"name": "그림자박쥐",
+		"element": "wind",
+		"wild": false,
+		"catch": 0.45,
+		"desc": "그림자 박쥐 모습의 정령. 빠르게 파고들어 공격한다.",
+		"base": {
+			"hp": 44,
+			"mp": 20,
+			"atk": 20,
+			"def": 8,
+			"spd": 22,
+			"mov": 6
+		},
+		"growth": {
+			"hp": 5.0,
+			"mp": 2.18,
+			"atk": 3.33,
+			"def": 1.4,
+			"spd": 3.14
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "night_wing",
+				"level": 1
+			},
+			{
+				"id": "shadow_dive",
+				"level": 25
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"dragonfly": {
+		"name": "잠자리",
+		"element": "wind",
+		"wild": true,
+		"catch": 1.0,
+		"desc": "잠자리 모습의 정령. 빠르게 파고들어 공격한다.",
+		"base": {
+			"hp": 26,
+			"mp": 12,
+			"atk": 12,
+			"def": 5,
+			"spd": 13,
+			"mov": 5
+		},
+		"growth": {
+			"hp": 3.57,
+			"mp": 1.56,
+			"atk": 2.38,
+			"def": 1.0,
+			"spd": 2.24
+		},
+		"cost": 1,
+		"skills": [
+			{
+				"id": "wing_buzz",
+				"level": 5
+			}
+		],
+		"evolves_to": "kingdragonfly",
+		"evolve_level": 10,
+		"hidden_skill": "compound_eye"
+	},
+	"kingdragonfly": {
+		"name": "왕잠자리",
+		"element": "wind",
+		"wild": false,
+		"catch": 0.7,
+		"desc": "왕잠자리 모습의 정령. 빠르게 파고들어 공격한다.",
+		"base": {
+			"hp": 35,
+			"mp": 16,
+			"atk": 16,
+			"def": 7,
+			"spd": 18,
+			"mov": 5
+		},
+		"growth": {
+			"hp": 4.28,
+			"mp": 1.87,
+			"atk": 2.86,
+			"def": 1.2,
+			"spd": 2.69
+		},
+		"cost": 2,
+		"skills": [
+			{
+				"id": "wing_buzz",
+				"level": 1
+			},
+			{
+				"id": "needle_tail",
+				"level": 15
+			}
+		],
+		"evolves_to": "stormdragonfly",
+		"evolve_level": 20
+	},
+	"stormdragonfly": {
+		"name": "폭풍잠자리",
+		"element": "wind",
+		"wild": false,
+		"catch": 0.45,
+		"desc": "번개 날개 잠자리 모습의 정령. 빠르게 파고들어 공격한다.",
+		"base": {
+			"hp": 44,
+			"mp": 20,
+			"atk": 20,
+			"def": 8,
+			"spd": 22,
+			"mov": 6
+		},
+		"growth": {
+			"hp": 5.0,
+			"mp": 2.18,
+			"atk": 3.33,
+			"def": 1.4,
+			"spd": 3.14
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "needle_tail",
+				"level": 1
+			},
+			{
+				"id": "storm_wings",
+				"level": 25
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"windflower": {
+		"name": "바람꽃",
+		"element": "wind",
+		"wild": true,
+		"rare": false,
+		"catch": 0.8,
+		"desc": "바람에 춤추는 꽃 모습의 정령. 동료를 돕는 힘이 있다.",
+		"base": {
+			"hp": 44,
+			"mp": 26,
+			"atk": 12,
+			"def": 10,
+			"spd": 13,
+			"mov": 4
+		},
+		"growth": {
+			"hp": 5.1,
+			"mp": 3.6,
+			"atk": 1.7,
+			"def": 1.75,
+			"spd": 1.92
+		},
+		"cost": 2,
+		"skills": [
+			{
+				"id": "petal_breeze",
+				"level": 1
+			},
+			{
+				"id": "dancing_gale",
+				"level": 12
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"whitecrane": {
+		"name": "선학",
+		"element": "wind",
+		"wild": true,
+		"rare": false,
+		"catch": 0.8,
+		"desc": "흰 두루미 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"base": {
+			"hp": 38,
+			"mp": 23,
+			"atk": 16,
+			"def": 7,
+			"spd": 14,
+			"mov": 4
+		},
+		"growth": {
+			"hp": 4.25,
+			"mp": 3.0,
+			"atk": 2.55,
+			"def": 1.25,
+			"spd": 2.1
+		},
+		"cost": 2,
+		"skills": [
+			{
+				"id": "crane_peck",
+				"level": 1
+			},
+			{
+				"id": "white_feather",
+				"level": 12
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"galeblade": {
+		"name": "칼바람검령",
+		"element": "wind",
+		"wild": true,
+		"rare": true,
+		"catch": 0.5,
+		"desc": "바람 검을 든 영 모습의 정령. 빠르게 파고들어 공격한다.",
+		"base": {
+			"hp": 42,
+			"mp": 19,
+			"atk": 23,
+			"def": 8,
+			"spd": 21,
+			"mov": 5
+		},
+		"growth": {
+			"hp": 4.91,
+			"mp": 2.15,
+			"atk": 4.25,
+			"def": 1.38,
+			"spd": 3.08
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "wind_cut",
+				"level": 1
+			},
+			{
+				"id": "gale_slash",
+				"level": 12
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0
+	},
+	"cloudpegasus": {
+		"name": "구름천마",
+		"element": "wind",
+		"wild": true,
+		"rare": true,
+		"catch": 0.5,
+		"desc": "구름 날개 말 모습의 정령. 고르게 잘 싸운다.",
+		"base": {
+			"hp": 49,
+			"mp": 19,
+			"atk": 18,
+			"def": 11,
+			"spd": 15,
+			"mov": 6
+		},
+		"growth": {
+			"hp": 5.84,
+			"mp": 2.31,
+			"atk": 2.8,
+			"def": 1.92,
+			"spd": 2.12
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "cloud_hoof",
+				"level": 1
+			},
+			{
+				"id": "sky_charge",
+				"level": 12
 			}
 		],
 		"evolves_to": "",

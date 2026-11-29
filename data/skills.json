@@ -311,5 +311,1341 @@
 		"range_min": 2,
 		"range_max": 4,
 		"desc": "화살을 연달아 퍼붓는다."
+	},
+	"solar_flare": {
+		"name": "태양 불꽃",
+		"element": "fire",
+		"power": 115,
+		"mp": 10,
+		"hit": 65,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "작은 태양처럼 눈부신 불꽃."
+	},
+	"nine_tail_fire": {
+		"name": "구미호불",
+		"element": "fire",
+		"power": 115,
+		"mp": 10,
+		"hit": 65,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "아홉 꼬리에서 불꽃이 쏟아진다.",
+		"status": {
+			"type": "confusion",
+			"chance": 30,
+			"turns": 3
+		}
+	},
+	"ember_spit": {
+		"name": "불씨뱉기",
+		"element": "fire",
+		"power": 55,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 2,
+		"desc": "작은 불씨를 뱉는다."
+	},
+	"magma_tail": {
+		"name": "용암 꼬리치기",
+		"element": "fire",
+		"power": 100,
+		"mp": 8,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 1,
+		"desc": "굳은 용암 꼬리로 내리쳐 굳게 만든다.",
+		"status": {
+			"type": "petrify",
+			"chance": 20,
+			"turns": 3
+		},
+		"hidden": true
+	},
+	"lava_breath": {
+		"name": "용암 숨결",
+		"element": "fire",
+		"power": 80,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 2,
+		"desc": "뜨거운 용암 숨을 내뿜는다."
+	},
+	"volcano_roar": {
+		"name": "화산 포효",
+		"element": "fire",
+		"power": 115,
+		"mp": 10,
+		"hit": 65,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "화산처럼 불길을 뿜어 낸다."
+	},
+	"wisp_light": {
+		"name": "도깨비 불빛",
+		"element": "fire",
+		"power": 55,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "홀리는 불빛을 띄운다.",
+		"status": {
+			"type": "confusion",
+			"chance": 30,
+			"turns": 3
+		}
+	},
+	"torch_swing": {
+		"name": "횃불 휘두르기",
+		"element": "fire",
+		"power": 100,
+		"mp": 8,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 2,
+		"desc": "횃불을 빙빙 돌려 정신을 빼놓는다.",
+		"status": {
+			"type": "confusion",
+			"chance": 30,
+			"turns": 3
+		},
+		"hidden": true
+	},
+	"ghost_fire": {
+		"name": "귀화",
+		"element": "fire",
+		"power": 80,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 2,
+		"range_max": 3,
+		"desc": "푸른 귀화를 날린다."
+	},
+	"soul_blaze": {
+		"name": "혼불 폭발",
+		"element": "fire",
+		"power": 104,
+		"mp": 10,
+		"hit": 65,
+		"range_min": 2,
+		"range_max": 4,
+		"desc": "혼불을 터뜨려 넋을 잃게 한다.",
+		"status": {
+			"type": "sleep",
+			"chance": 30,
+			"turns": 3
+		}
+	},
+	"glow_dust": {
+		"name": "반딧불 가루",
+		"element": "fire",
+		"power": 55,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "반짝이는 가루를 뿌린다.",
+		"status": {
+			"type": "confusion",
+			"chance": 30,
+			"turns": 3
+		}
+	},
+	"moth_dance": {
+		"name": "나비 불춤",
+		"element": "fire",
+		"power": 100,
+		"mp": 8,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "나풀거리는 춤으로 졸음을 부른다.",
+		"status": {
+			"type": "sleep",
+			"chance": 30,
+			"turns": 3
+		},
+		"hidden": true
+	},
+	"wing_flare": {
+		"name": "불꽃 날갯짓",
+		"element": "fire",
+		"power": 80,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 2,
+		"range_max": 3,
+		"desc": "날갯짓으로 불꽃을 흩뿌린다."
+	},
+	"sky_flare": {
+		"name": "염천 섬광",
+		"element": "fire",
+		"power": 104,
+		"mp": 10,
+		"hit": 65,
+		"range_min": 2,
+		"range_max": 4,
+		"desc": "하늘을 물들이는 불꽃 섬광.",
+		"status": {
+			"type": "confusion",
+			"chance": 30,
+			"turns": 3
+		}
+	},
+	"match_flick": {
+		"name": "성냥 튕기기",
+		"element": "fire",
+		"power": 55,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 2,
+		"range_max": 3,
+		"desc": "불붙은 성냥을 튕겨 던진다."
+	},
+	"magic_trick": {
+		"name": "불꽃 마술",
+		"element": "fire",
+		"power": 100,
+		"mp": 8,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "펑! 하고 터지는 불꽃 마술.",
+		"status": {
+			"type": "confusion",
+			"chance": 30,
+			"turns": 3
+		},
+		"hidden": true
+	},
+	"fire_ring": {
+		"name": "불꽃 고리",
+		"element": "fire",
+		"power": 72,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 2,
+		"range_max": 4,
+		"desc": "불꽃 고리를 던진다."
+	},
+	"hellfire": {
+		"name": "업화의 마법",
+		"element": "fire",
+		"power": 104,
+		"mp": 10,
+		"hit": 65,
+		"range_min": 2,
+		"range_max": 4,
+		"desc": "모든 것을 태우는 대마법."
+	},
+	"lantern_bonk": {
+		"name": "초롱 콩",
+		"element": "fire",
+		"power": 55,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 1,
+		"desc": "초롱으로 콩 때린다."
+	},
+	"lantern_blaze": {
+		"name": "초롱 불벼락",
+		"element": "fire",
+		"power": 88,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "작은 초롱에서 큰 불벼락이 쏟아진다."
+	},
+	"bear_paw": {
+		"name": "불곰 앞발",
+		"element": "fire",
+		"power": 55,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 1,
+		"desc": "불붙은 앞발로 후려친다."
+	},
+	"magma_maul": {
+		"name": "용암 내려치기",
+		"element": "fire",
+		"power": 80,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 1,
+		"desc": "용암처럼 무겁게 내려친다."
+	},
+	"fang_strike": {
+		"name": "불송곳니",
+		"element": "fire",
+		"power": 58,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 1,
+		"desc": "불뜨거운 독니로 문다.",
+		"status": {
+			"type": "poison",
+			"chance": 40,
+			"turns": 3
+		}
+	},
+	"medusa_glare": {
+		"name": "석화의 눈",
+		"element": "fire",
+		"power": 88,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "노려보아 돌처럼 굳힌다.",
+		"status": {
+			"type": "petrify",
+			"chance": 20,
+			"turns": 3
+		}
+	},
+	"lion_claw": {
+		"name": "사자 발톱",
+		"element": "fire",
+		"power": 58,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 1,
+		"desc": "금빛 발톱으로 벤다."
+	},
+	"golden_roar": {
+		"name": "금염 포효",
+		"element": "fire",
+		"power": 88,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 2,
+		"desc": "갈기를 태우며 포효한다.",
+		"status": {
+			"type": "confusion",
+			"chance": 30,
+			"turns": 3
+		}
+	},
+	"great_tsunami": {
+		"name": "대해일",
+		"element": "water",
+		"power": 115,
+		"mp": 10,
+		"hit": 65,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "모든 것을 덮는 큰 해일.",
+		"status": {
+			"type": "sleep",
+			"chance": 30,
+			"turns": 3
+		}
+	},
+	"jelly_bump": {
+		"name": "말랑 박치기",
+		"element": "water",
+		"power": 55,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "말랑한 몸으로 통 튕긴다."
+	},
+	"jelly_glow": {
+		"name": "해파리 불빛",
+		"element": "water",
+		"power": 100,
+		"mp": 8,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "흔들리는 불빛으로 잠을 부른다.",
+		"status": {
+			"type": "sleep",
+			"chance": 30,
+			"turns": 3
+		},
+		"hidden": true
+	},
+	"venom_sting": {
+		"name": "독침 쏘기",
+		"element": "water",
+		"power": 72,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 2,
+		"range_max": 4,
+		"desc": "독침을 멀리 쏜다.",
+		"status": {
+			"type": "poison",
+			"chance": 40,
+			"turns": 3
+		}
+	},
+	"jelly_storm": {
+		"name": "해파리 폭풍",
+		"element": "water",
+		"power": 104,
+		"mp": 10,
+		"hit": 65,
+		"range_min": 2,
+		"range_max": 4,
+		"desc": "독 촉수를 휘몰아친다.",
+		"status": {
+			"type": "poison",
+			"chance": 40,
+			"turns": 3
+		}
+	},
+	"tail_flick": {
+		"name": "꼬리 튕기기",
+		"element": "water",
+		"power": 55,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 1,
+		"desc": "꼬리로 철썩 친다."
+	},
+	"tongue_lash": {
+		"name": "혀 채찍",
+		"element": "water",
+		"power": 100,
+		"mp": 8,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 2,
+		"desc": "긴 혀로 휘감아 느리게 한다.",
+		"status": {
+			"type": "slow",
+			"chance": 40,
+			"turns": 3
+		},
+		"hidden": true
+	},
+	"frog_slash": {
+		"name": "개구리 검법",
+		"element": "water",
+		"power": 80,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 2,
+		"desc": "날렵한 검으로 벤다."
+	},
+	"lance_charge": {
+		"name": "장군의 창돌격",
+		"element": "water",
+		"power": 115,
+		"mp": 10,
+		"hit": 65,
+		"range_min": 1,
+		"range_max": 2,
+		"desc": "창을 앞세워 돌격한다."
+	},
+	"shell_bump": {
+		"name": "알껍질 박치기",
+		"element": "water",
+		"power": 55,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 1,
+		"desc": "알껍질째 들이받는다."
+	},
+	"death_roll": {
+		"name": "회전 물기",
+		"element": "water",
+		"power": 100,
+		"mp": 8,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 1,
+		"desc": "물고 빙빙 돌아 꼼짝 못 하게 한다.",
+		"status": {
+			"type": "petrify",
+			"chance": 20,
+			"turns": 3
+		},
+		"hidden": true
+	},
+	"jaw_bite": {
+		"name": "악어 물기",
+		"element": "water",
+		"power": 80,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 1,
+		"desc": "단단한 턱으로 문다."
+	},
+	"swamp_crush": {
+		"name": "늪 짓누르기",
+		"element": "water",
+		"power": 115,
+		"mp": 10,
+		"hit": 65,
+		"range_min": 1,
+		"range_max": 2,
+		"desc": "늪으로 끌어들여 짓누른다.",
+		"status": {
+			"type": "slow",
+			"chance": 40,
+			"turns": 3
+		}
+	},
+	"bubble_shot": {
+		"name": "물방울 쏘기",
+		"element": "water",
+		"power": 55,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "작은 물방울을 쏜다."
+	},
+	"scale_flash": {
+		"name": "비늘 반짝임",
+		"element": "water",
+		"power": 100,
+		"mp": 8,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "비늘을 반짝여 눈을 어지럽힌다.",
+		"status": {
+			"type": "confusion",
+			"chance": 30,
+			"turns": 3
+		},
+		"hidden": true
+	},
+	"stream_whip": {
+		"name": "물살 채찍",
+		"element": "water",
+		"power": 80,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 2,
+		"range_max": 3,
+		"desc": "물살을 채찍처럼 휘두른다.",
+		"status": {
+			"type": "slow",
+			"chance": 40,
+			"turns": 3
+		}
+	},
+	"aqua_beam": {
+		"name": "물빛 광선",
+		"element": "water",
+		"power": 104,
+		"mp": 10,
+		"hit": 65,
+		"range_min": 2,
+		"range_max": 4,
+		"desc": "맑은 물빛 광선을 쏜다."
+	},
+	"ocean_song": {
+		"name": "창해의 노래",
+		"element": "water",
+		"power": 115,
+		"mp": 10,
+		"hit": 65,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "깊은 바다의 노래가 잠을 부른다.",
+		"status": {
+			"type": "sleep",
+			"chance": 30,
+			"turns": 3
+		}
+	},
+	"pearl_shot": {
+		"name": "진주 쏘기",
+		"element": "water",
+		"power": 55,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "진주를 쏘아 맞힌다."
+	},
+	"tide_heal": {
+		"name": "물결 치유",
+		"element": "water",
+		"power": 80,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 2,
+		"desc": "상대를 치며 물결을 일으킨다."
+	},
+	"snow_flake": {
+		"name": "눈꽃 날리기",
+		"element": "water",
+		"power": 55,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "눈꽃이 휘날린다.",
+		"status": {
+			"type": "slow",
+			"chance": 40,
+			"turns": 3
+		}
+	},
+	"frost_lullaby": {
+		"name": "서리 자장가",
+		"element": "water",
+		"power": 80,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "차가운 자장가.",
+		"status": {
+			"type": "sleep",
+			"chance": 30,
+			"turns": 3
+		}
+	},
+	"frost_fang": {
+		"name": "서리 송곳니",
+		"element": "water",
+		"power": 58,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 1,
+		"desc": "얼어붙는 송곳니.",
+		"status": {
+			"type": "slow",
+			"chance": 40,
+			"turns": 3
+		}
+	},
+	"blizzard_howl": {
+		"name": "눈보라 울음",
+		"element": "water",
+		"power": 88,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 2,
+		"desc": "눈보라를 부르는 울음.",
+		"status": {
+			"type": "slow",
+			"chance": 40,
+			"turns": 3
+		}
+	},
+	"moon_ripple": {
+		"name": "달빛 물결",
+		"element": "water",
+		"power": 58,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "달빛이 비친 물결."
+	},
+	"moon_song": {
+		"name": "달의 노래",
+		"element": "water",
+		"power": 79,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 2,
+		"range_max": 4,
+		"desc": "아름다운 노래로 잠재운다.",
+		"status": {
+			"type": "sleep",
+			"chance": 30,
+			"turns": 3
+		}
+	},
+	"earth_rumble": {
+		"name": "대지 울림",
+		"element": "grass",
+		"power": 115,
+		"mp": 10,
+		"hit": 65,
+		"range_min": 1,
+		"range_max": 2,
+		"desc": "숲 전체가 흔들린다.",
+		"status": {
+			"type": "slow",
+			"chance": 40,
+			"turns": 3
+		}
+	},
+	"seed_missile": {
+		"name": "씨앗 미사일",
+		"element": "grass",
+		"power": 50,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 2,
+		"range_max": 4,
+		"desc": "씨앗을 멀리 쏘아 날린다."
+	},
+	"pollen_cloud": {
+		"name": "꽃가루 구름",
+		"element": "grass",
+		"power": 100,
+		"mp": 8,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "꽃가루로 졸음을 부른다.",
+		"status": {
+			"type": "sleep",
+			"chance": 30,
+			"turns": 3
+		},
+		"hidden": true
+	},
+	"petal_blade": {
+		"name": "꽃잎 칼날",
+		"element": "grass",
+		"power": 72,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 2,
+		"range_max": 4,
+		"desc": "꽃잎을 칼날처럼 날린다."
+	},
+	"garden_bloom": {
+		"name": "화원 개화",
+		"element": "grass",
+		"power": 104,
+		"mp": 10,
+		"hit": 65,
+		"range_min": 2,
+		"range_max": 5,
+		"desc": "꽃이 활짝 피며 향기로 재운다.",
+		"status": {
+			"type": "sleep",
+			"chance": 30,
+			"turns": 3
+		}
+	},
+	"pebble_toss": {
+		"name": "조약돌 던지기",
+		"element": "grass",
+		"power": 55,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 2,
+		"desc": "조약돌을 던진다."
+	},
+	"stone_skin": {
+		"name": "돌 피부",
+		"element": "grass",
+		"power": 100,
+		"mp": 8,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 1,
+		"desc": "부딪힌 상대를 돌처럼 굳힌다.",
+		"status": {
+			"type": "petrify",
+			"chance": 20,
+			"turns": 3
+		},
+		"hidden": true
+	},
+	"shell_slam": {
+		"name": "등껍질 박치기",
+		"element": "grass",
+		"power": 80,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 1,
+		"desc": "바위 등껍질로 들이받는다."
+	},
+	"fortress_quake": {
+		"name": "성채 진동",
+		"element": "grass",
+		"power": 115,
+		"mp": 10,
+		"hit": 65,
+		"range_min": 1,
+		"range_max": 2,
+		"desc": "온몸으로 땅을 울린다.",
+		"status": {
+			"type": "slow",
+			"chance": 40,
+			"turns": 3
+		}
+	},
+	"mud_splash": {
+		"name": "흙탕물 튀기기",
+		"element": "grass",
+		"power": 55,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 2,
+		"desc": "흙탕물을 튀긴다.",
+		"status": {
+			"type": "slow",
+			"chance": 40,
+			"turns": 3
+		}
+	},
+	"mud_shower": {
+		"name": "진흙비",
+		"element": "grass",
+		"power": 100,
+		"mp": 8,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "더러운 진흙비를 뿌린다.",
+		"status": {
+			"type": "poison",
+			"chance": 40,
+			"turns": 3
+		},
+		"hidden": true
+	},
+	"mud_hug": {
+		"name": "진흙 껴안기",
+		"element": "grass",
+		"power": 80,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 1,
+		"desc": "끈적하게 껴안아 붙잡는다.",
+		"status": {
+			"type": "slow",
+			"chance": 40,
+			"turns": 3
+		}
+	},
+	"mudslide": {
+		"name": "진흙 사태",
+		"element": "grass",
+		"power": 115,
+		"mp": 10,
+		"hit": 65,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "진흙이 쏟아져 내린다.",
+		"status": {
+			"type": "slow",
+			"chance": 40,
+			"turns": 3
+		}
+	},
+	"leaf_cut": {
+		"name": "잎새 베기",
+		"element": "grass",
+		"power": 55,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 1,
+		"desc": "날카로운 잎으로 벤다."
+	},
+	"leaf_storm": {
+		"name": "잎새 폭풍",
+		"element": "grass",
+		"power": 100,
+		"mp": 8,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 2,
+		"desc": "잎사귀를 소용돌이치게 한다.",
+		"status": {
+			"type": "confusion",
+			"chance": 30,
+			"turns": 3
+		},
+		"hidden": true
+	},
+	"leaf_shield": {
+		"name": "잎방패 치기",
+		"element": "grass",
+		"power": 80,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 1,
+		"desc": "잎 방패로 밀쳐 낸다."
+	},
+	"thorn_lance": {
+		"name": "가시창",
+		"element": "grass",
+		"power": 115,
+		"mp": 10,
+		"hit": 65,
+		"range_min": 1,
+		"range_max": 2,
+		"desc": "독가시 창으로 찌른다.",
+		"status": {
+			"type": "poison",
+			"chance": 40,
+			"turns": 3
+		}
+	},
+	"worldtree_shell": {
+		"name": "세계수 등껍질",
+		"element": "grass",
+		"power": 115,
+		"mp": 10,
+		"hit": 65,
+		"range_min": 1,
+		"range_max": 2,
+		"desc": "세계수의 힘으로 내리찍는다.",
+		"status": {
+			"type": "petrify",
+			"chance": 20,
+			"turns": 3
+		}
+	},
+	"spore_puff": {
+		"name": "웃음 포자",
+		"element": "grass",
+		"power": 55,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 2,
+		"desc": "킥킥 웃게 만드는 포자.",
+		"status": {
+			"type": "confusion",
+			"chance": 30,
+			"turns": 3
+		}
+	},
+	"mush_dance": {
+		"name": "버섯 춤",
+		"element": "grass",
+		"power": 80,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "이상한 춤으로 정신을 빼놓는다.",
+		"status": {
+			"type": "confusion",
+			"chance": 30,
+			"turns": 3
+		}
+	},
+	"root_whip": {
+		"name": "뿌리 채찍",
+		"element": "grass",
+		"power": 55,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 2,
+		"desc": "뿌리를 휘둘러 친다."
+	},
+	"elixir_mist": {
+		"name": "약초 안개",
+		"element": "grass",
+		"power": 80,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "약초 향 안개로 졸음을 부른다.",
+		"status": {
+			"type": "sleep",
+			"chance": 30,
+			"turns": 3
+		}
+	},
+	"twin_scythe": {
+		"name": "쌍낫 베기",
+		"element": "grass",
+		"power": 58,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 1,
+		"desc": "두 낫으로 연달아 벤다."
+	},
+	"mantis_rush": {
+		"name": "사마귀 돌진",
+		"element": "grass",
+		"power": 88,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 2,
+		"desc": "낫을 세우고 돌진한다."
+	},
+	"gate_slam": {
+		"name": "돌문 닫기",
+		"element": "grass",
+		"power": 58,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 1,
+		"desc": "쾅 하고 닫히며 부딪힌다."
+	},
+	"ancient_seal": {
+		"name": "고대 봉인",
+		"element": "grass",
+		"power": 88,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 2,
+		"desc": "고대 문양으로 묶어 굳힌다.",
+		"status": {
+			"type": "petrify",
+			"chance": 20,
+			"turns": 3
+		}
+	},
+	"thunder_dive": {
+		"name": "뇌우 급강하",
+		"element": "wind",
+		"power": 115,
+		"mp": 10,
+		"hit": 65,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "번개를 두르고 내리꽂힌다."
+	},
+	"typhoon_tail": {
+		"name": "태풍 꼬리",
+		"element": "wind",
+		"power": 115,
+		"mp": 10,
+		"hit": 65,
+		"range_min": 1,
+		"range_max": 2,
+		"desc": "태풍을 일으키는 꼬리.",
+		"status": {
+			"type": "slow",
+			"chance": 40,
+			"turns": 3
+		}
+	},
+	"egg_roll": {
+		"name": "알 굴리기",
+		"element": "wind",
+		"power": 55,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 1,
+		"desc": "데굴데굴 굴러 부딪힌다."
+	},
+	"thunder_crack": {
+		"name": "벼락 금",
+		"element": "wind",
+		"power": 100,
+		"mp": 8,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "알껍질 틈으로 벼락이 친다.",
+		"status": {
+			"type": "confusion",
+			"chance": 30,
+			"turns": 3
+		},
+		"hidden": true
+	},
+	"zap_kick": {
+		"name": "번개 발차기",
+		"element": "wind",
+		"power": 80,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 2,
+		"desc": "찌릿한 발차기."
+	},
+	"storm_lamp": {
+		"name": "폭풍 항아리",
+		"element": "wind",
+		"power": 104,
+		"mp": 10,
+		"hit": 65,
+		"range_min": 2,
+		"range_max": 4,
+		"desc": "항아리에서 폭풍이 쏟아진다.",
+		"status": {
+			"type": "confusion",
+			"chance": 30,
+			"turns": 3
+		}
+	},
+	"fluff_puff": {
+		"name": "솜털 날리기",
+		"element": "wind",
+		"power": 55,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "솜털을 후 불어 날린다.",
+		"status": {
+			"type": "confusion",
+			"chance": 30,
+			"turns": 3
+		}
+	},
+	"cotton_wrap": {
+		"name": "솜이불 감싸기",
+		"element": "wind",
+		"power": 100,
+		"mp": 8,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 2,
+		"desc": "솜으로 감싸 재운다.",
+		"status": {
+			"type": "sleep",
+			"chance": 30,
+			"turns": 3
+		},
+		"hidden": true
+	},
+	"cloud_bounce": {
+		"name": "구름 통통",
+		"element": "wind",
+		"power": 80,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 2,
+		"desc": "구름처럼 통통 튀어 부딪힌다."
+	},
+	"sky_fluff_wind": {
+		"name": "하늘솜 바람",
+		"element": "wind",
+		"power": 104,
+		"mp": 10,
+		"hit": 65,
+		"range_min": 2,
+		"range_max": 4,
+		"desc": "포근한 바람으로 잠을 부른다.",
+		"status": {
+			"type": "sleep",
+			"chance": 30,
+			"turns": 3
+		}
+	},
+	"bat_bite": {
+		"name": "박쥐 물기",
+		"element": "wind",
+		"power": 55,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 1,
+		"desc": "작은 송곳니로 문다."
+	},
+	"sonic_cry": {
+		"name": "초음파",
+		"element": "wind",
+		"power": 100,
+		"mp": 8,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "귀를 찢는 초음파.",
+		"status": {
+			"type": "confusion",
+			"chance": 30,
+			"turns": 3
+		},
+		"hidden": true
+	},
+	"night_wing": {
+		"name": "밤날개 베기",
+		"element": "wind",
+		"power": 80,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 2,
+		"desc": "어둠의 날개로 벤다.",
+		"status": {
+			"type": "sleep",
+			"chance": 30,
+			"turns": 3
+		}
+	},
+	"shadow_dive": {
+		"name": "그림자 급강하",
+		"element": "wind",
+		"power": 115,
+		"mp": 10,
+		"hit": 65,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "그림자 속에서 덮친다.",
+		"status": {
+			"type": "sleep",
+			"chance": 30,
+			"turns": 3
+		}
+	},
+	"wing_buzz": {
+		"name": "날개 진동",
+		"element": "wind",
+		"power": 55,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 1,
+		"desc": "윙윙 날개로 들이받는다."
+	},
+	"compound_eye": {
+		"name": "겹눈 응시",
+		"element": "wind",
+		"power": 100,
+		"mp": 8,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "수많은 눈으로 노려본다.",
+		"status": {
+			"type": "confusion",
+			"chance": 30,
+			"turns": 3
+		},
+		"hidden": true
+	},
+	"needle_tail": {
+		"name": "바늘 꼬리",
+		"element": "wind",
+		"power": 80,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 2,
+		"desc": "독바늘 꼬리로 찌른다.",
+		"status": {
+			"type": "poison",
+			"chance": 40,
+			"turns": 3
+		}
+	},
+	"storm_wings": {
+		"name": "폭풍 날개",
+		"element": "wind",
+		"power": 115,
+		"mp": 10,
+		"hit": 65,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "번개 날개로 휘몰아친다.",
+		"status": {
+			"type": "poison",
+			"chance": 40,
+			"turns": 3
+		}
+	},
+	"petal_breeze": {
+		"name": "꽃잎 바람",
+		"element": "wind",
+		"power": 55,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "꽃잎을 실은 바람."
+	},
+	"dancing_gale": {
+		"name": "춤추는 돌풍",
+		"element": "wind",
+		"power": 80,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "빙글빙글 도는 돌풍.",
+		"status": {
+			"type": "confusion",
+			"chance": 30,
+			"turns": 3
+		}
+	},
+	"crane_peck": {
+		"name": "학 부리",
+		"element": "wind",
+		"power": 55,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 1,
+		"desc": "긴 부리로 쫀다."
+	},
+	"white_feather": {
+		"name": "흰 깃털 비",
+		"element": "wind",
+		"power": 72,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 2,
+		"range_max": 4,
+		"desc": "흰 깃털을 비처럼 날린다."
+	},
+	"wind_cut": {
+		"name": "바람 베기",
+		"element": "wind",
+		"power": 58,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 1,
+		"desc": "바람 검으로 벤다."
+	},
+	"gale_slash": {
+		"name": "칼바람 일섬",
+		"element": "wind",
+		"power": 88,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 2,
+		"desc": "칼바람으로 한 번에 벤다."
+	},
+	"cloud_hoof": {
+		"name": "구름 발굽",
+		"element": "wind",
+		"power": 58,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 1,
+		"desc": "구름 발굽으로 걷어찬다."
+	},
+	"sky_charge": {
+		"name": "천마 돌격",
+		"element": "wind",
+		"power": 88,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "하늘을 가르며 돌격한다."
 	}
 }

@@ -208,65 +208,84 @@ func _build_detail(vb: VBoxContainer) -> void:
 		if not GameData.has_illustration(s):
 			pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST  # 도트는 또렷하게
 		vb.add_child(pic)
-	var el_color := GameData.element_color(s.element()).lightened(0.3)
-	vb.add_child(UIKit.label(s.display_name(), 44, el_color))
-	vb.add_child(UIKit.label("Lv.%d · %s 속성 · EXP %d/%d" % [
-		s.level, GameData.element_name(s.element()), s.xp, s.xp_to_next()], 24, UIKit.MUTED))
+	# 이름 줄 (전투 유닛정보와 같은 모양: 이름 · Lv · 속성 태그)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 10)
+	vb.add_child(head)
+	var nm := UIKit.label(s.display_name(), 40, Color.WHITE)
+	nm.autowrap_mode = TextServer.AUTOWRAP_OFF
+	nm.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	head.add_child(nm)
+	var lv := UIKit.label("Lv.%d" % s.level, 24, UIKit.MUTED)
+	lv.autowrap_mode = TextServer.AUTOWRAP_OFF
+	lv.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	lv.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(lv)
+	head.add_child(UnitCard.tag(GameData.element_name(s.element()), GameData.element_color(s.element()).darkened(0.35)))
+	head.add_child(UnitCard.tag("정령사" if is_summoner else ("동반자" if s == GameState.companion else "아군"), Color(0.2, 0.3, 0.45)))
+	if not is_summoner and s.affinity >= Spirit.HEART_AFFINITY:
+		head.add_child(UnitCard.tag("♥", Color(0.95, 0.45, 0.65)))
 	if message != "":
 		vb.add_child(UIKit.label(message, 22, UIKit.GOOD))
 
 	var list := UIKit.scroll_list(vb)
-	list.add_child(UIKit.label(str(s.species()["desc"]), 22, UIKit.MUTED))
+	list.add_child(UIKit.label(str(s.species()["desc"]), 20, UIKit.MUTED))
+	list.add_child(UnitCard.vital_bar("HP", s.hp, s.max_hp(), Color(0.4, 0.9, 0.45)))
+	list.add_child(UnitCard.vital_bar("MP", s.mp, s.max_mp(), Color(0.45, 0.62, 1.0)))
+	# 능력치 4칸
+	var stats := HBoxContainer.new()
+	stats.add_theme_constant_override("separation", 6)
+	list.add_child(stats)
+	for pair in [["공격", s.stat("atk")], ["방어", s.stat("def")], ["속도", s.stat("spd")], ["이동", s.stat("mov")]]:
+		stats.add_child(UnitCard.stat_box(str(pair[0]), int(pair[1])))
 
-	# 능력치
-	var grid := GridContainer.new()
-	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 12)
-	for key in Spirit.STAT_KEYS:
-		grid.add_child(UIKit.label("%s %d" % [Spirit.STAT_NAMES[key], s.stat(key)], 26))
-	list.add_child(grid)
+	# 공격 (아이콘 카드, 꾹 누르면 내용)
+	list.add_child(UIKit.label("공격 · 꾹 누르면 내용", 18, UIKit.MUTED))
+	var tip: Array = UnitCard.tip_box()
+	var arow := HBoxContainer.new()
+	arow.add_theme_constant_override("separation", 6)
+	list.add_child(arow)
+	var tab := UnitCard.attack_tab(s)
+	for o in tab:
+		arow.add_child(UnitCard.attack_chip(UnitCard.attack_info(s, o), tip[1]))
+	if not is_summoner:
+		var ups := s.upcoming_skills()
+		for k in range(tab.size(), 3):
+			var idx := k - tab.size()
+			var t := "🔒 Lv.%d" % int(ups[idx]["level"]) if idx < ups.size() else ("🔒 진화 후" if not s.next_evolution().is_empty() else "—")
+			arow.add_child(UnitCard.locked_chip(t))
+	list.add_child(tip[0])
 
 	if is_summoner:
 		var m: Summoner = s
-		list.add_child(UIKit.label("동시 소환 %d마리 · 디스펠 MP %d (사거리 %d) · 라운드당 MP +%d" % [
-			m.summon_limit(), m.dispel_cost(), m.dispel_range(), m.mp_regen()], 22, UIKit.MUTED))
-		list.add_child(UIKit.label("공격 탭", 30))
-		var hb := m.extra_bonus("hit")
-		list.add_child(UIKit.label("· 기본 공격 위력 %d · 명중 %d%% · 사거리 1" % [m.attack_power(), mini(99, int(90.0 + m.level * 0.5) + hb)], 22))
-		var atk_sid := m.attack_skill_id()
-		if atk_sid != "":
-			var ask: Dictionary = GameData.summoner_skills[atk_sid]
-			list.add_child(UIKit.label("· %s 위력 %d · 명중 %d%% · MP %d · 사거리 %d~%d — %s" % [ask["name"], int(round(float(ask["power"]) * m.power_mult())),
-				mini(99, int(float(ask.get("hit", 85)) + m.level * 0.5) + hb), int(ask["mp"]), int(ask.get("range_min", 1)), int(ask.get("range_max", 1)), ask.get("desc", "")], 22))
-		list.add_child(UIKit.label("· 디스펠 (MP %d · 사거리 %d) — 기본 성공률 %d%%, 약해진 정령일수록 잘 걸림" % [m.dispel_cost(), m.dispel_range(), int(round(m.dispel_base() * 100.0))], 22))
-		list.add_child(UIKit.label("스킬", 30))
-		for o in m.support_skill_ids():
-			var sk: Dictionary = GameData.summoner_skills[str(o)]
-			list.add_child(UIKit.label("· %s (MP %d) — %s" % [sk["name"], int(sk["mp"]), sk.get("desc", "")], 22))
+		list.add_child(UIKit.label("소환 %d마리까지 · 라운드당 MP +%d · 디스펠 기본 %d%%" % [m.summon_limit(), m.mp_regen(), int(round(m.dispel_base() * 100.0))], 18, UIKit.MUTED))
+		# 보유 스킬은 눌러서 펼치기
+		var open := bool(GameState.flags.get("hub_skills_open", false))
+		list.add_child(UIKit.button("보유 스킬 %d개 %s" % [m.support_skill_ids().size(), "▾" if open else "▸"], _toggle_skills, false, 56))
+		if open:
+			for o in m.support_skill_ids():
+				var sk: Dictionary = GameData.summoner_skills[str(o)]
+				list.add_child(UIKit.label("· %s (MP %d) — %s" % [sk["name"], int(sk["mp"]), sk.get("desc", "")], 20))
 	else:
+		if s == GameState.companion:
+			list.add_child(UIKit.label("동반자 · 전투마다 함께 나옴 · 유지 MP 없음 · EXP %d/%d" % [s.xp, s.xp_to_next()], 18, UIKit.MUTED))
+		else:
+			list.add_child(UIKit.label("♥ %d · 유지 MP %d · 소환 MP %d · EXP %d/%d" % [s.affinity, s.upkeep(), GameState.summoner.summon_cost(s), s.xp, s.xp_to_next()], 18, UIKit.MUTED))
 		# 진화
 		var evo := s.next_evolution()
 		if evo.is_empty():
-			list.add_child(UIKit.label("진화: 최종 단계", 24, UIKit.MUTED))
+			list.add_child(UIKit.label("진화: 최종 단계", 22, UIKit.MUTED))
 		else:
 			var evo_name := str(GameData.species[evo["species"]]["name"])
-			list.add_child(UIKit.label("진화: Lv.%d부터 %s(으)로 진화 가능" % [int(evo["level"]), evo_name], 24, UIKit.GOLD))
+			list.add_child(UIKit.label("진화: Lv.%d부터 %s(으)로 진화 가능" % [int(evo["level"]), evo_name], 22, UIKit.GOLD))
 			if s.can_evolve():
 				list.add_child(_evolve_compare(s, str(evo["species"])))
 				list.add_child(UIKit.button("✦ %s(으)로 진화시키기" % evo_name, _open_evolve_window))
 			if s.hidden_skill_level() > 0 and not s.has_hidden_skill():
-				list.add_child(UIKit.label("진화하지 않고 Lv.%d까지 키우면 숨은 기술을 익힌다는데…" % s.hidden_skill_level(), 21, UIKit.MUTED))
-
-		# 공격 탭: 기본 공격 + 스킬 최대 2
-		list.add_child(UIKit.label("공격 탭", 30))
-		list.add_child(UIKit.label("· 기본 공격 [%s] 위력 %d · 명중 %d%% · 사거리 1 · MP 0" % [GameData.element_name(s.element()), BattleLogic.BASIC_ATTACK_POWER, mini(99, int(90.0 + s.level * 0.5) + s.extra_bonus("hit"))], 22))
-		for sid in s.known_skills():
-			list.add_child(UIKit.label(_skill_text(sid), 22, UIKit.GOLD if bool(GameData.skills[sid].get("hidden", false)) else Color.WHITE))
-		for entry in s.upcoming_skills():
-			list.add_child(UIKit.label("(Lv.%d 습득) %s" % [entry["level"], _skill_text(entry["id"])], 22, UIKit.MUTED))
+				list.add_child(UIKit.label("진화하지 않고 Lv.%d까지 키우면 숨은 기술을 익힌다는데…" % s.hidden_skill_level(), 20, UIKit.MUTED))
 
 	# 소지창 3칸 (전투 소환 창과 같음)
-	list.add_child(UIKit.label("소지품 (3칸 · 장비·도구)", 30))
+	list.add_child(UIKit.label("소지품 (3칸 · 장비·도구)", 22, UIKit.MUTED))
 	var ed := EquipEditor.new()
 	ed.set_spirit(s)
 	ed.changed.connect(_refresh)
@@ -279,8 +298,6 @@ func _build_detail(vb: VBoxContainer) -> void:
 	if s == GameState.companion:
 		vb.add_child(UIKit.button("뒤로", _on_back))
 		return
-	list.add_child(UIKit.label("소환 MP: %d%s" % [GameState.summoner.summon_cost(s),
-		" (같은 속성 할인)" if s.element() == GameState.summoner.element() else ""], 24, UIKit.MUTED))
 
 	# 선봉
 	if GameState.party.has(s):
@@ -453,6 +470,11 @@ func _skill_text(sid: String) -> String:
 	return "· %s%s [%s] 위력 %d · 명중 %d%% · MP %d · 사거리 %d~%d" % [
 		sk["name"], " (숨은 기술)" if bool(sk.get("hidden", false)) else "", GameData.element_name(sk["element"]), int(sk["power"]), hit, int(sk["mp"]),
 		int(sk["range_min"]), int(sk["range_max"])]
+
+
+func _toggle_skills() -> void:
+	GameState.flags["hub_skills_open"] = not bool(GameState.flags.get("hub_skills_open", false))
+	_refresh()
 
 
 func _open_dex() -> void:

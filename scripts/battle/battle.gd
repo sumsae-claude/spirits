@@ -149,6 +149,7 @@ var tut_label: Label
 var tut_queue: Array = []       # 보여 줄 튜토리얼 단계
 var tut_focus: Array = []       # 튜토리얼이 가리키는 칸 (Vector2i)
 var tut_tap_label: Label
+var tut_skip_btn: Button
 ## 고정 튜토리얼 스테이지(1-1) 진행: chapter1.json stages[].script
 var script_steps: Array = []
 var script_i := -1
@@ -4057,10 +4058,17 @@ func _build_tutorial_bubble() -> void:
 	tut_label = UIKit.label("", 26, Color(0.2, 0.15, 0.12))
 	tut_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(tut_label)
+	var foot := HBoxContainer.new()
+	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(foot)
+	tut_skip_btn = UIKit.button("튜토리얼 건너뛰기", _skip_script, false, 40)
+	tut_skip_btn.add_theme_font_size_override("font_size", 17)
+	foot.add_child(tut_skip_btn)
 	tut_tap_label = UIKit.label("눌러서 닫기 ▶", 19, Color(0.5, 0.4, 0.3))
 	tut_tap_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	tut_tap_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tut_tap_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_child(tut_tap_label)
+	foot.add_child(tut_tap_label)
 
 
 func _tutorial_steps() -> Array:
@@ -4106,6 +4114,18 @@ func _show_next_tutorial() -> void:
 		avg_y /= float(tut_focus.size())
 	tut_bubble.anchor_top = 0.0
 	tut_bubble.anchor_bottom = 0.0
+	# 가로 화면에서는 가운데에 좁게 — 양옆 HUD 버튼·맵을 가리지 않게
+	var vw := get_viewport().get_visible_rect().size.x
+	var bw := minf(vw - 32.0, 980.0)
+	tut_bubble.anchor_left = 0.0
+	tut_bubble.anchor_right = 0.0
+	tut_bubble.offset_left = (vw - bw) * 0.5
+	tut_bubble.offset_right = tut_bubble.offset_left + bw
+	# 고정 튜토리얼 진행 중에는 말풍선이 터치를 막지 않는다 (아래 칸·유닛을 그대로 누를 수 있게)
+	var guided := _script_active()
+	tut_bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE if guided else Control.MOUSE_FILTER_STOP
+	tut_skip_btn.visible = guided
+	tut_tap_label.text = "▶ 금빛 표시를 눌러 진행" if guided else "눌러서 닫기 ▶"
 	if avg_y < (MAP_TOP + map_bottom) * 0.5:
 		tut_bubble.offset_top = map_bottom - 196.0
 	else:
@@ -4129,6 +4149,19 @@ func _on_tut_input(event: InputEvent) -> void:
 			return  # 진행 중인 단계는 지시대로 해야 넘어간다
 		_show_next_tutorial()
 		_mark_ui()
+
+
+## 고정 튜토리얼을 건너뛰고 자유 전투로
+func _skip_script() -> void:
+	if script_i < 0 or script_i >= script_steps.size():
+		return
+	script_i = script_steps.size()
+	script_sub = ""
+	tut_queue.clear()
+	tut_focus = []
+	_show_next_tutorial()
+	_mark_ui()
+	queue_redraw()
 
 
 func _tutorial_focus_cells(spec: String) -> Array:
@@ -4277,7 +4310,6 @@ func _show_script_step() -> void:
 	tut_queue.clear()
 	tut_queue.append(shown)
 	_show_next_tutorial()
-	tut_tap_label.visible = _script_step_is("free")
 	_mark_ui()
 
 

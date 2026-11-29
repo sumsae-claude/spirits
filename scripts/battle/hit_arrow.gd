@@ -1,12 +1,13 @@
 class_name HitArrow
 extends Control
-## 명중률 화살표: 길이 = 명중률(%). 오른쪽(→) = 내 공격, 왼쪽(←) = 상대 반격.
+## 명중률 화살표: 길이 = 명중률(%). 오른쪽(→) = 공격하는 쪽, 왼쪽(←) = 반격하는 쪽.
 ## 글자(명중 n% · 피해 m)는 양쪽 모두 같은 크기로 화살표 위에 쓴다.
 
 var pct := 0.0          # 0 ~ 100
 var right := true
 var color := Color(1.0, 0.45, 0.4)
 var text := ""
+var prog := 1.0         # 0 → 1: 창이 열릴 때 화살표가 늘어나는 연출
 const FONT_SIZE := 19
 const HEAD := 22.0
 
@@ -39,7 +40,8 @@ func _shape(x0: float, x1: float) -> PackedVector2Array:
 func _draw() -> void:
 	var w := size.x
 	# 명중률만큼의 길이로 화살표 하나만 그린다 (빈 틀은 그리지 않음)
-	var fill_w := maxf(HEAD + 6.0, w * pct / 100.0) if pct > 0.0 else 0.0
+	var p := pct * clampf(prog, 0.0, 1.0)
+	var fill_w := maxf(HEAD + 6.0, w * p / 100.0) if p > 0.0 else 0.0
 	if fill_w > 0.0:
 		var part := _shape(0.0, fill_w) if right else _shape(w - fill_w, w)
 		draw_colored_polygon(part, Color(color, 0.9))

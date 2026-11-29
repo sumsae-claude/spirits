@@ -1539,6 +1539,7 @@ func _close_attack_confirm() -> void:
 
 func _show_attack_confirm() -> void:
 	_close_attack_confirm()
+	_count_fns.clear()
 	var u := active
 	var t := choose_target
 	var overlay := ColorRect.new()
@@ -1597,6 +1598,9 @@ func _show_attack_confirm() -> void:
 	ok.add_theme_color_override("font_color", UIKit.GOLD)
 	row.add_child(ok)
 	row.add_child(UIKit.button("취소", _cancel_choose, false, 62))
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	panel.gui_input.connect(_on_count_tap)
+	_start_count(overlay)
 
 
 func _confirm_select(i: int) -> void:
@@ -1636,7 +1640,7 @@ func _action_detail(u: BattleUnit, t: BattleUnit, action: Dictionary) -> String:
 
 
 ## 가운데 비교 카드: [공격 측] 사거리 · 명중/피해 ↔ 반격 [방어 측], HP 막대 (지금 → 예상)
-func _compare_card(u: BattleUnit, t: BattleUnit, action: Dictionary, resp: String) -> Control:
+func _compare_card(u: BattleUnit, t: BattleUnit, action: Dictionary, resp: String, defending: bool = false) -> Control:
 	var card := PanelContainer.new()
 	var st := StyleBoxFlat.new()
 	st.bg_color = Color(0.03, 0.04, 0.07)
@@ -1675,13 +1679,14 @@ func _compare_card(u: BattleUnit, t: BattleUnit, action: Dictionary, resp: Strin
 	if kind == "dispel":
 		var dc := int(round(_dispel_chance(u, t) * 100.0))
 		mid.add_child(UIKit.label("디스펠 (내 공격) →", 16, me_col.lightened(0.3), true))
-		mid.add_child(HitArrow.make(dc, true, UIKit.GOLD.darkened(0.2), "성공 %d%%" % dc))
+		mid.add_child(_count_arrow(HitArrow.make(dc, true, UIKit.GOLD.darkened(0.2), "성공 %d%%" % dc), [dc]))
 	elif _is_tab_attack(action):
-		mid.add_child(UIKit.label("내 공격 →", 16, me_col.lightened(0.3), true))
-		mid.add_child(HitArrow.make(hit, true, me_col, "명중 %d%% · 피해 %d" % [hit, dmg]))
-		mid.add_child(UIKit.label("← 상대 반격", 16, foe_col.lightened(0.3), true))
+		# 방어 선택 창에서는 왼쪽(공격자)이 적이다
+		mid.add_child(UIKit.label("상대 공격 →" if defending else "내 공격 →", 16, me_col.lightened(0.3), true))
+		mid.add_child(_count_arrow(HitArrow.make(hit, true, me_col, "명중 %d%% · 피해 %d" % [hit, dmg]), [hit, dmg]))
+		mid.add_child(UIKit.label("← 내 반격" if defending else "← 상대 반격", 16, foe_col.lightened(0.3), true))
 		if c_dmg > 0:
-			mid.add_child(HitArrow.make(c_hit, false, foe_col, "명중 %d%% · 피해 %d" % [c_hit, c_dmg]))
+			mid.add_child(_count_arrow(HitArrow.make(c_hit, false, foe_col, "명중 %d%% · 피해 %d" % [c_hit, c_dmg]), [c_hit, c_dmg]))
 		elif resp == "defend":
 			mid.add_child(HitArrow.make(0, false, foe_col, "방어 (반격 없음)"))
 		else:
@@ -1693,6 +1698,68 @@ func _compare_card(u: BattleUnit, t: BattleUnit, action: Dictionary, resp: Strin
 		mid.add_child(UIKit.label(_preview_for(u, action, t), 26, UIKit.GOOD, true))
 	row.add_child(_compare_side(t, dmg, 0))
 	return card
+
+
+## 공격·방어 선택 창이 열릴 때의 카운트업 연출 (원작처럼). 창을 한 번 더 누르면 끝 상태로.
+var _count_fns: Array = []
+var _count_tween: Tween = null
+
+
+func _count_arrow(a: HitArrow, nums: Array) -> HitArrow:
+	var fmt := a.text
+	_count_fns.append(func(p: float):
+		if not is_instance_valid(a):
+			return
+		a.prog = p
+		var vals := []
+		for n in nums:
+			vals.append(int(round(float(n) * p)))
+		a.text = _fill_nums(fmt, vals)
+		a.queue_redraw())
+	return a
+
+
+## "명중 89% · 피해 9" 같은 글의 숫자를 차례로 바꿔 끼운다
+func _fill_nums(fmt: String, vals: Array) -> String:
+	var re := RegEx.new()
+	re.compile("\\d+")
+	var out := ""
+	var last := 0
+	var i := 0
+	for m in re.search_all(fmt):
+		out += fmt.substr(last, m.get_start() - last)
+		out += str(vals[i]) if i < vals.size() else m.get_string()
+		last = m.get_end()
+		i += 1
+	return out + fmt.substr(last)
+
+
+func _apply_count(p: float) -> void:
+	for f in _count_fns:
+		(f as Callable).call(p)
+
+
+## 창을 다 만든 뒤 호출: 0 → 1로 채움. 연출 끄기면 바로 끝 상태
+func _start_count(win: Control) -> void:
+	if _count_tween != null and _count_tween.is_valid():
+		_count_tween.kill()
+	if _count_fns.is_empty():
+		return
+	if not bool(GameState.flags.get("battle_anim", true)):
+		_apply_count(1.0)
+		return
+	_apply_count(0.0)
+	_count_tween = create_tween()
+	_count_tween.tween_method(_apply_count, 0.0, 1.0, 1.1).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	if not win.gui_input.is_connected(_on_count_tap):
+		win.gui_input.connect(_on_count_tap)
+
+
+func _on_count_tap(event: InputEvent) -> void:
+	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed and _count_tween != null and _count_tween.is_running():
+		_count_tween.kill()
+		_apply_count(1.0)
+		get_viewport().set_input_as_handled()
 
 
 ## 비교 카드 한쪽: 도트 + 이름·Lv·속성 + HP 막대(예상 피해만큼 붉게) + MP
@@ -1744,8 +1811,9 @@ func _vital_bar(label: String, cur: int, mx: int, loss: int, col: Color) -> Cont
 	keep.color = col
 	keep.size = Vector2(w * float(after) / float(maxi(1, mx)), 12)
 	bar.add_child(keep)
+	var lost: ColorRect = null
 	if loss > 0 and cur > after:
-		var lost := ColorRect.new()
+		lost = ColorRect.new()
 		lost.color = Color(1.0, 0.3, 0.3)
 		_blink.append(lost)   # _process에서 부드럽게 깜빡임
 		lost.position = Vector2(keep.size.x, 0)
@@ -1754,6 +1822,17 @@ func _vital_bar(label: String, cur: int, mx: int, loss: int, col: Color) -> Cont
 	row.add_child(bar)
 	var num := UIKit.label("%d→%d" % [cur, maxi(0, cur - loss)] if loss > 0 else "%d/%d" % [cur, mx], 14,
 		Color(1.0, 0.6, 0.55) if loss > 0 else Color.WHITE)
+	if lost != null:
+		# 창이 열릴 때 막대가 cur → after로 줄어들고 숫자도 따라 내려감 (탭하면 끝 상태)
+		var fmx := float(maxi(1, mx))
+		_count_fns.append(func(p: float):
+			if not is_instance_valid(keep):
+				return
+			var v := lerpf(float(cur), float(after), p)
+			keep.size.x = w * v / fmx
+			lost.position.x = keep.size.x
+			lost.size.x = w * (float(cur) - v) / fmx
+			num.text = "%d→%d" % [cur, int(round(v))])
 	num.autowrap_mode = TextServer.AUTOWRAP_OFF
 	num.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	row.add_child(num)
@@ -2325,7 +2404,7 @@ func _tab_attack(u: BattleUnit, target: BattleUnit, action: Dictionary) -> void:
 		if duel != null:
 			await duel.show_text(1, "방어", Color(0.7, 0.85, 1.0))
 	if duel != null:
-		await duel.attack(0, kind == "attack", GameData.element_color(element))
+		await duel.attack(0, kind == "attack", GameData.element_color(element), _action_fx(action, element))
 	elif kind == "attack":
 		await _anim_melee(u, target, element)
 	else:
@@ -2446,6 +2525,7 @@ func _ask_response(attacker: BattleUnit, target: BattleUnit, action: Dictionary,
 
 
 func _fill_defence_window(holder: VBoxContainer, attacker: BattleUnit, target: BattleUnit, action: Dictionary, can_counter: bool, choice: Dictionary) -> void:
+	_count_fns.clear()
 	var panel := _window_panel("방어 선택 — %s이(가) %s을(를) 노린다!" % [attacker.spirit.display_name(), target.spirit.display_name()])
 	holder.add_child(panel)
 	var vb: VBoxContainer = panel.get_child(0)
@@ -2470,12 +2550,14 @@ func _fill_defence_window(holder: VBoxContainer, attacker: BattleUnit, target: B
 	right.add_child(cb)
 	var db := _window_button("방어\n받는 피해 절반 · 회피↑", set_pick.bind("defend"), false, str(choice["pick"]) == "defend")
 	right.add_child(db)
-	vb.add_child(_compare_card(attacker, target, action, str(choice["pick"])))
+	vb.add_child(_compare_card(attacker, target, action, str(choice["pick"]), true))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	vb.add_child(row)
 	var ok := UIKit.button("확인", func(): choice["v"] = choice["pick"], false, 60)
 	row.add_child(ok)
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	_start_count(panel)
 
 
 # ---------------------------------------------------------------- 상태이상 (원작 5종)
@@ -2609,6 +2691,18 @@ func _dispel_duel_open(u: BattleUnit, target: BattleUnit, chance: float, mp_befo
 		await duel.spend_mp(0, mp_before, u.spirit.mp)
 	await duel.thread(0)
 	return duel
+
+
+## 기술별 연출 종류 (기본 공격은 "" = 돌진)
+func _action_fx(action: Dictionary, element: String) -> String:
+	match str(action.get("type", "")):
+		"skill":
+			var sk: Dictionary = GameData.skills[action["skill_id"]]
+			return str(sk.get("fx", DuelFx.kind_for(str(sk["name"]), element, int(sk.get("range_max", 1)))))
+		"sskill":
+			var ssk: Dictionary = GameData.summoner_skills[action["skill_id"]]
+			return str(ssk.get("fx", DuelFx.kind_for(str(ssk["name"]), element, 3)))
+	return ""
 
 
 ## 전투 연출 창을 띄우는가: 설정(flags.battle_anim, 기본 켬). 튜토리얼 스크립트 중에는 말풍선과 겹치지 않게 끔

@@ -76,6 +76,7 @@ static func card(info: Dictionary, selected: bool, dim: bool, cb: Callable) -> B
 	b.focus_mode = Control.FOCUS_NONE
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.custom_minimum_size = Vector2(0, 118)
+	b.clip_contents = true
 	var st := _bg(col, selected, dim)
 	for k in ["normal", "hover", "pressed", "disabled"]:
 		b.add_theme_stylebox_override(k, st)
@@ -108,13 +109,14 @@ static func card(info: Dictionary, selected: bool, dim: bool, cb: Callable) -> B
 	hrow.add_theme_constant_override("separation", 1)
 	hrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tt.add_child(hrow)
-	hrow.add_child(_lbl(str(info["hit"]), 24, Color.WHITE, true))
-	var pc := _lbl("%", 13, Color.WHITE, true)
-	pc.size_flags_vertical = Control.SIZE_SHRINK_END
-	hrow.add_child(pc)
-	var ml := _lbl(" 명중", 10, Color(0.67, 0.7, 0.78))
+	# "명중"은 숫자 앞에 작게 (뒤에 두면 좁은 카드에서 잘림)
+	var ml := _lbl("명중 ", 10, Color(0.67, 0.7, 0.78))
 	ml.size_flags_vertical = Control.SIZE_SHRINK_END
 	hrow.add_child(ml)
+	hrow.add_child(_lbl(str(info["hit"]), 22, Color.WHITE, true))
+	var pc := _lbl("%", 12, Color.WHITE, true)
+	pc.size_flags_vertical = Control.SIZE_SHRINK_END
+	hrow.add_child(pc)
 	# 아래 칸: 사거리 · 피해 · MP
 	var strip := PanelContainer.new()
 	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE

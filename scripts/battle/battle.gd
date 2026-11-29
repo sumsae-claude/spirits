@@ -3789,7 +3789,7 @@ func _build_ui() -> void:
 	ist.shadow_color = Color(0, 0, 0, 0.5)
 	ist.shadow_size = 8
 	info_panel.add_theme_stylebox_override("panel", ist)
-	info_panel.custom_minimum_size = Vector2(400, 0)
+	info_panel.custom_minimum_size = Vector2(430, 0)
 	info_panel.size_flags_horizontal = Control.SIZE_SHRINK_END
 	col.add_child(info_panel)
 	end_button = _hud_button("턴 종료", _on_end_phase)

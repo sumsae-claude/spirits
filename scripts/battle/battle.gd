@@ -1543,8 +1543,10 @@ func _show_attack_confirm() -> void:
 		var act: Dictionary = opt["action"]
 		var mp := _action_mp(u, act)
 		var title := _action_name(u, act) + ("  MP%d" % mp if mp > 0 else "")
-		var b := _window_button("%s\n%s" % [title, _action_detail(u, t, act) if bool(opt["ok"]) else str(opt["label"]).get_slice("\n", 1)],
-			_confirm_select.bind(i), not bool(opt["ok"]), i == confirm_pick)
+		var info := _attack_info(u, act, t)
+		if not bool(opt["ok"]):
+			info["note"] = str(opt["label"]).get_slice("\n", 1)
+		var b := AttackCard.row(info, i == confirm_pick, not bool(opt["ok"]), _confirm_select.bind(i))
 		left.add_child(b)
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -4601,7 +4603,10 @@ func _build_attack_tab() -> void:
 		var action: Dictionary = o
 		var mp_cost := _action_mp(active, action)
 		var reason := _block_reason(active, action, mp_cost)
-		_add_action(_labeled(_action_name(active, action), mp_cost, reason), func(): _choose_tab_action(action), reason != "", "tab_" + str(action.get("type", "")))
+		var info := _attack_info(active, action)
+		info["note"] = reason
+		var row := AttackCard.row(info, false, reason != "" or not _script_allows("tab_" + str(action.get("type", ""))), _choose_tab_action.bind(action), 300.0)
+		cmd_box.add_child(row)
 		lines.append(_action_desc(active, action))
 	_add_action("뒤로", _close_submenu, false, "back")
 	hint_label.text = "공격 탭: 쓸 공격을 고르고 대상을 누르세요. (흐린 버튼 = MP 부족 / 사거리 안에 대상 없음)"
@@ -4965,46 +4970,49 @@ func _stat_box(name_text: String, v: int) -> Control:
 	return p
 
 
-## 공격 칩: 1줄 "이름 (MP n)", 2줄 "위력 · 기본 명중%" (디스펠은 "기본 n%"). 누르면 맵에 사거리
-func _attack_chip(u: BattleUnit, action: Dictionary) -> Button:
-	var mp := _action_mp(u, action)
-	var title := _action_name(u, action) + ((" (MP%d)" % mp) if mp > 0 else "")
-	var line2 := ""
-	match str(action.get("type", "")):
-		"attack":
-			line2 = "위력 %d · %d%%" % [_attack_power(u), int(min(99.0, 90.0 + u.spirit.level * 0.5)) + u.spirit.extra_bonus("hit")]
+## 공격 칸 정보 (AttackCard용). t가 있으면 그 대상 기준 명중·피해(상대 대응 반영), 없으면 기본값
+func _attack_info(u: BattleUnit, action: Dictionary, t: BattleUnit = null) -> Dictionary:
+	var kind := str(action.get("type", ""))
+	var el := _action_element(u, action)
+	var icon := "dispel" if kind == "dispel" else ("basic_%s" % u.spirit.element() if kind == "attack" else "skill_%s" % el)
+	var rr := _action_range(u, action)
+	var info := {"icon": GameData.skill_icon(icon), "name": _action_name(u, action), "mp": _action_mp(u, action),
+		"rng": str(rr.y) if rr.x == rr.y else "%d~%d" % [rr.x, rr.y], "col": GameData.element_color(el) if el != "" else UIKit.GOLD}
+	if kind == "dispel":
+		var m := u.spirit as Summoner
+		info["hit"] = int(round((_dispel_chance(u, t) if t != null else (m.dispel_base() if m != null else 0.15)) * 100.0))
+		info["dmg"] = "GET"
+		info["name"] = "디스펠"
+		return info
+	var power := _attack_power(u)
+	var base_hit := 90.0
+	match kind:
 		"skill":
 			var sk: Dictionary = GameData.skills[action["skill_id"]]
-			line2 = "위력 %d · %d%%" % [int(sk["power"]), int(sk.get("hit", 80)) + u.spirit.extra_bonus("hit")]
-			if int(sk["range_min"]) >= 2 or int(sk["range_max"]) >= 2:
-				line2 += " · %d~%d칸" % [int(sk["range_min"]), int(sk["range_max"])]
+			power = int(sk["power"])
+			base_hit = float(sk.get("hit", 80))
 		"sskill":
 			var ssk: Dictionary = GameData.summoner_skills[action["skill_id"]]
-			line2 = "위력 %d · %d%% · %d~%d칸" % [_ssk_power(u, ssk), int(ssk.get("hit", 85)) + u.spirit.extra_bonus("hit"), int(ssk.get("range_min", 1)), int(ssk.get("range_max", 1))]
-		"dispel":
-			var m := u.spirit as Summoner
-			line2 = "기본 %d%%" % int(round((m.dispel_base() if m != null else 0.15) * 100.0))
-	var el := _action_element(u, action)
-	var col := GameData.element_color(el) if el != "" else UIKit.GOLD
-	var b := Button.new()
-	b.text = "%s\n%s" % [title, line2]
-	b.focus_mode = Control.FOCUS_NONE
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.custom_minimum_size = Vector2(0, 48)
-	b.clip_text = true
-	b.add_theme_font_size_override("font_size", 14)
-	b.add_theme_color_override("font_color", Color.WHITE)
+			power = _ssk_power(u, ssk)
+			base_hit = float(ssk.get("hit", 85))
+	if t != null:
+		var def := _predict_response(u, t, action) == "defend"
+		var d := _expected_damage(u, u.cell, t, action)
+		if def and kind != "sskill":
+			d = maxi(1, int(round(d * BattleLogic.DEFEND_MULT)))
+		info["hit"] = int(_hit_chance(u, t, action, def))
+		info["dmg"] = str(d)
+	else:
+		info["hit"] = mini(99, int(base_hit + u.spirit.level * 0.5) + u.spirit.extra_bonus("hit"))
+		info["dmg"] = str(EquipEditor._base_dmg(float(u.spirit.stat("atk")) * u.stat_mult("atk"), power))
+	return info
+
+
+## 유닛정보 공격 칸 (카드형). 누르면 맵에 사거리
+func _attack_chip(u: BattleUnit, action: Dictionary) -> Button:
 	var sel: bool = not range_preview.is_empty() and range_preview.get("unit") == u and (range_preview["action"] as Dictionary).hash() == action.hash()
-	var st := StyleBoxFlat.new()
-	st.bg_color = Color(col, 0.2)
-	st.border_color = UIKit.GOLD if sel else Color(col, 0.85)
-	st.set_border_width_all(3 if sel else 1)
-	st.set_corner_radius_all(8)
-	for k in ["normal", "hover", "pressed"]:
-		b.add_theme_stylebox_override(k, st)
-	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	b.pressed.connect(_toggle_range_preview.bind(u, action))
-	return b
+	var dim := u.spirit.mp < _action_mp(u, action)
+	return AttackCard.card(_attack_info(u, action), sel, dim, _toggle_range_preview.bind(u, action))
 
 
 ## 소지품 칩: 누르면 아래에 설명, 도구면 쓸 수 있는 범위를 맵에 보라색으로

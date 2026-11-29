@@ -86,6 +86,15 @@ func _ready() -> void:
 	for sid in ally.spirit.known_skills():
 		pre = {"type": "skill", "skill_id": sid}
 	ally.spirit.full_heal()
+	b.tut_queue.clear()
+	b._show_next_tutorial()
+	GameState.flags["unit_panel"] = false
+	b.menu_open = true
+	b._open_submenu("attacks")
+	await _frames(8)
+	_shot("2b_attack_tab")
+	GameState.flags["unit_panel"] = true
+	b._close_submenu()
 	b._open_target_menu(foe, pre)
 	await _frames(10)
 	_shot("3_attack_confirm")

@@ -228,6 +228,16 @@ func portrait_by_key(key: String) -> Texture2D:
 
 
 ## UI 아이콘 (assets/ui/<name>.png). 없으면 null.
+## 공격 아이콘 (assets/skills/<name>.png: basic_<속성>, skill_<속성>, dispel)
+func skill_icon(name: String) -> Texture2D:
+	var path := "res://assets/skills/%s.png" % name
+	if _sprite_cache.has(path):
+		return _sprite_cache[path]
+	var tex: Texture2D = load(path) if ResourceLoader.exists(path) else null
+	_sprite_cache[path] = tex
+	return tex
+
+
 func ui_tex(name: String) -> Texture2D:
 	var path := "res://assets/ui/%s.png" % name
 	if _sprite_cache.has(path):

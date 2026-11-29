@@ -91,7 +91,7 @@ func _rebuild() -> void:
 		spr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_floor.add_child(spr)
 		_units.append({"spr": spr, "base": base, "phase": float(i) * 0.9})
-		var name_l := UIKit.label("%s Lv%d" % [s.display_name(), s.level], 15, GameData.element_color(s.element()).lightened(0.45), true)
+		var name_l := UIKit.label("%s%s Lv%d" % ["♥" if s.affinity >= Spirit.HEART_AFFINITY else "", s.display_name(), s.level], 15, GameData.element_color(s.element()).lightened(0.45), true)
 		name_l.autowrap_mode = TextServer.AUTOWRAP_OFF
 		name_l.size = Vector2(130, 20)
 		name_l.position = base + Vector2(-17, 96)

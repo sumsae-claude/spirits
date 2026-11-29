@@ -80,6 +80,8 @@ func _build_list(vb: VBoxContainer) -> void:
 	var cb := UIKit.button("⚗ 가방 · 합성", _on_craft, false, 72)
 	cb.add_theme_color_override("font_color", Color(0.8, 0.7, 1.0))
 	row0.add_child(cb)
+	var db := UIKit.button("📖 정령 도감 %d/%d" % [GameState.dex_caught.size(), GameData.dex_order().size()], _open_dex, false, 72)
+	row0.add_child(db)
 	vb.add_child(row0)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
@@ -134,6 +136,8 @@ func _storage_info(s: Spirit) -> Dictionary:
 		tags.append("★선봉")
 	if s.can_evolve():
 		tags.append("진화 가능")
+	if s.affinity >= Spirit.HEART_AFFINITY:
+		tags.append("♥")
 	return {
 		"tag": " ".join(tags),
 		"line": "HP %d · 공 %d · 방 %d · 속 %d" % [s.max_hp(), s.stat("atk"), s.stat("def"), s.stat("spd")],
@@ -249,7 +253,7 @@ func _build_detail(vb: VBoxContainer) -> void:
 			list.add_child(UIKit.label("진화: Lv.%d부터 %s(으)로 진화 가능" % [int(evo["level"]), evo_name], 24, UIKit.GOLD))
 			if s.can_evolve():
 				list.add_child(_evolve_compare(s, str(evo["species"])))
-				list.add_child(UIKit.button("✦ %s(으)로 진화시키기" % evo_name, _on_evolve))
+				list.add_child(UIKit.button("✦ %s(으)로 진화시키기" % evo_name, _open_evolve_window))
 			if s.hidden_skill_level() > 0 and not s.has_hidden_skill():
 				list.add_child(UIKit.label("진화하지 않고 Lv.%d까지 키우면 숨은 기술을 익힌다는데…" % s.hidden_skill_level(), 21, UIKit.MUTED))
 
@@ -327,9 +331,102 @@ func _evolve_compare(s: Spirit, to_species: String) -> Control:
 	return box
 
 
+## 진화 확인 창 (원작처럼): 진화 전 ↔ 후 상태창을 나란히 + OK / CANCEL
+func _open_evolve_window() -> void:
+	var s := selected
+	var evo := s.next_evolution()
+	if evo.is_empty():
+		return
+	var after := Spirit.new()
+	after.species_id = str(evo["species"])
+	after.level = s.level
+	after.items = s.items.duplicate()
+	var ov := ColorRect.new()
+	ov.color = Color(0, 0, 0, 0.75)
+	ov.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ov.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(ov)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ov.add_child(center)
+	var panel := PanelContainer.new()
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.08, 0.09, 0.14)
+	st.border_color = UIKit.GOLD
+	st.set_border_width_all(3)
+	st.set_corner_radius_all(14)
+	st.content_margin_left = 14
+	st.content_margin_right = 14
+	st.content_margin_top = 12
+	st.content_margin_bottom = 12
+	panel.add_theme_stylebox_override("panel", st)
+	center.add_child(panel)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 10)
+	panel.add_child(vb)
+	vb.add_child(UIKit.label("진화", 30, UIKit.GOLD, true))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	vb.add_child(row)
+	row.add_child(_evo_card(s, null))
+	var arrow := UIKit.label("▶", 40, UIKit.GOLD)
+	arrow.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	arrow.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(arrow)
+	row.add_child(_evo_card(after, s))
+	var btns := HBoxContainer.new()
+	btns.add_theme_constant_override("separation", 12)
+	vb.add_child(btns)
+	var ok := UIKit.button("OK", func():
+		ov.queue_free()
+		_on_evolve(), false, 64)
+	ok.add_theme_color_override("font_color", UIKit.GOLD)
+	btns.add_child(ok)
+	btns.add_child(UIKit.button("CANCEL", ov.queue_free, false, 64))
+
+
+## 진화 창의 상태 카드 한쪽 (before가 있으면 오른 값은 초록)
+func _evo_card(x: Spirit, before: Spirit) -> Control:
+	var p := PanelContainer.new()
+	p.custom_minimum_size = Vector2(290, 0)
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.12, 0.13, 0.2)
+	st.border_color = GameData.element_color(x.element()).darkened(0.1)
+	st.set_border_width_all(2)
+	st.set_corner_radius_all(10)
+	st.content_margin_left = 10
+	st.content_margin_right = 10
+	st.content_margin_top = 8
+	st.content_margin_bottom = 8
+	p.add_theme_stylebox_override("panel", st)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 2)
+	p.add_child(vb)
+	var icon := TextureRect.new()
+	icon.texture = GameData.sprite_for(x)
+	icon.custom_minimum_size = Vector2(96, 96)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	vb.add_child(icon)
+	vb.add_child(UIKit.label("%s  Lv.%d" % [x.display_name() if before == null else str(x.species()["name"]), x.level], 22, Color.WHITE, true))
+	vb.add_child(UIKit.label("코스트 %d · 이동 %d" % [x.upkeep(), x.stat("mov")], 17, UIKit.MUTED, true))
+	for key in ["hp", "mp", "atk", "def", "spd"]:
+		var v := x.stat(key)
+		var d := v - before.stat(key) if before != null else 0
+		vb.add_child(UIKit.label("%s %d%s" % [Spirit.STAT_NAMES[key], v, ("  +%d" % d) if d > 0 else ""], 19,
+			UIKit.GOOD if d > 0 else Color.WHITE))
+	var names := PackedStringArray()
+	for sid in x.known_skills():
+		names.append(str(GameData.skills[sid]["name"]))
+	vb.add_child(UIKit.label("공격: 기본 공격" + ((", " + ", ".join(names)) if not names.is_empty() else ""), 16, UIKit.GOLD))
+	return p
+
+
 func _on_evolve() -> void:
 	var msg := selected.try_evolve()
 	if msg != "":
+		GameState.see_spirit(selected.species_id, true)
 		message = msg
 		GameState.save_game()
 		await _evolve_flash()
@@ -356,6 +453,11 @@ func _skill_text(sid: String) -> String:
 	return "· %s%s [%s] 위력 %d · 명중 %d%% · MP %d · 사거리 %d~%d" % [
 		sk["name"], " (숨은 기술)" if bool(sk.get("hidden", false)) else "", GameData.element_name(sk["element"]), int(sk["power"]), hit, int(sk["mp"]),
 		int(sk["range_min"]), int(sk["range_max"])]
+
+
+func _open_dex() -> void:
+	var w := DexScreen.open(self)
+	w.closed.connect(_refresh)
 
 
 func _on_craft() -> void:

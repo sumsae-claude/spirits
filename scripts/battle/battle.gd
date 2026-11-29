@@ -468,6 +468,8 @@ func _set_terrain(c: Vector2i, tid: String) -> void:
 
 
 func _add_unit(s: Spirit, team: int, cell: Vector2i) -> BattleUnit:
+	if team == 1:
+		GameState.see_spirit(s.species_id)   # 도감: 만난 정령
 	var u := BattleUnit.new(s, team, cell)
 	u.draw_pos = grid.to_pixel(cell)
 	u.joined_round = round_num
@@ -2925,10 +2927,14 @@ func _run_enemy_summoner_turn(u: BattleUnit) -> void:
 	cells[u.cell] = 0
 	var best_cell := u.cell
 	var best_score := -INF
+	# 소환할 정령도, 전장의 정령도 없으면 거리를 두지 않고 맞서 싸운다 (큰 맵에서 끝없이 도망 다니지 않게)
+	var keep := ENEMY_SUMMONER_KEEP_DISTANCE
+	if not want_summon and _summoned_count(1) == 0:
+		keep = 1.0
 	for cell in cells:
 		var d := float(_nearest_foe_distance(u, cell))
-		var score := -absf(minf(d, 6.0) - ENEMY_SUMMONER_KEEP_DISTANCE) * 2.0
-		if d <= 1.0:
+		var score := -absf(minf(d, 6.0) - keep) * 2.0
+		if d <= 1.0 and keep > 1.0:
 			score -= 6.0
 		score += _terrain_score(u, cell) * 0.5
 		score -= int(cells[cell]) * 0.2
@@ -4877,6 +4883,8 @@ func _status_card(u: BattleUnit) -> Control:
 	head.add_child(lv)
 	head.add_child(_tag(GameData.element_name(s.element()), GameData.element_color(s.element()).darkened(0.35)))
 	head.add_child(_tag(_unit_tag(u).replace(" (실 드러남)", ""), Color(0.2, 0.3, 0.45) if u.team == 0 else Color(0.45, 0.18, 0.18)))
+	if not u.is_summoner and s.affinity >= Spirit.HEART_AFFINITY:
+		head.add_child(_tag("♥", Color(0.95, 0.45, 0.65)))   # 친밀도가 높으면 분홍 하트 (원작처럼)
 	if u.status != "":
 		head.add_child(_tag("%s %d" % [BattleUnit.STATUS_NAMES[u.status], u.status_turns], Color(BattleUnit.STATUS_COLORS[u.status], 0.55)))
 	var ratio := float(s.hp) / float(maxi(1, s.max_hp()))

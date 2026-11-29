@@ -20,6 +20,24 @@ func _ready() -> void:
 	for i in 20:
 		await get_tree().process_frame
 	_shot(out, "h2_evolve")
+	(GameState.party[1] as Spirit).affinity = 80
+	hub._open_evolve_window()
+	for i in 10:
+		await get_tree().process_frame
+	_shot(out, "h2e_evowin")
+	for c in hub.get_children():
+		if c is ColorRect:
+			c.queue_free()
+	for sid in ["emberbean", "blazebean", "ashfox", "cindernewt", "torchimp", "lanternfairy", "goldlion", "glowfairy"]:
+		GameState.see_spirit(sid, sid != "torchimp")
+	var dx := DexScreen.open(hub)
+	for i in 5:
+		await get_tree().process_frame
+	dx._pick("goldlion")
+	for i in 8:
+		await get_tree().process_frame
+	_shot(out, "h7_dex")
+	dx._close()
 	GameState.add_item("herb_potion", 2)
 	GameState.summoner.items = ["herb_potion", "wood_wand", ""]
 	hub._select(GameState.summoner)

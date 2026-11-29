@@ -24,7 +24,9 @@ var party: Array = []      # 계약한 정령 전부 = 보관함 (Spirit). 첫 �
 var storage: Array = []    # 예전 저장 데이터 호환용. 불러올 때 party로 합치므로 늘 비어 있음
 var inventory: Array = []  # 공용 가방: 소지창에 넣지 않은 아이템 id (장비·도구·재료)
 var companion: Spirit = null   # 풀·바람 정령사의 동반자 (정령이 아닌 동료)
-var known_recipes: Array = []  # 합성에 성공해 알게 된 레시피 번호
+var known_recipes: Array = []
+var dex_seen: Dictionary = {}     # 도감: 만난 정령 id → true
+var dex_caught: Dictionary = {}   # 도감: 계약한 정령 id → true  # 합성에 성공해 알게 된 레시피 번호
 var battles_won: int = 0
 var gold: int = 0
 ## 마을 의뢰: 의뢰 id -> {"state": "active"|"claimed", "progress": int, "el": 속성(계약·퇴치 의뢰)}
@@ -50,6 +52,10 @@ func new_game(p_name: String, element: String) -> void:
 	storage = []
 	inventory = ["wood_wand", "leaf_charm", "conductor_staff", "sage_robe", "herb_potion", "herb", "herb"]
 	summoner.items = ["herb_potion", "", ""]
+	dex_seen = {}
+	dex_caught = {}
+	for o in party:
+		see_spirit((o as Spirit).species_id, true)
 	companion = make_companion(element, STARTER_LEVEL)
 	known_recipes = []
 	battles_won = 0
@@ -145,6 +151,8 @@ func _write_save(path: String) -> void:
 		"party": party.map(func(s): return s.to_dict()),
 		"storage": storage.map(func(s): return s.to_dict()),
 		"inventory": inventory,
+		"dex_seen": dex_seen.keys(),
+		"dex_caught": dex_caught.keys(),
 		"companion": companion.to_dict() if companion != null else {},
 		"known_recipes": known_recipes,
 		"battles_won": battles_won,
@@ -197,6 +205,14 @@ func _read_save(path: String) -> bool:
 		companion = Spirit.from_dict(cd)
 	elif summoner != null:
 		companion = make_companion(summoner.element(), summoner.level)   # 동반자가 생기기 전 저장
+	dex_seen = {}
+	dex_caught = {}
+	for k in data.get("dex_seen", []):
+		dex_seen[str(k)] = true
+	for k in data.get("dex_caught", []):
+		dex_caught[str(k)] = true
+	for o in party:
+		see_spirit((o as Spirit).species_id, true)
 	known_recipes = []
 	var kr = data.get("known_recipes", [])
 	if typeof(kr) == TYPE_ARRAY:
@@ -269,8 +285,18 @@ func set_vanguard(s: Spirit) -> void:
 		party.push_front(s)
 
 
+## 도감 기록 (만남 / 계약). 진화로 얻은 모습도 계약으로 친다
+func see_spirit(sid: String, caught: bool = false) -> void:
+	if not GameData.species.has(sid) or GameData.species[sid].get("guardian", false):
+		return
+	dex_seen[sid] = true
+	if caught:
+		dex_caught[sid] = true
+
+
 ## 계약한 정령을 보관함에 넣는다.
 func add_captured(s: Spirit) -> String:
+	see_spirit(s.species_id, true)
 	quest_event("capture", s.element())
 	s.full_heal()
 	party.append(s)
@@ -393,11 +419,10 @@ func make_encounter() -> Array:
 	if battles_won >= 3:
 		count += 1
 	count = mini(count, 4)
-	var pool := GameData.wild_pool()
 	var enemies := []
 	for i in count:
 		var lv := maxi(1, avg + randi_range(-1, 1))
-		enemies.append(Spirit.create(str(pool[randi() % pool.size()]), lv))
+		enemies.append(Spirit.create(GameData.roll_wild(region_element(), null, avg), lv))
 	return enemies
 
 
@@ -407,12 +432,19 @@ func make_rival() -> Dictionary:
 	var elements: Array = GameData.ELEMENT_NAMES.keys()
 	var el := str(elements.pick_random())
 	var m := Summoner.create_summoner(str(RIVAL_NAMES.pick_random()), el, avg + 1)
-	var pool := GameData.wild_pool()
+	var pool := GameData.wild_pool(false, avg)
 	var same: Array = pool.filter(func(sid): return GameData.species[sid]["element"] == el)
+	# 원작처럼 적 정령사는 자기 속성에 강한 속성(바람 > 불 > 풀 > 물 > 바람 에서 자기를 이기는 쪽)의 정령을 많이 데려온다
+	var counter_el := ""
+	for k in GameData.STRONG_AGAINST:
+		if str(GameData.STRONG_AGAINST[k]) == el:
+			counter_el = str(k)
+	var counter: Array = pool.filter(func(sid): return GameData.species[sid]["element"] == counter_el)
 	var spirits := [Spirit.create(str(same.pick_random()), avg)]
 	var count := mini(4, 2 + floori(battles_won / 3.0))
 	for i in count - 1:
-		spirits.append(Spirit.create(str(pool.pick_random()), maxi(1, avg + randi_range(-1, 1))))
+		var src: Array = counter if (randf() < 0.55 and not counter.is_empty()) else pool
+		spirits.append(Spirit.create(str(src.pick_random()), maxi(1, avg + randi_range(-1, 1))))
 	return {"summoner": m, "party": spirits}
 
 
@@ -727,7 +759,7 @@ func resolve_species(token: String) -> String:
 		"@guardian":
 			return str(GUARDIANS[home_element()])
 		"@any":
-			var pool := GameData.wild_pool()
+			var pool := GameData.wild_pool(false, summoner.level if summoner != null else 1)
 			return str(pool[randi() % pool.size()])
 	return token
 

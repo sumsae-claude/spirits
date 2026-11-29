@@ -284,12 +284,88 @@ func element_color(el: String) -> Color:
 
 
 ## 야생에서 등장하는 (진화 전) 정령 목록
-func wild_pool() -> Array:
+## 단일 정령(진화 없음)은 1단계 정령보다 강해서 정령사가 이 레벨 이상일 때부터 야생에 나온다
+const SINGLE_WILD_LEVEL := 8
+
+
+func is_single(sid: String) -> bool:
+	return str(species[sid].get("evolves_to", "")) == "" and stage_of(sid) == 0
+
+
+## 야생에서 나오는 정령 (1단계 + 레벨이 되면 단일, 희귀 제외). rare_too면 희귀 포함
+func wild_pool(rare_too: bool = false, level: int = 99) -> Array:
 	var result := []
 	for sid in species:
-		if bool(species[sid].get("wild", false)):
+		if not bool(species[sid].get("wild", false)):
+			continue
+		if bool(species[sid].get("rare", false)) and not rare_too:
+			continue
+		if level < SINGLE_WILD_LEVEL and is_single(sid) and not bool(species[sid].get("rare", false)):
+			continue
+		result.append(sid)
+	return result
+
+
+func rare_pool(el: String = "") -> Array:
+	var result := []
+	for sid in species:
+		if bool(species[sid].get("rare", false)) and (el == "" or str(species[sid]["element"]) == el):
 			result.append(sid)
 	return result
+
+
+## 야생 출현 한 마리 고르기: 지역 속성 60% · 그 밖 40%, 희귀는 6% (지역 속성 우선)
+func roll_wild(region_el: String, rng: RandomNumberGenerator = null, level: int = 99) -> String:
+	var r := rng.randf() if rng != null else randf()
+	if r < 0.06 and level >= SINGLE_WILD_LEVEL:
+		var rp := rare_pool(region_el)
+		if rp.is_empty():
+			rp = rare_pool()
+		if not rp.is_empty():
+			return str(rp[randi() % rp.size()])
+	var pool := wild_pool(false, level)
+	var local: Array = pool.filter(func(sid): return str(species[sid]["element"]) == region_el)
+	if not local.is_empty() and (rng.randf() if rng != null else randf()) < 0.6:
+		return str(local[randi() % local.size()])
+	return str(pool[randi() % pool.size()])
+
+
+## 진화 단계 0/1/2 (이 종으로 진화하는 종이 몇 단계 위에 있는가)
+func stage_of(sid: String) -> int:
+	var n := 0
+	var cur := sid
+	for i in 3:
+		var found := ""
+		for k in species:
+			if str(species[k].get("evolves_to", "")) == cur:
+				found = k
+				break
+		if found == "":
+			break
+		n += 1
+		cur = found
+	return n
+
+
+## 도감 순서: 속성별, 계열 1→2→3 순 (수호·동반자 제외)
+var _dex_cache: Array = []
+
+
+func dex_order() -> Array:
+	if not _dex_cache.is_empty():
+		return _dex_cache
+	for el in ["fire", "water", "grass", "wind"]:
+		for sid in species:
+			var e: Dictionary = species[sid]
+			if str(e["element"]) != el or e.get("guardian", false) or e.get("companion", false):
+				continue
+			if stage_of(sid) != 0:
+				continue
+			var cur: String = sid
+			while cur != "" and not _dex_cache.has(cur):
+				_dex_cache.append(cur)
+				cur = str(species[cur].get("evolves_to", ""))
+	return _dex_cache
 
 
 func random_equipment(rng: RandomNumberGenerator) -> String:

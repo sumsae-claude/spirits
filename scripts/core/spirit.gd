@@ -19,6 +19,8 @@ var mp: int = 0
 var items: Array = ["", "", ""]
 ## 친밀도 0~100: 자주 소환하면 오르고, 귀환·쓰러짐·폭주로 내린다. 높을수록 적의 디스펠에 강하다 (원작과 같음)
 var affinity: int = 20
+## 이 친밀도 이상이면 분홍 하트 표시
+const HEART_AFFINITY := 70
 
 
 ## 이 특수 효과(revive·bind) 장비를 들었는가 (여러 개여도 효과는 한 번)

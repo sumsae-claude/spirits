@@ -93,6 +93,9 @@ func _run() -> void:
 	var nodes: Array = GameState.chapter_nodes(0) if not from_ch2 else []
 	for i in nodes.size():
 		var n: Dictionary = nodes[i]
+		if str(n.get("type", "battle")) == "gather":
+			say("1장 %s 채집: %s" % [n["id"], str(GameState.gather(n))])
+			continue
 		say("1장 %s %s (권장 Lv.%d, 정령사 Lv.%d, 파티 %s)" % [n["id"], n["name"], int(n.get("rec_level", 0)), GameState.summoner.level, _levels()])
 		var ok := await _play_node_battle(0, i)
 		if not ok:

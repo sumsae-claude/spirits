@@ -992,6 +992,44 @@
 			"hp": 6
 		}
 	},
+	"aim_band": {
+		"name": "조준 머리띠",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "band",
+		"color": "#f0a050",
+		"price": 120,
+		"desc": "이마를 동여매면 눈이 또렷해진다. 명중 +5.",
+		"bonus": {
+			"hit": 5,
+			"spd": 1
+		}
+	},
+	"hawk_bead": {
+		"name": "매눈 구슬",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "pearl",
+		"color": "#ffd070",
+		"price": 220,
+		"desc": "매의 눈처럼 멀리까지 보인다. 명중 +8.",
+		"bonus": {
+			"hit": 8
+		}
+	},
+	"star_lens": {
+		"name": "별빛 렌즈",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "lens",
+		"color": "#c8e0ff",
+		"price": 420,
+		"desc": "별빛을 모은 렌즈. 명중 +12.",
+		"bonus": {
+			"hit": 12,
+			"mp": 4
+		}
+	},
 	"revive_feather": {
 		"name": "부활의 깃털",
 		"kind": "equip",

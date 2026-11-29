@@ -771,6 +771,39 @@
 	},
 	{
 		"in": [
+			"cloth",
+			"fire_flower"
+		],
+		"out": "aim_band",
+		"hint": [
+			"천",
+			"꽃"
+		]
+	},
+	{
+		"in": [
+			"white_ore",
+			"gale_plume"
+		],
+		"out": "hawk_bead",
+		"hint": [
+			"원석",
+			"깃털"
+		]
+	},
+	{
+		"in": [
+			"far_lens",
+			"white_ore"
+		],
+		"out": "star_lens",
+		"hint": [
+			"렌즈",
+			"원석"
+		]
+	},
+	{
+		"in": [
 			"herb",
 			"spirit_stone"
 		],

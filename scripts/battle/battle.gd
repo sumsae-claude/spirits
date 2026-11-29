@@ -2376,6 +2376,7 @@ func _hit_chance(u: BattleUnit, target: BattleUnit, action: Dictionary, defendin
 		"sskill":
 			base = float(GameData.summoner_skills[action["skill_id"]].get("hit", 85))
 	base += float(u.spirit.level) * 0.5   # 레벨이 오를수록 명중률 상승 (원작: 기본 명중 → 상한 99)
+	base += float(u.spirit.extra_bonus("hit"))   # 명중+ 장비
 	var mult := GameData.element_multiplier(_action_element(u, action), target.spirit.element())
 	if mult > 1.0:
 		base += 20.0
@@ -2944,34 +2945,7 @@ func _run_enemy_summoner_turn(u: BattleUnit) -> void:
 			await get_tree().create_timer(ACTION_DELAY).timeout
 			return
 
-	# 적 정령사도 디스펠로 내 정령을 빼앗으려 한다 (약해진 정령, 친밀도가 낮을수록 위험)
-	var steal := _enemy_dispel_target(u, m)
-	if steal != null:
-		var mp0 := m.mp
-		m.mp = maxi(0, m.mp - m.dispel_cost())
-		var chance := BattleLogic.dispel_chance(m, steal.spirit, true)
-		var duel := await _dispel_duel_open(u, steal, chance, mp0)
-		if duel == null:
-			await _anim_thread(u, steal)
-		_log("적 정령사 %s이(가) %s에게 디스펠을 시도했다... (성공률 %d%%, 친밀도 ♥%d)" % [m.display_name(), steal.spirit.display_name(), int(round(chance * 100.0)), steal.spirit.affinity])
-		if rng.randf() < chance:
-			steal.team = 1
-			steal.owned = true
-			steal.done = true
-			steal.buffs = []
-			steal.spirit.add_affinity(-10)
-			_effect("빼앗김!", steal.draw_pos + Vector2(0, -20), COLOR_OWNED_RING)
-			_log("%s이(가) 적 정령사에게 넘어갔다! 디스펠로 되찾을 수 있다." % steal.spirit.display_name())
-			if duel != null:
-				await duel.seal(1)
-		else:
-			_effect("저항!", steal.draw_pos + Vector2(0, -20), Color(0.6, 0.9, 1.0))
-			if duel != null:
-				await duel.resist(1)
-		if duel != null:
-			await duel.finish()
-		await get_tree().create_timer(ACTION_DELAY).timeout
-		return
+	# 적 정령사는 디스펠하지 않는다 (사용자 확정)
 
 	var skill_plan := _enemy_summoner_skill_plan(u, m)
 	if not skill_plan.is_empty():
@@ -2990,26 +2964,6 @@ func _run_enemy_summoner_turn(u: BattleUnit) -> void:
 		_log("적 정령사 %s은(는) 상황을 살피고 있다." % m.display_name())
 
 
-## 적 정령사가 디스펠을 노릴 내 정령: 사거리 안, HP 40% 이하, 성공률 25% 이상
-func _enemy_dispel_target(u: BattleUnit, m: Summoner) -> BattleUnit:
-	if m.mp < m.dispel_cost():
-		return null
-	var best: BattleUnit = null
-	var best_chance := 0.25
-	for o in units:
-		var e: BattleUnit = o
-		if e.team != 0 or e.is_summoner or e.is_companion or not e.is_active():
-			continue
-		if grid.distance(u.cell, e.cell) > m.dispel_range() or e.spirit.hp * 5 > e.spirit.max_hp() * 2:
-			continue
-		var c := BattleLogic.dispel_chance(m, e.spirit, true)
-		if c > best_chance:
-			best_chance = c
-			best = e
-	return best
-
-
-## 적 정령사 스킬 선택: HP 50% 미만 아군이 있으면 회복, 아니면 기대 피해가 가장 큰 공격 스킬
 func _enemy_summoner_skill_plan(u: BattleUnit, m: Summoner) -> Dictionary:
 	var best := {}
 	var best_score := 0.0
@@ -3033,6 +2987,17 @@ func _enemy_summoner_skill_plan(u: BattleUnit, m: Summoner) -> Dictionary:
 				"attack":
 					var dmg := _damage(u, u.cell, target, _ssk_power(u, sk), str(sk["element"]), false)
 					score = float(mini(dmg, target.spirit.hp)) + (30.0 if dmg >= target.spirit.hp else 0.0)
+				"cure":
+					if target.status != "":
+						score = 12.0
+				"buff":
+					# 싸우고 있는 아군 정령에게, 같은 효과가 없을 때
+					if not target.is_summoner and _nearest_foe_distance(target, target.cell) <= 2 \
+							and not target.buffs.any(func(bf): return str(bf.get("name", "")) == str(sk["name"])):
+						score = 7.0
+				"debuff":
+					if not target.is_summoner and not target.buffs.any(func(bf): return str(bf.get("name", "")) == str(sk["name"])):
+						score = 5.0 + float(target.spirit.stat("atk")) * 0.1
 			if score > best_score:
 				best_score = score
 				best = {"action": action, "target": target}
@@ -4416,6 +4381,11 @@ func _rebuild_ui() -> void:
 	unit_card.visible = false   # 유닛 상태는 오른쪽 위 유닛정보 창에서
 	if (not range_preview.is_empty() and range_preview.get("unit") != shown) or (not item_preview.is_empty() and item_preview.get("unit") != shown):
 		_clear_range_preview()
+	elif not range_preview.is_empty():
+		# 유닛이 움직였으면 지금 자리 기준으로 다시 (예전 자리에 노란 칸이 남지 않게)
+		preview_range_cells = _action_range_cells(range_preview["unit"], range_preview["action"])
+	elif not item_preview.is_empty():
+		_toggle_item_preview_refresh()
 	if inspected == null and grid.in_bounds(inspected_cell):
 		info_label.text = _terrain_info(inspected_cell)
 		unit_icon.texture = tile_tex.get(grid.terrain_at(inspected_cell), null)
@@ -5002,13 +4972,15 @@ func _attack_chip(u: BattleUnit, action: Dictionary) -> Button:
 	var line2 := ""
 	match str(action.get("type", "")):
 		"attack":
-			line2 = "위력 %d · %d%%" % [_attack_power(u), int(min(99.0, 90.0 + u.spirit.level * 0.5))]
+			line2 = "위력 %d · %d%%" % [_attack_power(u), int(min(99.0, 90.0 + u.spirit.level * 0.5)) + u.spirit.extra_bonus("hit")]
 		"skill":
 			var sk: Dictionary = GameData.skills[action["skill_id"]]
-			line2 = "위력 %d · %d%%" % [int(sk["power"]), int(sk.get("hit", 80))]
+			line2 = "위력 %d · %d%%" % [int(sk["power"]), int(sk.get("hit", 80)) + u.spirit.extra_bonus("hit")]
+			if int(sk["range_min"]) >= 2 or int(sk["range_max"]) >= 2:
+				line2 += " · %d~%d칸" % [int(sk["range_min"]), int(sk["range_max"])]
 		"sskill":
 			var ssk: Dictionary = GameData.summoner_skills[action["skill_id"]]
-			line2 = "위력 %d · %d%%" % [_ssk_power(u, ssk), int(ssk.get("hit", 85))]
+			line2 = "위력 %d · %d%% · %d~%d칸" % [_ssk_power(u, ssk), int(ssk.get("hit", 85)) + u.spirit.extra_bonus("hit"), int(ssk.get("range_min", 1)), int(ssk.get("range_max", 1))]
 		"dispel":
 			var m := u.spirit as Summoner
 			line2 = "기본 %d%%" % int(round((m.dispel_base() if m != null else 0.15) * 100.0))
@@ -5065,7 +5037,15 @@ func _toggle_item_preview(u: BattleUnit, k: int) -> void:
 	else:
 		range_preview = {}
 		item_preview = {"unit": u, "idx": k}
-		preview_range_cells = {}
+		_toggle_item_preview_refresh()
+	_mark_ui()
+
+
+func _toggle_item_preview_refresh() -> void:
+	var u: BattleUnit = item_preview["unit"]
+	var k := int(item_preview["idx"])
+	preview_range_cells = {}
+	if k < u.spirit.items.size():
 		var iid := str(u.spirit.items[k])
 		if GameData.item_kind(iid) == "tool":
 			var r: Array = GameData.items[iid].get("range", [0, 1])
@@ -5076,7 +5056,6 @@ func _toggle_item_preview(u: BattleUnit, k: int) -> void:
 					var d := grid.distance(u.cell, c)
 					if d >= int(r[0]) and d <= int(r[1]) and not grid.blocked.has(c):
 						preview_range_cells[c] = true
-	_mark_ui()
 
 
 func _locked_text(u: BattleUnit, k: int) -> String:

@@ -31,6 +31,12 @@ func _ready() -> void:
 	for i in 10:
 		await get_tree().process_frame
 	_shot(out, "h2b_picker")
+	GameState.add_item("hawk_bead")
+	if not eds.is_empty():
+		eds[0]._pick_preview("hawk_bead")
+	for i in 10:
+		await get_tree().process_frame
+	_shot(out, "h2c_preview")
 	hub._on_back()
 	for i in 5:
 		await get_tree().process_frame

@@ -116,6 +116,9 @@ EQ = [
     ("life_seed", "생명의 씨앗", "seed", "#7ccf5a", 180, {"hp_regen": 3}, "라운드마다 HP 3 회복."),
     ("mana_spring", "마력의 샘물병", "bottle", "#6b9cff", 200, {"mp_regen": 2}, "라운드마다 MP 2 회복."),
     ("guard_shell", "수호의 껍질", "shell", "#d8c090", 260, {"def": 6, "hp": 6}, "단단한 껍질로 만든 갑옷 조각."),
+    ("aim_band", "조준 머리띠", "band", "#f0a050", 120, {"hit": 5, "spd": 1}, "이마를 동여매면 눈이 또렷해진다. 명중 +5."),
+    ("hawk_bead", "매눈 구슬", "pearl", "#ffd070", 220, {"hit": 8}, "매의 눈처럼 멀리까지 보인다. 명중 +8."),
+    ("star_lens", "별빛 렌즈", "lens", "#c8e0ff", 420, {"hit": 12, "mp": 4}, "별빛을 모은 렌즈. 명중 +12."),
 ]
 for iid, nm, ic, col, pr, b, ds in EQ:
     add(iid, nm, "equip", "equip", ic, col, pr, ds, bonus=b)
@@ -216,6 +219,9 @@ rec("white_ore", "wind_crystal", "far_lens")
 rec("sprout_leaf", "grass_crystal", "life_seed")
 rec("empty_bottle", "water_crystal", "mana_spring")       # 병에 물 결정 = 마르지 않는 마력의 샘물병
 rec("leather", "grass_crystal", "guard_shell")
+rec("cloth", "fire_flower", "aim_band")                   # 붉은 꽃물 들인 천 머리띠
+rec("white_ore", "gale_plume", "hawk_bead")               # 맑은 돌 + 매 깃털
+rec("far_lens", "white_ore", "star_lens")
 rec("herb", "spirit_stone", "bind_incense")               # 약초를 정령석 위에 피운 향
 rec("bind_incense", "spirit_stone", "bind_incense2")
 rec("gale_plume", "herb_potion3", "revive_feather")       # 최상급 회복약을 머금은 깃털

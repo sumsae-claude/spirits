@@ -227,12 +227,14 @@ func _build_detail(vb: VBoxContainer) -> void:
 		list.add_child(UIKit.label("동시 소환 %d마리 · 디스펠 MP %d (사거리 %d) · 라운드당 MP +%d" % [
 			m.summon_limit(), m.dispel_cost(), m.dispel_range(), m.mp_regen()], 22, UIKit.MUTED))
 		list.add_child(UIKit.label("공격 탭", 30))
-		list.add_child(UIKit.label("· 기본 공격 (사거리 1)", 22))
+		var hb := m.extra_bonus("hit")
+		list.add_child(UIKit.label("· 기본 공격 위력 %d · 명중 %d%% · 사거리 1" % [m.attack_power(), mini(99, int(90.0 + m.level * 0.5) + hb)], 22))
 		var atk_sid := m.attack_skill_id()
 		if atk_sid != "":
 			var ask: Dictionary = GameData.summoner_skills[atk_sid]
-			list.add_child(UIKit.label("· %s (MP %d) — %s" % [ask["name"], int(ask["mp"]), ask.get("desc", "")], 22))
-		list.add_child(UIKit.label("· 디스펠 (MP %d) — 약해진 정령과 계약" % m.dispel_cost(), 22))
+			list.add_child(UIKit.label("· %s 위력 %d · 명중 %d%% · MP %d · 사거리 %d~%d — %s" % [ask["name"], int(round(float(ask["power"]) * m.power_mult())),
+				mini(99, int(float(ask.get("hit", 85)) + m.level * 0.5) + hb), int(ask["mp"]), int(ask.get("range_min", 1)), int(ask.get("range_max", 1)), ask.get("desc", "")], 22))
+		list.add_child(UIKit.label("· 디스펠 (MP %d · 사거리 %d) — 기본 성공률 %d%%, 약해진 정령일수록 잘 걸림" % [m.dispel_cost(), m.dispel_range(), int(round(m.dispel_base() * 100.0))], 22))
 		list.add_child(UIKit.label("스킬", 30))
 		for o in m.support_skill_ids():
 			var sk: Dictionary = GameData.summoner_skills[str(o)]
@@ -253,7 +255,7 @@ func _build_detail(vb: VBoxContainer) -> void:
 
 		# 공격 탭: 기본 공격 + 스킬 최대 2
 		list.add_child(UIKit.label("공격 탭", 30))
-		list.add_child(UIKit.label("· 기본 공격 [%s] 사거리 1 · MP 0" % GameData.element_name(s.element()), 22))
+		list.add_child(UIKit.label("· 기본 공격 [%s] 위력 %d · 명중 %d%% · 사거리 1 · MP 0" % [GameData.element_name(s.element()), BattleLogic.BASIC_ATTACK_POWER, mini(99, int(90.0 + s.level * 0.5) + s.extra_bonus("hit"))], 22))
 		for sid in s.known_skills():
 			list.add_child(UIKit.label(_skill_text(sid), 22, UIKit.GOLD if bool(GameData.skills[sid].get("hidden", false)) else Color.WHITE))
 		for entry in s.upcoming_skills():
@@ -350,8 +352,9 @@ func _evolve_flash() -> void:
 
 func _skill_text(sid: String) -> String:
 	var sk: Dictionary = GameData.skills[sid]
-	return "· %s%s [%s] 위력 %d · MP %d · 사거리 %d~%d" % [
-		sk["name"], " (숨은 기술)" if bool(sk.get("hidden", false)) else "", GameData.element_name(sk["element"]), int(sk["power"]), int(sk["mp"]),
+	var hit := int(sk.get("hit", 80)) + (selected.extra_bonus("hit") if selected != null else 0)
+	return "· %s%s [%s] 위력 %d · 명중 %d%% · MP %d · 사거리 %d~%d" % [
+		sk["name"], " (숨은 기술)" if bool(sk.get("hidden", false)) else "", GameData.element_name(sk["element"]), int(sk["power"]), hit, int(sk["mp"]),
 		int(sk["range_min"]), int(sk["range_max"])]
 
 

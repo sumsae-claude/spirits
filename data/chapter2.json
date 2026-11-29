@@ -180,7 +180,9 @@
 				"sleep_powder",
 				"white_ore",
 				"spirit_stone",
-				"bind_incense"
+				"bind_incense",
+				"aim_band",
+				"hawk_bead"
 			],
 			"count": 8,
 			"links": [

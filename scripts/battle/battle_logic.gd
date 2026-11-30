@@ -26,9 +26,10 @@ static func preview_hit(attacker: Spirit, skill_hit: float) -> int:
 	return int(clampf(base_hit(attacker, skill_hit, attacker.stat("agi") - 10), 5.0, 99.0))
 
 
-## 공격값 = 8 + 힘 × 0.75 — 힘(장비 포함)이 피해에 너무 크게 튀지 않게 (원작: 힘 10마다 위력 +1 정도로 완만)
-static func attack_value(strength: float) -> float:
-	return 8.0 + strength * 0.75
+## 공격값 = 12 + 힘 × 0.4 + 레벨 — 힘(장비 포함)은 완만하게, 피해 성장은 레벨이 받쳐 준다
+## (원작: 힘 10마다 위력 +1 정도, 위력은 레벨이 오르며 커짐). 예: 힘 +4 → 기본 공격 피해 약 +1
+static func attack_value(strength: float, level: int = 1) -> float:
+	return 12.0 + strength * 0.4 + float(level)
 
 
 ## 피해량 = 공격값 × (위력/40) × 20/(20+방어) × 속성배율 × 지형배율 × 난수(0.9~1.1)
@@ -38,7 +39,7 @@ static func attack_value(strength: float) -> float:
 static func calc_damage(attacker: Spirit, defender: Spirit, power: int, element: String,
 		rng: RandomNumberGenerator = null, attacker_terrain: String = "plain", defender_terrain: String = "plain",
 		atk_mult: float = 1.0, def_mult: float = 1.0) -> int:
-	var atk := attack_value(float(attacker.stat("str"))) * atk_mult
+	var atk := attack_value(float(attacker.stat("str")), attacker.level) * atk_mult
 	var defense := float(defender.stat("def")) * def_mult
 	var mult := GameData.element_multiplier(element, defender.element())
 	mult *= GameData.terrain_attack_mult(attacker_terrain, attacker.element())

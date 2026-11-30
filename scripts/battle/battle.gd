@@ -5324,7 +5324,7 @@ func _attack_info(u: BattleUnit, action: Dictionary, t: BattleUnit = null) -> Di
 		info["dmg"] = str(d)
 	else:
 		info["hit"] = BattleLogic.preview_hit(u.spirit, base_hit)
-		info["dmg"] = str(EquipEditor._base_dmg(float(u.spirit.stat("str")) * u.stat_mult("str"), power))
+		info["dmg"] = str(EquipEditor._base_dmg(float(u.spirit.stat("str")) * u.stat_mult("str"), power, u.spirit.level))
 	return info
 
 

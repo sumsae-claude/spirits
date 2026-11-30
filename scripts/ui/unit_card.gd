@@ -200,7 +200,7 @@ static func attack_info(s: Spirit, action: Dictionary) -> Dictionary:
 			info["desc"] = "약해진 야생 정령의 엉킨 실을 풀어 계약한다.\n기본 성공률 %d%% — 대상 HP가 낮을수록, 레벨이 낮을수록 잘 걸린다." % info["hit"]
 			return info
 	var hit := BattleLogic.preview_hit(s, base_hit)
-	var dmg := EquipEditor._base_dmg(float(s.stat("str")), power)
+	var dmg := EquipEditor._base_dmg(float(s.stat("str")), power, s.level)
 	var icon := "basic_%s" % s.element() if kind == "attack" else "skill_%s" % el
 	var info := {"icon": GameData.skill_icon(icon), "name": name, "mp": mp, "hit": hit, "dmg": str(dmg),
 		"rng": str(rmax) if rmin == rmax else "%d~%d" % [rmin, rmax], "col": GameData.element_color(el)}

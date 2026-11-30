@@ -195,22 +195,22 @@ func _snapshot() -> Dictionary:
 	var atk := float(spirit.stat("str"))
 	if spirit is Summoner:
 		var m: Summoner = spirit
-		skills.append({"name": "기본 공격", "dmg": _base_dmg(atk, m.attack_power()), "hit": BattleLogic.preview_hit(spirit, 90.0)})
+		skills.append({"name": "기본 공격", "dmg": _base_dmg(atk, m.attack_power(), spirit.level), "hit": BattleLogic.preview_hit(spirit, 90.0)})
 		var sid := m.attack_skill_id()
 		if sid != "":
 			var ssk: Dictionary = GameData.summoner_skills[sid]
-			skills.append({"name": str(ssk["name"]), "dmg": _base_dmg(atk, int(round(float(ssk["power"]) * m.power_mult()))), "hit": BattleLogic.preview_hit(spirit, float(ssk.get("hit", 85)))})
+			skills.append({"name": str(ssk["name"]), "dmg": _base_dmg(atk, int(round(float(ssk["power"]) * m.power_mult())), spirit.level), "hit": BattleLogic.preview_hit(spirit, float(ssk.get("hit", 85)))})
 	else:
-		skills.append({"name": "기본 공격", "dmg": _base_dmg(atk, BattleLogic.BASIC_ATTACK_POWER), "hit": BattleLogic.preview_hit(spirit, 90.0)})
+		skills.append({"name": "기본 공격", "dmg": _base_dmg(atk, BattleLogic.BASIC_ATTACK_POWER, spirit.level), "hit": BattleLogic.preview_hit(spirit, 90.0)})
 		for sid in spirit.known_skills():
 			var sk: Dictionary = GameData.skills[sid]
-			skills.append({"name": str(sk["name"]), "dmg": _base_dmg(atk, int(sk["power"])), "hit": BattleLogic.preview_hit(spirit, float(sk.get("hit", 80)))})
+			skills.append({"name": str(sk["name"]), "dmg": _base_dmg(atk, int(sk["power"]), spirit.level), "hit": BattleLogic.preview_hit(spirit, float(sk.get("hit", 80)))})
 	return {"stats": stats, "skills": skills}
 
 
-static func _base_dmg(atk: float, power: int) -> int:
+static func _base_dmg(atk: float, power: int, level: int = 1) -> int:
 	# atk = 힘 (버프 배율 포함). 방어 10인 상대 기준 기대 피해
-	return maxi(1, int(round(BattleLogic.attack_value(atk) * float(power) / 40.0 * 20.0 / 30.0)))
+	return maxi(1, int(round(BattleLogic.attack_value(atk, level) * float(power) / 40.0 * 20.0 / 30.0)))
 
 
 ## 지금 칸의 것 → 새 장비로 바꿀 때 능력치 변화: "힘+3▲ 민-1▼"

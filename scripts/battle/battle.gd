@@ -1704,13 +1704,13 @@ func _compare_card(u: BattleUnit, t: BattleUnit, action: Dictionary, resp: Strin
 	elif _is_tab_attack(action):
 		# 방어 선택 창에서는 왼쪽(공격자)이 적이다
 		mid.add_child(UIKit.label("상대 공격 →" if defending else "내 공격 →", 16, me_col.lightened(0.3), true))
-		# 화살표 길이 = 피해가 상대 최대 HP의 몇 %인지 (디스펠만 성공률)
-		var dpct := 100.0 * float(dmg) / float(maxi(1, t.spirit.max_hp()))
+		# 화살표 길이 = 피해 ÷ 99 (원작 최대 피해 99 기준, 디스펠만 성공률)
+		var dpct := 100.0 * float(dmg) / 99.0
 		mid.add_child(_count_arrow(HitArrow.make(dpct, true, me_col, "명중 %d%% · 피해 %d" % [hit, dmg]), [hit, dmg]))
 		var ctag := ("← 내 반격" if defending else "← 상대 반격") + ((" · " + c_name) if c_name != "" else "")
 		mid.add_child(UIKit.label(ctag, 16, foe_col.lightened(0.3), true))
 		if c_dmg > 0:
-			var cpct := 100.0 * float(c_dmg) / float(maxi(1, u.spirit.max_hp()))
+			var cpct := 100.0 * float(c_dmg) / 99.0
 			mid.add_child(_count_arrow(HitArrow.make(cpct, false, foe_col, "명중 %d%% · 피해 %d" % [c_hit, c_dmg]), [c_hit, c_dmg]))
 		elif resp == "defend":
 			mid.add_child(HitArrow.make(0, false, foe_col, "방어 (반격 없음)"))

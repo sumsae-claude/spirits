@@ -197,6 +197,11 @@ func _ready() -> void:
 	cam.make_current()
 	_build_ui()
 	_setup_units()
+	# 원작풍 이어진 지형 그림 (맨 아래에 깐다)
+	_painter = TerrainPainter.new()
+	_painter.show_behind_parent = true
+	add_child(_painter)
+	_painter.build(grid, map_theme, hash("map_" + str(stage.get("id", map_theme))))
 	_load_battle_art()
 	_cam_focus(summoner_unit.draw_pos, true)
 	minimap.setup(self)
@@ -209,21 +214,39 @@ func _ready() -> void:
 
 
 ## 맵 크기: 스테이지 "size" [가로, 세로] > 고정 지형(튜토리얼) = 8×12 > 기본 12×18 (정령사 대결·야생 = 12×16)
+## 스테이지마다 맵 컨셉 (원작처럼 장소가 드러나는 맵). chapter json의 "map"이 있으면 그것을 쓴다
+const STAGE_THEMES := {"1-1": "village", "1-2": "meadow", "1-3": "bridge", "1-4": "forest", "1-5": "ruins", "1-6": "altar",
+	"2-1": "forest_road", "2-2": "swamp", "2-3": "training", "2-4": "fortress", "2-5": "altar"}
+## 야생·라이벌 전투는 지역 속성으로
+const ELEMENT_THEMES := {"fire": "volcano", "water": "lakes", "wind": "canyon", "grass": "forest"}
+## 테마별 맵 크기 (가로도 넓게 — 사용자 요청)
+const THEME_SIZE := {"meadow": Vector2i(18, 14), "bridge": Vector2i(18, 16), "forest": Vector2i(18, 16), "forest_road": Vector2i(18, 16),
+	"ruins": Vector2i(18, 14), "fortress": Vector2i(18, 16), "altar": Vector2i(20, 18), "swamp": Vector2i(18, 16),
+	"training": Vector2i(16, 14), "volcano": Vector2i(18, 14), "lakes": Vector2i(18, 14), "canyon": Vector2i(18, 14), "village": Vector2i(16, 14)}
+var map_theme := "meadow"
+var _painter: TerrainPainter = null
+
+
 func _decide_map_size() -> void:
 	var st: Dictionary = GameState.current_stage
+	var sid := str(st.get("id", ""))
+	if st.has("map"):
+		map_theme = str(st["map"])
+	elif STAGE_THEMES.has(sid):
+		map_theme = str(STAGE_THEMES[sid])
+	else:
+		map_theme = str(ELEMENT_THEMES.get(GameState.chapter_element(GameState.active_chapter), "meadow"))
 	var sz = st.get("size", null)
 	if typeof(sz) == TYPE_ARRAY and (sz as Array).size() == 2:
-		cols = clampi(int(sz[0]), 8, 24)
+		cols = clampi(int(sz[0]), 8, 26)
 		rows = clampi(int(sz[1]), 12, 36)
 	elif not (st.get("terrain", {}) as Dictionary).is_empty():
-		cols = 8
+		cols = 8   # 튜토리얼 고정 맵은 작게
 		rows = 12
-	elif st.is_empty():
-		cols = 12
-		rows = 16
 	else:
-		cols = 12
-		rows = 18
+		var ts: Vector2i = THEME_SIZE.get(map_theme, Vector2i(18, 14))
+		cols = ts.x
+		rows = ts.y
 
 
 # ---------------------------------------------------------------- 카메라 (큰 맵: 끌어서 이동, 두 손가락·휠로 확대)
@@ -398,22 +421,50 @@ func _setup_units() -> void:
 	GameState.current_rival = {}
 
 
-## 보물 칸 1~2개 (가운데 줄 근처의 빈 땅). 1-1 튜토리얼은 없음
+## 채집 지점 2~4곳: 아이템이 나올 만한 곳(숲·물가·바위 옆·길가)에 반짝임. 그 칸에서 '대기'하면 얻는다 (원작처럼)
+const GATHER_POOLS := {
+	"forest": ["herb", "red_berry", "oak_twig", "bitter_herb", "sweet_leaf", "grass_flower"],
+	"water": ["clear_water", "water_flower", "empty_bottle", "clear_water"],
+	"rock": ["rough_ore", "iron_ore", "white_ore", "sharp_stone"],
+	"hill": ["rope", "cloth", "leather", "twig", "wind_flower"],
+	"lava": ["fire_flower", "iron_ore", "sharp_stone"],
+	"plain": ["herb", "twig", "pine_twig", "fire_flower", "wind_flower"],
+}
+
+
 func _place_treasure() -> void:
 	if str(stage.get("id", "")) == "1-1":
 		return
-	var cands := []
-	for row in range(4, rows - 3):
+	var cands := []   # [칸, 지점 종류]
+	for row in range(3, rows - 3):
 		for col in cols:
 			var c := Vector2i(col, row)
-			if not grid.blocked.has(c) and grid.terrain_at(c) != "circle":
-				cands.append(c)
-	var n := (1 + rng.randi() % 2) * maxi(1, int(round(float(cols * rows) / 96.0 * 0.6)))
+			if grid.blocked.has(c) or grid.terrain_at(c) == "circle":
+				continue
+			var tid := grid.terrain_at(c)
+			var kind := ""
+			if tid in ["forest", "water", "hill", "lava"]:
+				kind = tid
+			else:
+				for nb in grid.neighbors(c):
+					if grid.terrain_at(nb) == "rock":
+						kind = "rock"
+						break
+			if kind != "":
+				cands.append([c, kind])
+	var n := clampi(2 + int(float(cols * rows) / 140.0), 2, 4)
+	var elem := GameState.chapter_element(GameState.active_chapter)
 	for i in n:
 		if cands.is_empty():
 			break
-		var c: Vector2i = cands.pop_at(rng.randi() % cands.size())
-		treasure[c] = GameData.random_tool(rng) if rng.randf() < 0.3 else GameData.random_material(rng)
+		var pick: Array = cands.pop_at(rng.randi() % cands.size())
+		var pool: Array = GATHER_POOLS.get(str(pick[1]), GATHER_POOLS["plain"])
+		var iid := str(pool[rng.randi() % pool.size()])
+		if rng.randf() < 0.15 and GameData.items.has(elem + "_crystal"):
+			iid = elem + "_crystal"   # 가끔 지역 속성 결정
+		if not GameData.items.has(iid):
+			iid = GameData.random_material(rng)
+		treasure[pick[0]] = iid
 
 
 func _setup_rival(rival: Dictionary) -> void:
@@ -429,10 +480,175 @@ func _setup_rival(rival: Dictionary) -> void:
 
 
 func _generate_terrain() -> void:
-	var k := float(cols * rows) / 96.0   # 8×12 맵 기준 양
-	for plan in TERRAIN_PLAN:
-		for i in maxi(1, int(round(float(plan[1]) * k))):
-			_grow_cluster(str(plan[0]), int(plan[2]))
+	_generate_theme(map_theme)
+	_clear_spawn_zones()
+	_ensure_circles(2 if cols * rows < 260 else 3)
+
+
+## ---- 테마 지형 만들기 (선·덩어리·흩뿌리기를 조합)
+func _generate_theme(th: String) -> void:
+	var mid_r := rows / 2
+	var elem_t: String = {"fire": "lava", "water": "water", "wind": "hill", "grass": "forest"}.get(GameState.chapter_element(GameState.active_chapter), "forest")
+	match th:
+		"meadow":   # 들꽃 언덕길: 넓은 풀밭, 모래 언덕, 흙길, 나무 몇 그루
+			_tline("hill", Vector2i(cols / 3, rows - 1), Vector2i(cols * 2 / 3, 0), 0, 3.0)
+			for i in 3:
+				_tblob("hill", _rand_cell(3, rows - 4), 1)
+			for i in 4:
+				_tblob("forest", _rand_cell(2, rows - 3), 1)
+			_tscatter("rock", 5, 3, rows - 4)
+		"bridge":   # 낡은 돌다리: 가로지르는 강 + 돌다리 두 곳
+			_tline("water", Vector2i(0, mid_r), Vector2i(cols - 1, mid_r - 1), 1, 1.5, true)
+			for bx in [cols / 4, cols * 3 / 4]:
+				for y in range(mid_r - 3, mid_r + 3):
+					var c := Vector2i(bx, y)
+					if grid.terrain_at(c) == "water":
+						_set_terrain(c, "hill")
+			for i in 4:
+				_tblob("forest", _rand_cell(1, mid_r - 3), 1)
+				_tblob("forest", _rand_cell(mid_r + 3, rows - 2), 1)
+			_tscatter("rock", 4, 2, rows - 3)
+		"forest":   # 실이 끊긴 숲: 빽빽한 숲 사이 빈터
+			for i in int(cols * rows / 22):
+				_tblob("forest", _rand_cell(1, rows - 2), 1 + rng.randi() % 2)
+			_tline("plain", Vector2i(cols / 2, rows - 1), Vector2i(cols / 2 + rng.randi_range(-3, 3), 0), 0, 2.5, true)
+			_tscatter("rock", 3, 3, rows - 4)
+			_tblob("water", _rand_cell(3, rows - 4), 1)
+		"forest_road":   # 경계의 숲길: 양옆 숲 + 가운데 흙길
+			for i in int(cols * rows / 20):
+				_tblob("forest", _rand_cell(1, rows - 2), 1 + rng.randi() % 2)
+			_tline("hill", Vector2i(cols / 2, rows - 1), Vector2i(cols / 2, 0), 1, 2.0, true)
+			_tscatter("rock", 3, 2, rows - 3)
+		"ruins":   # 결사의 그림자: 돌바닥 위 무너진 기둥 줄
+			for y in range(3, rows - 3, 3):
+				for x in range(1, cols - 1, 3):
+					if rng.randf() < 0.65:
+						_set_terrain(Vector2i(x, y), "rock")
+			for i in 3:
+				_tblob("hill", _rand_cell(2, rows - 3), 1)
+			_tblob("forest", _rand_cell(2, rows - 3), 1)
+		"fortress":   # 결사 간부: 성벽 한 줄과 성문, 안뜰
+			var wall_r := rows / 3
+			var gate := cols / 2
+			for x in cols:
+				if absi(x - gate) > 1:
+					_set_terrain(Vector2i(x, wall_r), "rock")
+			for i in 4:
+				_set_terrain(_rand_cell(wall_r + 3, rows - 4), "rock")
+			_tblob("hill", Vector2i(gate, wall_r - 2), 1)
+			for i in 3:
+				_tblob("forest", _rand_cell(wall_r + 2, rows - 2), 1)
+		"swamp":   # 안개 늪: 물웅덩이가 여기저기, 덤불
+			for i in int(cols * rows / 26):
+				_tblob("water", _rand_cell(2, rows - 3), rng.randi() % 2)
+			for i in 5:
+				_tblob("forest", _rand_cell(2, rows - 3), 1)
+		"training":   # 수련장 언덕: 가운데 넓은 모래 고원 + 절벽 바위
+			_tblob("hill", Vector2i(cols / 2, mid_r), 3)
+			_tscatter("rock", 7, 3, rows - 4)
+			for i in 2:
+				_tblob("forest", _rand_cell(2, rows - 3), 1)
+		"altar":   # 수호 정령의 제단: 가운데 광장(돌길 고리 + 기둥) + 지역 속성 지형
+			var cc := Vector2i(cols / 2, mid_r)
+			for o in [Vector2i(-3, -3), Vector2i(3, -3), Vector2i(-3, 3), Vector2i(3, 3)]:
+				_tblob(elem_t, cc + o * Vector2i(2, 1), 2)
+			for x in range(cc.x - 3, cc.x + 4):
+				for y in range(cc.y - 2, cc.y + 3):
+					var c := Vector2i(x, y)
+					if grid.in_bounds(c) and grid.distance(c, cc) == 2:
+						_set_terrain(c, "hill")
+			for o in [Vector2i(-3, 0), Vector2i(3, 0), Vector2i(-1, -3), Vector2i(1, 3)]:
+				_set_terrain(cc + o, "rock")
+		"volcano":   # 불의 지역 야생: 용암 줄기와 화산석
+			_tline("lava", Vector2i(0, rng.randi_range(3, rows - 4)), Vector2i(cols - 1, rng.randi_range(3, rows - 4)), 0, 2.0)
+			for i in 4:
+				_tblob("lava", _rand_cell(2, rows - 3), 1)
+			_tscatter("rock", 6, 2, rows - 3)
+		"lakes":   # 물의 지역 야생: 큰 호수 두어 개
+			for i in 2:
+				_tblob("water", _rand_cell(3, rows - 4), 2)
+			for i in 3:
+				_tblob("forest", _rand_cell(2, rows - 3), 1)
+		"canyon":   # 바람의 지역 야생: 모래 협곡, 절벽 줄
+			for i in 4:
+				_tblob("hill", _rand_cell(2, rows - 3), 2)
+			for y in [rows / 3, rows * 2 / 3]:
+				var gap := rng.randi_range(2, cols - 3)
+				for x in cols:
+					if absi(x - gap) > 1 and rng.randf() < 0.7:
+						_set_terrain(Vector2i(x, y), "rock")
+		_:
+			var k := float(cols * rows) / 96.0
+			for plan in TERRAIN_PLAN:
+				for i in maxi(1, int(round(float(plan[1]) * k))):
+					_grow_cluster(str(plan[0]), int(plan[2]))
+
+
+func _rand_cell(r0: int, r1: int) -> Vector2i:
+	return Vector2i(rng.randi_range(0, cols - 1), rng.randi_range(r0, maxi(r0, r1)))
+
+
+## a에서 b까지 구불구불한 줄 (강·길). width = 양옆으로 몇 칸 더. horizontal이면 열을 따라간다
+func _tline(tid: String, a: Vector2i, b: Vector2i, width: int, wiggle: float, horizontal := false) -> void:
+	var steps := maxi(absi(b.x - a.x), absi(b.y - a.y)) * 2 + 2
+	var ph := rng.randf() * TAU
+	for i in steps + 1:
+		var k := float(i) / float(steps)
+		var p := Vector2(a).lerp(Vector2(b), k)
+		if horizontal:
+			p.y += sin(k * PI * 2.0 + ph) * wiggle
+		else:
+			p.x += sin(k * PI * 2.0 + ph) * wiggle
+		var c := Vector2i(int(round(p.x)), int(round(p.y)))
+		for y in range(c.y - width, c.y + width + 1):
+			for x in range(c.x - width, c.x + width + 1):
+				var q := Vector2i(x, y)
+				if grid.in_bounds(q) and grid.distance(q, c) <= width:
+					_set_terrain(q, tid)
+
+
+## center 둘레 반지름 r 안을 채운 덩어리 (가장자리는 조금씩 비워 자연스럽게)
+func _tblob(tid: String, center: Vector2i, r: int) -> void:
+	for y in range(center.y - r - 1, center.y + r + 2):
+		for x in range(center.x - r - 1, center.x + r + 2):
+			var c := Vector2i(x, y)
+			if not grid.in_bounds(c):
+				continue
+			var d := grid.distance(c, center)
+			if d < r or (d == r and rng.randf() < 0.7) or (d == r + 1 and rng.randf() < 0.15):
+				_set_terrain(c, tid)
+
+
+func _tscatter(tid: String, n: int, r0: int, r1: int) -> void:
+	for i in n:
+		var c := _rand_cell(r0, r1)
+		if grid.terrain_at(c) == "plain":
+			_set_terrain(c, tid)
+
+
+## 아군·적이 나오는 줄은 막힌 칸(바위)이 없게
+func _clear_spawn_zones() -> void:
+	var spawn_row := maxi(WILD_SPAWN_ROW, rows / 3 - 1) if rows > 12 else WILD_SPAWN_ROW
+	for c in grid.terrain.keys():
+		var cell: Vector2i = c
+		var near_spawn := cell.y <= 2 or cell.y >= rows - 3 or (absi(cell.y - spawn_row) <= 1 and absi(cell.x - _mid()) <= 5)
+		if near_spawn and grid.blocked.has(cell):
+			grid.terrain.erase(cell)
+			grid.blocked.erase(cell)
+
+
+func _ensure_circles(n: int) -> void:
+	var have := 0
+	for c in grid.terrain:
+		if str(grid.terrain[c]) == "circle":
+			have += 1
+	var tries := 0
+	while have < n and tries < 60:
+		tries += 1
+		var c := _rand_cell(3, rows - 4)
+		if grid.terrain_at(c) in ["plain", "hill"] and not grid.blocked.has(c):
+			_set_terrain(c, "circle")
+			have += 1
 
 
 ## 빈 칸 하나에서 시작해 이웃으로 번지며 같은 지형 덩어리를 만든다.
@@ -463,9 +679,13 @@ func _grow_cluster(tid: String, cluster_size: int) -> void:
 
 
 func _set_terrain(c: Vector2i, tid: String) -> void:
+	if not grid.in_bounds(c):
+		return
 	grid.terrain[c] = tid
 	if not GameData.terrain_passable(tid):
 		grid.blocked[c] = true
+	else:
+		grid.blocked.erase(c)
 
 
 func _add_unit(s: Spirit, team: int, cell: Vector2i) -> BattleUnit:
@@ -1203,14 +1423,6 @@ func _move_player(c: Vector2i) -> void:
 	has_moved = true
 	reachable = {}
 	picked_this_move = false
-	if treasure.has(c):
-		var iid := str(treasure[c])
-		treasure.erase(c)
-		battle_loot.append(iid)
-		picked_this_move = true
-		_effect("획득: " + GameData.item_name(iid), active.draw_pos + Vector2(0, -24), UIKit.GOLD)
-		_log("%s이(가) 보물을 주웠다: %s (전투가 끝나면 가방으로)" % [active.spirit.display_name(), GameData.item_name(iid)])
-		await ItemPopup.show_items(ui_root, [iid], "보물 상자를 열었다!", "전투가 끝나면 가방에 들어간다")
 	phase = "player"
 	_mark_ui()
 	_tutorial("moved")
@@ -1431,6 +1643,16 @@ func _on_wait() -> void:
 	if phase != "player":
 		return
 	_log("%s은(는) 대기했다." % active.spirit.display_name())
+	# 채집 지점에서 대기하면 아이템을 얻는다 (원작처럼 따로 '조사' 없이)
+	if treasure.has(active.cell):
+		var iid := str(treasure[active.cell])
+		treasure.erase(active.cell)
+		battle_loot.append(iid)
+		_effect("획득: " + GameData.item_name(iid), active.draw_pos + Vector2(0, -24), UIKit.GOLD)
+		_log("%s이(가) %s을(를) 찾았다! (전투가 끝나면 가방으로)" % [active.spirit.display_name(), GameData.item_name(iid)])
+		phase = "busy"
+		await ItemPopup.show_items(ui_root, [iid], "무언가 찾았다!", "전투가 끝나면 가방에 들어간다")
+		phase = "player"
 	_finish_unit()
 
 
@@ -3465,7 +3687,8 @@ func _nearest_foe_distance(u: BattleUnit, cell: Vector2i) -> int:
 func _draw() -> void:
 	_update_inspect_overlay()
 	_update_active_overlay()
-	_draw_background()
+	if _painter == null:
+		_draw_background()
 	var tile_size := Vector2(HexGrid.SQRT3 * HEX_SIZE, HEX_SIZE * 2.0)
 	for row in rows:
 		for col in cols:
@@ -3473,17 +3696,22 @@ func _draw() -> void:
 			var center := grid.to_pixel(c)
 			var pts := grid.corners(center, HEX_SIZE - 1.5)
 			var tid := grid.terrain_at(c)
-			var tile: Texture2D = tile_tex.get(tid, null)
-			if tile != null:
-				draw_texture_rect(tile, Rect2(center - tile_size * 0.5, tile_size), false)
-			elif bg_tex != null:
-				draw_colored_polygon(pts, Color(1, 1, 1, 0.055))  # 평지: 배경이 비치게
+			if _painter != null:
+				# 지형은 TerrainPainter가 이어서 그림 — 여기선 마법진 표시와 옅은 격자만
+				if tid == "circle":
+					_draw_circle_mark(c, center)
 			else:
-				draw_colored_polygon(pts, GameData.terrain_color(tid))
-			_draw_terrain_deco(tid, center)
+				var tile: Texture2D = tile_tex.get(tid, null)
+				if tile != null:
+					draw_texture_rect(tile, Rect2(center - tile_size * 0.5, tile_size), false)
+				elif bg_tex != null:
+					draw_colored_polygon(pts, Color(1, 1, 1, 0.055))  # 평지: 배경이 비치게
+				else:
+					draw_colored_polygon(pts, GameData.terrain_color(tid))
+				_draw_terrain_deco(tid, center)
 			var outline := pts.duplicate()
 			outline.append(pts[0])
-			draw_polyline(outline, COLOR_OUTLINE, 2.0)
+			draw_polyline(outline, Color(1, 1, 1, 0.16) if _painter != null else COLOR_OUTLINE, 1.5 if _painter != null else 2.0)
 			var over := _cell_overlay(c)
 			if over.a > 0.0:
 				draw_colored_polygon(grid.corners(center, HEX_SIZE - 3.0), over)
@@ -3498,11 +3726,16 @@ func _draw() -> void:
 				ring.append(ring[0])
 				draw_polyline(ring, COLOR_MOVE_LINE if c != preview_cell else UIKit.GOLD, 3.0 if c != preview_cell else 4.0)
 			if treasure.has(c):
-				var tp := center + Vector2(0, HEX_SIZE * 0.35)
-				var tb := 0.6 + 0.4 * sin(time * 4.0 + float(c.x))
-				draw_rect(Rect2(tp - Vector2(11, 8), Vector2(22, 15)), Color(0.55, 0.33, 0.12))
-				draw_rect(Rect2(tp - Vector2(11, 8), Vector2(22, 15)), Color(1.0, 0.85, 0.4, tb), false, 2.0)
-				draw_line(tp + Vector2(-11, -2), tp + Vector2(11, -2), Color(1.0, 0.85, 0.4, tb), 2.0)
+				# 채집 지점: 반짝임 (그 칸에서 '대기'하면 얻는다)
+				var tp := center + Vector2(HEX_SIZE * 0.3, -HEX_SIZE * 0.3)
+				var tb := 0.5 + 0.5 * sin(time * 3.0 + float(c.x * 3 + c.y))
+				var sl := 6.0 + 5.0 * tb
+				var scol := Color(1.0, 1.0, 0.85, 0.55 + 0.45 * tb)
+				draw_line(tp - Vector2(sl, 0), tp + Vector2(sl, 0), scol, 2.5)
+				draw_line(tp - Vector2(0, sl), tp + Vector2(0, sl), scol, 2.5)
+				draw_line(tp - Vector2(sl, sl) * 0.5, tp + Vector2(sl, sl) * 0.5, Color(scol, scol.a * 0.6), 1.5)
+				draw_line(tp - Vector2(sl, -sl) * 0.5, tp + Vector2(sl, -sl) * 0.5, Color(scol, scol.a * 0.6), 1.5)
+				draw_circle(tp, 2.5, Color.WHITE)
 			if phase == "placing" and place_cells.has(c) and tid == "circle":
 				# 멀리 떨어진 우리 편 마법진도 소환 자리 — 따로 반짝이게
 				draw_arc(center, HEX_SIZE * 0.8, 0.0, TAU, 36, Color(CIRCLE_ALLY, 0.6 + 0.4 * sin(time * 6.0)), 4.0)

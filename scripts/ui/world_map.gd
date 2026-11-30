@@ -155,6 +155,56 @@ func _default_node() -> int:
 	return _token_node()
 
 
+## 지점 종류에 맞는 작은 그림 표식 (원작 지도처럼 신전·마을·집·숲·산·이정표 등)
+func _draw_landmark(t: String, p: Vector2, i: int) -> void:
+	var c := p + Vector2(0, -8)
+	match t:
+		"quest":
+			_draw_house(c, Color8(176, 74, 58))
+		"town":
+			_draw_house(c + Vector2(-16, 4), Color8(120, 80, 150))
+			_draw_house(c + Vector2(14, 6), Color8(176, 74, 58))
+			draw_rect(Rect2(c + Vector2(-3, -26), Vector2(10, 34)), Color8(180, 80, 70))
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-5, -26), c + Vector2(2, -38), c + Vector2(9, -26)]), Color8(120, 60, 60))
+		"boss":
+			draw_rect(Rect2(c + Vector2(-26, 2), Vector2(52, 6)), Color8(150, 140, 170))
+			for k in 6:
+				draw_rect(Rect2(c + Vector2(-22 + k * 8, -14), Vector2(4, 16)), Color8(190, 180, 210))
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-28, -14), c + Vector2(0, -30), c + Vector2(28, -14)]), Color8(130, 110, 170))
+		"shop":
+			draw_rect(Rect2(c + Vector2(-12, -6), Vector2(24, 12)), Color8(150, 100, 60))
+			draw_circle(c + Vector2(-7, 8), 4.0, Color8(80, 60, 40))
+			draw_circle(c + Vector2(7, 8), 4.0, Color8(80, 60, 40))
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-14, -6), c + Vector2(0, -18), c + Vector2(14, -6)]), Color8(224, 204, 156))
+		"event":
+			draw_line(c + Vector2(0, 12), c + Vector2(0, -22), Color8(110, 76, 44), 3.0)
+			draw_rect(Rect2(c + Vector2(-2, -20), Vector2(18, 6)), Color8(170, 124, 76))
+			draw_rect(Rect2(c + Vector2(-16, -12), Vector2(16, 6)), Color8(170, 124, 76))
+		"gather":
+			draw_circle(c + Vector2(0, 4), 16.0, Color8(80, 100, 150))
+			draw_circle(c + Vector2(0, 4), 14.0, Color8(120, 150, 200))
+			for k in 5:
+				draw_line(c + Vector2(-12 + k * 6, 4), c + Vector2(-12 + k * 6, -10), Color8(70, 120, 60), 2.0)
+		_:
+			var el := GameState.chapter_element(chapter)
+			var k := "tree"
+			match el:
+				"fire":
+					k = "volcano" if i % 2 == 0 else "mountain"
+				"wind":
+					k = "mesa"
+				_:
+					k = "tree" if (i % 3 != 0 or t == "hunt") else "mountain"
+			for o in [Vector2(-12, 2), Vector2(10, -2), Vector2(0, 6)]:
+				WorldArt.draw_deco(self, {"k": k, "p": c + o, "s": 1.0}, time)
+
+
+func _draw_house(hp: Vector2, roof: Color) -> void:
+	draw_rect(Rect2(hp + Vector2(-9, -4), Vector2(18, 13)), Color8(232, 214, 176))
+	draw_rect(Rect2(hp + Vector2(-2, 2), Vector2(4, 7)), Color8(90, 60, 40))
+	draw_colored_polygon(PackedVector2Array([hp + Vector2(-12, -3), hp + Vector2(0, -14), hp + Vector2(12, -3)]), roof)
+
+
 ## 정령사 말이 서 있는 지점 id
 func _token_id() -> String:
 	var nodes := _nodes()
@@ -295,14 +345,6 @@ func _draw_region(vp: Vector2) -> void:
 	var ar := _area_rect()
 	draw_rect(Rect2(ar.position + Vector2(-10, -14), Vector2(font.get_string_size(rname, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x + 30, 40)), Color(0.32, 0.2, 0.1, 0.85))
 	draw_string(font, ar.position + Vector2(4, 16), rname, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(1.0, 0.92, 0.72))
-	# 마을 지점 둘레 집
-	for i in nodes.size():
-		if str(nodes[i].get("type", "")) == "town":
-			var tp := _node_pos(i)
-			for o in [Vector2(-46, -8), Vector2(40, -14), Vector2(-30, 26)]:
-				var hp: Vector2 = tp + o
-				draw_rect(Rect2(hp + Vector2(-9, -4), Vector2(18, 13)), Color8(226, 206, 168))
-				draw_colored_polygon(PackedVector2Array([hp + Vector2(-12, -3), hp + Vector2(0, -14), hp + Vector2(12, -3)]), Color8(176, 74, 58))
 	# 길: 구불구불한 흙길 점선
 	for i in nodes.size():
 		var n: Dictionary = nodes[i]
@@ -320,35 +362,43 @@ func _draw_region(vp: Vector2) -> void:
 		var t := str(n.get("type", "battle"))
 		var unlocked := GameState.node_unlocked(chapter, n)
 		var done := GameState.is_cleared(str(n["id"]))
-		var radius := DOT_RADIUS + (3.0 if t == "boss" else 0.0)
-		# 원작처럼 작은 빛 점: 갈 수 있는 곳 = 파랑, 못 가는 곳 = 빨강
-		var light := Color(0.35, 0.72, 1.0) if unlocked else Color(1.0, 0.3, 0.26)
-		if i == selected:
-			draw_arc(p, radius + 9.0, 0.0, TAU, 32, Color(1.0, 0.95, 0.6, 0.5 + 0.5 * pulse), 3.0)
-		# 말이 바로 갈 수 있는 곳 (이어진 지점) = 흰 점선 고리
-		if unlocked and i != _token_node() and GameState.nodes_adjacent(chapter, _token_id(), str(n["id"])):
-			for k in 10:
-				var a0 := time * 0.8 + k * TAU / 10.0
-				draw_arc(p, radius + 5.0, a0, a0 + TAU / 20.0, 4, Color(1, 1, 1, 0.85), 2.0)
-		var glow := 0.75 + 0.25 * sin(time * 3.0 + i)
-		for g in 3:
-			draw_circle(p, radius * (1.5 - g * 0.3), Color(light, (0.15 + g * 0.15) * glow))
-		draw_circle(p, radius * 0.6, Color(light.lightened(0.5), 0.95))
-		draw_circle(p, radius * 0.28, Color(1, 1, 1, 0.95))
-		# 이름표: 아직 안 가 본 갈 수 있는 곳은 빨간 글자
+		var here := i == _token_node()
+		# 원작풍: 지점 그림 표식 + 이름판
+		#  보석: 초록 = 갈 수 있는 곳, 빨강 = 못 가는 곳 (지금 서 있는 곳은 보석 없음)
+		#  글자: 빨강 = 아직 할 일이 있는 곳, 검정 = 지금 있는 곳·끝낸 곳
+		_draw_landmark(t, p, i)
 		var label := GameState.fill_text(str(n.get("name", "")))
-		var fresh := unlocked and not done
-		var lw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 16.0
-		draw_rect(Rect2(p + Vector2(-lw * 0.5, radius + 6), Vector2(lw, 26)), Color(0.18, 0.12, 0.06, 0.72))
-		_draw_text(label, p + Vector2(0, radius + 25), 18,
-			Color(1.0, 0.42, 0.36) if fresh else (Color(1, 0.96, 0.85) if unlocked else Color(0.75, 0.7, 0.68)))
+		var tw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+		var pw := tw + 44.0
+		var pr := Rect2(p + Vector2(-pw * 0.5, 12), Vector2(pw, 26))
+		var plate := StyleBoxFlat.new()
+		plate.bg_color = Color8(214, 214, 222)
+		plate.border_color = Color8(132, 124, 178) if i != selected else Color(1.0, 0.8, 0.25).lerp(Color8(132, 124, 178), 0.4 * pulse)
+		plate.set_border_width_all(3)
+		plate.set_corner_radius_all(13)
+		plate.shadow_color = Color(0.3, 0.22, 0.16, 0.8)
+		plate.shadow_size = 1
+		plate.shadow_offset = Vector2(2, 3)
+		draw_style_box(plate, pr)
+		if not here:
+			var gem := pr.position + Vector2(14, 13)
+			draw_circle(gem, 8.0, Color8(60, 56, 80))
+			draw_circle(gem, 6.0, Color8(70, 190, 80) if unlocked else Color8(214, 52, 62))
+			draw_circle(gem + Vector2(-2.5, -2.5), 1.8, Color(1, 1, 1, 0.85))
+		# 말이 바로 갈 수 있는 곳 = 이름판 아래 작은 화살표가 깜빡임
+		if unlocked and not here and GameState.nodes_adjacent(chapter, _token_id(), str(n["id"])):
+			var ax := pr.end.x - 10.0
+			var ay := pr.position.y + 13.0
+			draw_colored_polygon(PackedVector2Array([Vector2(ax - 5, ay - 5), Vector2(ax + 1, ay), Vector2(ax - 5, ay + 5)]), Color(0.45, 0.4, 0.65, 0.5 + 0.5 * pulse))
+		var tc := Color8(30, 26, 34) if (here or done) else Color8(200, 36, 40)
+		draw_string(font, pr.position + Vector2(28, 19), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, tc)
 	# 정령사 말
 	var tex := GameData.sprite_for(GameState.summoner)
 	var bob := sin(time * 3.0) * 3.0
 	if tex != null:
-		draw_texture_rect(tex, Rect2(token_pos + Vector2(-26, -DOT_RADIUS - 50 + bob), Vector2(52, 52)), false)
+		draw_texture_rect(tex, Rect2(token_pos + Vector2(-60, -48 + bob), Vector2(52, 52)), false)
 	else:
-		draw_circle(token_pos + Vector2(0, -DOT_RADIUS - 20 + bob), 12.0, UIKit.GOLD)
+		draw_circle(token_pos + Vector2(-34, -20 + bob), 12.0, UIKit.GOLD)
 
 
 func _draw_continent(vp: Vector2) -> void:

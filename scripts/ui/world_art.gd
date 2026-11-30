@@ -54,21 +54,29 @@ static func region_texture(sz: Vector2, el: String, seed_v: int) -> ImageTexture
 			var edge := maxf(absf(u.x) * 2.0, absf(u.y) * 2.0)   # 0 가운데 → 1 가장자리
 			var land := 1.0 - edge * 1.22 + shape.get_noise_2d(p.x, p.y) * 0.35
 			var n := 0.5 + 0.5 * tone.get_noise_2d(p.x, p.y)
+			# 원작풍 양피지 지도: 점묘 보라 바다 + 갈색·주황·분홍 겹 해안선 + 양피지 땅
 			var c: Color
+			var dith := (float((x * 7 + y * 13) % 5) - 2.0) * 0.012
 			if land < 0.0:
-				c = SEA.lerp(SEA2, clampf(1.0 + land * 4.0, 0.0, 1.0) * 0.8 + n * 0.2)
-			elif land < 0.05:
-				c = SHORE
+				c = Color8(104, 100, 160).lerp(Color8(140, 138, 198), clampf(1.0 + land * 5.0, 0.0, 1.0) * 0.7 + n * 0.3)
+				c = c.lightened(0.05) if (x + y) % 2 == 0 else c.darkened(0.05)
+			elif land < 0.012:
+				c = Color8(100, 62, 38)
+			elif land < 0.03:
+				c = Color8(224, 160, 80)
+			elif land < 0.045:
+				c = Color8(226, 172, 184)
 			else:
-				c = (cols[0] as Color).lerp(cols[1], n)
+				c = Color8(218, 198, 156).lerp(Color8(198, 176, 134), n).lerp(cols[0], 0.1)
+				c = c.lightened(dith)
 				if el == "water" and lake.get_noise_2d(p.x, p.y) > 0.32:
-					c = SEA2.lerp(SEA, 0.3)
+					c = Color8(126, 124, 184)
 				elif el == "fire" and lake.get_noise_2d(p.x, p.y) > 0.4:
 					c = Color8(150, 60, 34)   # 용암 지대
 				if land > 0.12 and absf(river.get_noise_2d(p.x, p.y)) < 0.016:
-					c = Color8(214, 92, 40) if el == "fire" else SEA2   # 강 (불 지역은 용암 강)
+					c = Color8(214, 92, 40) if el == "fire" else Color8(236, 226, 200)   # 강 = 옅은 선 (불 지역은 용암 강)
 			img.set_pixel(x, y, c)
-	img.resize(int(sz.x), int(sz.y), Image.INTERPOLATE_BILINEAR)   # 부드럽게 키워 해안선이 계단처럼 안 보이게
+	img.resize(int(sz.x), int(sz.y), Image.INTERPOLATE_NEAREST)   # 원작 도트 느낌 (점묘 바다가 살게)
 	return ImageTexture.create_from_image(img)
 
 

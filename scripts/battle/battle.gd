@@ -1832,7 +1832,7 @@ func _vital_bar(label: String, cur: int, mx: int, loss: int, col: Color) -> Cont
 		lost.size = Vector2(w * float(cur - after) / cap, 12)
 		bar.add_child(lost)
 	row.add_child(bar)
-	var num := UIKit.label("%d→%d" % [cur, maxi(0, cur - loss)] if loss > 0 else "%d/%d" % [cur, mx], 14,
+	var num := UIKit.label("%d→%d/%d" % [cur, maxi(0, cur - loss), mx] if loss > 0 else "%d/%d" % [cur, mx], 14,
 		Color(1.0, 0.6, 0.55) if loss > 0 else Color.WHITE)
 	if lost != null:
 		# 창이 열릴 때 막대가 cur → after로 줄어들고 숫자도 따라 내려감 (탭하면 끝 상태)
@@ -1844,7 +1844,7 @@ func _vital_bar(label: String, cur: int, mx: int, loss: int, col: Color) -> Cont
 			keep.size.x = w * v / fmx
 			lost.position.x = keep.size.x
 			lost.size.x = w * (float(cur) - v) / fmx
-			num.text = "%d→%d" % [cur, int(round(v))])
+			num.text = "%d→%d/%d" % [cur, int(round(v)), mx])
 	num.autowrap_mode = TextServer.AUTOWRAP_OFF
 	num.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	row.add_child(num)

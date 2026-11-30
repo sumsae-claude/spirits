@@ -142,6 +142,8 @@ func _preview_box(idx: int, iid: String, fs: int) -> Control:
 		any = true
 		var txt := "%s 피해 %d→%d · 명중 %d→%d%%" % [sa["name"], int(sa["dmg"]), int(sb["dmg"]), int(sa["hit"]), int(sb["hit"])]
 		grid.add_child(_diff_label(txt, (int(sb["dmg"]) - int(sa["dmg"])) + (int(sb["hit"]) - int(sa["hit"])), fs - 4))
+	if before["skills"] != after["skills"]:
+		vb.add_child(UIKit.label("피해·명중은 방어 10, 민첩 10인 상대 기준", fs - 5, UIKit.MUTED))
 	if not any:
 		vb.add_child(UIKit.label("능력치 변화 없음" + (" (전투 중에 쓰는 도구)" if GameData.item_kind(iid) == "tool" else ""), fs - 4, UIKit.MUTED))
 	vb.add_child(UIKit.label(str(GameData.items[iid].get("desc", "")), fs - 5, UIKit.MUTED))
@@ -169,22 +171,21 @@ func _snapshot() -> Dictionary:
 	for key in Spirit.STAT_KEYS:
 		stats[Spirit.STAT_NAMES[key]] = spirit.stat(key)
 	stats["명중+"] = spirit.extra_bonus("hit")
+	stats["라운드 MP 회복"] = spirit.mp_regen() + spirit.extra_bonus("mp_regen")
 	var skills := []
-	var atk := float(spirit.stat("atk"))
-	var hit_b := spirit.extra_bonus("hit")
-	var lv := float(spirit.level) * 0.5
+	var atk := float(spirit.stat("str"))
 	if spirit is Summoner:
 		var m: Summoner = spirit
-		skills.append({"name": "기본 공격", "dmg": _base_dmg(atk, m.attack_power()), "hit": mini(99, int(90.0 + lv) + hit_b)})
+		skills.append({"name": "기본 공격", "dmg": _base_dmg(atk, m.attack_power()), "hit": BattleLogic.preview_hit(spirit, 90.0)})
 		var sid := m.attack_skill_id()
 		if sid != "":
 			var ssk: Dictionary = GameData.summoner_skills[sid]
-			skills.append({"name": str(ssk["name"]), "dmg": _base_dmg(atk, int(round(float(ssk["power"]) * m.power_mult()))), "hit": mini(99, int(float(ssk.get("hit", 85)) + lv) + hit_b)})
+			skills.append({"name": str(ssk["name"]), "dmg": _base_dmg(atk, int(round(float(ssk["power"]) * m.power_mult()))), "hit": BattleLogic.preview_hit(spirit, float(ssk.get("hit", 85)))})
 	else:
-		skills.append({"name": "기본 공격", "dmg": _base_dmg(atk, BattleLogic.BASIC_ATTACK_POWER), "hit": mini(99, int(90.0 + lv) + hit_b)})
+		skills.append({"name": "기본 공격", "dmg": _base_dmg(atk, BattleLogic.BASIC_ATTACK_POWER), "hit": BattleLogic.preview_hit(spirit, 90.0)})
 		for sid in spirit.known_skills():
 			var sk: Dictionary = GameData.skills[sid]
-			skills.append({"name": str(sk["name"]), "dmg": _base_dmg(atk, int(sk["power"])), "hit": mini(99, int(float(sk.get("hit", 80)) + lv) + hit_b)})
+			skills.append({"name": str(sk["name"]), "dmg": _base_dmg(atk, int(sk["power"])), "hit": BattleLogic.preview_hit(spirit, float(sk.get("hit", 80)))})
 	return {"stats": stats, "skills": skills}
 
 
@@ -192,7 +193,7 @@ static func _base_dmg(atk: float, power: int) -> int:
 	return maxi(1, int(round(atk * float(power) / 40.0 * 20.0 / 30.0)))
 
 
-## 지금 칸의 것 → 새 장비로 바꿀 때 능력치 변화: "공+3▲ 속-1▼"
+## 지금 칸의 것 → 새 장비로 바꿀 때 능력치 변화: "힘+3▲ 민-1▼"
 static func _diff_text(current: String, new_eid: String) -> String:
 	var cur: Dictionary = GameData.equipment[current].get("bonus", {}) if GameData.equipment.has(current) else {}
 	var nxt: Dictionary = GameData.equipment[new_eid].get("bonus", {}) if GameData.equipment.has(new_eid) else {}

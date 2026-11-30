@@ -16,14 +16,24 @@ const OWNED_DISPEL_MULT := 0.6
 const SUMMONER_HIT_CAP := 0.4
 
 
-## 피해량 = 공격 × (위력/40) × 20/(20+방어) × 속성배율 × 지형배율 × 난수(0.9~1.1)
+## 상성·지형·방어 대응을 적용하기 전 명중률
+static func base_hit(attacker: Spirit, skill_hit: float, agility_difference: float) -> float:
+	return skill_hit + attacker.level * 0.5 + attacker.extra_bonus("hit") + clampf(agility_difference * 0.15, -15.0, 15.0)
+
+
+## 대상이 없는 기술·장비 화면에서는 방어 10, 민첩 10인 보통 상대를 기준으로 비교한다.
+static func preview_hit(attacker: Spirit, skill_hit: float) -> int:
+	return int(clampf(base_hit(attacker, skill_hit, attacker.stat("agi") - 10), 5.0, 99.0))
+
+
+## 피해량 = 힘 × (위력/40) × 20/(20+방어) × 속성배율 × 지형배율 × 난수(0.9~1.1)
 ## 지형배율 = 공격자 지형의 공격 보정(공격자 속성 기준) × 방어자 지형의 방어 보정
 ## atk_mult / def_mult = 버프·디버프 배율
 ## rng가 null이면 난수 없이 기대값을 계산 (AI, 미리보기용).
 static func calc_damage(attacker: Spirit, defender: Spirit, power: int, element: String,
 		rng: RandomNumberGenerator = null, attacker_terrain: String = "plain", defender_terrain: String = "plain",
 		atk_mult: float = 1.0, def_mult: float = 1.0) -> int:
-	var atk := float(attacker.stat("atk")) * atk_mult
+	var atk := float(attacker.stat("str")) * atk_mult
 	var defense := float(defender.stat("def")) * def_mult
 	var mult := GameData.element_multiplier(element, defender.element())
 	mult *= GameData.terrain_attack_mult(attacker_terrain, attacker.element())

@@ -98,9 +98,9 @@ func _build_list(vb: VBoxContainer) -> void:
 ## 정령사 카드: 누르면 상세(장비 변경) 화면
 func _summoner_card() -> Button:
 	var m := GameState.summoner
-	var text := "%s\nHP %d · MP %d · 공 %d · 방 %d · 이동 %d   EXP %d/%d\n동시 소환 %d · 소지: %s\n▸ 눌러서 소지품 변경" % [
-		m.summary(), m.max_hp(), m.max_mp(), m.stat("atk"), m.stat("def"), m.stat("mov"),
-		m.xp, m.xp_to_next(), m.summon_limit(), _items_short(m)]
+	var text := "%s   EXP %d/%d\nHP %d · MP %d · 이동 %d · 동시 소환 %d\n힘 %d · 민첩 %d · 방어 %d · 지능 %d\n소지: %s  ▸ 눌러서 변경" % [
+		m.summary(), m.xp, m.xp_to_next(), m.max_hp(), m.max_mp(), m.stat("mov"), m.summon_limit(),
+		m.stat("str"), m.stat("agi"), m.stat("def"), m.stat("int"), _items_short(m)]
 	var b := UIKit.button(text, func(): _select(m), false, 140)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_set_icon(b, m)
@@ -138,17 +138,18 @@ func _storage_info(s: Spirit) -> Dictionary:
 		tags.append("진화 가능")
 	if s.affinity >= Spirit.HEART_AFFINITY:
 		tags.append("♥")
+	tags.append("HP %d" % s.max_hp())
 	return {
 		"tag": " ".join(tags),
-		"line": "HP %d · 공 %d · 방 %d · 속 %d" % [s.max_hp(), s.stat("atk"), s.stat("def"), s.stat("spd")],
+		"line": "힘%d  민첩%d  방어%d  지능%d" % [s.stat("str"), s.stat("agi"), s.stat("def"), s.stat("int")],
 		"score": (1000 if vanguard else 0) + (100 if s.can_evolve() else 0),
 		"gold": s.can_evolve(),
 	}
 
 
 func _spirit_button(s: Spirit, vanguard: bool = false) -> Button:
-	var text := "%s%s\nHP %d · 공 %d · 방 %d · 속 %d · 소환 MP %d   EXP %d/%d" % [
-		"★ " if vanguard else "", s.summary(), s.max_hp(), s.stat("atk"), s.stat("def"), s.stat("spd"),
+	var text := "%s%s\nHP %d · 힘 %d · 민첩 %d · 방어 %d · 지능 %d · 소환 MP %d   EXP %d/%d" % [
+		"★ " if vanguard else "", s.summary(), s.max_hp(), s.stat("str"), s.stat("agi"), s.stat("def"), s.stat("int"),
 		GameState.summoner.summon_cost(s), s.xp, s.xp_to_next()]
 	var b := UIKit.button(text, func(): _select(s), false, 100)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -240,8 +241,8 @@ func _build_detail(vb: VBoxContainer) -> void:
 	var stats := HBoxContainer.new()
 	stats.add_theme_constant_override("separation", 6)
 	info.add_child(stats)
-	for pair in [["공격", "atk"], ["방어", "def"], ["속도", "spd"]]:
-		stats.add_child(UnitCard.stat_box(str(pair[0]), s.stat(pair[1]), s.base_stat(pair[1])))
+	for key in Spirit.ATTRIBUTES:
+		stats.add_child(UnitCard.stat_box(Spirit.STAT_NAMES[key], s.stat(key), s.base_stat(key)))
 	if message != "":
 		vb.add_child(UIKit.label(message, 22, UIKit.GOOD))
 
@@ -424,7 +425,7 @@ func _evo_card(x: Spirit, before: Spirit) -> Control:
 	vb.add_child(icon)
 	vb.add_child(UIKit.label("%s  Lv.%d" % [x.display_name() if before == null else str(x.species()["name"]), x.level], 22, Color.WHITE, true))
 	vb.add_child(UIKit.label("코스트 %d · 이동 %d" % [x.upkeep(), x.stat("mov")], 17, UIKit.MUTED, true))
-	for key in ["hp", "mp", "atk", "def", "spd"]:
+	for key in ["hp", "mp"] + Spirit.ATTRIBUTES:
 		var v := x.stat(key)
 		var d := v - before.stat(key) if before != null else 0
 		vb.add_child(UIKit.label("%s %d%s" % [Spirit.STAT_NAMES[key], v, ("  +%d" % d) if d > 0 else ""], 19,

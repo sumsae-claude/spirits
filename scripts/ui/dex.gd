@@ -149,8 +149,11 @@ func _detail(sid: String) -> String:
 		var nxt := str(e["evolves_to"])
 		lines.append("Lv.%d에 %s(으)로 진화" % [int(e["evolve_level"]), str(GameData.species[nxt]["name"]) if GameState.dex_seen.has(nxt) else "???"])
 	if GameState.dex_caught.has(sid):
-		var b: Dictionary = e["base"]
-		lines.append("기본 능력치: 체력 %d · 마력 %d · 공격 %d · 방어 %d · 속도 %d · 이동 %d" % [int(b["hp"]), int(b["mp"]), int(b["atk"]), int(b["def"]), int(b["spd"]), int(b["mov"])])
+		var specimen := Spirit.create(sid, 1)
+		var stats := PackedStringArray()
+		for key in Spirit.STAT_KEYS:
+			stats.append("%s %d" % [Spirit.STAT_NAMES[key], specimen.stat(key)])
+		lines.append("Lv.1 기본 능력치: " + " · ".join(stats))
 		var sk := PackedStringArray()
 		for o in e.get("skills", []):
 			sk.append("%s(Lv.%d)" % [GameData.skills[str(o["id"])]["name"], int(o["level"])])

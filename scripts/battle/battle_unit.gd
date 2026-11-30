@@ -47,6 +47,10 @@ func stat_mult(key: String) -> float:
 	return m
 
 
+func agility() -> float:
+	return clampf(spirit.stat("agi") * stat_mult("agi") + stat_add("agi"), 0.0, Spirit.ATTRIBUTE_CAP)
+
+
 func stat_add(key: String) -> int:
 	var a := 0
 	for b in buffs:

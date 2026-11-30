@@ -2,17 +2,19 @@
 	"base": {
 		"hp": 30,
 		"mp": 20,
-		"atk": 7,
+		"str": 7,
 		"def": 6,
-		"spd": 10,
-		"mov": 5
+		"agi": 10,
+		"mov": 5,
+		"int": 20
 	},
 	"growth": {
 		"hp": 4,
 		"mp": 3,
-		"atk": 1,
+		"str": 1,
 		"def": 1,
-		"spd": 0.8
+		"agi": 0.8,
+		"int": 3
 	},
 	"attack_power": 30,
 	"summon_limit": {
@@ -26,8 +28,9 @@
 	"profiles": {
 		"water": {
 			"stat": {
-				"atk": 0.85,
-				"mp": 1.25
+				"str": 0.85,
+				"mp": 1.25,
+				"int": 1.25
 			},
 			"power": 0.9,
 			"dispel_base": 0.25,
@@ -35,8 +38,9 @@
 		},
 		"fire": {
 			"stat": {
-				"atk": 1.15,
-				"mp": 0.9
+				"str": 1.15,
+				"mp": 0.9,
+				"int": 0.9
 			},
 			"power": 1.1,
 			"dispel_base": 0.1,

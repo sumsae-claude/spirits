@@ -627,7 +627,7 @@ func _start_round() -> void:
 		u.done = false
 		if round_num > 1 and u.is_active():
 			u.tick_buffs()
-			var regen := (u.spirit as Summoner).mp_regen() if u.is_summoner else BattleLogic.MP_REGEN_PER_ROUND
+			var regen := u.spirit.mp_regen()
 			u.spirit.mp = mini(u.spirit.max_mp(), u.spirit.mp + regen)
 			if u.team == 0 and not u.is_summoner:
 				u.spirit.add_affinity(1)  # 전장에 함께 있는 동안 친밀도 상승
@@ -822,8 +822,8 @@ func _apply_round_terrain() -> void:
 
 
 func _compare_speed(a: BattleUnit, b: BattleUnit) -> bool:
-	var sa := a.spirit.stat("spd")
-	var sb := b.spirit.stat("spd")
+	var sa := a.agility()
+	var sb := b.agility()
 	if sa == sb:
 		return a.team < b.team
 	return sa > sb
@@ -925,7 +925,7 @@ func _attack_power(u: BattleUnit) -> int:
 func _damage(attacker: BattleUnit, from_cell: Vector2i, target: BattleUnit, power: int, element: String, use_rng: bool) -> int:
 	return BattleLogic.calc_damage(attacker.spirit, target.spirit, power, element,
 		rng if use_rng else null, grid.terrain_at(from_cell), grid.terrain_at(target.cell),
-		attacker.stat_mult("atk"), target.stat_mult("def"))
+		attacker.stat_mult("str"), target.stat_mult("def"))
 
 
 func _unit_at(c: Vector2i) -> BattleUnit:
@@ -2491,7 +2491,7 @@ func response_mode() -> String:
 	return str(GameState.flags.get("response_mode", "counter"))
 
 
-## 명중률: 기본(기본 공격 95, 스킬은 데이터의 hit) ± 상성 20 ± 지형, 방어 중이면 민첩만큼 회피
+## 명중률: 기본(기본 공격 90, 스킬은 데이터의 hit) ± 상성 20 ± 지형, 방어 중이면 민첩만큼 회피
 func _hit_chance(u: BattleUnit, target: BattleUnit, action: Dictionary, defending: bool) -> float:
 	var base := 90.0
 	match str(action.get("type", "")):
@@ -2499,8 +2499,8 @@ func _hit_chance(u: BattleUnit, target: BattleUnit, action: Dictionary, defendin
 			base = float(GameData.skills[action["skill_id"]].get("hit", 80))
 		"sskill":
 			base = float(GameData.summoner_skills[action["skill_id"]].get("hit", 85))
-	base += float(u.spirit.level) * 0.5   # 레벨이 오를수록 명중률 상승 (원작: 기본 명중 → 상한 99)
-	base += float(u.spirit.extra_bonus("hit"))   # 명중+ 장비
+	var target_agi := target.agility()
+	base = BattleLogic.base_hit(u.spirit, base, u.agility() - target_agi)
 	var mult := GameData.element_multiplier(_action_element(u, action), target.spirit.element())
 	if mult > 1.0:
 		base += 20.0
@@ -2508,7 +2508,7 @@ func _hit_chance(u: BattleUnit, target: BattleUnit, action: Dictionary, defendin
 		base -= 20.0
 	base += float(_terrain_grade(u)) * 0.5 - float(_terrain_grade(target)) * 0.5
 	if defending:
-		base -= minf(30.0, float(target.spirit.stat("spd")) * 0.6)
+		base -= minf(30.0, target_agi * 0.6)
 	return clampf(base, 5.0, 99.0)
 
 
@@ -3248,7 +3248,7 @@ func _enemy_summoner_skill_plan(u: BattleUnit, m: Summoner) -> Dictionary:
 						score = 7.0
 				"debuff":
 					if not target.is_summoner and not target.buffs.any(func(bf): return str(bf.get("name", "")) == str(sk["name"])):
-						score = 5.0 + float(target.spirit.stat("atk")) * 0.1
+						score = 5.0 + float(target.spirit.stat("str")) * 0.1
 			if score > best_score:
 				best_score = score
 				best = {"action": action, "target": target}
@@ -4250,7 +4250,7 @@ func _show_help() -> void:
 	rt.bbcode_enabled = true
 	rt.fit_content = true
 	rt.add_theme_font_size_override("normal_font_size", 22)
-	rt.text = "[b]상성[/b]  %s\n[color=#9aa3b5]▶ 방향으로 공격하면 ×1.5, 반대는 ×0.75[/color]\n아군을 고르면 적 칸 테두리 색: [color=#4db8ff]파랑 = 유리[/color] · [color=#59e666]초록 = 보통[/color] · [color=#ff5250]빨강 = 불리[/color]\n사거리는 공격 탭에서 기술을 고르면 노란 테두리로 보임\n\n[b]지형[/b] (속성 지형)\n숲=풀 · 물가=물 · 용암=불 · 모래밭=바람\n자기 속성 정령: 이동↑ 공격 ×1.2 받는 피해 ×0.8\n다른 속성 정령: 이동↓ 공격 ×0.8 받는 피해 ×1.2\n마법진: 라운드마다 HP·MP 회복, 우리 편이 차지하면 소환 가능\n바위: 지나갈 수 없음\n\n[b]조작[/b]\n아군을 누름 → 파란 칸(이동) → 적을 눌러 행동\n적을 누르면 주황 = 이동 범위, 빨강 = 공격 범위\n공격받으면 반격 또는 방어로 대응 — 반격: 살아남고 상대가 바로 옆이면 되받아침 / 방어: 받는 피해 절반 + 회피↑ (정령사 공격 마법은 그대로)\n명중률: 상성 유리 +20%, 불리 −20%, 지형 등급 반영\n소환한 정령은 매 라운드 유지 MP가 들고, MP가 모자라면 폭주해 야생이 됨\n상태이상: 독(매 라운드 피해)·잠(회복되면 깸)·혼란(제멋대로)·지체(이동 1)·석화(행동 불가)" % GameData.element_chart_bbcode()
+	rt.text = "[b]상성[/b]  %s\n[color=#9aa3b5]▶ 방향으로 공격하면 ×1.5, 반대는 ×0.75[/color]\n아군을 고르면 적 칸 테두리 색: [color=#4db8ff]파랑 = 유리[/color] · [color=#59e666]초록 = 보통[/color] · [color=#ff5250]빨강 = 불리[/color]\n사거리는 공격 탭에서 기술을 고르면 노란 테두리로 보임\n\n[b]지형[/b] (속성 지형)\n숲=풀 · 물가=물 · 용암=불 · 모래밭=바람\n자기 속성 정령: 이동↑ 공격 ×1.2 받는 피해 ×0.8\n다른 속성 정령: 이동↓ 공격 ×0.8 받는 피해 ×1.2\n마법진: 라운드마다 HP·MP 회복, 우리 편이 차지하면 소환 가능\n바위: 지나갈 수 없음\n\n[b]조작[/b]\n아군을 누름 → 파란 칸(이동) → 적을 눌러 행동\n적을 누르면 주황 = 이동 범위, 빨강 = 공격 범위\n공격받으면 반격 또는 방어로 대응 — 반격: 살아남고 상대가 바로 옆이면 되받아침 / 방어: 받는 피해 절반 + 회피↑ (정령사 공격 마법은 그대로)\n힘은 피해를, 민첩은 행동 순서·명중·방어 시 회피를 높임\n방어는 최대 HP를 높이고 피해를 줄임. 지능은 최대 MP와 라운드 MP 회복을 높임\n명중에는 두 유닛의 민첩 차이, 상성과 지형 등급이 반영됨\n소환한 정령은 매 라운드 유지 MP가 들고, MP가 모자라면 폭주해 야생이 됨\n상태이상: 독(매 라운드 피해)·잠(회복되면 깸)·혼란(제멋대로)·지체(이동 1)·석화(행동 불가)" % GameData.element_chart_bbcode()
 	vb.add_child(rt)
 	vb.add_child(UIKit.label("적이 공격해 올 때 대응", 24, UIKit.GOLD))
 	var rrow := HBoxContainer.new()
@@ -4950,9 +4950,9 @@ func _build_summon_list() -> void:
 		var skills := PackedStringArray(["기본 공격"])
 		for sid in s.known_skills():
 			skills.append(str(GameData.skills[sid]["name"]))
-		summon_info.text = "%s Lv%d [%s]  HP %d/%d · MP %d/%d\n공 %d · 방 %d · 속 %d · 이동 %d · 공격 탭: %s" % [
+		summon_info.text = "%s Lv%d [%s]  HP %d/%d · MP %d/%d\n힘 %d · 민첩 %d · 방어 %d · 지능 %d · 이동 %d · 공격 탭: %s" % [
 			s.display_name(), s.level, GameData.element_name(s.element()), s.hp, s.max_hp(), s.mp, s.max_mp(),
-			s.stat("atk"), s.stat("def"), s.stat("spd"), s.stat("mov"), ", ".join(skills)]
+			s.stat("str"), s.stat("agi"), s.stat("def"), s.stat("int"), s.stat("mov"), ", ".join(skills)]
 		summon_equip.visible = true
 		summon_equip.set_spirit(s)
 	else:
@@ -5144,10 +5144,10 @@ func _unit_info(u: BattleUnit) -> String:
 	if not held.is_empty():
 		extra += "  소지:" + "/".join(held)
 	var g := _terrain_grade(u)
-	return "[%s] %s Lv.%d %s · HP %d/%d MP %d/%d\n공%d 방%d 속%d 이동%d%s · %s%s" % [
+	return "[%s] %s Lv.%d %s · HP %d/%d MP %d/%d\n힘%d 민첩%d 방어%d 지능%d 이동%d%s · %s%s" % [
 		tag, s.display_name(), s.level, GameData.element_name(s.element()),
 		s.hp, s.max_hp(), s.mp, s.max_mp(),
-		s.stat("atk"), s.stat("def"), s.stat("spd"), s.stat("mov"), extra,
+		s.stat("str"), s.stat("agi"), s.stat("def"), s.stat("int"), s.stat("mov"), extra,
 		GameData.terrain_name(grid.terrain_at(u.cell)), GameData.grade_mark(g)]
 
 
@@ -5197,10 +5197,10 @@ func _status_card(u: BattleUnit) -> Control:
 	var stats := HBoxContainer.new()
 	stats.add_theme_constant_override("separation", 5)
 	box.add_child(stats)
-	for pair in [["공격", "atk"], ["방어", "def"], ["속도", "spd"]]:
-		var v := s.stat(pair[1])
-		var bv := s.base_stat(pair[1])
-		stats.add_child(_stat_box(str(pair[0]), v, bv))
+	for key in Spirit.ATTRIBUTES:
+		var v := s.stat(key)
+		var bv := s.base_stat(key)
+		stats.add_child(_stat_box(Spirit.STAT_NAMES[key], v, bv))
 	# COST·MOVE (능력치와 따로)
 	var cm := "이동거리 %d" % s.stat("mov")
 	if not u.is_summoner and not u.is_companion:
@@ -5322,8 +5322,8 @@ func _attack_info(u: BattleUnit, action: Dictionary, t: BattleUnit = null) -> Di
 		info["hit"] = int(_hit_chance(u, t, action, def))
 		info["dmg"] = str(d)
 	else:
-		info["hit"] = mini(99, int(base_hit + u.spirit.level * 0.5) + u.spirit.extra_bonus("hit"))
-		info["dmg"] = str(EquipEditor._base_dmg(float(u.spirit.stat("atk")) * u.stat_mult("atk"), power))
+		info["hit"] = BattleLogic.preview_hit(u.spirit, base_hit)
+		info["dmg"] = str(EquipEditor._base_dmg(float(u.spirit.stat("str")) * u.stat_mult("str"), power))
 	return info
 
 

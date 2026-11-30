@@ -158,7 +158,7 @@ func equipment_price(eid: String) -> int:
 	var e: Dictionary = items[eid]
 	if e.has("price"):
 		return int(e["price"])
-	var weights := {"hp": 4, "mp": 5, "atk": 16, "def": 15, "spd": 12, "mov": 70}
+	var weights := {"hp": 4, "mp": 5, "str": 16, "agi": 12, "def": 15, "int": 10, "mov": 70}
 	var total := 20
 	for k in e.get("bonus", {}):
 		total += int(weights.get(k, 10)) * int(e["bonus"][k])
@@ -387,7 +387,7 @@ func bonus_text(bonus: Dictionary) -> String:
 	return " ".join(parts)
 
 
-## 칸에 쓰는 아주 짧은 요약: "공+5" / "HP+25" / "MP+20" / "정화" / "불 18" / "재료"
+## 칸에 쓰는 아주 짧은 요약: "힘+5" / "HP+25" / "MP+20" / "정화" / "불 18" / "재료"
 func item_short(iid: String) -> String:
 	if not items.has(iid):
 		return ""
@@ -395,7 +395,7 @@ func item_short(iid: String) -> String:
 	match str(e.get("kind", "")):
 		"equip":
 			var b: Dictionary = e.get("bonus", {})
-			var short := {"hp": "HP", "mp": "MP", "atk": "공", "def": "방", "spd": "속", "mov": "이동"}
+			var short := {"hp": "HP", "mp": "MP", "str": "힘", "agi": "민", "def": "방", "int": "지", "mov": "이동"}
 			var parts := PackedStringArray()
 			for k in b:
 				var nm: String = short.get(k, EXTRA_BONUS.get(k, k))

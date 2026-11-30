@@ -36,13 +36,13 @@
 	},
 	"war_song": {
 		"name": "투지의 노래", "type": "buff", "target": "ally",
-		"stat": "atk", "mult": 1.3, "rounds": 2, "mp": 6, "range_min": 0, "range_max": 3, "learn_level": 5,
-		"desc": "아군 하나의 공격 +30% (2라운드)."
+		"stat": "str", "mult": 1.3, "rounds": 2, "mp": 6, "range_min": 0, "range_max": 3, "learn_level": 5,
+		"desc": "아군 하나의 힘 +30% (2라운드)."
 	},
 	"weaken_curse": {
 		"name": "약화의 저주", "type": "debuff", "target": "enemy",
-		"stat": "atk", "mult": 0.7, "rounds": 2, "mp": 5, "range_min": 1, "range_max": 3, "learn_level": 6,
-		"desc": "적 하나의 공격 -30% (2라운드)."
+		"stat": "str", "mult": 0.7, "rounds": 2, "mp": 5, "range_min": 1, "range_max": 3, "learn_level": 6,
+		"desc": "적 하나의 힘 -30% (2라운드)."
 	},
 	"armor_break": {
 		"name": "갑옷 부수기", "type": "debuff", "target": "enemy",

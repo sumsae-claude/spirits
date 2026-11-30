@@ -16,20 +16,20 @@ EXISTING = {k for k in species if not species[k].get("guardian") and not species
 
 # ---------------------------------------------------------------- 역할 틀 (1단계 기준)
 ROLE = {
-    "balance": ({"hp": 30, "mp": 12, "atk": 11, "def": 7, "spd": 9, "mov": 3}, {"hp": 5.0, "mp": 1.4, "atk": 2.4, "def": 1.4, "spd": 1.1}),
-    "rush":    ({"hp": 26, "mp": 12, "atk": 12, "def": 5, "spd": 13, "mov": 4}, {"hp": 4.2, "mp": 1.3, "atk": 2.8, "def": 1.0, "spd": 1.6}),
-    "tank":    ({"hp": 38, "mp": 12, "atk": 9, "def": 11, "spd": 6, "mov": 3}, {"hp": 5.8, "mp": 1.3, "atk": 1.8, "def": 2.0, "spd": 0.8}),
-    "wall":    ({"hp": 40, "mp": 10, "atk": 7, "def": 15, "spd": 4, "mov": 2}, {"hp": 6.0, "mp": 1.1, "atk": 1.4, "def": 2.8, "spd": 0.6}),
-    "ranged":  ({"hp": 26, "mp": 16, "atk": 11, "def": 5, "spd": 10, "mov": 3}, {"hp": 4.0, "mp": 2.0, "atk": 2.4, "def": 1.0, "spd": 1.2}),
-    "support": ({"hp": 30, "mp": 18, "atk": 8, "def": 7, "spd": 9, "mov": 3}, {"hp": 4.8, "mp": 2.4, "atk": 1.6, "def": 1.4, "spd": 1.1}),
-    "hex":     ({"hp": 28, "mp": 16, "atk": 9, "def": 6, "spd": 10, "mov": 3}, {"hp": 4.4, "mp": 2.0, "atk": 2.0, "def": 1.2, "spd": 1.3}),
-    "brute":   ({"hp": 32, "mp": 10, "atk": 14, "def": 7, "spd": 8, "mov": 3}, {"hp": 5.2, "mp": 1.1, "atk": 3.2, "def": 1.3, "spd": 1.0}),
+    "balance": ({"hp": 30, "mp": 12, "str": 11, "def": 7, "agi": 9, "mov": 3}, {"hp": 5.0, "mp": 1.4, "str": 2.4, "def": 1.4, "agi": 1.1}),
+    "rush":    ({"hp": 26, "mp": 12, "str": 12, "def": 5, "agi": 13, "mov": 4}, {"hp": 4.2, "mp": 1.3, "str": 2.8, "def": 1.0, "agi": 1.6}),
+    "tank":    ({"hp": 38, "mp": 12, "str": 9, "def": 11, "agi": 6, "mov": 3}, {"hp": 5.8, "mp": 1.3, "str": 1.8, "def": 2.0, "agi": 0.8}),
+    "wall":    ({"hp": 40, "mp": 10, "str": 7, "def": 15, "agi": 4, "mov": 2}, {"hp": 6.0, "mp": 1.1, "str": 1.4, "def": 2.8, "agi": 0.6}),
+    "ranged":  ({"hp": 26, "mp": 16, "str": 11, "def": 5, "agi": 10, "mov": 3}, {"hp": 4.0, "mp": 2.0, "str": 2.4, "def": 1.0, "agi": 1.2}),
+    "support": ({"hp": 30, "mp": 18, "str": 8, "def": 7, "agi": 9, "mov": 3}, {"hp": 4.8, "mp": 2.4, "str": 1.6, "def": 1.4, "agi": 1.1}),
+    "hex":     ({"hp": 28, "mp": 16, "str": 9, "def": 6, "agi": 10, "mov": 3}, {"hp": 4.4, "mp": 2.0, "str": 2.0, "def": 1.2, "agi": 1.3}),
+    "brute":   ({"hp": 32, "mp": 10, "str": 14, "def": 7, "agi": 8, "mov": 3}, {"hp": 5.2, "mp": 1.1, "str": 3.2, "def": 1.3, "agi": 1.0}),
 }
 EL = {  # 속성 성향 (성장치 배율) — 지금 데이터와 같은 규칙
-    "fire": {"atk": 1.3, "def": 1.2, "mp": 0.8},
-    "wind": {"spd": 1.4, "mp": 1.2, "atk": 0.85, "hp": 0.85},
-    "grass": {"def": 1.4, "hp": 1.2, "atk": 1.1, "mp": 0.8, "spd": 0.8},
-    "water": {"mp": 1.5, "spd": 1.1, "atk": 0.85, "hp": 0.85},
+    "fire": {"str": 1.3, "def": 1.2, "mp": 0.8},
+    "wind": {"agi": 1.4, "mp": 1.2, "str": 0.85, "hp": 0.85},
+    "grass": {"def": 1.4, "hp": 1.2, "str": 1.1, "mp": 0.8, "agi": 0.8},
+    "water": {"mp": 1.5, "agi": 1.1, "str": 0.85, "hp": 0.85},
 }
 STAGE_BASE = [1.0, 1.35, 1.7]
 STAGE_GROW = [1.0, 1.2, 1.4]
@@ -118,6 +118,14 @@ def role_of(text):
     return "balance"
 
 
+INT_PER_MP = {"water": 0.9, "wind": 0.7, "grass": 0.5, "fire": 0.4}
+
+
+def add_int(el, base, growth):
+    base.setdefault("int", round(base["mp"] * INT_PER_MP[el]))
+    growth.setdefault("int", round(growth["mp"] * INT_PER_MP[el], 2))
+
+
 def stats(el, role, stage, rare=False, single=False):
     b, g = ROLE[role]
     mult = EL[el]
@@ -133,6 +141,7 @@ def stats(el, role, stage, rare=False, single=False):
         else:
             base[k] = int(round(v * sb))
     grow = {k: round(v * sg * mult.get(k, 1.0), 2) for k, v in g.items()}
+    add_int(el, base, grow)
     return base, grow
 
 
@@ -155,11 +164,11 @@ for el, lines in ROSTER.items():
             k1 = add_skill(t1, el, 0, 1.05 if rare else 1.0)
             k2 = add_skill(t2, el, 1, 1.1 if (rare or sid == "lanternfairy") else 1.0)
             if sid == "lanternfairy":
-                base["atk"] = int(base["atk"] * 1.3)
-                grow["atk"] = round(grow["atk"] * 1.35, 2)
+                base["str"] = int(base["str"] * 1.3)
+                grow["str"] = round(grow["str"] * 1.35, 2)
             if sid in ("frostwolf", "galeblade"):
-                base["atk"] = int(base["atk"] * 1.25)
-                grow["atk"] = round(grow["atk"] * 1.3, 2)
+                base["str"] = int(base["str"] * 1.25)
+                grow["str"] = round(grow["str"] * 1.3, 2)
             if sid == "cloudpegasus":
                 base["mov"] += 2
             species[sid] = {"name": name, "element": el, "wild": True, "rare": rare, "catch": 0.5 if rare else 0.8,
@@ -206,6 +215,12 @@ for el, lines in ROSTER.items():
 # 소환 MP: 레벨과 상관없이 정령마다 고정 (사용자 요청) — 단계/희귀도(cost 1·2·3)에 따라 6·10·15
 SUMMON_MP = {1: 6, 2: 10, 3: 15}
 for k, v in species.items():
+    for section in ("base", "growth"):
+        block = v[section]
+        if "atk" in block or "spd" in block:
+            renamed = {"atk": "str", "spd": "agi"}
+            v[section] = {renamed.get(key, key): value for key, value in block.items()}
+    add_int(v["element"], v["base"], v["growth"])
     if v.get("guardian") or v.get("companion"):
         continue
     v.setdefault("summon_mp", SUMMON_MP.get(int(v.get("cost", 1)), 10))

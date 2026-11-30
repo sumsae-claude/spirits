@@ -66,7 +66,7 @@
 		"price": 2,
 		"desc": "가볍다. 들고 있으면 몸이 조금 가볍다.",
 		"bonus": {
-			"spd": 1
+			"agi": 1
 		}
 	},
 	"oak_twig": {
@@ -78,7 +78,7 @@
 		"price": 4,
 		"desc": "단단한 가지.",
 		"bonus": {
-			"atk": 1
+			"str": 1
 		}
 	},
 	"pine_twig": {
@@ -102,7 +102,7 @@
 		"price": 30,
 		"desc": "아무렇게나 깨진 원석.",
 		"bonus": {
-			"spd": 1
+			"agi": 1
 		}
 	},
 	"white_ore": {
@@ -126,7 +126,7 @@
 		"price": 40,
 		"desc": "벼리면 무기가 된다.",
 		"bonus": {
-			"atk": 2
+			"str": 2
 		}
 	},
 	"rope": {
@@ -223,7 +223,7 @@
 		"desc": "불 기운이 굳은 결정. 장착하면 조금 강해진다. 반지에 박거나 모아 볼 것.",
 		"element": "fire",
 		"bonus": {
-			"atk": 1
+			"str": 1
 		}
 	},
 	"fire_orb": {
@@ -236,7 +236,7 @@
 		"desc": "불 기운이 가득한 구슬.",
 		"element": "fire",
 		"bonus": {
-			"atk": 8
+			"str": 8
 		}
 	},
 	"water_flower": {
@@ -335,7 +335,7 @@
 		"desc": "바람 기운이 굳은 결정. 장착하면 조금 강해진다. 반지에 박거나 모아 볼 것.",
 		"element": "wind",
 		"bonus": {
-			"spd": 1
+			"agi": 1
 		}
 	},
 	"wind_orb": {
@@ -348,7 +348,7 @@
 		"desc": "바람 기운이 가득한 구슬.",
 		"element": "wind",
 		"bonus": {
-			"spd": 8
+			"agi": 8
 		}
 	},
 	"grass_flower": {
@@ -416,7 +416,7 @@
 		"price": 30,
 		"desc": "초보 정령사의 지팡이.",
 		"bonus": {
-			"atk": 3
+			"str": 3
 		}
 	},
 	"stone_blade": {
@@ -428,7 +428,7 @@
 		"price": 60,
 		"desc": "돌을 갈아 만든 칼날.",
 		"bonus": {
-			"atk": 5
+			"str": 5
 		}
 	},
 	"iron_claw": {
@@ -440,7 +440,7 @@
 		"price": 90,
 		"desc": "날카롭게 벼린 발톱.",
 		"bonus": {
-			"atk": 6
+			"str": 6
 		}
 	},
 	"bronze_dagger": {
@@ -452,8 +452,8 @@
 		"price": 130,
 		"desc": "가볍고 손에 잘 맞는 단검.",
 		"bonus": {
-			"atk": 8,
-			"spd": 1
+			"str": 8,
+			"agi": 1
 		}
 	},
 	"crystal_rod": {
@@ -465,8 +465,9 @@
 		"price": 120,
 		"desc": "마력이 깃든 수정.",
 		"bonus": {
-			"atk": 4,
-			"mp": 6
+			"str": 4,
+			"mp": 6,
+			"int": 3
 		}
 	},
 	"conductor_staff": {
@@ -478,8 +479,9 @@
 		"price": 110,
 		"desc": "정령과 마음을 잇는 지휘봉. 정령사에게 잘 맞는다.",
 		"bonus": {
-			"atk": 3,
-			"mp": 6
+			"str": 3,
+			"mp": 6,
+			"int": 2
 		}
 	},
 	"steel_sword": {
@@ -491,7 +493,7 @@
 		"price": 220,
 		"desc": "잘 벼린 강철 검.",
 		"bonus": {
-			"atk": 12
+			"str": 12
 		}
 	},
 	"silver_sword": {
@@ -503,7 +505,7 @@
 		"price": 380,
 		"desc": "달빛처럼 빛나는 검.",
 		"bonus": {
-			"atk": 18
+			"str": 18
 		}
 	},
 	"star_sword": {
@@ -515,8 +517,8 @@
 		"price": 620,
 		"desc": "별 조각을 녹여 만든 검.",
 		"bonus": {
-			"atk": 26,
-			"spd": 2
+			"str": 26,
+			"agi": 2
 		}
 	},
 	"spirit_sword": {
@@ -528,7 +530,7 @@
 		"price": 1000,
 		"desc": "정령의 실로 묶은 전설의 검.",
 		"bonus": {
-			"atk": 36,
+			"str": 36,
 			"mp": 6
 		}
 	},
@@ -541,8 +543,8 @@
 		"price": 140,
 		"desc": "바람을 머금은 깃털.",
 		"bonus": {
-			"atk": 4,
-			"spd": 3
+			"str": 4,
+			"agi": 3
 		}
 	},
 	"ember_fang": {
@@ -554,7 +556,7 @@
 		"price": 260,
 		"desc": "식지 않는 불씨가 깃든 송곳니.",
 		"bonus": {
-			"atk": 8
+			"str": 8
 		}
 	},
 	"reed_flute": {
@@ -566,8 +568,8 @@
 		"price": 210,
 		"desc": "불면 정령의 발걸음이 가벼워진다.",
 		"bonus": {
-			"atk": 5,
-			"spd": 2
+			"str": 5,
+			"agi": 2
 		}
 	},
 	"flame_spear": {
@@ -580,7 +582,7 @@
 		"desc": "불 기운이 깃든 무기.",
 		"element": "fire",
 		"bonus": {
-			"atk": 14
+			"str": 14
 		}
 	},
 	"blaze_halberd": {
@@ -593,7 +595,7 @@
 		"desc": "불 기운이 깃든 무기.",
 		"element": "fire",
 		"bonus": {
-			"atk": 24
+			"str": 24
 		}
 	},
 	"wave_staff": {
@@ -606,8 +608,9 @@
 		"desc": "물 기운이 깃든 무기.",
 		"element": "water",
 		"bonus": {
-			"atk": 8,
-			"mp": 10
+			"str": 8,
+			"mp": 10,
+			"int": 5
 		}
 	},
 	"abyss_trident": {
@@ -620,7 +623,7 @@
 		"desc": "물 기운이 깃든 무기.",
 		"element": "water",
 		"bonus": {
-			"atk": 15,
+			"str": 15,
 			"mp": 16
 		}
 	},
@@ -634,8 +637,8 @@
 		"desc": "바람 기운이 깃든 무기.",
 		"element": "wind",
 		"bonus": {
-			"atk": 10,
-			"spd": 3
+			"str": 10,
+			"agi": 3
 		}
 	},
 	"tempest_bow": {
@@ -648,8 +651,8 @@
 		"desc": "바람 기운이 깃든 무기.",
 		"element": "wind",
 		"bonus": {
-			"atk": 17,
-			"spd": 6
+			"str": 17,
+			"agi": 6
 		}
 	},
 	"thorn_whip": {
@@ -662,7 +665,7 @@
 		"desc": "풀 기운이 깃든 무기.",
 		"element": "grass",
 		"bonus": {
-			"atk": 10,
+			"str": 10,
 			"def": 3
 		}
 	},
@@ -676,7 +679,7 @@
 		"desc": "풀 기운이 깃든 무기.",
 		"element": "grass",
 		"bonus": {
-			"atk": 18,
+			"str": 18,
 			"def": 6
 		}
 	},
@@ -699,7 +702,8 @@
 		"price": 80,
 		"desc": "은으로 만든 반지.",
 		"bonus": {
-			"mp": 2
+			"mp": 2,
+			"int": 2
 		}
 	},
 	"fire_ring": {
@@ -712,7 +716,7 @@
 		"desc": "불 결정을 박은 반지.",
 		"element": "fire",
 		"bonus": {
-			"atk": 3
+			"str": 3
 		}
 	},
 	"fire_ring2": {
@@ -725,7 +729,7 @@
 		"desc": "불 보주를 박은 반지.",
 		"element": "fire",
 		"bonus": {
-			"atk": 12
+			"str": 12
 		}
 	},
 	"water_ring": {
@@ -764,7 +768,7 @@
 		"desc": "바람 결정을 박은 반지.",
 		"element": "wind",
 		"bonus": {
-			"spd": 3
+			"agi": 3
 		}
 	},
 	"wind_ring2": {
@@ -777,7 +781,7 @@
 		"desc": "바람 보주를 박은 반지.",
 		"element": "wind",
 		"bonus": {
-			"spd": 12
+			"agi": 12
 		}
 	},
 	"grass_ring": {
@@ -840,7 +844,7 @@
 		"desc": "한 칸 더 멀리 움직인다.",
 		"bonus": {
 			"mov": 1,
-			"spd": 1
+			"agi": 1
 		}
 	},
 	"swift_greaves": {
@@ -891,7 +895,8 @@
 		"desc": "잔잔한 물결 무늬가 새겨진 반지.",
 		"bonus": {
 			"mp": 6,
-			"def": 2
+			"def": 2,
+			"int": 4
 		}
 	},
 	"mist_cloak": {
@@ -916,7 +921,7 @@
 		"price": 150,
 		"desc": "몸이 바람처럼 가벼워진다.",
 		"bonus": {
-			"spd": 4
+			"agi": 4
 		}
 	},
 	"bond_knot": {
@@ -1002,7 +1007,7 @@
 		"desc": "이마를 동여매면 눈이 또렷해진다. 명중 +5.",
 		"bonus": {
 			"hit": 5,
-			"spd": 1
+			"agi": 1
 		}
 	},
 	"hawk_bead": {

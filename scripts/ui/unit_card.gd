@@ -196,13 +196,13 @@ static func attack_info(s: Spirit, action: Dictionary) -> Dictionary:
 				"rng": "1~%d" % m.dispel_range(), "hit": int(round(m.dispel_base() * 100.0)), "dmg": "GET", "col": UIKit.GOLD}
 			info["desc"] = "약해진 야생 정령의 엉킨 실을 풀어 계약한다.\n기본 성공률 %d%% — 대상 HP가 낮을수록, 레벨이 낮을수록 잘 걸린다." % info["hit"]
 			return info
-	var hit := mini(99, int(base_hit + s.level * 0.5) + s.extra_bonus("hit"))
-	var dmg := EquipEditor._base_dmg(float(s.stat("atk")), power)
+	var hit := BattleLogic.preview_hit(s, base_hit)
+	var dmg := EquipEditor._base_dmg(float(s.stat("str")), power)
 	var icon := "basic_%s" % s.element() if kind == "attack" else "skill_%s" % el
 	var info := {"icon": GameData.skill_icon(icon), "name": name, "mp": mp, "hit": hit, "dmg": str(dmg),
 		"rng": str(rmax) if rmin == rmax else "%d~%d" % [rmin, rmax], "col": GameData.element_color(el)}
 	var lines := ["%s · %s 속성" % [name, GameData.element_name(el)],
-		"위력 %d · 명중 %d%% · 사거리 %s · MP %d" % [power, hit, info["rng"], mp]]
+		"위력 %d · 명중 %d%% · 사거리 %s · MP %d (상대 민첩 10 기준)" % [power, hit, info["rng"], mp]]
 	if status != "":
 		lines.append("상태이상: " + status)
 	if desc != "":

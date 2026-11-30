@@ -2,8 +2,11 @@ class_name Spirit
 extends RefCounted
 ## 플레이어/야생 정령 한 마리의 상태. 능력치는 종족 기본치 + 성장치 × (레벨-1) + 장비 보너스.
 
-const STAT_KEYS := ["hp", "mp", "atk", "def", "spd", "mov"]
-const STAT_NAMES := {"hp": "체력", "mp": "마력", "atk": "공격", "def": "방어", "spd": "속도", "mov": "이동"}
+const ATTRIBUTES := ["str", "agi", "def", "int"]
+const STAT_KEYS := ["hp", "mp"] + ATTRIBUTES + ["mov"]
+const ATTRIBUTE_CAP := 999
+const VITAL_CAP := 99
+const STAT_NAMES := {"hp": "체력", "mp": "마력", "str": "힘", "agi": "민첩", "def": "방어", "int": "지능", "mov": "이동"}
 ## 공격 탭 = 기본 공격 + 스킬 최대 2개
 const MAX_ATTACK_SKILLS := 2
 ## 진화 레벨 + 이만큼 올렸는데 진화하지 않았으면 히든 스킬
@@ -94,32 +97,40 @@ func display_name() -> String:
 	return str(species()["name"])
 
 
-func stat(key: String) -> int:
+func _stat_value(key: String, equipped: bool) -> int:
 	var sp := species()
-	var value: float = float(sp["base"].get(key, 0)) + float(sp["growth"].get(key, 0)) * float(level - 1)
-	for o in items:
-		var eid := str(o)
-		if GameData.equipment.has(eid):
-			value += float(GameData.equipment[eid].get("bonus", {}).get(key, 0))
-	return int(round(value))
+	var value := float(sp["base"].get(key, 0)) + float(sp["growth"].get(key, 0)) * (level - 1)
+	if equipped:
+		value += extra_bonus(key)
+	var total := roundi(value)
+	match key:
+		"hp", "mp":
+			var attribute := "def" if key == "hp" else "int"
+			return mini(VITAL_CAP, total + floori(_stat_value(attribute, equipped) / 4.0))
+		"mov":
+			return total
+	return clampi(total, 0, ATTRIBUTE_CAP)
+
+
+func stat(key: String) -> int:
+	return _stat_value(key, true)
 
 
 ## 장비를 뺀 기본 능력치 (원작처럼 "321(221)"의 괄호 값)
 func base_stat(key: String) -> int:
-	var sp := species()
-	return int(round(float(sp["base"].get(key, 0)) + float(sp["growth"].get(key, 0)) * float(level - 1)))
-
-
-## HP·MP는 최대 99 (원작과 같음)
-const VITAL_CAP := 99
+	return _stat_value(key, false)
 
 
 func max_hp() -> int:
-	return mini(VITAL_CAP, stat("hp"))
+	return stat("hp")
 
 
 func max_mp() -> int:
-	return mini(VITAL_CAP, stat("mp"))
+	return stat("mp")
+
+
+func mp_regen() -> int:
+	return BattleLogic.MP_REGEN_PER_ROUND + floori(stat("int") / 15.0)
 
 
 ## 소환 유지비: 소환해 둔 동안 매 라운드 정령사 MP에서 빠진다 (종족 데이터 "cost", 장비 "cost"로 줄어듦)

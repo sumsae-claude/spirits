@@ -142,7 +142,7 @@ func attack_power() -> int:
 
 
 func mp_regen() -> int:
-	return int(GameData.summoner_data.get("mp_regen", 3))
+	return int(GameData.summoner_data.get("mp_regen", 3)) + floori(stat("int") / 10.0)
 
 
 func summary() -> String:

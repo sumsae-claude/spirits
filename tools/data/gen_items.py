@@ -9,7 +9,7 @@ recipes = []
 
 EL = ["fire", "water", "wind", "grass"]
 EL_KO = {"fire": "불", "water": "물", "wind": "바람", "grass": "풀"}
-EL_STAT = {"fire": "atk", "water": "mp", "wind": "spd", "grass": "def"}  # 속성 → 대표 능력치
+EL_STAT = {"fire": "str", "water": "mp", "wind": "agi", "grass": "def"}  # 속성 → 대표 능력치
 EL_COL = {"fire": "#e8613f", "water": "#4a8cf0", "wind": "#9fe0ee", "grass": "#62c652"}
 
 
@@ -37,12 +37,12 @@ add("dew_crystal", "이슬 결정", "material", "special", "shard", EL_COL["wate
 add("gale_plume", "바람 깃털", "material", "special", "feather", EL_COL["wind"], 12, "바람 정령이 남긴 가벼운 깃털.", element="wind")
 add("sprout_leaf", "새싹 잎", "material", "special", "leaf", EL_COL["grass"], 12, "풀 정령이 남긴 싱싱한 잎.", element="grass")
 # 나뭇가지·원석: 재료지만 약간의 능력치가 있어 장착도 된다 (원작 상점처럼)
-add("twig", "마른 나뭇가지", "equip", "equip", "twig", "#a77b4f", 2, "가볍다. 들고 있으면 몸이 조금 가볍다.", bonus={"spd": 1})
-add("oak_twig", "참나무 가지", "equip", "equip", "twig", "#7a5a34", 4, "단단한 가지.", bonus={"atk": 1})
+add("twig", "마른 나뭇가지", "equip", "equip", "twig", "#a77b4f", 2, "가볍다. 들고 있으면 몸이 조금 가볍다.", bonus={"agi": 1})
+add("oak_twig", "참나무 가지", "equip", "equip", "twig", "#7a5a34", 4, "단단한 가지.", bonus={"str": 1})
 add("pine_twig", "솔가지", "equip", "equip", "twig", "#3f7a4a", 5, "송진 냄새가 나는 가지.", bonus={"def": 1})
-add("rough_ore", "거친 원석", "equip", "equip", "ore", "#9a9a9a", 30, "아무렇게나 깨진 원석.", bonus={"spd": 1})
+add("rough_ore", "거친 원석", "equip", "equip", "ore", "#9a9a9a", 30, "아무렇게나 깨진 원석.", bonus={"agi": 1})
 add("white_ore", "흰 원석", "equip", "equip", "ore", "#e8e8f0", 80, "맑은 기운이 도는 흰 돌.", bonus={"mp": 2})
-add("iron_ore", "철광석", "equip", "equip", "ore", "#7b6f66", 40, "벼리면 무기가 된다.", bonus={"atk": 2})
+add("iron_ore", "철광석", "equip", "equip", "ore", "#7b6f66", 40, "벼리면 무기가 된다.", bonus={"str": 2})
 # 기본 재료 (상점·채집): 합성에 자연스러운 연결고리
 add("rope", "노끈", "material", "special", "rope", "#c8a46a", 8, "질긴 끈. 돌이나 잎을 꿰어 목에 걸거나, 가지에 매면 쓸 데가 많다.")
 add("clear_water", "맑은 물", "material", "medical", "bottle", "#bfe6ff", 5, "샘에서 뜬 물. 약초나 꽃, 결정을 우려내기 좋다.")
@@ -66,26 +66,26 @@ W = [  # id, 이름, 아이콘, 공격, 기타, 가격, 설명
     ("wood_wand", "나무 지팡이", "staff", 3, {}, 30, "초보 정령사의 지팡이."),
     ("stone_blade", "돌칼날", "sword", 5, {}, 60, "돌을 갈아 만든 칼날."),
     ("iron_claw", "강철 발톱", "claw", 6, {}, 90, "날카롭게 벼린 발톱."),
-    ("bronze_dagger", "청동 단검", "sword", 8, {"spd": 1}, 130, "가볍고 손에 잘 맞는 단검."),
-    ("crystal_rod", "수정 막대", "staff", 4, {"mp": 6}, 120, "마력이 깃든 수정."),
-    ("conductor_staff", "정령사의 지휘봉", "staff", 3, {"mp": 6}, 110, "정령과 마음을 잇는 지휘봉. 정령사에게 잘 맞는다."),
+    ("bronze_dagger", "청동 단검", "sword", 8, {"agi": 1}, 130, "가볍고 손에 잘 맞는 단검."),
+    ("crystal_rod", "수정 막대", "staff", 4, {"mp": 6, "int": 3}, 120, "마력이 깃든 수정."),
+    ("conductor_staff", "정령사의 지휘봉", "staff", 3, {"mp": 6, "int": 2}, 110, "정령과 마음을 잇는 지휘봉. 정령사에게 잘 맞는다."),
     ("steel_sword", "강철 검", "sword", 12, {}, 220, "잘 벼린 강철 검."),
     ("silver_sword", "은빛 검", "sword", 18, {}, 380, "달빛처럼 빛나는 검."),
-    ("star_sword", "별빛 검", "sword", 26, {"spd": 2}, 620, "별 조각을 녹여 만든 검."),
+    ("star_sword", "별빛 검", "sword", 26, {"agi": 2}, 620, "별 조각을 녹여 만든 검."),
     ("spirit_sword", "정령검", "sword", 36, {"mp": 6}, 1000, "정령의 실로 묶은 전설의 검."),
-    ("storm_feather", "폭풍 깃털", "feather", 4, {"spd": 3}, 140, "바람을 머금은 깃털."),
+    ("storm_feather", "폭풍 깃털", "feather", 4, {"agi": 3}, 140, "바람을 머금은 깃털."),
     ("ember_fang", "불씨 송곳니", "claw", 8, {}, 260, "식지 않는 불씨가 깃든 송곳니."),
-    ("reed_flute", "갈대 피리", "staff", 5, {"spd": 2}, 210, "불면 정령의 발걸음이 가벼워진다."),
+    ("reed_flute", "갈대 피리", "staff", 5, {"agi": 2}, 210, "불면 정령의 발걸음이 가벼워진다."),
 ]
 for iid, nm, ic, a, extra, pr, ds in W:
-    b = {"atk": a}
+    b = {"str": a}
     b.update(extra)
     add(iid, nm, "equip", "weapon", ic, "#c9ced8" if ic == "sword" else "#c79a5a", pr, ds, bonus=b)
 EW = {  # 속성 무기 (2단계)
-    "fire": [("flame_spear", "열화의 창", "spear", {"atk": 14}), ("blaze_halberd", "업화의 도끼창", "spear", {"atk": 24})],
-    "water": [("wave_staff", "물결 지팡이", "staff", {"atk": 8, "mp": 10}), ("abyss_trident", "심해의 삼지창", "spear", {"atk": 15, "mp": 16})],
-    "wind": [("gale_bow", "바람깃 활", "bow", {"atk": 10, "spd": 3}), ("tempest_bow", "폭풍의 활", "bow", {"atk": 17, "spd": 6})],
-    "grass": [("thorn_whip", "가시 덩굴채찍", "whip", {"atk": 10, "def": 3}), ("oak_hammer", "고목의 망치", "hammer", {"atk": 18, "def": 6})],
+    "fire": [("flame_spear", "열화의 창", "spear", {"str": 14}), ("blaze_halberd", "업화의 도끼창", "spear", {"str": 24})],
+    "water": [("wave_staff", "물결 지팡이", "staff", {"str": 8, "mp": 10, "int": 5}), ("abyss_trident", "심해의 삼지창", "spear", {"str": 15, "mp": 16})],
+    "wind": [("gale_bow", "바람깃 활", "bow", {"str": 10, "agi": 3}), ("tempest_bow", "폭풍의 활", "bow", {"str": 17, "agi": 6})],
+    "grass": [("thorn_whip", "가시 덩굴채찍", "whip", {"str": 10, "def": 3}), ("oak_hammer", "고목의 망치", "hammer", {"str": 18, "def": 6})],
 }
 for e in EL:
     for i, (iid, nm, ic, b) in enumerate(EW[e]):
@@ -93,7 +93,7 @@ for e in EL:
 
 # ------------------------------------------------------------------ 장비 (반지·목걸이·옷)
 add("brass_ring", "놋쇠 반지", "equip", "equip", "ring", "#d8a840", 50, "아무 무늬 없는 반지. 보석을 박을 수 있다.", bonus={})
-add("silver_ring", "은 반지", "equip", "equip", "ring", "#dfe3ea", 80, "은으로 만든 반지.", bonus={"mp": 2})
+add("silver_ring", "은 반지", "equip", "equip", "ring", "#dfe3ea", 80, "은으로 만든 반지.", bonus={"mp": 2, "int": 2})
 RING = {"fire": "홍옥 반지", "water": "청옥 반지", "wind": "하늘옥 반지", "grass": "녹옥 반지"}
 BIGRING = {"fire": "태양의 반지", "water": "샘의 반지", "wind": "구름의 반지", "grass": "숲의 반지"}
 for e in EL:
@@ -103,20 +103,20 @@ for e in EL:
 EQ = [
     ("leaf_charm", "잎사귀 부적", "amulet", "#7ccf5a", 70, {"hp": 10}, "생명력을 북돋는 부적."),
     ("stone_amulet", "돌 목걸이", "amulet", "#9a9a9a", 80, {"def": 4}, "몸을 단단하게 해준다."),
-    ("wind_boots", "바람 신발", "boots", EL_COL["wind"], 100, {"mov": 1, "spd": 1}, "한 칸 더 멀리 움직인다."),
+    ("wind_boots", "바람 신발", "boots", EL_COL["wind"], 100, {"mov": 1, "agi": 1}, "한 칸 더 멀리 움직인다."),
     ("swift_greaves", "질풍 각반", "boots", EL_COL["wind"], 300, {"mov": 2}, "두 칸 더 멀리 움직인다."),
     ("sage_robe", "현자의 로브", "cloak", "#8a7ad8", 140, {"hp": 8, "mp": 10}, "마력을 지켜주는 로브. 정령사에게 잘 맞는다."),
     ("mana_pearl", "마력 진주", "pearl", "#e8e0ff", 110, {"mp": 8, "def": 1}, "마력이 샘솟는 진주."),
-    ("tide_ring", "물결 반지", "ring", EL_COL["water"], 180, {"mp": 6, "def": 2}, "잔잔한 물결 무늬가 새겨진 반지."),
+    ("tide_ring", "물결 반지", "ring", EL_COL["water"], 180, {"mp": 6, "def": 2, "int": 4}, "잔잔한 물결 무늬가 새겨진 반지."),
     ("mist_cloak", "안개 망토", "cloak", "#b8c4d8", 240, {"hp": 6, "def": 5}, "안개처럼 공격을 흘려보내는 망토."),
-    ("swift_band", "질풍 띠", "band", EL_COL["wind"], 150, {"spd": 4}, "몸이 바람처럼 가벼워진다."),
+    ("swift_band", "질풍 띠", "band", EL_COL["wind"], 150, {"agi": 4}, "몸이 바람처럼 가벼워진다."),
     ("bond_knot", "인연의 매듭", "amulet", "#ffb0c8", 100, {"cost": -1}, "이 정령의 소환 유지비 −1."),
     ("thrift_bead", "절약의 구슬", "pearl", "#a8e8d0", 150, {"mp_use": -1}, "기술에 드는 MP −1."),
     ("far_lens", "멀리보기 렌즈", "lens", "#d0e8ff", 200, {"range": 1}, "사거리 2 이상인 기술의 사거리 +1."),
     ("life_seed", "생명의 씨앗", "seed", "#7ccf5a", 180, {"hp_regen": 3}, "라운드마다 HP 3 회복."),
     ("mana_spring", "마력의 샘물병", "bottle", "#6b9cff", 200, {"mp_regen": 2}, "라운드마다 MP 2 회복."),
     ("guard_shell", "수호의 껍질", "shell", "#d8c090", 260, {"def": 6, "hp": 6}, "단단한 껍질로 만든 갑옷 조각."),
-    ("aim_band", "조준 머리띠", "band", "#f0a050", 120, {"hit": 5, "spd": 1}, "이마를 동여매면 눈이 또렷해진다. 명중 +5."),
+    ("aim_band", "조준 머리띠", "band", "#f0a050", 120, {"hit": 5, "agi": 1}, "이마를 동여매면 눈이 또렷해진다. 명중 +5."),
     ("hawk_bead", "매눈 구슬", "pearl", "#ffd070", 220, {"hit": 8}, "매의 눈처럼 멀리까지 보인다. 명중 +8."),
     ("star_lens", "별빛 렌즈", "lens", "#c8e0ff", 420, {"hit": 12, "mp": 4}, "별빛을 모은 렌즈. 명중 +12."),
 ]

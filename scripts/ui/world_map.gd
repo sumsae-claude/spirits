@@ -52,6 +52,7 @@ var panel_foot: VBoxContainer
 var info_panel: PanelContainer
 var title_label: Label
 var overlay: Control = null
+var _quest_busy := false   # 의뢰 대화 중 (버튼 연타 막기)
 var gold_holder: Control       # 오른쪽 위 골드 표시 자리
 
 
@@ -1161,13 +1162,24 @@ func _quest_card(q: Dictionary) -> Control:
 	return card
 
 
+## 의뢰를 받을 때·보고할 때 의뢰인과의 대화 (의뢰 데이터의 "talk" / "done_talk")
 func _accept_quest(q: Dictionary) -> void:
+	if _quest_busy:
+		return
+	_quest_busy = true
+	await _play(str(q.get("talk", "")))
+	_quest_busy = false
 	GameState.accept_quest(q)
 	town_msg = ["의뢰를 받았다: " + GameState.quest_text(q, "title")]
 	_rebuild_town.call_deferred()
 
 
 func _claim_quest(q: Dictionary) -> void:
+	if _quest_busy:
+		return
+	_quest_busy = true
+	await _play(str(q.get("done_talk", "")))
+	_quest_busy = false
 	var before := GameState.inventory.size()
 	town_msg = GameState.claim_quest(q)
 	var got := GameState.inventory.slice(before)

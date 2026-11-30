@@ -210,7 +210,7 @@ func _snapshot() -> Dictionary:
 
 static func _base_dmg(atk: float, power: int, level: int = 1) -> int:
 	# atk = 힘 (버프 배율 포함). 방어 10인 상대 기준 기대 피해
-	return maxi(1, int(round(BattleLogic.attack_value(atk, level) * float(power) / 40.0 * 20.0 / 30.0)))
+	return BattleLogic.preview_damage(atk, level, power)
 
 
 ## 지금 칸의 것 → 새 장비로 바꿀 때 능력치 변화: "힘+3▲ 민-1▼"

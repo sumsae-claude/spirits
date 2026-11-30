@@ -26,28 +26,40 @@ static func preview_hit(attacker: Spirit, skill_hit: float) -> int:
 	return int(clampf(base_hit(attacker, skill_hit, attacker.stat("agi") - 10), 5.0, 99.0))
 
 
-## 공격값 = 12 + 힘 × 0.4 + 레벨 — 힘(장비 포함)은 완만하게, 피해 성장은 레벨이 받쳐 준다
-## (원작: 힘 10마다 위력 +1 정도, 위력은 레벨이 오르며 커짐). 예: 힘 +4 → 기본 공격 피해 약 +1
-static func attack_value(strength: float, level: int = 1) -> float:
-	return 12.0 + strength * 0.4 + float(level)
+## 피해 공식 (사용자 원칙: 최대 피해 99. 가장 강한 정령이 Lv30 무렵 기본 60~70, 속성·지형 유리하면 99 근처 — 레벨별 상한은 없음)
+## 피해 = 위력 × 0.65 × 레벨계수 × 공격/(공격+방어) × 속성 × 지형 (× 난수 0.9~1.1), 최대 99
+##   레벨계수 = min(1, 0.6 + 레벨×0.0134)  — 위력이 레벨에 따라 커지다 Lv30에 다 참 (원작: 위력 상한까지 성장)
+##   공격 = 힘 × 버프 + 레벨×2,  방어 = 방어 × 버프 + 20  — 비율이라 힘·장비가 피해를 뻥튀기하지 않는다
+const DAMAGE_CAP := 99
+const DAMAGE_K := 0.65
 
 
-## 피해량 = 공격값 × (위력/40) × 20/(20+방어) × 속성배율 × 지형배율 × 난수(0.9~1.1)
-## 지형배율 = 공격자 지형의 공격 보정(공격자 속성 기준) × 방어자 지형의 방어 보정
-## atk_mult / def_mult = 버프·디버프 배율
+static func level_factor(level: int) -> float:
+	return minf(1.0, 0.6 + float(level) * 0.0134)
+
+
+static func raw_damage(strength: float, level: int, power: int, defense: float) -> float:
+	var a := strength + float(level) * 2.0
+	var d := defense + 20.0
+	return float(power) * DAMAGE_K * level_factor(level) * a / maxf(1.0, a + d)
+
+
+## 미리보기용 기대 피해 (방어 10인 상대, 속성·지형 없음)
+static func preview_damage(strength: float, level: int, power: int) -> int:
+	return clampi(int(round(raw_damage(strength, level, power, 10.0))), 1, DAMAGE_CAP)
+
+
 ## rng가 null이면 난수 없이 기대값을 계산 (AI, 미리보기용).
 static func calc_damage(attacker: Spirit, defender: Spirit, power: int, element: String,
 		rng: RandomNumberGenerator = null, attacker_terrain: String = "plain", defender_terrain: String = "plain",
 		atk_mult: float = 1.0, def_mult: float = 1.0) -> int:
-	var atk := attack_value(float(attacker.stat("str")), attacker.level) * atk_mult
-	var defense := float(defender.stat("def")) * def_mult
 	var mult := GameData.element_multiplier(element, defender.element())
 	mult *= GameData.terrain_attack_mult(attacker_terrain, attacker.element())
 	mult *= GameData.terrain_defense_mult(defender_terrain, defender.element())
-	var dmg := atk * float(power) / 40.0 * 20.0 / (20.0 + defense) * mult
+	var dmg := raw_damage(float(attacker.stat("str")) * atk_mult, attacker.level, power, float(defender.stat("def")) * def_mult) * mult
 	if rng != null:
 		dmg *= rng.randf_range(0.9, 1.1)
-	return maxi(1, int(round(dmg)))
+	return clampi(int(round(dmg)), 1, DAMAGE_CAP)
 
 
 ## 디스펠(계약) 성공 확률.

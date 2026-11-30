@@ -1533,7 +1533,15 @@ func _open_target_menu(t: BattleUnit, preselect: Dictionary = {}) -> void:
 	_tutorial("choose")
 
 
+func _stop_count() -> void:
+	if _count_tween != null and _count_tween.is_valid():
+		_count_tween.kill()
+	_count_tween = null
+	_count_fns.clear()
+
+
 func _close_attack_confirm() -> void:
+	_stop_count()
 	if attack_confirm != null:
 		attack_confirm.queue_free()
 		attack_confirm = null
@@ -1541,7 +1549,6 @@ func _close_attack_confirm() -> void:
 
 func _show_attack_confirm() -> void:
 	_close_attack_confirm()
-	_count_fns.clear()
 	var u := active
 	var t := choose_target
 	var overlay := ColorRect.new()
@@ -2558,6 +2565,7 @@ func _ask_response(attacker: BattleUnit, target: BattleUnit, action: Dictionary,
 			UIKit.clear(holder)
 			_fill_defence_window(holder, attacker, target, action, can_counter, choice)
 	Engine.time_scale = old_scale
+	_stop_count()
 	overlay.queue_free()
 	var v := str(choice["v"])
 	if v.begins_with("c"):
@@ -2567,7 +2575,7 @@ func _ask_response(attacker: BattleUnit, target: BattleUnit, action: Dictionary,
 
 
 func _fill_defence_window(holder: VBoxContainer, attacker: BattleUnit, target: BattleUnit, action: Dictionary, can_counter: bool, choice: Dictionary) -> void:
-	_count_fns.clear()
+	_stop_count()
 	var panel := _window_panel("방어 선택 — %s이(가) %s을(를) 노린다!" % [attacker.spirit.display_name(), target.spirit.display_name()])
 	holder.add_child(panel)
 	var vb: VBoxContainer = panel.get_child(0)
@@ -3214,10 +3222,13 @@ func _run_enemy_summoner_turn(u: BattleUnit) -> void:
 	var best_score := -INF
 	# 소환할 정령도, 전장의 정령도 없으면 거리를 두지 않고 맞서 싸운다 (큰 맵에서 끝없이 도망 다니지 않게)
 	var keep := ENEMY_SUMMONER_KEEP_DISTANCE
-	if not want_summon and _summoned_count(1) == 0:
-		keep = 1.0
+	if _summoned_count(1) == 0 and (not want_summon or _enemy_place_cell(u).x < 0):
+		keep = 1.0   # 소환할 자리도 없으면 마냥 기다리지 않고 다가와 싸운다
+	var field := _foe_path_field(u) if keep <= 1.0 else {}
 	for cell in cells:
 		var d := float(_nearest_foe_distance(u, cell))
+		if keep <= 1.0:
+			d = maxf(1.0, float(field.get(cell, 9999)))   # 다가갈 때는 걸어서 가는 길 기준
 		# 거리를 둘 때는 6칸까지만 따진다. 맞서 싸울 때(keep 1)는 멀어도 계속 다가오게 상한 없이
 		var score := -absf((minf(d, 6.0) if keep > 1.0 else d) - keep) * 2.0
 		if d <= 1.0 and keep > 1.0:
@@ -3388,9 +3399,10 @@ func _plan_enemy(u: BattleUnit) -> Dictionary:
 
 	var best_cell := u.cell
 	var best_value := INF
+	var field := _foe_path_field(u)
 	for cell in cells:
-		# 가까울수록, 유리한 지형일수록 좋다 (지형은 약하게 — 마법진에 눌러앉아 서로 기다리기만 하는 교착 방지)
-		var value := float(_nearest_foe_distance(u, cell)) - _terrain_score(u, cell) * 0.08
+		# 가까울수록(실제로 걸어서 가는 길 기준 — 강·바위에 막혀 제자리걸음하지 않게), 유리한 지형일수록 좋다
+		var value := float(field.get(cell, 9999)) - _terrain_score(u, cell) * 0.08
 		if value < best_value:
 			best_value = value
 			best_cell = cell
@@ -3408,6 +3420,35 @@ func _terrain_score(u: BattleUnit, cell: Vector2i) -> float:
 	var score := float(GameData.terrain_grade(tid, u.spirit.element())) * 0.3
 	score += GameData.terrain_round_hp(tid, u.spirit.element()) * 40.0
 	return score
+
+
+## 상대 유닛들로부터 걸어서 가는 비용 (u의 지형 이동 비용 기준, 다른 유닛은 무시). AI가 다가갈 칸을 고를 때
+func _foe_path_field(u: BattleUnit) -> Dictionary:
+	var cost_fn := _move_cost_fn(u)
+	var costs := {}
+	var open: Array[Vector2i] = []
+	for o in units:
+		var other: BattleUnit = o
+		if other.is_active() and other.team != u.team:
+			costs[other.cell] = 0
+			open.append(other.cell)
+	while not open.is_empty():
+		var bi := 0
+		for i in range(1, open.size()):
+			if int(costs[open[i]]) < int(costs[open[bi]]):
+				bi = i
+		var cur: Vector2i = open[bi]
+		open.remove_at(bi)
+		var c0: int = costs[cur]
+		for n in grid.neighbors(cur):
+			if not grid.is_walkable(n):
+				continue
+			var nc: int = c0 + int(cost_fn.call(cur))
+			if not costs.has(n) or nc < int(costs[n]):
+				costs[n] = nc
+				if not open.has(n):
+					open.append(n)
+	return costs
 
 
 func _nearest_foe_distance(u: BattleUnit, cell: Vector2i) -> int:

@@ -32,10 +32,10 @@ var world_off := Vector2.ZERO
 var _press_pos := Vector2.ZERO
 var _dragging := false
 var _pressing := false
-const TYPE_LABEL := {"battle": "전투", "boss": "수호", "event": "?", "shop": "상점", "town": "마을", "gather": "채집"}
+const TYPE_LABEL := {"battle": "전투", "boss": "수호", "event": "?", "shop": "상점", "town": "마을", "gather": "채집", "hunt": "사냥"}
 const TYPE_COLOR := {
 	"battle": Color(0.72, 0.32, 0.3), "boss": Color(0.85, 0.2, 0.35), "event": Color(0.55, 0.4, 0.8),
-	"shop": Color(0.85, 0.65, 0.25), "town": Color(0.3, 0.65, 0.45), "gather": Color(0.45, 0.7, 0.3),
+	"shop": Color(0.85, 0.65, 0.25), "town": Color(0.3, 0.65, 0.45), "gather": Color(0.45, 0.7, 0.3), "hunt": Color(0.78, 0.5, 0.28),
 }
 
 var mode := "region"          # "continent" | "region"
@@ -662,6 +662,8 @@ func _build_region_panel() -> void:
 			status = "언제든 들를 수 있는 상점" if unlocked else "아직 갈 수 없습니다"
 		"town":
 			status = "의뢰 게시판 · 저장 · 합성 · 거점" if unlocked else "아직 갈 수 없습니다"
+		"hunt":
+			status = "몇 번이든 싸울 수 있는 사냥터 · 적은 정령사 Lv.%d 근처 · 이길 때마다 골드" % (GameState.summoner.level if GameState.summoner != null else 1) if unlocked else "아직 갈 수 없습니다"
 		"gather":
 			if not unlocked:
 				status = "아직 갈 수 없습니다"
@@ -702,6 +704,8 @@ func _build_region_panel() -> void:
 			action = "상점 들어가기"
 		"town":
 			action = "마을 들어가기"
+		"hunt":
+			action = "사냥하기"
 		"gather":
 			action = "채집하기"
 			blocked = blocked or not GameState.gather_ready(n)
@@ -792,6 +796,10 @@ func _on_node_action() -> void:
 			await _play(str(n.get("dialogue_pre", "")))
 			GameState.save_game()
 			GameState.start_stage(n)
+			return
+		"hunt":
+			GameState.save_game()
+			GameState.start_hunt(n)
 			return
 		"event":
 			await _open_event(n)

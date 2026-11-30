@@ -855,6 +855,25 @@ func _arm_enemies() -> void:
 			sp.items[sp.free_slot()] = "herb_potion" if rng.randf() < 0.6 else GameData.random_tool(rng)
 
 
+## 사냥터: 몇 번이든 다시 할 수 있는 야생 전투 (성장용). 적은 정령사 레벨을 따라가고, 이길 때마다 골드.
+## 맵은 매번 새로 (같은 사냥터라도 지형이 바뀜)
+func start_hunt(node: Dictionary) -> void:
+	current_rival = {}
+	current_encounter = []
+	var base := summoner.level if summoner != null else average_party_level()
+	var count := 3 + (1 if randf() < 0.5 else 0)
+	for i in count:
+		var lv := maxi(1, base + int(node.get("level_bonus", 0)) + randi_range(-1, 1))
+		current_encounter.append(Spirit.create(GameData.roll_wild(region_element(), null, base), lv))
+	current_stage = {"id": str(node["id"]), "name": fill_text(str(node["name"])), "guardian": null, "terrain": {},
+		"enemy_cells": [], "script": [], "map": str(node.get("map", "")), "hunt": true}
+	if str(current_stage["map"]) == "":
+		current_stage.erase("map")
+	_arm_enemies()
+	heal_all()
+	get_tree().change_scene_to_file("res://scenes/battle.tscn")
+
+
 ## 스테이지 전투 시작: 적 구성을 만들어 전투 씬으로
 func start_stage(stage: Dictionary) -> void:
 	current_encounter = []
@@ -900,6 +919,15 @@ func complete_stage(stage_id: String) -> Array[String]:
 		save_game()
 		return lines
 	var stage: Dictionary = found["node"]
+	if str(stage.get("type", "")) == "hunt":
+		# 사냥터: 이길 때마다 골드 (첫 클리어 표시는 지점 열기용)
+		if not is_cleared(stage_id):
+			cleared_stages.append(stage_id)
+		var g := int(stage.get("gold", 30)) + summoner.level * 2
+		gold += g
+		lines.append("@gold:%d:사냥 보상" % g)
+		save_game()
+		return lines
 	if not is_cleared(stage_id):
 		cleared_stages.append(stage_id)
 		lines.append("스테이지 %s 첫 클리어!" % stage_id)

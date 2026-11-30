@@ -201,7 +201,7 @@ func _ready() -> void:
 	_painter = TerrainPainter.new()
 	_painter.show_behind_parent = true
 	add_child(_painter)
-	_painter.build(grid, map_theme, hash("map_" + str(stage.get("id", map_theme))))
+	_painter.build(grid, map_theme, rng.randi() if bool(stage.get("hunt", false)) else hash("map_" + str(stage.get("id", map_theme))))
 	_load_battle_art()
 	_cam_focus(summoner_unit.draw_pos, true)
 	minimap.setup(self)
@@ -370,8 +370,8 @@ func _setup_units() -> void:
 	if stage.is_empty() and GameState.current_encounter.is_empty() and GameState.current_rival.is_empty():
 		GameState.current_encounter = GameState.make_encounter()
 
-	if not stage.is_empty():
-		rng.seed = hash("stage_" + str(stage["id"]))  # 스테이지마다 같은 맵
+	if not stage.is_empty() and not bool(stage.get("hunt", false)):
+		rng.seed = hash("stage_" + str(stage["id"]))  # 스테이지마다 같은 맵 (사냥터는 매번 새 맵)
 	var fixed: Dictionary = stage.get("terrain", {})
 	if fixed.is_empty():
 		_generate_terrain()

@@ -72,6 +72,7 @@ func _run() -> void:
 	GameState.new_game("테스트", "fire")
 	# 전체 실행은 길어서 전투 연출 창은 끈다 (SMOKE_ANIM=1이면 켬. 스테이지 시험은 켠 채로)
 	GameState.flags["battle_anim"] = OS.get_environment("SMOKE_ANIM") == "1"
+	GameState.flags["response_mode"] = "counter"   # 기본값은 '매번 묻기'라 봇은 자동 반격으로
 	var from_ch2 := OS.get_environment("SMOKE_FROM_CH2") != ""
 	if from_ch2:
 		# 1장을 깬 상태로 시작 (파티는 2장 권장 레벨 근처)
@@ -206,6 +207,7 @@ func _levels() -> String:
 func _stage_trial(stage_id: String, tries: int) -> void:
 	var el := OS.get_environment("SMOKE_ELEMENT")
 	GameState.new_game("테스트", el if el != "" else "fire")
+	GameState.flags["response_mode"] = "counter"
 	var found := GameData.find_node(stage_id)
 	if found.is_empty():
 		fail("스테이지 없음: " + stage_id)

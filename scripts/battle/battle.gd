@@ -1466,14 +1466,16 @@ func _confirm_popup(title: String, body: String, ok_text: String, on_ok: Callabl
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	vb.add_child(row)
+	# 취소는 왼쪽, 확인(예)은 오른쪽
+	var no := UIKit.button(cancel_text, overlay.queue_free)
+	no.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(no)
 	var ok := UIKit.button(ok_text, func():
 		overlay.queue_free()
 		on_ok.call())
 	ok.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ok.add_theme_color_override("font_color", UIKit.GOLD)
 	row.add_child(ok)
-	var no := UIKit.button(cancel_text, overlay.queue_free)
-	no.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(no)
 
 
 ## 후퇴해도 디스펠로 계약한 정령은 데려간다. (경험치·장비 보상은 없음)
@@ -1559,7 +1561,7 @@ func _show_attack_confirm() -> void:
 	vb.add_child(cols)
 	var left := VBoxContainer.new()
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.size_flags_stretch_ratio = 1.6
+	left.size_flags_stretch_ratio = 1.0   # 상대 쪽과 같은 폭 (방어 선택 창과 같게)
 	left.add_theme_constant_override("separation", 4)
 	cols.add_child(left)
 	left.add_child(UIKit.label("공격 · MP", 18, Color(0.6, 0.85, 1.0)))
@@ -1580,14 +1582,27 @@ func _show_attack_confirm() -> void:
 	right.add_child(UIKit.label("대응 (상대)", 18, Color(1.0, 0.6, 0.55)))
 	var action: Dictionary = opts[confirm_pick]["action"] if confirm_pick < opts.size() else {"type": "attack"}
 	if _is_tab_attack(action):
+		# 상대가 가진 공격을 모두 보여 준다: 반격에 쓸 것은 금테, 닿지 않는 것은 연하게, 맨 아래 방어
 		var resp := _predict_response(u, t, action)
 		var bc := _best_counter(t, u)
-		var rtext := "방어\n피해 절반 · 회피↑"
-		if resp != "defend" and not bc.is_empty():
-			rtext = "반격 — %s\n명중 %d%% · 피해 %d" % [_action_name(t, bc), int(_hit_chance(t, u, bc, false)), _counter_damage(t, u, false, bc)]
-		if resp == "counter" and _expected_damage(u, u.cell, t, action) >= t.spirit.hp:
-			rtext = "반격 (쓰러지면 못 함)"
-		right.add_child(_window_button(rtext, Callable(), true, true))
+		var dies := _expected_damage(u, u.cell, t, action) >= t.spirit.hp
+		for o in _counter_options(t, u):
+			var a: Dictionary = o["action"]
+			var sel: bool = resp == "counter" and not dies and _same_action(a, bc)
+			var info := _counter_info(t, u, o)
+			if sel:
+				info["name"] = "반격 · " + str(info["name"])
+			var wb := AttackCard.row(info, sel, not bool(o["ok"]), Callable())
+			if not bool(o["ok"]):
+				wb.modulate = Color(1, 1, 1, 0.4)
+			right.add_child(wb)
+		var dtext := "방어\n피해 절반 · 회피↑"
+		if resp == "counter" and dies:
+			dtext = "반격 못 함\n(이 공격에 쓰러짐)"
+		var dwb := _window_button(dtext, Callable(), true, resp == "defend" or dies)
+		if not (resp == "defend" or dies):
+			dwb.modulate = Color(1, 1, 1, 0.55)
+		right.add_child(dwb)
 	elif str(action.get("type", "")) == "dispel":
 		right.add_child(_window_button("저항\n친밀도·레벨에 따라", Callable(), true, true))
 	else:
@@ -1689,11 +1704,14 @@ func _compare_card(u: BattleUnit, t: BattleUnit, action: Dictionary, resp: Strin
 	elif _is_tab_attack(action):
 		# 방어 선택 창에서는 왼쪽(공격자)이 적이다
 		mid.add_child(UIKit.label("상대 공격 →" if defending else "내 공격 →", 16, me_col.lightened(0.3), true))
-		mid.add_child(_count_arrow(HitArrow.make(hit, true, me_col, "명중 %d%% · 피해 %d" % [hit, dmg]), [hit, dmg]))
+		# 화살표 길이 = 피해가 상대 최대 HP의 몇 %인지 (디스펠만 성공률)
+		var dpct := 100.0 * float(dmg) / float(maxi(1, t.spirit.max_hp()))
+		mid.add_child(_count_arrow(HitArrow.make(dpct, true, me_col, "명중 %d%% · 피해 %d" % [hit, dmg]), [hit, dmg]))
 		var ctag := ("← 내 반격" if defending else "← 상대 반격") + ((" · " + c_name) if c_name != "" else "")
 		mid.add_child(UIKit.label(ctag, 16, foe_col.lightened(0.3), true))
 		if c_dmg > 0:
-			mid.add_child(_count_arrow(HitArrow.make(c_hit, false, foe_col, "명중 %d%% · 피해 %d" % [c_hit, c_dmg]), [c_hit, c_dmg]))
+			var cpct := 100.0 * float(c_dmg) / float(maxi(1, u.spirit.max_hp()))
+			mid.add_child(_count_arrow(HitArrow.make(cpct, false, foe_col, "명중 %d%% · 피해 %d" % [c_hit, c_dmg]), [c_hit, c_dmg]))
 		elif resp == "defend":
 			mid.add_child(HitArrow.make(0, false, foe_col, "방어 (반격 없음)"))
 		else:
@@ -2488,7 +2506,7 @@ func _set_response_mode(key: String, overlay: Control) -> void:
 
 
 func response_mode() -> String:
-	return str(GameState.flags.get("response_mode", "counter"))
+	return str(GameState.flags.get("response_mode", "ask"))   # 기본 = 매번 묻기 (사용자 결정)
 
 
 ## 명중률: 기본(기본 공격 90, 스킬은 데이터의 hit) ± 상성 20 ± 지형, 방어 중이면 민첩만큼 회피
@@ -2560,8 +2578,17 @@ func _fill_defence_window(holder: VBoxContainer, attacker: BattleUnit, target: B
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cols.add_child(left)
 	left.add_child(UIKit.label("공격 (적)", 18, Color(1.0, 0.6, 0.55)))
-	var ab := _window_button("%s\n%s" % [_action_name(attacker, action), _action_detail(attacker, target, action)], Callable(), true, true)
-	left.add_child(ab)
+	# 적이 가진 공격을 모두: 지금 쓰는 기술은 금테, 나머지는 연하게
+	for o in _attack_tab(attacker):
+		var a: Dictionary = o
+		if str(a.get("type", "")) == "dispel":
+			continue
+		var used := _same_action(a, action)
+		var info := _attack_info(attacker, a, target) if used else _attack_info(attacker, a)
+		var ab := AttackCard.row(info, used, false, Callable())
+		if not used:
+			ab.modulate = Color(1, 1, 1, 0.45)
+		left.add_child(ab)
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cols.add_child(right)
@@ -2576,10 +2603,12 @@ func _fill_defence_window(holder: VBoxContainer, attacker: BattleUnit, target: B
 		var o: Dictionary = copts[i]
 		var a: Dictionary = o["action"]
 		var key := "c%d" % i
-		var mp := _action_mp(target, a)
-		var title := "반격 · %s%s" % [_action_name(target, a), ("  MP%d" % mp) if mp > 0 else ""]
-		var line := "명중 %d%% · 피해 %d" % [int(_hit_chance(target, attacker, a, false)), _counter_damage(target, attacker, false, a)] if bool(o["ok"]) else str(o["reason"])
-		right.add_child(_window_button("%s\n%s" % [title, line], set_pick.bind(key), not bool(o["ok"]), str(choice["pick"]) == key))
+		var cinfo := _counter_info(target, attacker, o)
+		cinfo["name"] = "반격 · " + str(cinfo["name"])
+		var cbtn := AttackCard.row(cinfo, str(choice["pick"]) == key, not bool(o["ok"]), set_pick.bind(key))
+		if not bool(o["ok"]):
+			cbtn.modulate = Color(1, 1, 1, 0.4)   # 닿지 않는 기술은 연하게
+		right.add_child(cbtn)
 		if str(choice["pick"]) == key:
 			picked = a
 	var db := _window_button("방어\n받는 피해 절반 · 회피↑", set_pick.bind("defend"), false, str(choice["pick"]) == "defend")
@@ -2739,6 +2768,19 @@ func _dispel_duel_open(u: BattleUnit, target: BattleUnit, chance: float, mp_befo
 		await duel.spend_mp(0, mp_before, u.spirit.mp)
 	await duel.thread(0)
 	return duel
+
+
+## 반격 기술 한 줄(AttackCard.row)용 정보: 명중·피해는 반격 기준, 못 쓰면 사유를 붙인다
+func _counter_info(defender: BattleUnit, attacker: BattleUnit, o: Dictionary) -> Dictionary:
+	var a: Dictionary = o["action"]
+	var info := _attack_info(defender, a)
+	if bool(o["ok"]):
+		info["hit"] = int(_hit_chance(defender, attacker, a, false))
+		info["dmg"] = str(_counter_damage(defender, attacker, false, a))
+	else:
+		info["note"] = str(o["reason"])
+		info["dmg"] = "-"
+	return info
 
 
 ## 기술별 연출 종류 (기본 공격은 "" = 돌진)
@@ -4052,7 +4094,7 @@ func _build_ui() -> void:
 	tut_skip_btn.custom_minimum_size = Vector2(0, 56)
 	tut_skip_btn.visible = false
 	right.add_child(tut_skip_btn)
-	# 턴 종료: 맵 왼쪽 아래 (아래 패널 바로 위) — 위치는 _rebuild_ui에서 맞춤
+	# 턴 종료: 맵 오른쪽 아래 (아래 패널 바로 위) — 위치는 _rebuild_ui에서 맞춤
 	end_button = _hud_button("턴 종료", _confirm_end_phase)
 	end_button.custom_minimum_size = Vector2(170, 64)
 	end_button.add_theme_font_size_override("font_size", 24)
@@ -4377,7 +4419,7 @@ func _show_next_tutorial() -> void:
 	var guided := _script_active()
 	tut_bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE if guided else Control.MOUSE_FILTER_STOP
 	if guided and _script_step_is("end"):
-		tut_tap_label.text = "▶ 왼쪽 아래 '턴 종료'를 눌러 진행"
+		tut_tap_label.text = "▶ 오른쪽 아래 '턴 종료'를 눌러 진행"
 	elif guided and _script_step_is("wait"):
 		tut_tap_label.text = "적 턴 진행 중…"
 	else:
@@ -4672,7 +4714,9 @@ func _rebuild_ui() -> void:
 	end_button.add_theme_color_override("font_color", UIKit.GOLD if all_done else Color.WHITE)
 	end_button.text = "턴 종료 ◀" if all_done else "턴 종료"
 	tut_skip_btn.visible = _script_active()
-	end_button.position = Vector2(16, map_bottom - maxf(end_button.size.y, end_button.custom_minimum_size.y) - 14.0)
+	# 턴 종료: 맵 오른쪽 아래 (아래 패널 바로 위)
+	var ebs := Vector2(maxf(end_button.size.x, end_button.custom_minimum_size.x), maxf(end_button.size.y, end_button.custom_minimum_size.y))
+	end_button.position = Vector2(get_viewport().get_visible_rect().size.x - ebs.x - 16.0, map_bottom - ebs.y - 14.0)
 	retreat_button.disabled = not _can_retreat()
 
 	var shown: BattleUnit = inspected if inspected != null else (null if grid.in_bounds(inspected_cell) else active)
@@ -4711,9 +4755,9 @@ func _rebuild_ui() -> void:
 	match phase:
 		"select":
 			if _ready_allies().is_empty():
-				hint_label.text = "모든 아군이 행동했습니다.\n왼쪽 아래 '턴 종료'를 누르면 적 턴으로 넘어갑니다."
+				hint_label.text = "모든 아군이 행동했습니다.\n오른쪽 아래 '턴 종료'를 누르면 적 턴으로 넘어갑니다."
 			else:
-				hint_label.text = "행동할 아군을 고르세요. 초록 점 = 행동 가능, 순서 자유.\n다 끝나면 왼쪽 아래 '턴 종료'를 눌러 적 턴으로."
+				hint_label.text = "행동할 아군을 고르세요. 초록 점 = 행동 가능, 순서 자유.\n다 끝나면 오른쪽 아래 '턴 종료'를 눌러 적 턴으로."
 		"player":
 			if has_moved or menu_open or summoning or submenu != "":
 				if active.is_summoner:

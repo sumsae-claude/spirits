@@ -74,7 +74,7 @@ const UP_COL := Color(0.45, 1.0, 0.55)
 const DOWN_COL := Color(1.0, 0.45, 0.4)
 
 
-## 카드형 (유닛정보) — 원작처럼: [아이콘] 옆에 명중% · 사정거리 / 피해 / 소모 MP를 큼직하게.
+## 카드형 (유닛정보) — 위: 기술 이름 · 사정거리 / 원작처럼 [아이콘] 옆에 명중% / 피해 / 소모 MP를 큼직하게.
 ## info에 "d_hit"/"d_dmg"(장비 미리보기 증감)가 있으면 그 숫자를 초록(▲)/빨강(▼)으로.
 static func card(info: Dictionary, selected: bool, dim: bool, cb: Callable) -> Button:
 	var col: Color = info["col"]
@@ -98,9 +98,18 @@ static func card(info: Dictionary, selected: bool, dim: bool, cb: Callable) -> B
 	vb.add_theme_constant_override("separation", 1)
 	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(vb)
-	var nm := _lbl(str(info["name"]), 12, Color(0.85, 0.82, 0.74))
+	# 위 줄: 기술 이름 + 사정거리(파랑)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 4)
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vb.add_child(top)
+	var nm := _lbl(str(info["name"]), 15, Color(0.97, 0.92, 0.82), true)
 	nm.clip_text = true
-	vb.add_child(nm)
+	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(nm)
+	var rg := _lbl(str(info["rng"]) + "칸", 15, RANGE_COL, true)
+	rg.size_flags_horizontal = Control.SIZE_SHRINK_END
+	top.add_child(rg)
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 6)
 	hb.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -125,11 +134,7 @@ static func card(info: Dictionary, selected: bool, dim: bool, cb: Callable) -> B
 	var pc := _lbl("%", 13, Color.WHITE, true)
 	pc.size_flags_vertical = Control.SIZE_SHRINK_END
 	r1.add_child(pc)
-	var sp := Control.new()
-	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	r1.add_child(sp)
-	r1.add_child(_lbl(str(info["rng"]), 18, RANGE_COL, true))
+
 	# 2줄: 피해
 	var r2 := HBoxContainer.new()
 	r2.add_theme_constant_override("separation", 2)
@@ -177,15 +182,23 @@ static func row(info: Dictionary, selected: bool, dim: bool, cb: Callable, min_w
 	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hb.add_child(vb)
+	# 위 줄: 이름 (+ 사유) · 오른쪽 위에 사정거리
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 4)
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vb.add_child(top)
 	var title := str(info["name"]) + ((" · " + str(info["note"])) if str(info.get("note", "")) != "" else "")
-	vb.add_child(_lbl(title, 15, Color(0.97, 0.92, 0.82), true))
+	var tl := _lbl(title, 15, Color(0.97, 0.92, 0.82), true)
+	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tl.clip_text = true
+	top.add_child(tl)
+	top.add_child(_lbl(str(info["rng"]) + "칸", 14, RANGE_COL, true))
 	var chips := HBoxContainer.new()
 	chips.add_theme_constant_override("separation", 4)
 	chips.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(chips)
-	chips.add_child(_chip("", "%d%%" % int(info["hit"]), Color.WHITE, true))
-	chips.add_child(_chip("icon_range", "%s칸" % str(info["rng"]), RANGE_COL))
-	chips.add_child(_chip("icon_dmg", str(info["dmg"]), DMG_COL))
+	# 공격: 아이콘 피해(명중%) — 예: 🗡 14 (87%)
+	chips.add_child(_chip("icon_dmg", "%s (%d%%)" % [str(info["dmg"]), int(info["hit"])], DMG_COL))
 	chips.add_child(_chip("icon_mp", str(info["mp"]), MP_COL))
 	if dim:
 		b.modulate = Color(1, 1, 1, 0.5)

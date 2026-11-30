@@ -595,7 +595,7 @@
 			},
 			{
 				"id": "tempest",
-				"level": 10
+				"level": 14
 			}
 		],
 		"evolves_to": "",
@@ -633,7 +633,7 @@
 			},
 			{
 				"id": "inferno",
-				"level": 10
+				"level": 14
 			}
 		],
 		"evolves_to": "",
@@ -671,7 +671,7 @@
 			},
 			{
 				"id": "quake",
-				"level": 10
+				"level": 14
 			}
 		],
 		"evolves_to": "",
@@ -709,7 +709,7 @@
 			},
 			{
 				"id": "tidal_crash",
-				"level": 10
+				"level": 14
 			}
 		],
 		"evolves_to": "",

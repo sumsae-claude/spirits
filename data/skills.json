@@ -22,7 +22,7 @@
 	"inferno": {
 		"name": "업화",
 		"element": "fire",
-		"power": 115,
+		"power": 95,
 		"mp": 10,
 		"hit": 65,
 		"range_min": 1,
@@ -52,7 +52,7 @@
 	"tidal_crash": {
 		"name": "해일",
 		"element": "water",
-		"power": 115,
+		"power": 95,
 		"mp": 10,
 		"hit": 65,
 		"range_min": 1,
@@ -77,7 +77,7 @@
 	"rock_slam": {
 		"name": "덩굴채찍",
 		"element": "grass",
-		"power": 90,
+		"power": 80,
 		"mp": 6,
 		"hit": 75,
 		"range_min": 1,
@@ -87,7 +87,7 @@
 	"quake": {
 		"name": "꽃잎폭풍",
 		"element": "grass",
-		"power": 115,
+		"power": 95,
 		"mp": 10,
 		"hit": 65,
 		"range_min": 1,
@@ -127,7 +127,7 @@
 	"tempest": {
 		"name": "폭풍",
 		"element": "wind",
-		"power": 115,
+		"power": 95,
 		"mp": 10,
 		"hit": 65,
 		"range_min": 1,

@@ -9,6 +9,7 @@ func _ready() -> void:
 	theme = GameData.theme
 	message = GameState.hub_message
 	GameState.hub_message = ""
+	GameState.heal_all()   # 거점에서는 늘 HP·MP 가득 (최대치가 바뀐 옛 저장도 맞춰 줌)
 	_rebuild()
 
 

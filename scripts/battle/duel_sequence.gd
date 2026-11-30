@@ -1,0 +1,299 @@
+extends Control
+## 한 번의 시전을 예고 → 발사/타격 → 기술 문양의 절정 → 잔광으로 그린다.
+
+const MOVES = preload("res://scripts/battle/duel_moves.gd")
+const ATLAS = preload("res://assets/battle/duel_motifs.svg")
+const GLYPHS := ["ember", "drop", "leaf", "feather", "fang", "stone", "snow", "bolt", "petal", "blade", "crescent", "note",
+	"pearl", "thorn", "star", "bubble", "seed", "rune", "wave", "wing", "claw", "eye", "cloud", "spear",
+	"hammer", "trident", "sickle", "arrow", "fox", "flower"]
+const INKS := ["ff993e", "55d9fc", "a0db63", "a4eee4", "f6cd95", "d3a778", "9debff", "ffe374",
+	"ffacd0", "b4e9f1", "ffe4ab", "e7b9fc", "bbdaf8", "9ad791", "ffdc7b", "8debfc", "ddc47b",
+	"ddb3ff", "64e5ef", "f4c9e4", "ffb094", "ce99ef", "e2e1fa", "9de5dd", "ffa95c", "84e2df", "d3e599", "f2dc90", "ffb65f", "ffabcd"]
+
+var origin := Vector2.ZERO
+var target := Vector2.ZERO
+var progress := 0.0
+var seconds := 6.0
+var motion: String
+var glyph: String
+var finish: String
+var beats: int
+var ink: Color
+var accent: Color
+var stage: int
+var facing: float
+var phase_angle: float
+
+
+func configure(caster: Spirit, action: Dictionary, start: Vector2, end: Vector2, element_color: Color) -> void:
+	origin = start
+	target = end
+	facing = signf(end.x - start.x)
+	accent = element_color.lightened(0.18)
+	var basic := str(action["type"]) == "attack"
+	var key := str(action.get("skill_id", ""))
+	if basic:
+		key = "summoner_" + caster.element() if caster is Summoner else caster.species_id
+	var catalog: Dictionary = MOVES.BASIC if basic else MOVES.SKILLS
+	var score: Array = catalog.get(key, ["arc", "star", "flare", 2])
+	motion = score[0]
+	glyph = score[1]
+	finish = score[2]
+	beats = score[3]
+	stage = GameData.stage_of(caster.species_id)
+	ink = Color(INKS[GLYPHS.find(glyph)])
+	phase_angle = deg_to_rad(float(posmod(key.hash(), 360)))
+	seconds = clampf((4.9 if basic else 5.55) + beats * 0.28 + stage * 0.32, 5.0, 9.5)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+
+
+func advance(value: float) -> void:
+	progress = clampf(value, 0.0, 1.0)
+	queue_redraw()
+
+
+func _stamp(motif: String, at: Vector2, diameter: float, angle: float, opacity: float) -> void:
+	if diameter < 1.0 or opacity <= 0.005:
+		return
+	var idx := GLYPHS.find(motif)
+	var region := Rect2(Vector2(idx % 6, floori(idx / 6.0)) * 96, Vector2(96, 96))
+	draw_set_transform(at, angle)
+	draw_texture_rect_region(ATLAS, Rect2(Vector2.ONE * -diameter * 0.5, Vector2.ONE * diameter), region,
+		Color(1, 1, 1, clampf(opacity, 0, 1)))
+	draw_set_transform(Vector2.ZERO)
+
+
+func _glow(at: Vector2, radius: float, tint: Color, opacity: float) -> void:
+	for i in range(5, 0, -1):
+		draw_circle(at, maxf(0.1, radius * i / 5.0), Color(tint, opacity * (0.15 if i == 1 else 0.07)), true, -1, true)
+
+
+func _stroke(points: PackedVector2Array, color: Color, width: float, opacity: float) -> void:
+	draw_polyline(points, Color(color, opacity * 0.16), width * 2.8, true)
+	draw_polyline(points, Color(color, opacity * 0.88), width, true)
+	draw_polyline(points, Color(color.lightened(0.82), opacity), maxf(1, width * 0.28), true)
+
+
+func _ellipse(at: Vector2, radius: float, height: float, angle: float, opacity: float) -> void:
+	var points := PackedVector2Array()
+	for j in 49:
+		var a := TAU * j / 48.0
+		points.append(at + Vector2(cos(a) * radius, sin(a) * height).rotated(angle))
+	_stroke(points, ink, 2.4, opacity)
+
+
+func _draw() -> void:
+	var t := progress
+	var veil := smoothstep(0, 0.14, t) * (1.0 - smoothstep(0.82, 1.0, t))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.075, 0.055, 0.15, veil * 0.16))
+	if t < 0.43:
+		_windup(t / 0.43)
+	if t >= 0.17 and t < 0.83:
+		_release(clampf((t - 0.17) / 0.66, 0, 1))
+	if t > 0.59:
+		_finale((t - 0.59) / 0.41)
+
+
+func _windup(q: float) -> void:
+	var alpha := sin(q * PI)
+	var open := smoothstep(0.0, 0.6, q)
+	_glow(origin, (36 + stage * 8) * open, ink, alpha)
+	_ellipse(origin + Vector2(0, 39), 61 * open, 10 * open, 0, alpha)
+	var count := 3 + mini(beats, 6)
+	for i in count:
+		var a := phase_angle + TAU * i / count + facing * q * 1.9
+		var dist := lerpf(81.0, 17.0, q)
+		var tip := origin + Vector2(cos(a), sin(a) * 0.75) * dist
+		var tail := tip + Vector2.from_angle(a - facing * 0.42) * 15
+		draw_line(tail, tip, Color(ink, alpha * 0.6), 2, true)
+		_stamp(glyph, tip, 7 + 16 * alpha, a + 1.0, alpha)
+
+
+## 각 타격의 이동 궤적. 탄막·낙하·구르기·채찍 등은 같은 문양이어도 타이밍과 실루엣이 다르다.
+func _path(u: float, i: int) -> Vector2:
+	var lane := (float(i) / maxi(1, beats - 1) - 0.5) if beats > 1 else 0.0
+	var travel := origin.lerp(target, u)
+	var arch := sin(PI * u)
+	match motion:
+		"fall":
+			return target + Vector2(facing * (lane * 145 - 35 * (1 - u)), lerpf(-target.y - 20, 30 * lane, u * u))
+		"spiral", "chant":
+			var a := phase_angle + u * TAU * 1.55 + i * 2.4
+			var radius := arch * (46 if motion == "spiral" else 61)
+			return travel + Vector2(cos(a) * radius, sin(a) * radius * 0.78 - 15 * arch)
+		"sweep", "scissor":
+			var angle := lerpf(-2.6, 0.85, u)
+			var tilt := -1 if motion == "scissor" and i % 2 == 1 else 1
+			return target + Vector2(cos(angle) * facing * 65, tilt * sin(angle) * 59 + lane * 21)
+		"dive":
+			return travel + Vector2(facing * 20 * arch, -74 * arch + lane * 20 * u)
+		"roll":
+			return travel + Vector2(0, 29 - 52 * absf(sin(PI * u * (2 + i % 2))))
+		"tether":
+			return travel + Vector2(0, sin(2.5 * PI * u + i * 0.75) * arch * 43 + lane * u * 40)
+		"surge":
+			return travel + Vector2(0, -26 * arch + sin(u * TAU + i) * 17)
+		"beam", "thrust":
+			return travel + Vector2(0, 28 * lane * u)
+		"volley":
+			return travel + Vector2(0, (lane * 84 - 13) * arch + 16 * lane * u)
+	return travel + Vector2(0, -(42 + 25 * sin(i * 1.7)) * arch)
+
+
+func _release(q: float) -> void:
+	for i in beats:
+		var delay := 0.54 * i / maxi(1, beats - 1)
+		var u := (q - delay) / (0.46 if beats > 1 else 1.0)
+		if u <= 0 or u >= 1:
+			continue
+		var p := _path(u, i)
+		var tail_length := 0.21
+		if motion in ["beam", "tether", "surge"]:
+			tail_length = 0.92
+		var points := PackedVector2Array()
+		for j in 19:
+			points.append(_path(maxf(0, u - tail_length * (1.0 - j / 18.0)), i))
+		var alpha := smoothstep(0, 0.09, u) * (1.0 - smoothstep(0.86, 1.0, u))
+		var width := 11.0 if motion in ["beam", "surge", "sweep", "scissor"] else 4.5
+		_stroke(points, ink.lerp(accent, 0.2), width + stage, alpha)
+		var angle := (p - _path(maxf(0, u - 0.02), i)).angle() + PI / 4.0
+		if glyph in ["drop", "note", "wave", "ember", "eye"]:
+			angle = facing * sin(u * TAU + i) * 0.23
+		if motion in ["roll", "spiral"]:
+			angle += u * TAU * facing
+		var diameter := (51 + stage * 8 + width) * (0.7 + 0.3 * sin(u * PI))
+		_glow(p, diameter * 0.65, ink, alpha)
+		_stamp(glyph, p, diameter, angle, alpha)
+		for j in 3:
+			var dust := points[4 + j * 4] + Vector2(0, sin(i * 3 + j + u * TAU) * 9)
+			_stamp("star", dust, 6 + 4 * j, u + j, alpha * 0.7)
+
+
+func _finale(q: float) -> void:
+	var rise := smoothstep(0, 0.32, q)
+	var alpha := smoothstep(0, 0.17, q) * (1.0 - smoothstep(0.47, 1.0, q))
+	var r := (57.0 + beats * 3 + stage * 6) * rise
+	_glow(target, r * 1.3, ink, alpha)
+	match finish:
+		"canopy", "cage":
+			_branches(r, alpha, finish == "canopy")
+		"crest", "falls":
+			_waterfall(q, r, alpha, finish == "crest")
+		"fortress":
+			for i in 5:
+				var x := target.x + (i - 2) * r * 0.39
+				var foot := target.y + 37
+				var top := foot - (0.82 + 0.35 * (1.0 - absf(i - 2) / 2.0)) * r
+				var width := maxf(0.5, r * 0.36)
+				draw_rect(Rect2(x - width * 0.5, top, width, foot - top), Color(ink.darkened(0.38), alpha * 0.86))
+				var rim := PackedVector2Array()
+				for step in [Vector2(-0.5, 0), Vector2(-0.5, -8), Vector2(-0.18, -8), Vector2(-0.18, 0),
+						Vector2(0.18, 0), Vector2(0.18, -8), Vector2(0.5, -8), Vector2(0.5, 0)]:
+					rim.append(Vector2(x + step.x * width, top + step.y))
+				_stroke(rim, ink, 2.5, alpha)
+				_stamp("rune", Vector2(x, top + 16), width * 0.7, 0, alpha)
+		"shard", "fracture":
+			_spires(r, alpha)
+		"sun", "eclipse", "seal", "halo", "ripple", "choir":
+			_orbits(q, r, alpha)
+		"thunder":
+			for i in 3:
+				var base := target + Vector2((i - 1) * r * 0.55, 8)
+				var bolt := PackedVector2Array([base + Vector2(facing * 21, -r * 1.7), base + Vector2(-12, -r * 0.8), base + Vector2(12, -r), base])
+				_stroke(bolt, ink, 6, alpha)
+		"cross":
+			for i in [-1, 1]:
+				var d := Vector2(facing * r, i * r * 0.63)
+				_stroke(PackedVector2Array([target - d, target + d]), ink, 5.0, alpha)
+		"bloom", "tails", "cyclone", "nova", "flare":
+			_crown(q, r, alpha)
+	# 잔광은 폭발이 가라앉은 뒤까지 바람에 흩어진다.
+	for i in (10 + beats):
+		var a := phase_angle + TAU * i / (10 + beats)
+		var drift := Vector2(cos(a) * (42 + 70 * q), sin(a) * (23 + 50 * q) - 26 * q)
+		var fade := sin(PI * q) * (0.5 + 0.5 * sin(i * 2 + q * PI))
+		_stamp("star", target + drift, 6 + 9 * fade, a + q, fade)
+
+
+func _crown(q: float, r: float, alpha: float) -> void:
+	var count := beats if finish == "tails" else 7
+	var stamp := "flower" if finish == "bloom" else glyph
+	for i in count:
+		var a := phase_angle + TAU * i / count
+		var points := PackedVector2Array()
+		for j in 15:
+			var u := j / 14.0
+			var bend := 1.9 if finish in ["tails", "cyclone"] else 0.35
+			var d := Vector2.from_angle(a + facing * bend * (u + q))
+			points.append(target + Vector2(d.x, d.y * 0.78) * r * u)
+		_stroke(points, ink, 3 + 4 * sin(PI * q), alpha)
+		_stamp(stamp, points[-1], (30 if finish == "bloom" else 23) * sin(PI * q) + 5, a + q, alpha)
+	_ellipse(target, r * 0.52, r * 0.49, 0, alpha * 0.65)
+
+
+func _orbits(q: float, r: float, alpha: float) -> void:
+	var center := target
+	var stamp := glyph
+	var squash := 0.68
+	match finish:
+		"sun":
+			center.y -= 23 * sin(PI * q)
+			_glow(center, r, Color("#ffb24a"), alpha)
+			draw_circle(center, maxf(0.1, r * 0.40), Color("#ffdd89", alpha), true, -1, true)
+			stamp = "ember"
+			squash = 1.0
+		"eclipse":
+			draw_circle(center, maxf(0.1, r * 0.45), Color(0.13, 0.09, 0.28, alpha * 0.9))
+			stamp = "crescent"
+		"seal": stamp = "rune"
+		"choir": stamp = "note"
+		"ripple":
+			center.y += 24
+			squash = 0.28
+		"halo": center.y -= 18
+	for i in 3:
+		var rad := r * (0.51 + i * 0.23)
+		_ellipse(center, rad, rad * squash, 0.12 * (i - 1), alpha * (1.0 - i * 0.18))
+	for i in 8:
+		var a := TAU * i / 8.0 + q * facing + phase_angle
+		_stamp(stamp, center + Vector2(cos(a), sin(a) * squash) * r, 14 + 9 * sin(q * PI), a * 0.2, alpha)
+
+
+func _branches(r: float, alpha: float, tree: bool) -> void:
+	for i in 7:
+		var side := (i - 3) / 3.0
+		var root := target + Vector2(side * (8 if tree else 57), 47)
+		var crown := root + Vector2(side * r * (0.9 if tree else -0.58), -r * (1.45 - absf(side) * 0.30))
+		var mid := root.lerp(crown, 0.5) + Vector2(side * -18, -6)
+		_stroke(PackedVector2Array([root, mid, crown]), ink, 5.0 + (1.0 - absf(side)) * 3, alpha)
+		_stamp("leaf" if tree else glyph, crown, r * 0.48, side * 0.8, alpha)
+		_stamp("leaf" if tree else "thorn", mid + Vector2(side * 9, -5), r * 0.30, side * 2.3, alpha)
+
+
+func _spires(r: float, alpha: float) -> void:
+	var rock := Color("#a89986") if finish != "shard" else Color("#93e5ff")
+	for i in 7:
+		var lane := (i - 3) / 3.0
+		var foot := target + Vector2(lane * r, 39)
+		var tip := foot + Vector2(lane * r * 0.3, -r * (1.3 - 0.6 * absf(lane)))
+		var edge := foot + Vector2(13, 1)
+		draw_colored_polygon(PackedVector2Array([foot - Vector2(13, 0), tip, edge]), Color(rock.darkened(0.23), alpha))
+		draw_colored_polygon(PackedVector2Array([foot, tip, edge]), Color(rock.lightened(0.4), alpha))
+		_stamp("snow" if finish == "shard" else "stone", tip - Vector2(0, 9), 19, lane, alpha)
+
+
+func _waterfall(q: float, r: float, alpha: float, crest: bool) -> void:
+	for i in 6:
+		var lane := (i - 2.5) / 2.5
+		var points := PackedVector2Array()
+		for j in 21:
+			var u := j / 20.0
+			var p := target + Vector2(lane * r, lerpf(-r, 35, u))
+			if crest:
+				p.x += facing * sin(u * PI * 1.5 + q) * r * 0.55
+				p.y -= cos(lane * 1.2) * 16
+			points.append(p)
+		_stroke(points, ink, 5.0, alpha)
+		_stamp(glyph, points[4], 26, lane * 0.35, alpha)
+	_ellipse(target + Vector2(0, 38), r, r * 0.18, 0, alpha)

@@ -2442,7 +2442,7 @@ func _tab_attack(u: BattleUnit, target: BattleUnit, action: Dictionary) -> void:
 		if duel != null:
 			await duel.show_text(1, "방어", Color(0.7, 0.85, 1.0))
 	if duel != null:
-		await duel.attack(0, kind == "attack", GameData.element_color(element), _action_fx(action, element))
+		await duel.attack(0, kind == "attack", GameData.element_color(element), _action_fx(action, element), name_text if kind != "attack" else "")
 	elif kind == "attack":
 		await _anim_melee(u, target, element)
 	else:
@@ -2745,7 +2745,7 @@ func _try_counter(attacker: BattleUnit, defender: BattleUnit, duel: DuelView = n
 		await duel.banner("반격! %s" % cname, Color(1.0, 0.35, 0.3))
 		if cost > 0:
 			await duel.spend_mp(1, mp_before, defender.spirit.mp)
-		await duel.attack(1, str(ca["type"]) == "attack", GameData.element_color(el), _action_fx(ca, el))
+		await duel.attack(1, str(ca["type"]) == "attack", GameData.element_color(el), _action_fx(ca, el), cname if str(ca["type"]) != "attack" else "")
 	elif str(ca["type"]) == "attack":
 		await _anim_melee(defender, attacker, el)
 	else:

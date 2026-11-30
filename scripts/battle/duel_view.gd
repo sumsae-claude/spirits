@@ -4,7 +4,7 @@ extends Control
 ## 화면을 누르면 남은 연출을 건너뛴다. '?' 도움말에서 연출 자체를 끌 수 있다 (flags.battle_anim).
 
 const W := 680.0
-const FIELD_H := 200.0
+const FIELD_H := 240.0
 
 var skip := false
 var _panel: PanelContainer
@@ -185,14 +185,14 @@ func _wait(sec: float) -> void:
 
 
 ## side(0/1)가 상대에게 공격: melee = 돌진, 아니면 투사체. fx가 있으면 기술별 연출(DuelFx)
-func attack(side: int, melee: bool, col: Color, fx: String = "") -> void:
+func attack(side: int, melee: bool, col: Color, fx: String = "", skill_name: String = "") -> void:
 	if skip:
 		return
 	var spr: TextureRect = _sprites[side]
 	var other: TextureRect = _sprites[1 - side]
 	var dir := 1.0 if side == 0 else -1.0
 	if fx != "":
-		await _attack_fx(side, fx, col)
+		await _attack_fx(side, fx, col, skill_name)
 		return
 	if melee:
 		var tw := create_tween()
@@ -222,41 +222,111 @@ func attack(side: int, melee: bool, col: Color, fx: String = "") -> void:
 	await _wait(0.05)
 
 
-func _attack_fx(side: int, fx: String, col: Color) -> void:
+## 기술 공격 연출: [기술 이름 띠 + 화면 어둡게 + 기 모으기] → [기술 연출] → [맞는 순간: 번쩍·충격파·흔들림]
+## 탭하면(skip) 각 단계가 바로 끝난다.
+func _attack_fx(side: int, fx: String, col: Color, skill_name: String = "") -> void:
 	var spr: TextureRect = _sprites[side]
 	var other: TextureRect = _sprites[1 - side]
 	var dir := 1.0 if side == 0 else -1.0
-	var f := DuelFx.new()
-	f.kind = fx
-	f.col = col
-	f.size = _field.custom_minimum_size
+	var center := func(x: TextureRect) -> Vector2: return x.position + Vector2(56, 56)
+	# 화면을 속성 색으로 살짝 어둡게
+	var dim := ColorRect.new()
+	dim.color = Color(col.darkened(0.85), 0.0)
+	dim.size = _field.custom_minimum_size
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_field.add_child(dim)
+	_field.move_child(dim, 1)
+	var dtw := create_tween()
+	dtw.tween_property(dim, "color:a", 0.45, 0.3)
+	# 기술 이름 띠
+	if skill_name != "":
+		_skill_title(skill_name, col)
+	# 1) 기 모으기
+	var cast := _new_fx("cast", col, center.call(spr), center.call(other))
+	var hop := create_tween()
+	hop.tween_property(spr, "position", _home[side] + Vector2(-8.0 * dir, -14), 0.3).set_ease(Tween.EASE_OUT)
+	hop.tween_property(spr, "position", _home[side], 0.3)
+	await cast.play(DuelFx.duration("cast"))
+	if skip:
+		dim.queue_free()
+		return
+	# 2) 기술 연출
+	var main_sec := DuelFx.duration(fx)
 	if DuelFx.is_contact(fx):
 		var tw := create_tween()
-		tw.tween_property(spr, "position", _home[side] + Vector2(-14.0 * dir, 0), 0.1)
+		tw.tween_property(spr, "position", _home[side] + Vector2(-20.0 * dir, 0), 0.12)
 		tw.tween_property(spr, "position", _home[1 - side] + Vector2(-70.0 * dir, 0), 0.16).set_ease(Tween.EASE_IN)
 		await tw.finished
-		f.from = spr.position + Vector2(56, 56)
-		f.to = other.position + Vector2(56, 56)
-		_field.add_child(f)
+		var f := _new_fx(fx, col, center.call(spr), center.call(other))
 		_shake(other)
 		var back := create_tween()
-		back.tween_interval(0.12)
-		back.tween_property(spr, "position", _home[side], 0.2)
-		await f.play(DuelFx.duration(fx))
+		back.tween_interval(main_sec * 0.6)
+		back.tween_property(spr, "position", _home[side], 0.25)
+		await f.play(main_sec)
 	else:
-		# 기 모으기 → 연출
-		var hop := create_tween()
-		hop.tween_property(spr, "position", _home[side] + Vector2(-8.0 * dir, -18), 0.12)
-		hop.tween_property(spr, "position", _home[side], 0.1)
-		await hop.finished
-		f.from = spr.position + Vector2(56, 56)
-		f.to = other.position + Vector2(56, 56)
-		_field.add_child(f)
-		var sec := DuelFx.duration(fx)
-		get_tree().create_timer(sec * 0.6).timeout.connect(_shake_later.bind(other))
-		await f.play(sec)
-	_spark(other.position + Vector2(56, 56), col)
+		var f := _new_fx(fx, col, center.call(spr), center.call(other))
+		get_tree().create_timer(main_sec * 0.7).timeout.connect(_shake_later.bind(other))
+		await f.play(main_sec)
+	if skip:
+		dim.queue_free()
+		return
+	# 3) 맞는 순간
+	var imp := _new_fx("impact", col, center.call(spr), center.call(other))
+	_shake(other)
+	_shake_field()
+	await imp.play(DuelFx.duration("impact"))
+	var out := create_tween()
+	out.tween_property(dim, "color:a", 0.0, 0.25)
+	out.tween_callback(dim.queue_free)
 	await _wait(0.05)
+
+
+func _new_fx(kind: String, col: Color, a: Vector2, b: Vector2) -> DuelFx:
+	var f := DuelFx.new()
+	f.kind = kind
+	f.col = col
+	f.size = _field.custom_minimum_size
+	f.from = a
+	f.to = b
+	f.owner_view = self
+	_field.add_child(f)
+	return f
+
+
+## 기술 이름을 크게 띄운다 (속성 색 띠 + 글자가 미끄러져 들어옴)
+func _skill_title(text: String, col: Color) -> void:
+	var band := ColorRect.new()
+	band.color = Color(col.darkened(0.5), 0.75)
+	band.size = Vector2(_field.custom_minimum_size.x, 46)
+	band.position = Vector2(0, 8)
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_field.add_child(band)
+	var l := _lbl(text, 34, col.lightened(0.55))
+	l.add_theme_constant_override("outline_size", 8)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
+	l.size = Vector2(_field.custom_minimum_size.x, 46)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.position = Vector2(-80, 8)
+	l.modulate.a = 0.0
+	_field.add_child(l)
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(l, "position:x", 0.0, 0.25).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	tw.tween_property(l, "modulate:a", 1.0, 0.2)
+	tw.chain().tween_interval(1.4)
+	tw.chain().tween_property(l, "modulate:a", 0.0, 0.3)
+	tw.parallel().tween_property(band, "modulate:a", 0.0, 0.3)
+	tw.chain().tween_callback(l.queue_free)
+	tw.chain().tween_callback(band.queue_free)
+
+
+## 연출 창 전체가 흔들린다
+func _shake_field() -> void:
+	var base := _field.position
+	var tw := create_tween()
+	for i in 6:
+		tw.tween_property(_field, "position", base + Vector2((6.0 if i % 2 == 0 else -6.0) * (1.0 - i / 6.0), (3.0 if i % 3 == 0 else -2.0)), 0.04)
+	tw.tween_property(_field, "position", base, 0.04)
 
 
 func _shake_later(spr: TextureRect) -> void:

@@ -4692,6 +4692,14 @@ func _script_tap(c: Vector2i, u: BattleUnit) -> void:
 		"select":
 			if phase in ["select", "player"] and u != null and u == _script_unit(step) and not has_moved:
 				_select_unit(u)
+				# 다음 단계가 이동이면 표시한 칸은 속성·지형과 상관없이 갈 수 있게 (물 정령은 평지 이동 비용 2라 못 가던 문제)
+				if script_i + 1 < script_steps.size():
+					var nxt: Dictionary = script_steps[script_i + 1]
+					if str(nxt.get("do", "")) == "move" and _script_unit(nxt) == u:
+						var mc := _script_cell(nxt)
+						if grid.in_bounds(mc) and _unit_at(mc) == null:
+							reachable[mc] = 1
+							_mark_ui()
 		"move":
 			if phase == "player" and active == _script_unit(step) and c == _script_cell(step) and reachable.has(c):
 				_move_player(c)

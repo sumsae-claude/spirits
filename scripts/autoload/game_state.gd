@@ -9,6 +9,13 @@ const SAVE_VERSION := 2
 const STARTERS := {"wind": "breezebird", "fire": "emberbean", "grass": "pebble", "water": "dewdrop"}
 const STARTER_LEVEL := 3
 const DEFAULT_NAME := "리안"
+## 속성별 주인공 정령사 (새 게임에서 고름). 이름은 원작처럼 영어풍, 바꿀 수 있음
+const HEROES := {
+	"fire": {"name": "카일", "en": "Kyle", "weapon": "화염 망치", "desc": "망치를 휘두르는 씩씩한 소년. 힘이 세고 앞장서서 싸운다."},
+	"water": {"name": "마리엘", "en": "Mariel", "weapon": "물의 삼지창", "desc": "삼지창을 든 차분한 소녀. 마력이 높고 정령을 잘 달랜다."},
+	"grass": {"name": "피오", "en": "Fio", "weapon": "풀베기 낫", "desc": "낫을 든 밝은 소년. 튼튼하고 약초와 채집에 밝다."},
+	"wind": {"name": "실피", "en": "Sylphie", "weapon": "바람 활", "desc": "활을 쏘는 날쌘 소녀. 빠르고 멀리서 노린다."},
+}
 ## 속성별 진화 전 정령 계열 [첫 정령 계열, 두 번째 계열]
 const FAMILIES := {
 	"wind": ["breezebird", "whirlmouse"], "fire": ["emberbean", "ashfox"],
@@ -46,7 +53,7 @@ var pending_dialogue := ""          # 월드맵으로 돌아왔을 때 보여줄
 func new_game(p_name: String, element: String) -> void:
 	var nm := p_name.strip_edges()
 	if nm == "":
-		nm = DEFAULT_NAME
+		nm = str((HEROES.get(element, {}) as Dictionary).get("name", DEFAULT_NAME))
 	summoner = Summoner.create_summoner(nm.left(8), element, STARTER_LEVEL)
 	party = [Spirit.create(str(STARTERS[element]), STARTER_LEVEL)]
 	storage = []

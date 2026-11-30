@@ -26,14 +26,19 @@ static func preview_hit(attacker: Spirit, skill_hit: float) -> int:
 	return int(clampf(base_hit(attacker, skill_hit, attacker.stat("agi") - 10), 5.0, 99.0))
 
 
-## 피해량 = 힘 × (위력/40) × 20/(20+방어) × 속성배율 × 지형배율 × 난수(0.9~1.1)
+## 공격값 = 8 + 힘 × 0.75 — 힘(장비 포함)이 피해에 너무 크게 튀지 않게 (원작: 힘 10마다 위력 +1 정도로 완만)
+static func attack_value(strength: float) -> float:
+	return 8.0 + strength * 0.75
+
+
+## 피해량 = 공격값 × (위력/40) × 20/(20+방어) × 속성배율 × 지형배율 × 난수(0.9~1.1)
 ## 지형배율 = 공격자 지형의 공격 보정(공격자 속성 기준) × 방어자 지형의 방어 보정
 ## atk_mult / def_mult = 버프·디버프 배율
 ## rng가 null이면 난수 없이 기대값을 계산 (AI, 미리보기용).
 static func calc_damage(attacker: Spirit, defender: Spirit, power: int, element: String,
 		rng: RandomNumberGenerator = null, attacker_terrain: String = "plain", defender_terrain: String = "plain",
 		atk_mult: float = 1.0, def_mult: float = 1.0) -> int:
-	var atk := float(attacker.stat("str")) * atk_mult
+	var atk := attack_value(float(attacker.stat("str"))) * atk_mult
 	var defense := float(defender.stat("def")) * def_mult
 	var mult := GameData.element_multiplier(element, defender.element())
 	mult *= GameData.terrain_attack_mult(attacker_terrain, attacker.element())

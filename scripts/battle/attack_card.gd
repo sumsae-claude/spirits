@@ -69,13 +69,19 @@ const DMG_COL := Color(1.0, 0.86, 0.6)
 const MP_COL := Color(0.66, 0.76, 1.0)
 
 
-## 카드형 (유닛정보)
+const CARD_H := 104.0
+const UP_COL := Color(0.45, 1.0, 0.55)
+const DOWN_COL := Color(1.0, 0.45, 0.4)
+
+
+## 카드형 (유닛정보) — 원작처럼: [아이콘] 옆에 명중% · 사정거리 / 피해 / 소모 MP를 큼직하게.
+## info에 "d_hit"/"d_dmg"(장비 미리보기 증감)가 있으면 그 숫자를 초록(▲)/빨강(▼)으로.
 static func card(info: Dictionary, selected: bool, dim: bool, cb: Callable) -> Button:
 	var col: Color = info["col"]
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.custom_minimum_size = Vector2(0, 118)
+	b.custom_minimum_size = Vector2(0, CARD_H)
 	b.clip_contents = true
 	var st := _bg(col, selected, dim)
 	for k in ["normal", "hover", "pressed", "disabled"]:
@@ -85,68 +91,57 @@ static func card(info: Dictionary, selected: bool, dim: bool, cb: Callable) -> B
 		b.pressed.connect(cb)
 	var vb := VBoxContainer.new()
 	vb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	vb.offset_left = 7
-	vb.offset_right = -7
-	vb.offset_top = 6
-	vb.offset_bottom = -6
-	vb.add_theme_constant_override("separation", 5)
+	vb.offset_left = 6
+	vb.offset_right = -6
+	vb.offset_top = 4
+	vb.offset_bottom = -4
+	vb.add_theme_constant_override("separation", 1)
 	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(vb)
-	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 6)
-	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	vb.add_child(top)
-	top.add_child(_icon_frame(info["icon"], col, 44.0))
-	var tt := VBoxContainer.new()
-	tt.add_theme_constant_override("separation", -3)
-	tt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(tt)
-	var nm := _lbl(str(info["name"]), 13, Color(0.97, 0.92, 0.82), true)
+	var nm := _lbl(str(info["name"]), 12, Color(0.85, 0.82, 0.74))
 	nm.clip_text = true
-	tt.add_child(nm)
-	var hrow := HBoxContainer.new()
-	hrow.add_theme_constant_override("separation", 1)
-	hrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tt.add_child(hrow)
-	# "명중"은 숫자 앞에 작게 (뒤에 두면 좁은 카드에서 잘림)
-	var ml := _lbl("명중 ", 10, Color(0.67, 0.7, 0.78))
-	ml.size_flags_vertical = Control.SIZE_SHRINK_END
-	hrow.add_child(ml)
-	hrow.add_child(_lbl(str(info["hit"]), 22, Color.WHITE, true))
-	var pc := _lbl("%", 12, Color.WHITE, true)
+	vb.add_child(nm)
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 6)
+	hb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vb.add_child(hb)
+	var fr := _icon_frame(info["icon"], col, 50.0)
+	fr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hb.add_child(fr)
+	var nums := VBoxContainer.new()
+	nums.add_theme_constant_override("separation", -3)
+	nums.alignment = BoxContainer.ALIGNMENT_CENTER
+	nums.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nums.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hb.add_child(nums)
+	# 1줄: 명중% + 사정거리(파랑)
+	var r1 := HBoxContainer.new()
+	r1.add_theme_constant_override("separation", 0)
+	r1.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	nums.add_child(r1)
+	var dh := int(info.get("d_hit", 0))
+	r1.add_child(_lbl(str(info["hit"]), 22, UP_COL if dh > 0 else (DOWN_COL if dh < 0 else Color.WHITE), true))
+	var pc := _lbl("%", 13, Color.WHITE, true)
 	pc.size_flags_vertical = Control.SIZE_SHRINK_END
-	hrow.add_child(pc)
-	# 아래 칸: 사거리 · 피해 · MP
-	var strip := PanelContainer.new()
-	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var sst := StyleBoxFlat.new()
-	sst.bg_color = Color(0, 0, 0, 0.32)
-	sst.set_corner_radius_all(8)
-	sst.content_margin_top = 3
-	sst.content_margin_bottom = 3
-	strip.add_theme_stylebox_override("panel", sst)
-	vb.add_child(strip)
-	var sh := HBoxContainer.new()
-	sh.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sh.alignment = BoxContainer.ALIGNMENT_CENTER
-	strip.add_child(sh)
-	for cell in [["icon_range", str(info["rng"]), "칸", RANGE_COL], ["icon_dmg", str(info["dmg"]), "피해", DMG_COL], ["icon_mp", str(info["mp"]), "MP", MP_COL]]:
-		var c := VBoxContainer.new()
-		c.add_theme_constant_override("separation", -2)
-		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		c.alignment = BoxContainer.ALIGNMENT_CENTER
-		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var ic := _mini_icon(str(cell[0]), 14.0)
-		ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		c.add_child(ic)
-		var v := _lbl(str(cell[1]), 16, cell[3], true)
-		v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		c.add_child(v)
-		var u := _lbl(str(cell[2]), 9, Color(0.56, 0.6, 0.68))
-		u.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		c.add_child(u)
-		sh.add_child(c)
+	r1.add_child(pc)
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r1.add_child(sp)
+	r1.add_child(_lbl(str(info["rng"]), 18, RANGE_COL, true))
+	# 2줄: 피해
+	var r2 := HBoxContainer.new()
+	r2.add_theme_constant_override("separation", 2)
+	r2.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	nums.add_child(r2)
+	var dd := int(info.get("d_dmg", 0))
+	r2.add_child(_lbl(str(info["dmg"]), 22, UP_COL if dd > 0 else (DOWN_COL if dd < 0 else DMG_COL), true))
+	var pt := _lbl("피해" if str(info["dmg"]) != "GET" else "", 11, Color(0.7, 0.66, 0.56))
+	pt.size_flags_vertical = Control.SIZE_SHRINK_END
+	r2.add_child(pt)
+	# 3줄: 소모 MP
+	nums.add_child(_lbl("%d MP" % int(info["mp"]), 15, MP_COL, true))
 	if dim:
 		b.modulate = Color(1, 1, 1, 0.55)
 	return b
@@ -219,7 +214,7 @@ static func _chip(icon: String, t: String, col: Color, light: bool = false) -> C
 
 
 ## 아직 못 익힌 공격 칸: 물음표 카드 (이름·레벨은 숨김 — 익히면 열림)
-static func mystery(height: float = 118.0) -> Control:
+static func mystery(height: float = CARD_H) -> Control:
 	var p := PanelContainer.new()
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	p.custom_minimum_size = Vector2(0, height)

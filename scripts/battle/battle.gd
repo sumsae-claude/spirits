@@ -3176,7 +3176,8 @@ func _run_enemy_summoner_turn(u: BattleUnit) -> void:
 		keep = 1.0
 	for cell in cells:
 		var d := float(_nearest_foe_distance(u, cell))
-		var score := -absf(minf(d, 6.0) - keep) * 2.0
+		# 거리를 둘 때는 6칸까지만 따진다. 맞서 싸울 때(keep 1)는 멀어도 계속 다가오게 상한 없이
+		var score := -absf((minf(d, 6.0) if keep > 1.0 else d) - keep) * 2.0
 		if d <= 1.0 and keep > 1.0:
 			score -= 6.0
 		score += _terrain_score(u, cell) * 0.5
@@ -3346,8 +3347,8 @@ func _plan_enemy(u: BattleUnit) -> Dictionary:
 	var best_cell := u.cell
 	var best_value := INF
 	for cell in cells:
-		# 가까울수록, 유리한 지형일수록 좋다
-		var value := float(_nearest_foe_distance(u, cell)) - _terrain_score(u, cell) * 0.25
+		# 가까울수록, 유리한 지형일수록 좋다 (지형은 약하게 — 마법진에 눌러앉아 서로 기다리기만 하는 교착 방지)
+		var value := float(_nearest_foe_distance(u, cell)) - _terrain_score(u, cell) * 0.08
 		if value < best_value:
 			best_value = value
 			best_cell = cell

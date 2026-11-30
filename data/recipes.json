@@ -716,6 +716,50 @@
 	},
 	{
 		"in": [
+			"cloth",
+			"bond_knot"
+		],
+		"out": "pact_ribbon",
+		"hint": [
+			"천",
+			"목걸이"
+		]
+	},
+	{
+		"in": [
+			"pact_ribbon",
+			"silver_ring"
+		],
+		"out": "bond_ring",
+		"hint": [
+			"띠",
+			"반지"
+		]
+	},
+	{
+		"in": [
+			"rope",
+			"leather"
+		],
+		"out": "straw_sandals",
+		"hint": [
+			"노끈",
+			"가죽"
+		]
+	},
+	{
+		"in": [
+			"straw_sandals",
+			"wind_orb"
+		],
+		"out": "gale_boots",
+		"hint": [
+			"신발",
+			"보주"
+		]
+	},
+	{
+		"in": [
 			"mana_pearl",
 			"spirit_stone"
 		],

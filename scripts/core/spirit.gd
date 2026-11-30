@@ -3,7 +3,7 @@ extends RefCounted
 ## 플레이어/야생 정령 한 마리의 상태. 능력치는 종족 기본치 + 성장치 × (레벨-1) + 장비 보너스.
 
 const ATTRIBUTES := ["str", "agi", "def", "int"]
-const STAT_KEYS := ["hp", "mp"] + ATTRIBUTES + ["mov"]
+const STAT_KEYS := ["hp", "mp", "str", "agi", "def", "int", "mov"]
 const ATTRIBUTE_CAP := 999
 const VITAL_CAP := 99
 const STAT_NAMES := {"hp": "체력", "mp": "마력", "str": "힘", "agi": "민첩", "def": "방어", "int": "지능", "mov": "이동"}

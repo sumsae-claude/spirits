@@ -6,11 +6,13 @@ extends VBoxContainer
 ## 같은 장비 여러 개 가능 (능력치는 쌓임, 특수 효과는 전투마다 한 번). 재료는 가방에만.
 
 signal changed
+signal preview_changed(items: Array)   # 미리보기 중인 소지품 배열 (미리보기 없으면 빈 배열)
 
 var spirit: Spirit = null
 var picking := -1
 var preview := ""        # 미리보기 중인 아이템
 var compact := false     # 전투 소환 창: 글자 작게
+var show_diff_text := true   # false면 미리보기 창에 능력치 변화 글자를 안 씀 (화면의 숫자가 대신 바뀜)
 
 
 func set_spirit(s: Spirit) -> void:
@@ -117,6 +119,10 @@ func _preview_box(idx: int, iid: String, fs: int) -> Control:
 	vb.add_child(head)
 	head.add_child(ItemPopup.icon_for(iid, 40.0))
 	head.add_child(UIKit.label("미리보기: %s — %s" % [GameData.item_name(iid), GameData.item_short(iid)], fs - 2, UIKit.GOLD))
+	if not show_diff_text:
+		vb.add_child(UIKit.label(str(GameData.items[iid].get("desc", "")), fs - 5, UIKit.MUTED))
+		_preview_buttons(vb, iid)
+		return panel
 	var before := _snapshot()
 	var old := str(spirit.items[idx])
 	spirit.items[idx] = iid
@@ -147,6 +153,11 @@ func _preview_box(idx: int, iid: String, fs: int) -> Control:
 	if not any:
 		vb.add_child(UIKit.label("능력치 변화 없음" + (" (전투 중에 쓰는 도구)" if GameData.item_kind(iid) == "tool" else ""), fs - 4, UIKit.MUTED))
 	vb.add_child(UIKit.label(str(GameData.items[iid].get("desc", "")), fs - 5, UIKit.MUTED))
+	_preview_buttons(vb, iid)
+	return panel
+
+
+func _preview_buttons(vb: VBoxContainer, iid: String) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	vb.add_child(row)
@@ -157,7 +168,15 @@ func _preview_box(idx: int, iid: String, fs: int) -> Control:
 	var no := UIKit.button("취소", _cancel_preview, false, 52 if compact else 58)
 	no.focus_mode = Control.FOCUS_NONE
 	row.add_child(no)
-	return panel
+
+
+func _emit_preview() -> void:
+	if preview == "" or picking < 0 or spirit == null:
+		preview_changed.emit([])
+		return
+	var it := spirit.items.duplicate()
+	it[picking] = preview
+	preview_changed.emit(it)
 
 
 func _diff_label(t: String, d: int, size: int) -> Label:
@@ -190,7 +209,8 @@ func _snapshot() -> Dictionary:
 
 
 static func _base_dmg(atk: float, power: int) -> int:
-	return maxi(1, int(round(atk * float(power) / 40.0 * 20.0 / 30.0)))
+	# atk = 힘 (버프 배율 포함). 방어 10인 상대 기준 기대 피해
+	return maxi(1, int(round(BattleLogic.attack_value(atk) * float(power) / 40.0 * 20.0 / 30.0)))
 
 
 ## 지금 칸의 것 → 새 장비로 바꿀 때 능력치 변화: "힘+3▲ 민-1▼"
@@ -212,16 +232,19 @@ func _toggle(idx: int) -> void:
 	picking = -1 if picking == idx else idx
 	preview = ""
 	_rebuild.call_deferred()
+	_emit_preview()
 
 
 func _pick_preview(iid: String) -> void:
 	preview = "" if preview == iid else iid
 	_rebuild.call_deferred()
+	_emit_preview()
 
 
 func _cancel_preview() -> void:
 	preview = ""
 	_rebuild.call_deferred()
+	_emit_preview()
 
 
 func _equip(eid: String) -> void:

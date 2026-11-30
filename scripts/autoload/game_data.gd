@@ -19,7 +19,7 @@ const KIND_NAMES := {"equip": "장비", "tool": "도구", "material": "재료"}
 const TABS := ["weapon", "equip", "medical", "special", "event"]
 const TAB_NAMES := {"weapon": "무기", "equip": "장비", "medical": "약품", "special": "특수", "event": "이벤트"}
 ## 장비 추가 효과 이름 (능력치 외)
-const EXTRA_BONUS := {"hit": "명중", "cost": "유지비", "mp_use": "소비MP", "range": "사거리", "hp_regen": "HP재생", "mp_regen": "MP재생"}
+const EXTRA_BONUS := {"hit": "명중", "summon": "소환MP", "cost": "유지비", "mp_use": "소비MP", "range": "사거리", "hp_regen": "HP재생", "mp_regen": "MP재생"}
 
 var species: Dictionary = {}
 var skills: Dictionary = {}
@@ -158,7 +158,7 @@ func equipment_price(eid: String) -> int:
 	var e: Dictionary = items[eid]
 	if e.has("price"):
 		return int(e["price"])
-	var weights := {"hp": 4, "mp": 5, "str": 16, "agi": 12, "def": 15, "int": 10, "mov": 70}
+	var weights := {"hp": 4, "mp": 5, "str": 16, "agi": 12, "def": 15, "int": 10, "mov": 70, "summon": -10}
 	var total := 20
 	for k in e.get("bonus", {}):
 		total += int(weights.get(k, 10)) * int(e["bonus"][k])

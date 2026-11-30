@@ -13,9 +13,20 @@ EL_STAT = {"fire": "str", "water": "mp", "wind": "agi", "grass": "def"}  # 속�
 EL_COL = {"fire": "#e8613f", "water": "#4a8cf0", "wind": "#9fe0ee", "grass": "#62c652"}
 
 
+# 장비 밸런스 (사용자 요청: 장비 하나로 피해가 확 뛰지 않게) — 능력치 보너스는 표의 절반, HP·MP는 0.6배
+BONUS_SCALE = {"str": 0.5, "agi": 0.5, "def": 0.5, "int": 0.5, "hp": 0.6, "mp": 0.6}
+
+
 def add(iid, name, kind, tab, icon, color, price, desc, **kw):
     assert iid not in items, iid
     d = {"name": name, "kind": kind, "tab": tab, "icon": icon, "color": color, "price": price, "desc": desc}
+    if "bonus" in kw:
+        b = {}
+        for k, v in kw["bonus"].items():
+            if k in BONUS_SCALE and v > 0:
+                v = max(1, int(round(v * BONUS_SCALE[k])))
+            b[k] = v
+        kw["bonus"] = b
     d.update(kw)
     items[iid] = d
 
@@ -111,6 +122,10 @@ EQ = [
     ("mist_cloak", "안개 망토", "cloak", "#b8c4d8", 240, {"hp": 6, "def": 5}, "안개처럼 공격을 흘려보내는 망토."),
     ("swift_band", "질풍 띠", "band", EL_COL["wind"], 150, {"agi": 4}, "몸이 바람처럼 가벼워진다."),
     ("bond_knot", "인연의 매듭", "amulet", "#ffb0c8", 100, {"cost": -1}, "이 정령의 소환 유지비 −1."),
+    ("pact_ribbon", "계약의 리본", "band", "#ff9ec0", 180, {"summon": -2}, "이 정령을 소환할 때 드는 MP −2."),
+    ("bond_ring", "인연의 고리", "ring", "#ffb0c8", 420, {"summon": -3, "cost": -1}, "소환 MP −3, 유지비 −1. 정령과 마음이 이어진 고리."),
+    ("straw_sandals", "가벼운 짚신", "boots", "#c8a060", 160, {"mov": 1}, "발이 가벼워져 한 칸 더 움직인다."),
+    ("gale_boots", "질풍 장화", "boots", EL_COL["wind"], 380, {"mov": 2, "agi": 4}, "바람을 차고 달리는 장화. 이동 +2."),
     ("thrift_bead", "절약의 구슬", "pearl", "#a8e8d0", 150, {"mp_use": -1}, "기술에 드는 MP −1."),
     ("far_lens", "멀리보기 렌즈", "lens", "#d0e8ff", 200, {"range": 1}, "사거리 2 이상인 기술의 사거리 +1."),
     ("life_seed", "생명의 씨앗", "seed", "#7ccf5a", 180, {"hp_regen": 3}, "라운드마다 HP 3 회복."),
@@ -213,7 +228,11 @@ rec("white_ore", "water_powder", "mana_pearl")
 rec("brass_ring", "dew_crystal", "tide_ring")
 rec("cloth", "water_perfume", "mist_cloak")               # 물 향수를 먹인 천 망토
 rec("cloth", "wind_powder", "swift_band")
-rec("rope", "spirit_stone", "bond_knot")                  # 정령석을 맨 매듭
+rec("rope", "spirit_stone", "bond_knot")
+rec("cloth", "bond_knot", "pact_ribbon")                  # 천 + 매듭 = 계약의 리본
+rec("pact_ribbon", "silver_ring", "bond_ring")            # 리본을 은 반지에 = 인연의 고리
+rec("rope", "leather", "straw_sandals")                   # 노끈 + 가죽 = 짚신
+rec("straw_sandals", "wind_orb", "gale_boots")            # 짚신 + 바람의 보주 = 질풍 장화                  # 정령석을 맨 매듭
 rec("mana_pearl", "spirit_stone", "thrift_bead")
 rec("white_ore", "wind_crystal", "far_lens")
 rec("sprout_leaf", "grass_crystal", "life_seed")

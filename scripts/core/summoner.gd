@@ -124,9 +124,8 @@ func summon_limit() -> int:
 ## 정령 하나를 소환하는 데 드는 MP — 레벨과 상관없이 종족마다 고정 (spirits.json "summon_mp")
 func summon_cost(sp: Spirit) -> int:
 	var sp_data: Dictionary = sp.species()
-	if sp_data.has("summon_mp"):
-		return maxi(1, int(sp_data["summon_mp"]))
-	return [6, 10, 15][clampi(int(sp_data.get("cost", 1)), 1, 3) - 1]
+	var base: int = int(sp_data["summon_mp"]) if sp_data.has("summon_mp") else int([6, 10, 15][clampi(int(sp_data.get("cost", 1)), 1, 3) - 1])
+	return maxi(1, base + sp.extra_bonus("summon"))   # 장비 "summon": 소환 MP 감소
 
 
 func dispel_cost() -> int:

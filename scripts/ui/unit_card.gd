@@ -20,7 +20,7 @@ static func tag(text: String, col: Color) -> Control:
 
 
 ## 능력치 칸: 장비로 달라졌으면 원작처럼 "15(12)" — 괄호 = 장비를 뺀 값
-static func stat_box(name_text: String, v: int, base: int = -1) -> Control:
+static func stat_box(name_text: String, v: int, base: int = -1, delta: int = 0) -> Control:
 	var p := PanelContainer.new()
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var st := StyleBoxFlat.new()
@@ -36,7 +36,10 @@ static func stat_box(name_text: String, v: int, base: int = -1) -> Control:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 2)
 	vb.add_child(row)
-	var n := UIKit.label(str(v), 26, Color(0.55, 0.95, 0.75) if base >= 0 and base != v else Color.WHITE, true)
+	var ncol := Color(0.55, 0.95, 0.75) if base >= 0 and base != v else Color.WHITE
+	if delta != 0:
+		ncol = AttackCard.UP_COL if delta > 0 else AttackCard.DOWN_COL
+	var n := UIKit.label(str(v) + ("▲" if delta > 0 else ("▼" if delta < 0 else "")), 26, ncol, true)
 	n.autowrap_mode = TextServer.AUTOWRAP_OFF
 	n.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	row.add_child(n)

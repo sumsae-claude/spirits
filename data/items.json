@@ -114,7 +114,7 @@
 		"price": 80,
 		"desc": "맑은 기운이 도는 흰 돌.",
 		"bonus": {
-			"mp": 2
+			"mp": 1
 		}
 	},
 	"iron_ore": {
@@ -126,7 +126,7 @@
 		"price": 40,
 		"desc": "벼리면 무기가 된다.",
 		"bonus": {
-			"str": 2
+			"str": 1
 		}
 	},
 	"rope": {
@@ -236,7 +236,7 @@
 		"desc": "불 기운이 가득한 구슬.",
 		"element": "fire",
 		"bonus": {
-			"str": 8
+			"str": 4
 		}
 	},
 	"water_flower": {
@@ -279,7 +279,7 @@
 		"desc": "물 기운이 굳은 결정. 장착하면 조금 강해진다. 반지에 박거나 모아 볼 것.",
 		"element": "water",
 		"bonus": {
-			"mp": 2
+			"mp": 1
 		}
 	},
 	"water_orb": {
@@ -292,7 +292,7 @@
 		"desc": "물 기운이 가득한 구슬.",
 		"element": "water",
 		"bonus": {
-			"mp": 12
+			"mp": 7
 		}
 	},
 	"wind_flower": {
@@ -348,7 +348,7 @@
 		"desc": "바람 기운이 가득한 구슬.",
 		"element": "wind",
 		"bonus": {
-			"agi": 8
+			"agi": 4
 		}
 	},
 	"grass_flower": {
@@ -404,7 +404,7 @@
 		"desc": "풀 기운이 가득한 구슬.",
 		"element": "grass",
 		"bonus": {
-			"def": 8
+			"def": 4
 		}
 	},
 	"wood_wand": {
@@ -416,7 +416,7 @@
 		"price": 30,
 		"desc": "초보 정령사의 지팡이.",
 		"bonus": {
-			"str": 3
+			"str": 2
 		}
 	},
 	"stone_blade": {
@@ -428,7 +428,7 @@
 		"price": 60,
 		"desc": "돌을 갈아 만든 칼날.",
 		"bonus": {
-			"str": 5
+			"str": 2
 		}
 	},
 	"iron_claw": {
@@ -440,7 +440,7 @@
 		"price": 90,
 		"desc": "날카롭게 벼린 발톱.",
 		"bonus": {
-			"str": 6
+			"str": 3
 		}
 	},
 	"bronze_dagger": {
@@ -452,7 +452,7 @@
 		"price": 130,
 		"desc": "가볍고 손에 잘 맞는 단검.",
 		"bonus": {
-			"str": 8,
+			"str": 4,
 			"agi": 1
 		}
 	},
@@ -465,9 +465,9 @@
 		"price": 120,
 		"desc": "마력이 깃든 수정.",
 		"bonus": {
-			"str": 4,
-			"mp": 6,
-			"int": 3
+			"str": 2,
+			"mp": 4,
+			"int": 2
 		}
 	},
 	"conductor_staff": {
@@ -479,9 +479,9 @@
 		"price": 110,
 		"desc": "정령과 마음을 잇는 지휘봉. 정령사에게 잘 맞는다.",
 		"bonus": {
-			"str": 3,
-			"mp": 6,
-			"int": 2
+			"str": 2,
+			"mp": 4,
+			"int": 1
 		}
 	},
 	"steel_sword": {
@@ -493,7 +493,7 @@
 		"price": 220,
 		"desc": "잘 벼린 강철 검.",
 		"bonus": {
-			"str": 12
+			"str": 6
 		}
 	},
 	"silver_sword": {
@@ -505,7 +505,7 @@
 		"price": 380,
 		"desc": "달빛처럼 빛나는 검.",
 		"bonus": {
-			"str": 18
+			"str": 9
 		}
 	},
 	"star_sword": {
@@ -517,8 +517,8 @@
 		"price": 620,
 		"desc": "별 조각을 녹여 만든 검.",
 		"bonus": {
-			"str": 26,
-			"agi": 2
+			"str": 13,
+			"agi": 1
 		}
 	},
 	"spirit_sword": {
@@ -530,8 +530,8 @@
 		"price": 1000,
 		"desc": "정령의 실로 묶은 전설의 검.",
 		"bonus": {
-			"str": 36,
-			"mp": 6
+			"str": 18,
+			"mp": 4
 		}
 	},
 	"storm_feather": {
@@ -543,8 +543,8 @@
 		"price": 140,
 		"desc": "바람을 머금은 깃털.",
 		"bonus": {
-			"str": 4,
-			"agi": 3
+			"str": 2,
+			"agi": 2
 		}
 	},
 	"ember_fang": {
@@ -556,7 +556,7 @@
 		"price": 260,
 		"desc": "식지 않는 불씨가 깃든 송곳니.",
 		"bonus": {
-			"str": 8
+			"str": 4
 		}
 	},
 	"reed_flute": {
@@ -568,8 +568,8 @@
 		"price": 210,
 		"desc": "불면 정령의 발걸음이 가벼워진다.",
 		"bonus": {
-			"str": 5,
-			"agi": 2
+			"str": 2,
+			"agi": 1
 		}
 	},
 	"flame_spear": {
@@ -582,7 +582,7 @@
 		"desc": "불 기운이 깃든 무기.",
 		"element": "fire",
 		"bonus": {
-			"str": 14
+			"str": 7
 		}
 	},
 	"blaze_halberd": {
@@ -595,7 +595,7 @@
 		"desc": "불 기운이 깃든 무기.",
 		"element": "fire",
 		"bonus": {
-			"str": 24
+			"str": 12
 		}
 	},
 	"wave_staff": {
@@ -608,9 +608,9 @@
 		"desc": "물 기운이 깃든 무기.",
 		"element": "water",
 		"bonus": {
-			"str": 8,
-			"mp": 10,
-			"int": 5
+			"str": 4,
+			"mp": 6,
+			"int": 2
 		}
 	},
 	"abyss_trident": {
@@ -623,8 +623,8 @@
 		"desc": "물 기운이 깃든 무기.",
 		"element": "water",
 		"bonus": {
-			"str": 15,
-			"mp": 16
+			"str": 8,
+			"mp": 10
 		}
 	},
 	"gale_bow": {
@@ -637,8 +637,8 @@
 		"desc": "바람 기운이 깃든 무기.",
 		"element": "wind",
 		"bonus": {
-			"str": 10,
-			"agi": 3
+			"str": 5,
+			"agi": 2
 		}
 	},
 	"tempest_bow": {
@@ -651,8 +651,8 @@
 		"desc": "바람 기운이 깃든 무기.",
 		"element": "wind",
 		"bonus": {
-			"str": 17,
-			"agi": 6
+			"str": 8,
+			"agi": 3
 		}
 	},
 	"thorn_whip": {
@@ -665,8 +665,8 @@
 		"desc": "풀 기운이 깃든 무기.",
 		"element": "grass",
 		"bonus": {
-			"str": 10,
-			"def": 3
+			"str": 5,
+			"def": 2
 		}
 	},
 	"oak_hammer": {
@@ -679,8 +679,8 @@
 		"desc": "풀 기운이 깃든 무기.",
 		"element": "grass",
 		"bonus": {
-			"str": 18,
-			"def": 6
+			"str": 9,
+			"def": 3
 		}
 	},
 	"brass_ring": {
@@ -702,8 +702,8 @@
 		"price": 80,
 		"desc": "은으로 만든 반지.",
 		"bonus": {
-			"mp": 2,
-			"int": 2
+			"mp": 1,
+			"int": 1
 		}
 	},
 	"fire_ring": {
@@ -716,7 +716,7 @@
 		"desc": "불 결정을 박은 반지.",
 		"element": "fire",
 		"bonus": {
-			"str": 3
+			"str": 2
 		}
 	},
 	"fire_ring2": {
@@ -729,7 +729,7 @@
 		"desc": "불 보주를 박은 반지.",
 		"element": "fire",
 		"bonus": {
-			"str": 12
+			"str": 6
 		}
 	},
 	"water_ring": {
@@ -742,7 +742,7 @@
 		"desc": "물 결정을 박은 반지.",
 		"element": "water",
 		"bonus": {
-			"mp": 5
+			"mp": 3
 		}
 	},
 	"water_ring2": {
@@ -755,7 +755,7 @@
 		"desc": "물 보주를 박은 반지.",
 		"element": "water",
 		"bonus": {
-			"mp": 18
+			"mp": 11
 		}
 	},
 	"wind_ring": {
@@ -768,7 +768,7 @@
 		"desc": "바람 결정을 박은 반지.",
 		"element": "wind",
 		"bonus": {
-			"agi": 3
+			"agi": 2
 		}
 	},
 	"wind_ring2": {
@@ -781,7 +781,7 @@
 		"desc": "바람 보주를 박은 반지.",
 		"element": "wind",
 		"bonus": {
-			"agi": 12
+			"agi": 6
 		}
 	},
 	"grass_ring": {
@@ -794,7 +794,7 @@
 		"desc": "풀 결정을 박은 반지.",
 		"element": "grass",
 		"bonus": {
-			"def": 3
+			"def": 2
 		}
 	},
 	"grass_ring2": {
@@ -807,7 +807,7 @@
 		"desc": "풀 보주를 박은 반지.",
 		"element": "grass",
 		"bonus": {
-			"def": 12
+			"def": 6
 		}
 	},
 	"leaf_charm": {
@@ -819,7 +819,7 @@
 		"price": 70,
 		"desc": "생명력을 북돋는 부적.",
 		"bonus": {
-			"hp": 10
+			"hp": 6
 		}
 	},
 	"stone_amulet": {
@@ -831,7 +831,7 @@
 		"price": 80,
 		"desc": "몸을 단단하게 해준다.",
 		"bonus": {
-			"def": 4
+			"def": 2
 		}
 	},
 	"wind_boots": {
@@ -868,8 +868,8 @@
 		"price": 140,
 		"desc": "마력을 지켜주는 로브. 정령사에게 잘 맞는다.",
 		"bonus": {
-			"hp": 8,
-			"mp": 10
+			"hp": 5,
+			"mp": 6
 		}
 	},
 	"mana_pearl": {
@@ -881,7 +881,7 @@
 		"price": 110,
 		"desc": "마력이 샘솟는 진주.",
 		"bonus": {
-			"mp": 8,
+			"mp": 5,
 			"def": 1
 		}
 	},
@@ -894,9 +894,9 @@
 		"price": 180,
 		"desc": "잔잔한 물결 무늬가 새겨진 반지.",
 		"bonus": {
-			"mp": 6,
-			"def": 2,
-			"int": 4
+			"mp": 4,
+			"def": 1,
+			"int": 2
 		}
 	},
 	"mist_cloak": {
@@ -908,8 +908,8 @@
 		"price": 240,
 		"desc": "안개처럼 공격을 흘려보내는 망토.",
 		"bonus": {
-			"hp": 6,
-			"def": 5
+			"hp": 4,
+			"def": 2
 		}
 	},
 	"swift_band": {
@@ -921,7 +921,7 @@
 		"price": 150,
 		"desc": "몸이 바람처럼 가벼워진다.",
 		"bonus": {
-			"agi": 4
+			"agi": 2
 		}
 	},
 	"bond_knot": {
@@ -934,6 +934,56 @@
 		"desc": "이 정령의 소환 유지비 −1.",
 		"bonus": {
 			"cost": -1
+		}
+	},
+	"pact_ribbon": {
+		"name": "계약의 리본",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "band",
+		"color": "#ff9ec0",
+		"price": 180,
+		"desc": "이 정령을 소환할 때 드는 MP −2.",
+		"bonus": {
+			"summon": -2
+		}
+	},
+	"bond_ring": {
+		"name": "인연의 고리",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "ring",
+		"color": "#ffb0c8",
+		"price": 420,
+		"desc": "소환 MP −3, 유지비 −1. 정령과 마음이 이어진 고리.",
+		"bonus": {
+			"summon": -3,
+			"cost": -1
+		}
+	},
+	"straw_sandals": {
+		"name": "가벼운 짚신",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "boots",
+		"color": "#c8a060",
+		"price": 160,
+		"desc": "발이 가벼워져 한 칸 더 움직인다.",
+		"bonus": {
+			"mov": 1
+		}
+	},
+	"gale_boots": {
+		"name": "질풍 장화",
+		"kind": "equip",
+		"tab": "equip",
+		"icon": "boots",
+		"color": "#9fe0ee",
+		"price": 380,
+		"desc": "바람을 차고 달리는 장화. 이동 +2.",
+		"bonus": {
+			"mov": 2,
+			"agi": 2
 		}
 	},
 	"thrift_bead": {
@@ -993,8 +1043,8 @@
 		"price": 260,
 		"desc": "단단한 껍질로 만든 갑옷 조각.",
 		"bonus": {
-			"def": 6,
-			"hp": 6
+			"def": 3,
+			"hp": 4
 		}
 	},
 	"aim_band": {
@@ -1032,7 +1082,7 @@
 		"desc": "별빛을 모은 렌즈. 명중 +12.",
 		"bonus": {
 			"hit": 12,
-			"mp": 4
+			"mp": 2
 		}
 	},
 	"revive_feather": {
@@ -1044,7 +1094,7 @@
 		"price": 600,
 		"desc": "쓰러지면 HP가 가득 찬 채 되살아난다. 여러 개를 들어도 전투마다 한 번.",
 		"bonus": {
-			"hp": 2
+			"hp": 1
 		},
 		"special": "revive"
 	},
@@ -1057,7 +1107,7 @@
 		"price": 320,
 		"desc": "디스펠 성공률 +10%. 정령사가 들면 효과가 있다.",
 		"bonus": {
-			"mp": 4
+			"mp": 2
 		},
 		"special": "bind"
 	},

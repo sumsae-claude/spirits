@@ -234,15 +234,12 @@ func _build_detail(vb: VBoxContainer) -> void:
 		head.add_child(UnitCard.heart_button(s.affinity))
 	head.add_child(UnitCard.tag(GameData.element_name(s.element()), GameData.element_color(s.element()).darkened(0.35)))
 	head.add_child(UnitCard.tag("정령사" if is_summoner else ("동반자" if s == GameState.companion else "아군"), Color(0.2, 0.3, 0.45)))
-	info.add_child(UnitCard.cost_move_row(s))
+	_cm_holder = HBoxContainer.new()
+	info.add_child(_cm_holder)
 	info.add_child(UIKit.label(str(s.species()["desc"]), 18, UIKit.MUTED))
-	info.add_child(UnitCard.vital_bar("HP", s.hp, s.max_hp(), Color(0.4, 0.9, 0.45)))
-	info.add_child(UnitCard.vital_bar("MP", s.mp, s.max_mp(), Color(0.45, 0.62, 1.0)))
-	var stats := HBoxContainer.new()
-	stats.add_theme_constant_override("separation", 6)
-	info.add_child(stats)
-	for key in Spirit.ATTRIBUTES:
-		stats.add_child(UnitCard.stat_box(Spirit.STAT_NAMES[key], s.stat(key), s.base_stat(key)))
+	_live = VBoxContainer.new()
+	_live.add_theme_constant_override("separation", 6)
+	info.add_child(_live)
 	if message != "":
 		vb.add_child(UIKit.label(message, 22, UIKit.GOOD))
 
@@ -250,22 +247,20 @@ func _build_detail(vb: VBoxContainer) -> void:
 
 	# 공격 3칸 (아이콘 카드, 꾹 누르면 설명) — 못 익힌 칸은 ? 카드
 	list.add_child(UIKit.label("공격", 20, UIKit.MUTED))
-	var tip: Array = UnitCard.tip_box()
-	var arow := HBoxContainer.new()
-	arow.add_theme_constant_override("separation", 6)
-	list.add_child(arow)
-	var tab := UnitCard.attack_tab(s)
-	for o in tab:
-		arow.add_child(UnitCard.attack_chip(UnitCard.attack_info(s, o), tip[1]))
-	for k in range(tab.size(), 3):
-		arow.add_child(AttackCard.mystery())
-	list.add_child(tip[0])
+	_tip = UnitCard.tip_box()
+	_arow = HBoxContainer.new()
+	_arow.add_theme_constant_override("separation", 6)
+	list.add_child(_arow)
+	list.add_child(_tip[0])
+	_fill_live(s, [])
 
 	# 장비 3칸 (공격과 같은 틀, 누르면 고르기)
 	list.add_child(UIKit.label("장비", 20, UIKit.MUTED))
 	var ed := EquipEditor.new()
 	ed.set_spirit(s)
 	ed.changed.connect(_refresh)
+	ed.show_diff_text = false   # 장비 미리보기는 위의 숫자(능력치·공격 칸)가 바로 바뀌는 것으로 보여 준다
+	ed.preview_changed.connect(func(items: Array): _fill_live(selected, items))
 	list.add_child(ed)
 
 	if is_summoner:
@@ -467,6 +462,50 @@ func _skill_text(sid: String) -> String:
 	return "· %s%s [%s] 위력 %d · 명중 %d%% · MP %d · 사거리 %d~%d" % [
 		sk["name"], " (숨은 기술)" if bool(sk.get("hidden", false)) else "", GameData.element_name(sk["element"]), int(sk["power"]), hit, int(sk["mp"]),
 		int(sk["range_min"]), int(sk["range_max"])]
+
+
+## 위쪽 숫자(COST·이동거리, HP/MP, 능력치)와 공격 칸. preview가 있으면 그 장비를 꼈을 때의 값으로, 바뀐 숫자는 초록/빨강
+var _live: VBoxContainer = null
+var _cm_holder: HBoxContainer = null
+var _arow: HBoxContainer = null
+var _tip: Array = []
+
+
+func _fill_live(s: Spirit, preview: Array) -> void:
+	if _live == null or not is_instance_valid(_live):
+		return
+	var tab := UnitCard.attack_tab(s)
+	var cur_stats := {}
+	var cur_infos := []
+	for key in Spirit.ATTRIBUTES:
+		cur_stats[key] = s.stat(key)
+	for o in tab:
+		cur_infos.append(UnitCard.attack_info(s, o))
+	var saved := s.items.duplicate()
+	if not preview.is_empty():
+		s.items = preview.duplicate()
+	UIKit.clear(_cm_holder)
+	_cm_holder.add_child(UnitCard.cost_move_row(s))
+	UIKit.clear(_live)
+	_live.add_child(UnitCard.vital_bar("HP", mini(s.hp, s.max_hp()), s.max_hp(), Color(0.4, 0.9, 0.45)))
+	_live.add_child(UnitCard.vital_bar("MP", mini(s.mp, s.max_mp()), s.max_mp(), Color(0.45, 0.62, 1.0)))
+	var stats := HBoxContainer.new()
+	stats.add_theme_constant_override("separation", 6)
+	_live.add_child(stats)
+	for key in Spirit.ATTRIBUTES:
+		var v := s.stat(key)
+		stats.add_child(UnitCard.stat_box(Spirit.STAT_NAMES[key], v, s.base_stat(key), v - int(cur_stats[key])))
+	UIKit.clear(_arow)
+	for i in tab.size():
+		var info := UnitCard.attack_info(s, tab[i])
+		if not preview.is_empty():
+			info["d_hit"] = int(info["hit"]) - int(cur_infos[i]["hit"])
+			if str(info["dmg"]).is_valid_int():
+				info["d_dmg"] = int(info["dmg"]) - int(cur_infos[i]["dmg"])
+		_arow.add_child(UnitCard.attack_chip(info, _tip[1]))
+	for k in range(tab.size(), 3):
+		_arow.add_child(AttackCard.mystery())
+	s.items = saved
 
 
 func _toggle_skills() -> void:

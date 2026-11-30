@@ -6,6 +6,7 @@ extends Control
 const W := 680.0
 const FIELD_H := 278.0
 const Sequence = preload("res://scripts/battle/duel_sequence.gd")
+const Profiles = preload("res://scripts/battle/duel_profiles.gd")
 
 var skip := false
 var _fighters: Array[Spirit] = []
@@ -20,6 +21,9 @@ var _max_hp := [1, 1]
 var _mp_bars := [null, null]
 var _mp_labels := [null, null]
 var _max_mp := [1, 1]
+var _prof := [{}, {}]            # 각 쪽이 마지막으로 쓴 모션 프로파일 (피격 반응은 '때린 쪽' 프로파일을 따른다)
+var _shake_tw: Tween = null
+var _shake_base := Vector2.ZERO
 
 
 static func open(parent: Control, left: Spirit, right: Spirit, bg: Texture2D, left_col: Color, right_col: Color) -> DuelView:
@@ -188,6 +192,8 @@ func _wait(sec: float) -> void:
 
 
 func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", title: String = "") -> void:
+	var prof := Profiles.resolve(_fighters[side], action)
+	_prof[side] = prof
 	if skip:
 		return
 	var sprite: TextureRect = _sprites[side]
@@ -195,7 +201,7 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 	# HP·MP 줄 위 영역만 사용한다.
 	fx.size = Vector2(W - 20, FIELD_H - 70)
 	fx.configure(_fighters[side], action, _home[side] + sprite.pivot_offset,
-		_home[1 - side] + sprite.pivot_offset, col, element_fx)
+		_home[1 - side] + sprite.pivot_offset, col, element_fx, prof)
 	var layer := Control.new()
 	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.size = fx.size
@@ -207,23 +213,48 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 	var impact_shown := false
 	var damaging: bool = action["type"] == "skill" or (action["type"] == "sskill" and GameData.summoner_skills[action["skill_id"]]["type"] == "attack")
 	var elapsed := 0.0
+	var hold := 0.0          # 히트스톱 남은 시간: 이 동안은 연출 진행을 멈춘다 (배속이면 같이 빨라짐, 탭하면 바로 끝)
+	var ghosts := 0
+	var ghost_clock := 0.0
 	while elapsed < fx.seconds and not skip:
 		var t := elapsed / fx.seconds
 		fx.advance(t)
-		_pose(sprite, side, fx, t)
+		_pose(sprite, side, fx, t, prof)
 		if damaging and not impact_shown and t >= fx.impact_time:
-			_shake_field()
+			_shake_field(float(prof["shake"]), float(prof["shake_time"]))
+			hold = float(prof["hitstop"])
 			impact_shown = true
 		await get_tree().process_frame
-		elapsed += get_process_delta_time()
+		var dt := get_process_delta_time()
+		# 돌진하는 동안 잔상
+		if ghosts < int(prof["afterimage"]) and _dash_amount(fx, t) > 0.25:
+			ghost_clock += dt
+			if ghost_clock >= 0.035:
+				ghost_clock = 0.0
+				ghosts += 1
+				_ghost(sprite, prof["ghost_col"])
+		if hold > 0.0:
+			hold -= dt
+		else:
+			elapsed += dt
 	sprite.position = _home[side]
 	sprite.rotation = 0.0
 	sprite.scale = Vector2.ONE
+	sprite.modulate = Color.WHITE
+	if skip:
+		_stop_shake()
 	layer.hide()
 	layer.queue_free()
 
 
-func _pose(sprite: TextureRect, side: int, fx: Sequence, t: float) -> void:
+## 프로파일의 돌진 정도 (0 → 1 → 0): 발사 구간 앞쪽에서 튀어나갔다가 돌아온다
+func _dash_amount(fx: Sequence, t: float) -> float:
+	var a := fx.release_start
+	var span := fx.impact_time - a
+	return smoothstep(a, a + span * 0.16, t) * (1.0 - smoothstep(a + span * 0.3, a + span * 0.62, t))
+
+
+func _pose(sprite: TextureRect, side: int, fx: Sequence, t: float, prof: Dictionary = {}) -> void:
 	var charge := sin(PI * clampf(t / fx.release_start, 0, 1))
 	var release := smoothstep(fx.release_start, fx.impact_time, t) * (1.0 - smoothstep(fx.impact_time, 1.0, t))
 	var lunge := Vector2(15 * fx.facing, -7)
@@ -234,11 +265,49 @@ func _pose(sprite: TextureRect, side: int, fx: Sequence, t: float) -> void:
 				lunge = (_home[1 - side] - _home[side]) * 0.76
 		"chant", "spiral": lunge = Vector2(0, -26)
 	var lift := -sin(release * PI) * (38 if fx.motion == "dive" else 12)
-	sprite.position = _home[side] + Vector2(-12 * fx.facing * charge, lift) + lunge * release
-	sprite.rotation = fx.facing * (-0.13 * charge + release * 0.18)
-	if fx.motion == "roll":
-		sprite.rotation += fx.facing * TAU * smoothstep(fx.release_start, fx.impact_time, t)
-	sprite.scale = Vector2(1.0 + charge * 0.07, 1.0 - charge * 0.07)
+	if str(prof.get("name", "")) == "":
+		# 기본 연출 (예전 그대로)
+		sprite.position = _home[side] + Vector2(-12 * fx.facing * charge, lift) + lunge * release
+		sprite.rotation = fx.facing * (-0.13 * charge + release * 0.18)
+		if fx.motion == "roll":
+			sprite.rotation += fx.facing * TAU * smoothstep(fx.release_start, fx.impact_time, t)
+		sprite.scale = Vector2(1.0 + charge * 0.07, 1.0 - charge * 0.07)
+		return
+	# 프로파일 연출: 웅크림(스쿼시)·발광 → 돌진(늘어남) → 반동 → 제자리
+	var crouch := float(prof["crouch"])
+	var dash := _dash_amount(fx, t)
+	var span := fx.impact_time - fx.release_start
+	var rec := sin(PI * clampf((t - (fx.release_start + span * 0.16)) / (span * 0.3), 0.0, 1.0))
+	var toward: Vector2 = (_home[1 - side] - _home[side]) * maxf(0.0, float(prof["dash"]))
+	var pos: Vector2 = _home[side] + Vector2(-14 * fx.facing * charge, charge * float(prof["crouch_drop"]))
+	pos += toward * dash + Vector2(-fx.facing * float(prof["recoil"]) * rec, lift * 0.6 - 10.0 * dash)
+	sprite.position = pos
+	sprite.rotation = fx.facing * (-0.1 * charge + 0.16 * dash - 0.08 * rec)
+	sprite.scale = Vector2(1.0 + charge * crouch + dash * 0.14, 1.0 - charge * crouch - dash * 0.08)
+	var glow := charge * float(prof["charge_glow"]) if t < fx.release_start else dash * float(prof["charge_glow"]) * 0.5
+	sprite.modulate = Color.WHITE.lerp(prof["glow_col"], glow)
+
+
+## 돌진 잔상: 지금 모습을 복사해 붉게 물들이고 금방 사라지게
+func _ghost(sprite: TextureRect, col: Color) -> void:
+	var g := TextureRect.new()
+	g.texture = sprite.texture
+	g.texture_filter = sprite.texture_filter
+	g.expand_mode = sprite.expand_mode
+	g.stretch_mode = sprite.stretch_mode
+	g.flip_h = sprite.flip_h
+	g.size = sprite.size
+	g.pivot_offset = sprite.pivot_offset
+	g.position = sprite.position
+	g.rotation = sprite.rotation
+	g.scale = sprite.scale
+	g.modulate = col
+	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_field.add_child(g)
+	_field.move_child(g, sprite.get_index())
+	var tw := g.create_tween()
+	tw.tween_property(g, "modulate:a", 0.0, 0.22)
+	tw.tween_callback(g.queue_free)
 
 
 func _skill_title(text: String, col: Color) -> void:
@@ -267,13 +336,26 @@ func _skill_title(text: String, col: Color) -> void:
 	tw.chain().tween_callback(band.queue_free)
 
 
-## 연출 창 전체가 흔들린다
-func _shake_field() -> void:
-	var base := _field.position
-	var tw := create_tween()
-	for i in 6:
-		tw.tween_property(_field, "position", base + Vector2((6.0 if i % 2 == 0 else -6.0) * (1.0 - i / 6.0), (3.0 if i % 3 == 0 else -2.0)), 0.04)
-	tw.tween_property(_field, "position", base, 0.04)
+## 연출 창 전체가 흔들린다. amp = 처음 세기(px), 이후 빠르게 줄어든다.
+## 일반 흔들림 = Profiles.SHAKE_NORMAL, 강한 흔들림(폭발·강타) = Profiles.SHAKE_STRONG
+func _shake_field(amp: float = Profiles.SHAKE_NORMAL, dur: float = 0.28) -> void:
+	_stop_shake()
+	_shake_base = _field.position
+	var n := maxi(5, int(dur / 0.035))
+	_shake_tw = create_tween()
+	for i in n:
+		var k := 1.0 - float(i) / n
+		k *= k   # 빠른 감쇠
+		var dir := 1.0 if i % 2 == 0 else -1.0
+		_shake_tw.tween_property(_field, "position", _shake_base + Vector2(dir * amp * k, (0.5 if i % 3 == 0 else -0.4) * amp * k), dur / n)
+	_shake_tw.tween_property(_field, "position", _shake_base, 0.03)
+
+
+func _stop_shake() -> void:
+	if _shake_tw != null and _shake_tw.is_valid():
+		_shake_tw.kill()
+		_field.position = _shake_base
+	_shake_tw = null
 
 
 func _float(side: int, text: String, col: Color, size: int = 34, dy: float = 0.0) -> void:
@@ -295,12 +377,24 @@ func show_hit(side: int, dmg: int, hp: int) -> void:
 	if skip:
 		return
 	_float(side, str(dmg), Color(1.0, 0.95, 0.6))
-	spr.modulate = Color(1.0, 0.4, 0.4)
+	var prof: Dictionary = _prof[1 - side]   # 때린 쪽 프로파일
+	spr.modulate = prof.get("flash", Color(1.0, 0.4, 0.4))
 	var sh := create_tween()
-	sh.tween_property(spr, "position", _home[side] + Vector2(8, 0), 0.04)
-	sh.tween_property(spr, "position", _home[side] + Vector2(-8, 0), 0.05)
-	sh.tween_property(spr, "position", _home[side], 0.04)
-	sh.parallel().tween_property(spr, "modulate", Color.WHITE, 0.25)
+	if str(prof.get("name", "")) == "":
+		sh.tween_property(spr, "position", _home[side] + Vector2(8, 0), 0.04)
+		sh.tween_property(spr, "position", _home[side] + Vector2(-8, 0), 0.05)
+		sh.tween_property(spr, "position", _home[side], 0.04)
+	else:
+		# 강한 피격: 맞은 반대쪽으로 크게 밀리며 기울었다가 흔들리며 돌아온다
+		var away := Vector2(1.0 if side == 1 else -1.0, 0.0)
+		var knock := float(prof["knock"])
+		sh.tween_property(spr, "position", _home[side] + away * knock + Vector2(0, -4), 0.05).set_ease(Tween.EASE_OUT)
+		sh.parallel().tween_property(spr, "rotation", away.x * 0.16, 0.05)
+		sh.tween_property(spr, "position", _home[side] + away * knock * 0.35, 0.07)
+		sh.tween_property(spr, "position", _home[side] + away * knock * 0.6, 0.05)
+		sh.tween_property(spr, "position", _home[side], 0.1).set_ease(Tween.EASE_OUT)
+		sh.parallel().tween_property(spr, "rotation", 0.0, 0.1)
+	sh.parallel().tween_property(spr, "modulate", Color.WHITE, 0.3)
 	if hp <= 0:
 		sh.tween_property(spr, "modulate:a", 0.0, 0.35)
 	await _wait(0.45)

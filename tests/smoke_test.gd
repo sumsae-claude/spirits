@@ -234,6 +234,11 @@ func _stage_trial(stage_id: String, tries: int) -> void:
 	GameState.party = [Spirit.create(str(GameState.STARTERS[GameState.home_element()]), rec)]
 	for sid in [GameState.FAMILIES[GameState.prey_element()][0], GameState.FAMILIES[GameState.strong_element()][0], GameState.FAMILIES[GameState.rival_element()][1]]:
 		GameState.party.append(Spirit.create(str(sid), maxi(1, rec - 1)))
+	# SMOKE_ADD=crimsonfox 처럼 정령을 맨 앞(선봉)에 넣어 그 정령의 연출을 시험
+	if OS.get_environment("SMOKE_ADD") != "":
+		for sid in OS.get_environment("SMOKE_ADD").split(","):
+			if GameData.species.has(sid):
+				GameState.party.push_front(Spirit.create(sid, rec + 2))
 	say("시험: %s (권장 Lv.%d) 파티 %s, 정령사 Lv.%d" % [stage_id, rec, _levels(), GameState.summoner.level])
 	get_tree().change_scene_to_file("res://scenes/world_map.tscn")
 	if not await wait_scene("world_map"):

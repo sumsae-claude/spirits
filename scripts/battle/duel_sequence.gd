@@ -26,9 +26,11 @@ var accent: Color
 var stage: int
 var facing: float
 var phase_angle: float
+var profile: Dictionary = {}   # 모션 프로파일 (duel_profiles.gd): 꼬리 불꽃·화염구 심·후속 폭발·잔불
 
 
-func configure(caster: Spirit, action: Dictionary, start: Vector2, end: Vector2, element_color: Color, custom_release: String = "") -> void:
+func configure(caster: Spirit, action: Dictionary, start: Vector2, end: Vector2, element_color: Color, custom_release: String = "", prof: Dictionary = {}) -> void:
+	profile = prof
 	origin = start
 	target = end
 	facing = signf(end.x - start.x)
@@ -119,6 +121,10 @@ func _draw() -> void:
 func _windup(q: float) -> void:
 	var alpha := sin(q * PI)
 	var open := smoothstep(0.0, 0.6, q)
+	if int(profile.get("tails", 0)) > 0:
+		_flame_tails(open, alpha, q)
+	if bool(profile.get("core", false)):
+		_glow(origin + Vector2(0, 6), 30 * open, Color("#fff0b0"), alpha * 0.9)
 	_glow(origin, (36 + stage * 8) * open, ink, alpha)
 	_ellipse(origin + Vector2(0, 39), 61 * open, 10 * open, 0, alpha)
 	var count := 3 + mini(beats, 6)
@@ -188,6 +194,13 @@ func _release(q: float) -> void:
 		var diameter := (51 + stage * 8 + width) * (0.7 + 0.3 * sin(u * PI))
 		_glow(p, diameter * 0.65, ink, alpha)
 		_stamp(glyph, p, diameter, angle, alpha)
+		if bool(profile.get("core", false)):
+			# 화염구의 하얀 심 + 꼬리처럼 흩날리는 불티
+			_glow(p, diameter * 0.32, Color("#fff4c4"), alpha)
+			draw_circle(p, maxf(0.1, diameter * 0.12), Color(1, 1, 0.9, alpha), true, -1, true)
+			for j in 4:
+				var back := points[maxi(0, 14 - j * 3)] + Vector2(sin(u * 20.0 + j * 1.7 + i) * 7, cos(u * 17.0 + j) * 6)
+				draw_circle(back, 2.5 + (3 - j) * 0.8, Color(1.0, 0.6 + j * 0.08, 0.25, alpha * (0.9 - j * 0.18)), true, -1, true)
 		for j in 3:
 			var dust := points[4 + j * 4] + Vector2(0, sin(i * 3 + j + u * TAU) * 9)
 			_stamp("star", dust, 6 + 4 * j, u + j, alpha * 0.7)
@@ -231,6 +244,10 @@ func _finale(q: float) -> void:
 				_stroke(PackedVector2Array([target - d, target + d]), ink, 5.0, alpha)
 		"bloom", "tails", "cyclone", "nova", "flare":
 			_crown(q, r, alpha)
+	if int(profile.get("after_bursts", 0)) > 0:
+		_after_bursts(q, r)
+	if int(profile.get("embers", 0)) > 0:
+		_embers(q)
 	# 잔광은 폭발이 가라앉은 뒤까지 바람에 흩어진다.
 	for i in (10 + beats):
 		var a := phase_angle + TAU * i / (10 + beats)
@@ -320,3 +337,63 @@ func _waterfall(q: float, r: float, alpha: float, crest: bool) -> void:
 		_stroke(points, ink, 5.0, alpha)
 		_stamp(glyph, points[4], 26, lane * 0.35, alpha)
 	_ellipse(target + Vector2(0, 38), r, r * 0.18, 0, alpha)
+
+
+# ---------------------------------------------------------------- 프로파일 전용 (duel_profiles.gd)
+
+## 준비 동작: 공격자 뒤로 불꽃 꼬리가 부채처럼 펼쳐져 일렁인다 (홍련여우의 아홉 꼬리)
+func _flame_tails(open: float, alpha: float, q: float) -> void:
+	var n := int(profile.get("tails", 0))
+	var root := origin + Vector2(-facing * 18, 14)
+	for i in n:
+		var side := (float(i) / maxi(1, n - 1)) - 0.5          # -0.5 ~ 0.5
+		var base_a := PI * 0.5 + facing * (PI * 0.5 + side * 2.2)   # 뒤쪽 위로 부채꼴
+		var length := (46.0 + 14.0 * (1.0 - absf(side) * 2.0)) * open
+		var pts := PackedVector2Array()
+		for j in 9:
+			var u := j / 8.0
+			var wave := sin(q * 14.0 + i * 1.3 + u * 4.0) * 0.35 * u
+			var dir := Vector2.from_angle(-(base_a + wave))
+			pts.append(root + Vector2(dir.x, dir.y * 0.9) * length * u)
+		var col := Color("#ff5a2a").lerp(Color("#ffd36a"), 0.5 + 0.5 * sin(q * 9.0 + i))
+		draw_polyline(pts, Color(col, alpha * 0.22), 13.0, true)
+		draw_polyline(pts, Color(col, alpha * 0.85), 6.0, true)
+		draw_polyline(pts, Color(1, 0.95, 0.8, alpha), 2.0, true)
+		draw_circle(pts[-1], 4.0 * open, Color(1, 0.9, 0.6, alpha), true, -1, true)
+
+
+## 후속 폭발: 첫 폭발 뒤로 대상 둘레에서 작은 폭발이 차례로 터진다 (다단 히트처럼)
+func _after_bursts(q: float, r: float) -> void:
+	var n := int(profile.get("after_bursts", 0))
+	for k in n:
+		var start := 0.12 + k * 0.2
+		var qq := clampf((q - start) / 0.38, 0.0, 1.0)
+		if qq <= 0.0 or qq >= 1.0:
+			continue
+		var at := target + Vector2(facing * (k % 2 * 2 - 1) * (26 + k * 10), -18 + k * 22)
+		var a := sin(qq * PI)
+		var rad := r * (0.35 + 0.5 * qq)
+		_glow(at, rad, Color("#ff7a30"), a)
+		_glow(at, rad * 0.5, Color("#fff0b0"), a)
+		var ring := PackedVector2Array()
+		for j in 25:
+			var ang := TAU * j / 24.0
+			ring.append(at + Vector2(cos(ang), sin(ang) * 0.8) * rad)
+		_stroke(ring, Color("#ffb050"), 3.0, a * 0.8)
+		for j in 6:
+			var ang := phase_angle + TAU * j / 6.0 + k
+			_stamp("ember", at + Vector2.from_angle(ang) * rad * 0.9, 12 + 8 * a, ang, a)
+
+
+## 잔불: 폭발에서 튄 불티가 위로 솟았다가 떨어지며 꺼진다
+func _embers(q: float) -> void:
+	var n := int(profile.get("embers", 0))
+	for i in n:
+		var a := phase_angle + TAU * i / n + sin(i * 3.1) * 0.4
+		var speed := 70.0 + 50.0 * (0.5 + 0.5 * sin(i * 1.9))
+		var v := Vector2(cos(a) * speed, -absf(sin(a)) * speed - 40.0)
+		var tt := q * 1.1
+		var p := target + v * tt + Vector2(0, 160.0 * tt * tt)   # 중력
+		var fade := (1.0 - smoothstep(0.5, 1.0, q)) * smoothstep(0.0, 0.06, q)
+		var col := Color("#ffd060").lerp(Color("#ff4020"), q)
+		draw_circle(p, 2.0 + 2.5 * (1.0 - q), Color(col, fade), true, -1, true)

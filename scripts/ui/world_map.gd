@@ -12,6 +12,26 @@ const ICON_SIZE := 72.0
 ## 대륙 지도에서 각 속성 지역의 위치 (지도 영역 비율)
 const REGION_POS := {"wind": Vector2(0.27, 0.2), "fire": Vector2(0.75, 0.27), "water": Vector2(0.72, 0.76), "grass": Vector2(0.26, 0.72)}
 const CITY_POS := Vector2(0.5, 0.48)
+## 세계 지도 지점 (docs/world_design.md). 비율 위치는 화면보다 큰 세계 지도 기준
+const WORLD_SPOTS := {
+	"wind": {"p": Vector2(0.15, 0.3), "biome": "wind"},
+	"fire": {"p": Vector2(0.36, 0.27), "biome": "fire"},
+	"grass": {"p": Vector2(0.14, 0.69), "biome": "grass"},
+	"water": {"p": Vector2(0.35, 0.72), "biome": "water"},
+	"city": {"p": Vector2(0.25, 0.5), "biome": "city", "name": "무색의 도시", "ch": 2, "desc": "네 지역이 만나는 루미나 대륙 한가운데 도시. 정령사 협회가 있다. (2장 끝)"},
+	"port": {"p": Vector2(0.45, 0.56), "biome": "city", "name": "물보라 항구", "ch": 3, "desc": "대륙 동쪽 끝 항구. 바다 건너 세렌 대륙으로 가는 배가 뜬다."},
+	"waste": {"p": Vector2(0.67, 0.33), "biome": "ash", "name": "잿빛 황야", "ch": 3, "desc": "실이 말라 버린 세렌 대륙의 메마른 땅. 정령이 거의 없다."},
+	"fort": {"p": Vector2(0.83, 0.46), "biome": "ash", "name": "회색 결사의 성채", "ch": 3, "desc": "끊어진 실을 모으는 회색 결사의 본거지."},
+	"maze": {"p": Vector2(0.73, 0.71), "biome": "dungeon", "name": "실타래 미궁", "ch": 4, "desc": "끊어진 실이 모두 흘러드는 지하 미궁. 층마다 다른 속성이 엉켜 있다."},
+	"temple": {"p": Vector2(0.885, 0.12), "biome": "temple", "name": "원초의 신전", "ch": 5, "desc": "하늘에 떠 있는 섬. 여신이 처음 실을 짠 곳."},
+}
+const WORLD_ROUTES := [["city", "wind"], ["city", "fire"], ["city", "grass"], ["city", "water"], ["wind", "fire"], ["fire", "water"],
+	["water", "grass"], ["grass", "wind"], ["city", "port"], ["port", "waste"], ["waste", "fort"], ["fort", "maze"], ["maze", "temple"]]
+const WORLD_LABELS := [["루미나 대륙", Vector2(0.25, 0.09)], ["세렌 대륙", Vector2(0.75, 0.2)], ["잔물결 바다", Vector2(0.5, 0.4)], ["엮음의 세계", Vector2(0.5, 0.96)]]
+var world_off := Vector2.ZERO
+var _press_pos := Vector2.ZERO
+var _dragging := false
+var _pressing := false
 const TYPE_LABEL := {"battle": "전투", "boss": "수호", "event": "?", "shop": "상점", "town": "마을", "gather": "채집"}
 const TYPE_COLOR := {
 	"battle": Color(0.72, 0.32, 0.3), "boss": Color(0.85, 0.2, 0.35), "event": Color(0.55, 0.4, 0.8),
@@ -111,6 +131,8 @@ func _play(key: String) -> void:
 func _enter_mode(m: String) -> void:
 	mode = m
 	GameState.flags["map_mode"] = m
+	if m == "continent":
+		_center_world_on(GameState.chapter_element(GameState.active_chapter))
 	if m == "region":
 		GameState.active_chapter = chapter
 		selected = _default_node()
@@ -189,9 +211,32 @@ func _node_pos(i: int) -> Vector2:
 
 
 func _region_pos(el: String) -> Vector2:
-	var r := _map_rect()
-	var f: Vector2 = REGION_POS.get(el, CITY_POS)
-	return r.position + f * r.size
+	return _world_pos(el)
+
+
+## 세계 지도 크기 (화면보다 크게 — 끌어서 본다)
+func _world_size() -> Vector2:
+	var a := _area_rect()
+	return Vector2(maxf(a.size.x * 2.3, 1500.0), maxf(a.size.y * 1.35, 1050.0))
+
+
+func _world_pos(id: String) -> Vector2:
+	var f: Vector2 = (WORLD_SPOTS.get(id, {"p": Vector2(0.25, 0.5)}) as Dictionary)["p"]
+	return _area_rect().position + f * _world_size() - world_off
+
+
+func _clamp_world() -> void:
+	var a := _area_rect()
+	var ws := _world_size()
+	world_off.x = clampf(world_off.x, -40.0, maxf(-40.0, ws.x - a.size.x + 40.0))
+	world_off.y = clampf(world_off.y, -40.0, maxf(-40.0, ws.y - a.size.y + 40.0))
+
+
+func _center_world_on(id: String) -> void:
+	var a := _area_rect()
+	var f: Vector2 = (WORLD_SPOTS.get(id, {"p": Vector2(0.25, 0.5)}) as Dictionary)["p"]
+	world_off = f * _world_size() - a.size * 0.5
+	_clamp_world()
 
 
 ## 이 속성 지역을 여행하는 챕터 번호 (없으면 -1)
@@ -236,6 +281,19 @@ func _draw_region(vp: Vector2) -> void:
 	for d in _decos:
 		WorldArt.draw_deco(self, d, time)
 	WorldArt.draw_frame(self, _area_rect().grow(26.0))
+	# 지역 이름 (지도 위 왼쪽 위 띠)
+	var rname := str(GameData.chapter1.get("regions", {}).get(el, el))
+	var ar := _area_rect()
+	draw_rect(Rect2(ar.position + Vector2(-10, -14), Vector2(font.get_string_size(rname, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x + 30, 40)), Color(0.32, 0.2, 0.1, 0.85))
+	draw_string(font, ar.position + Vector2(4, 16), rname, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(1.0, 0.92, 0.72))
+	# 마을 지점 둘레 집
+	for i in nodes.size():
+		if str(nodes[i].get("type", "")) == "town":
+			var tp := _node_pos(i)
+			for o in [Vector2(-46, -8), Vector2(40, -14), Vector2(-30, 26)]:
+				var hp: Vector2 = tp + o
+				draw_rect(Rect2(hp + Vector2(-9, -4), Vector2(18, 13)), Color8(226, 206, 168))
+				draw_colored_polygon(PackedVector2Array([hp + Vector2(-12, -3), hp + Vector2(0, -14), hp + Vector2(12, -3)]), Color8(176, 74, 58))
 	# 길: 구불구불한 흙길 점선
 	for i in nodes.size():
 		var n: Dictionary = nodes[i]
@@ -287,51 +345,97 @@ func _draw_region(vp: Vector2) -> void:
 
 
 func _draw_continent(vp: Vector2) -> void:
-	var r := _map_rect()
-	_ensure_bg("c_%d_%d" % [int(vp.x), int(vp.y)], vp, func(v: Vector2):
-		var centers := {}
-		for el in REGION_POS:
-			centers[el] = _region_pos(el) / v
-		_bg_tex = WorldArt.continent_texture(v, centers, (r.position + CITY_POS * r.size) / v, 777)
-		_decos = [])
-	draw_texture_rect(_bg_tex, Rect2(Vector2.ZERO, vp), false)
-	WorldArt.draw_frame(self, _area_rect().grow(26.0))
-	# 길 (도시 ↔ 지역, 이웃 지역끼리)
-	var city := r.position + CITY_POS * r.size
-	for el in REGION_POS:
-		_draw_dashed(city, _region_pos(el), Color(0.9, 0.8, 0.5, 0.5))
-	_draw_dashed(_region_pos("wind"), _region_pos("fire"), Color(0.9, 0.8, 0.5, 0.35))
-	_draw_dashed(_region_pos("fire"), _region_pos("water"), Color(0.9, 0.8, 0.5, 0.35))
-	_draw_dashed(_region_pos("water"), _region_pos("grass"), Color(0.9, 0.8, 0.5, 0.35))
-	_draw_dashed(_region_pos("grass"), _region_pos("wind"), Color(0.9, 0.8, 0.5, 0.35))
-	# 지역 표시
+	var ws := _world_size()
+	var origin := _area_rect().position - world_off
+	_ensure_bg("w_%d_%d" % [int(ws.x), int(ws.y)], vp, func(_v: Vector2):
+		_bg_tex = WorldArt.world_texture(ws, WORLD_SPOTS, 777)
+		_decos = WorldArt.world_decos(ws, WORLD_SPOTS, 778))
+	draw_rect(Rect2(Vector2.ZERO, vp), WorldArt.SEA)
+	draw_texture_rect(_bg_tex, Rect2(origin, ws), false)
+	draw_set_transform(origin, 0.0, Vector2.ONE)
+	for d in _decos:
+		WorldArt.draw_deco(self, d, time)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# 대륙·바다 이름
+	for lb in WORLD_LABELS:
+		var lp: Vector2 = origin + (lb[1] as Vector2) * ws
+		draw_string_outline(font, lp - Vector2(200, 0), str(lb[0]), HORIZONTAL_ALIGNMENT_CENTER, 400, 34, 8, Color(0.2, 0.12, 0.05, 0.85))
+		draw_string(font, lp - Vector2(200, 0), str(lb[0]), HORIZONTAL_ALIGNMENT_CENTER, 400, 34, Color(1.0, 0.94, 0.78))
+	# 길 (바다·하늘 길은 연하게)
+	for rt in WORLD_ROUTES:
+		var a := str(rt[0])
+		var b := str(rt[1])
+		var open := _spot_open(a) and _spot_open(b)
+		_draw_trail(_world_pos(a), _world_pos(b), Color(0.42, 0.28, 0.14, 0.9) if open else Color(0.25, 0.25, 0.3, 0.45))
+	# 지점 빛
 	var pulse := 0.5 + 0.5 * sin(time * 4.0)
-	for el in REGION_POS:
-		var p := _region_pos(el)
-		var ci := _chapter_of_region(el)
-		var open := ci >= 0 and GameState.chapter_unlocked(ci)
-		var col := GameData.element_color(el)
-		if el == selected_region:
-			draw_arc(p, 50.0, 0.0, TAU, 40, Color(1.0, 0.9, 0.4, 0.5 + 0.5 * pulse), 4.0)
-		draw_circle(p, 40.0, col.darkened(0.2) if open else Color(0.3, 0.3, 0.34))
-		draw_arc(p, 40.0, 0.0, TAU, 40, Color.WHITE if open else Color(0.6, 0.6, 0.65), 3.0)
-		var tag := "%d장" % (ci + 1) if ci >= 0 else "준비 중"
-		if ci >= 0 and GameState.chapter_complete(ci):
-			tag = "✓"
-		_draw_text(tag, p + Vector2(0, 8), 20, Color.WHITE)
-		_draw_text(str(GameData.chapter1.get("regions", {}).get(el, el)), p + Vector2(0, 66), 19,
-			Color(1, 1, 1, 0.95) if open else Color(0.65, 0.65, 0.7))
-	# 무색의 도시
-	draw_circle(city, 30.0, Color(0.5, 0.5, 0.55))
-	draw_arc(city, 30.0, 0.0, TAU, 32, Color(0.8, 0.8, 0.85), 3.0)
-	_draw_text("5장", city + Vector2(0, 7), 18, Color.WHITE)
-	_draw_text("무색의 도시 (준비 중)", city + Vector2(0, 52), 17, Color(0.75, 0.75, 0.8))
+	var i := 0
+	for id in WORLD_SPOTS:
+		i += 1
+		var p := _world_pos(id)
+		var open := _spot_open(id)
+		var done := _spot_done(id)
+		var light := Color(1.0, 0.82, 0.35) if done else (Color(0.35, 0.7, 1.0) if open else Color(1.0, 0.32, 0.28))
+		var radius := 30.0
+		if id == selected_region:
+			draw_arc(p, radius + 14.0, 0.0, TAU, 40, Color(1.0, 0.95, 0.6, 0.5 + 0.5 * pulse), 4.0)
+		var glow := 0.75 + 0.25 * sin(time * 3.0 + i)
+		for g in 4:
+			draw_circle(p, radius * (1.25 - g * 0.18), Color(light, (0.12 + g * 0.12) * glow))
+		draw_circle(p, radius * 0.5, Color(light.lightened(0.5), 0.95))
+		draw_circle(p, radius * 0.22, Color(1, 1, 1, 0.95))
+		var tag := _spot_tag(id)
+		_draw_text(tag, p + Vector2(0, -radius - 6), 17, Color(1, 1, 1, 0.95))
+		var label := _spot_name(id)
+		var lw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 16.0
+		draw_rect(Rect2(p + Vector2(-lw * 0.5, radius + 6), Vector2(lw, 26)), Color(0.18, 0.12, 0.06, 0.75))
+		_draw_text(label, p + Vector2(0, radius + 25), 18, Color(1, 0.96, 0.85) if open or done else Color(0.78, 0.72, 0.7))
 	# 지금 여행 중인 지역에 정령사 말
 	var tex := GameData.sprite_for(GameState.summoner)
-	var here := _region_pos(GameState.chapter_element(GameState.active_chapter))
+	var here := _world_pos(GameState.chapter_element(GameState.active_chapter))
 	var bob := sin(time * 3.0) * 3.0
 	if tex != null:
-		draw_texture_rect(tex, Rect2(here + Vector2(-24, -96 + bob), Vector2(48, 48)), false)
+		draw_texture_rect(tex, Rect2(here + Vector2(-24, -100 + bob), Vector2(48, 48)), false)
+	WorldArt.draw_frame(self, _area_rect().grow(26.0))
+	_draw_text("끌어서 지도 보기", _area_rect().position + Vector2(_area_rect().size.x * 0.5, _area_rect().size.y + 18), 16, Color(1, 1, 1, 0.6))
+
+
+func _spot_name(id: String) -> String:
+	if REGION_POS.has(id):
+		return str(GameData.chapter1.get("regions", {}).get(id, id))
+	return str((WORLD_SPOTS[id] as Dictionary).get("name", id))
+
+
+## 속성 지역은 실제 장 번호, 그 밖의 지점은 계획된 장(아직 없으면 준비 중)
+func _spot_chapter(id: String) -> int:
+	if REGION_POS.has(id):
+		return _chapter_of_region(id)
+	var ch := int((WORLD_SPOTS[id] as Dictionary).get("ch", 0)) - 1
+	return ch if ch < GameData.chapters.size() else -1
+
+
+func _spot_open(id: String) -> bool:
+	if id == "city":
+		return GameState.chapter_unlocked(0)
+	var ci := _spot_chapter(id)
+	return ci >= 0 and GameState.chapter_unlocked(ci)
+
+
+func _spot_done(id: String) -> bool:
+	var ci := _spot_chapter(id)
+	return ci >= 0 and REGION_POS.has(id) and GameState.chapter_complete(ci)
+
+
+func _spot_tag(id: String) -> String:
+	var planned := int((WORLD_SPOTS[id] as Dictionary).get("ch", 0))
+	var ci := _spot_chapter(id)
+	if _spot_done(id):
+		return "✓"
+	if ci >= 0:
+		return "%d장" % (ci + 1)
+	if planned > 0:
+		return "%d장 · 준비 중" % planned
+	return "준비 중"
 
 
 func _index_of(node_id: String) -> int:
@@ -372,15 +476,35 @@ func _draw_text(text: String, pos: Vector2, size: int, color: Color) -> void:
 func _gui_input(event: InputEvent) -> void:
 	if _busy or overlay != null:
 		return
+	if mode == "continent":
+		# 세계 지도: 끌면 이동, 끌지 않고 떼면 지점 고르기
+		if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+			var mb := event as InputEventMouseButton
+			if mb.pressed:
+				_pressing = true
+				_dragging = false
+				_press_pos = mb.position
+			elif _pressing:
+				_pressing = false
+				if not _dragging:
+					for id in WORLD_SPOTS:
+						if mb.position.distance_to(_world_pos(id)) <= 50.0:
+							selected_region = id
+							_rebuild_panel()
+							return
+		elif event is InputEventMouseMotion and _pressing:
+			var mm := event as InputEventMouseMotion
+			if not _dragging and mm.position.distance_to(_press_pos) > 12.0:
+				_dragging = true
+			if _dragging:
+				world_off -= mm.relative
+				_clamp_world()
+		return
 	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
 		return
 	var pos := (event as InputEventMouseButton).position
 	if mode == "continent":
-		for el in REGION_POS:
-			if pos.distance_to(_region_pos(el)) <= 54.0:
-				selected_region = el
-				_rebuild_panel()
-				return
+		pass
 	else:
 		for i in _nodes().size():
 			if pos.distance_to(_node_pos(i)) <= NODE_RADIUS + 14.0:
@@ -480,6 +604,17 @@ func _rebuild_panel() -> void:
 
 
 func _build_continent_panel() -> void:
+	if not REGION_POS.has(selected_region) and WORLD_SPOTS.has(selected_region):
+		var sp: Dictionary = WORLD_SPOTS[selected_region]
+		panel_box.add_child(UIKit.label(str(sp.get("name", "")), 32, UIKit.GOLD))
+		panel_box.add_child(UIKit.label(_spot_tag(selected_region), 23, UIKit.MUTED))
+		panel_box.add_child(UIKit.label(str(sp.get("desc", "")), 22, Color(0.9, 0.88, 0.8)))
+		var row0 := HBoxContainer.new()
+		row0.add_theme_constant_override("separation", 12)
+		row0.add_child(UIKit.button("이 지역으로", _on_enter_region, true))
+		row0.add_child(UIKit.button("거점으로", _on_hub, _busy))
+		panel_foot.add_child(row0)
+		return
 	var ci := _chapter_of_region(selected_region)
 	var region_name := str(GameData.chapter1.get("regions", {}).get(selected_region, selected_region))
 	panel_box.add_child(UIKit.label(region_name, 32, GameData.element_color(selected_region).lightened(0.35)))

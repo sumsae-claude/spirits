@@ -1814,9 +1814,14 @@ func _vital_bar(label: String, cur: int, mx: int, loss: int, col: Color) -> Cont
 	bg.size = Vector2(w, 12)
 	bar.add_child(bg)
 	var after := maxi(0, cur - loss)
+	var cap := float(Spirit.VITAL_CAP)   # 막대 전체 = 99 (원작 최대치), 최대치까지는 옅게
+	var maxr := ColorRect.new()
+	maxr.color = Color(col, 0.28)
+	maxr.size = Vector2(w * minf(1.0, float(mx) / cap), 12)
+	bar.add_child(maxr)
 	var keep := ColorRect.new()
 	keep.color = col
-	keep.size = Vector2(w * float(after) / float(maxi(1, mx)), 12)
+	keep.size = Vector2(w * float(after) / cap, 12)
 	bar.add_child(keep)
 	var lost: ColorRect = null
 	if loss > 0 and cur > after:
@@ -1824,14 +1829,14 @@ func _vital_bar(label: String, cur: int, mx: int, loss: int, col: Color) -> Cont
 		lost.color = Color(1.0, 0.3, 0.3)
 		_blink.append(lost)   # _process에서 부드럽게 깜빡임
 		lost.position = Vector2(keep.size.x, 0)
-		lost.size = Vector2(w * float(cur - after) / float(maxi(1, mx)), 12)
+		lost.size = Vector2(w * float(cur - after) / cap, 12)
 		bar.add_child(lost)
 	row.add_child(bar)
-	var num := UIKit.label("%d→%d" % [cur, maxi(0, cur - loss)] if loss > 0 else "%d/%d" % [cur, mx], 14,
+	var num := UIKit.label("%d→%d/%d" % [cur, maxi(0, cur - loss), mx] if loss > 0 else "%d/%d" % [cur, mx], 14,
 		Color(1.0, 0.6, 0.55) if loss > 0 else Color.WHITE)
 	if lost != null:
 		# 창이 열릴 때 막대가 cur → after로 줄어들고 숫자도 따라 내려감 (탭하면 끝 상태)
-		var fmx := float(maxi(1, mx))
+		var fmx := cap
 		_count_fns.append(func(p: float):
 			if not is_instance_valid(keep):
 				return
@@ -1839,7 +1844,7 @@ func _vital_bar(label: String, cur: int, mx: int, loss: int, col: Color) -> Cont
 			keep.size.x = w * v / fmx
 			lost.position.x = keep.size.x
 			lost.size.x = w * (float(cur) - v) / fmx
-			num.text = "%d→%d" % [cur, int(round(v))])
+			num.text = "%d→%d/%d" % [cur, int(round(v)), mx])
 	num.autowrap_mode = TextServer.AUTOWRAP_OFF
 	num.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	row.add_child(num)
@@ -5178,8 +5183,10 @@ func _status_card(u: BattleUnit) -> Control:
 	head.add_child(lv)
 	head.add_child(_tag(GameData.element_name(s.element()), GameData.element_color(s.element()).darkened(0.35)))
 	head.add_child(_tag(_unit_tag(u).replace(" (실 드러남)", ""), Color(0.2, 0.3, 0.45) if u.team == 0 else Color(0.45, 0.18, 0.18)))
-	if not u.is_summoner and s.affinity >= Spirit.HEART_AFFINITY:
-		head.add_child(_tag("♥", Color(0.95, 0.45, 0.65)))   # 친밀도가 높으면 분홍 하트 (원작처럼)
+	if not u.is_summoner and not u.is_companion and (u.team == 0 or u.owned):
+		var hb := UnitCard.heart_button(s.affinity, 18)   # 친밀도 하트 (누르면 숫자)
+		head.add_child(hb)
+		head.move_child(hb, 2)   # Lv 바로 옆
 	if u.status != "":
 		head.add_child(_tag("%s %d" % [BattleUnit.STATUS_NAMES[u.status], u.status_turns], Color(BattleUnit.STATUS_COLORS[u.status], 0.55)))
 	var ratio := float(s.hp) / float(maxi(1, s.max_hp()))
@@ -5190,10 +5197,21 @@ func _status_card(u: BattleUnit) -> Control:
 	var stats := HBoxContainer.new()
 	stats.add_theme_constant_override("separation", 5)
 	box.add_child(stats)
-	for pair in [["공격", s.stat("atk")], ["방어", s.stat("def")], ["속도", s.stat("spd")], ["이동", s.stat("mov")]]:
-		stats.add_child(_stat_box(str(pair[0]), int(pair[1])))
+	for pair in [["공격", "atk"], ["방어", "def"], ["속도", "spd"]]:
+		var v := s.stat(pair[1])
+		var bv := s.base_stat(pair[1])
+		stats.add_child(_stat_box(str(pair[0]), v, bv))
+	# COST·MOVE (능력치와 따로)
+	var cm := "이동거리 %d" % s.stat("mov")
+	if not u.is_summoner and not u.is_companion:
+		cm = "COST %d · " % GameState.summoner.summon_cost(s) + cm
+	if u.team == 0:
+		cm += " · EXP %d/%d" % [s.xp, s.xp_to_next()]
+	var cml := UIKit.label(cm, 14, Color(0.66, 0.8, 1.0))
+	mid.add_child(cml)
+	mid.move_child(cml, 1)   # 이름 줄 바로 아래
 	# 공격 칩 (누르면 사거리)
-	box.add_child(UIKit.label("공격 · 누르면 사거리 표시", 13, UIKit.MUTED))
+	box.add_child(UIKit.label("공격", 13, UIKit.MUTED))
 	var arow := HBoxContainer.new()
 	arow.add_theme_constant_override("separation", 5)
 	box.add_child(arow)
@@ -5202,18 +5220,18 @@ func _status_card(u: BattleUnit) -> Control:
 		var action: Dictionary = o
 		arow.add_child(_attack_chip(u, action))
 	for k in range(tab.size(), 3):
-		arow.add_child(_slot_chip(_locked_text(u, k), Color(0.3, 0.32, 0.4)))
+		arow.add_child(AttackCard.mystery())   # 못 익힌 칸: ? 카드
 	if not range_preview.is_empty() and range_preview.get("unit") == u:
 		box.add_child(UIKit.label(_range_detail(u, range_preview["action"]), 15, Color(1.0, 0.92, 0.6)))
 	# 소지품
-	box.add_child(UIKit.label("소지품", 13, UIKit.MUTED))
+	box.add_child(UIKit.label("장비", 13, UIKit.MUTED))
 	var irow := HBoxContainer.new()
 	irow.add_theme_constant_override("separation", 5)
 	box.add_child(irow)
 	for k in s.items.size():
 		var iid := str(s.items[k])
 		if iid == "":
-			irow.add_child(_slot_chip("빈 칸", Color(0.3, 0.32, 0.4)))
+			irow.add_child(AttackCard.item_card("", false, Callable(), 64.0))
 		else:
 			irow.add_child(_item_chip(u, k, iid))
 	if not item_preview.is_empty() and item_preview.get("unit") == u:
@@ -5229,10 +5247,8 @@ func _status_card(u: BattleUnit) -> Control:
 		foot = "소환 %d/%d · 다음 턴 MP %d (+%d −%d)%s" % [_summoned_count(u.team), m.summon_limit(), next, m.mp_regen(), up,
 			" ⚠MP부족" if s.mp + m.mp_regen() < up else ""]
 	else:
-		foot = "♥ %d · 유지 MP %d" % [s.affinity, s.upkeep()]
-		if u.team == 0:
-			foot += " · EXP %d/%d" % [s.xp, s.xp_to_next()]
-	foot += " · 지형 %s %s" % [GameData.terrain_name(grid.terrain_at(u.cell)), GameData.grade_mark(_terrain_grade(u))]
+		foot = ""
+	foot += (" · " if foot != "" else "") + "지형 %s %s" % [GameData.terrain_name(grid.terrain_at(u.cell)), GameData.grade_mark(_terrain_grade(u))]
 	box.add_child(UIKit.label(foot, 14, UIKit.MUTED))
 	return box
 
@@ -5252,7 +5268,7 @@ func _tag(text: String, col: Color) -> Control:
 	return p
 
 
-func _stat_box(name_text: String, v: int) -> Control:
+func _stat_box(name_text: String, v: int, base: int = -1) -> Control:
 	var p := PanelContainer.new()
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var st := StyleBoxFlat.new()
@@ -5264,7 +5280,7 @@ func _stat_box(name_text: String, v: int) -> Control:
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", -2)
 	p.add_child(vb)
-	var n := UIKit.label(str(v), 20, Color.WHITE, true)
+	var n := UIKit.label(str(v) + ("(%d)" % base if base >= 0 and base != v else ""), 20, Color(0.55, 0.95, 0.75) if base >= 0 and base != v else Color.WHITE, true)
 	n.autowrap_mode = TextServer.AUTOWRAP_OFF
 	vb.add_child(n)
 	var l := UIKit.label(name_text, 12, UIKit.MUTED, true)
@@ -5320,26 +5336,9 @@ func _attack_chip(u: BattleUnit, action: Dictionary) -> Button:
 
 ## 소지품 칩: 누르면 아래에 설명, 도구면 쓸 수 있는 범위를 맵에 보라색으로
 func _item_chip(u: BattleUnit, k: int, iid: String) -> Button:
-	var col := COLOR_TOOL if GameData.item_kind(iid) == "tool" else UIKit.GOLD.darkened(0.2)
-	var b := Button.new()
-	b.text = GameData.item_name(iid)
-	b.focus_mode = Control.FOCUS_NONE
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.custom_minimum_size = Vector2(0, 40)
-	b.clip_text = true
-	b.add_theme_font_size_override("font_size", 14)
-	b.add_theme_color_override("font_color", Color.WHITE)
+	# 공격 칸과 같은 틀의 장비 카드 (누르면 설명·도구 범위)
 	var sel: bool = not item_preview.is_empty() and item_preview.get("unit") == u and int(item_preview["idx"]) == k
-	var st := StyleBoxFlat.new()
-	st.bg_color = Color(col, 0.2)
-	st.border_color = UIKit.GOLD if sel else Color(col, 0.85)
-	st.set_border_width_all(3 if sel else 1)
-	st.set_corner_radius_all(8)
-	for kk in ["normal", "hover", "pressed"]:
-		b.add_theme_stylebox_override(kk, st)
-	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	b.pressed.connect(_toggle_item_preview.bind(u, k))
-	return b
+	return AttackCard.item_card(iid, sel, _toggle_item_preview.bind(u, k), 64.0)
 
 
 func _toggle_item_preview(u: BattleUnit, k: int) -> void:

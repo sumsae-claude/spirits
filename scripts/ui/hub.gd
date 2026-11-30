@@ -229,24 +229,26 @@ func _build_detail(vb: VBoxContainer) -> void:
 	lv.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	lv.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(lv)
+	if not is_summoner and s != GameState.companion:
+		head.add_child(UnitCard.heart_button(s.affinity))
 	head.add_child(UnitCard.tag(GameData.element_name(s.element()), GameData.element_color(s.element()).darkened(0.35)))
 	head.add_child(UnitCard.tag("정령사" if is_summoner else ("동반자" if s == GameState.companion else "아군"), Color(0.2, 0.3, 0.45)))
-	if not is_summoner and s.affinity >= Spirit.HEART_AFFINITY:
-		head.add_child(UnitCard.tag("♥", Color(0.95, 0.45, 0.65)))
+	info.add_child(UnitCard.cost_move_row(s))
 	info.add_child(UIKit.label(str(s.species()["desc"]), 18, UIKit.MUTED))
 	info.add_child(UnitCard.vital_bar("HP", s.hp, s.max_hp(), Color(0.4, 0.9, 0.45)))
 	info.add_child(UnitCard.vital_bar("MP", s.mp, s.max_mp(), Color(0.45, 0.62, 1.0)))
 	var stats := HBoxContainer.new()
 	stats.add_theme_constant_override("separation", 6)
 	info.add_child(stats)
-	for pair in [["공격", s.stat("atk")], ["방어", s.stat("def")], ["속도", s.stat("spd")], ["이동", s.stat("mov")]]:
-		stats.add_child(UnitCard.stat_box(str(pair[0]), int(pair[1])))
+	for pair in [["공격", "atk"], ["방어", "def"], ["속도", "spd"]]:
+		stats.add_child(UnitCard.stat_box(str(pair[0]), s.stat(pair[1]), s.base_stat(pair[1])))
 	if message != "":
 		vb.add_child(UIKit.label(message, 22, UIKit.GOOD))
 
 	var list := UIKit.scroll_list(vb)
 
-	# 공격 (아이콘 카드, 꾹 누르면 내용)
+	# 공격 3칸 (아이콘 카드, 꾹 누르면 설명) — 못 익힌 칸은 ? 카드
+	list.add_child(UIKit.label("공격", 20, UIKit.MUTED))
 	var tip: Array = UnitCard.tip_box()
 	var arow := HBoxContainer.new()
 	arow.add_theme_constant_override("separation", 6)
@@ -254,42 +256,36 @@ func _build_detail(vb: VBoxContainer) -> void:
 	var tab := UnitCard.attack_tab(s)
 	for o in tab:
 		arow.add_child(UnitCard.attack_chip(UnitCard.attack_info(s, o), tip[1]))
-	if not is_summoner:
-		var ups := s.upcoming_skills()
-		for k in range(tab.size(), 3):
-			var idx := k - tab.size()
-			var t := "🔒 Lv.%d" % int(ups[idx]["level"]) if idx < ups.size() else ("🔒 진화 후" if not s.next_evolution().is_empty() else "—")
-			arow.add_child(UnitCard.locked_chip(t))
+	for k in range(tab.size(), 3):
+		arow.add_child(AttackCard.mystery())
 	list.add_child(tip[0])
+
+	# 장비 3칸 (공격과 같은 틀, 누르면 고르기)
+	list.add_child(UIKit.label("장비", 20, UIKit.MUTED))
+	var ed := EquipEditor.new()
+	ed.set_spirit(s)
+	ed.changed.connect(_refresh)
+	list.add_child(ed)
 
 	if is_summoner:
 		var m: Summoner = s
 		list.add_child(UIKit.label("소환 %d마리까지 · 라운드당 MP +%d · 디스펠 기본 %d%%" % [m.summon_limit(), m.mp_regen(), int(round(m.dispel_base() * 100.0))], 18, UIKit.MUTED))
-		# 보유 스킬은 눌러서 펼치기
+		# 스킬은 맨 아래, 눌러서 펼치기
 		var open := bool(GameState.flags.get("hub_skills_open", false))
-		list.add_child(UIKit.button("보유 스킬 %d개 %s" % [m.support_skill_ids().size(), "▾" if open else "▸"], _toggle_skills, false, 56))
+		list.add_child(UIKit.button("스킬 %d개 %s" % [m.support_skill_ids().size(), "▾" if open else "▸"], _toggle_skills, false, 56))
 		if open:
 			for o in m.support_skill_ids():
 				var sk: Dictionary = GameData.summoner_skills[str(o)]
 				list.add_child(UIKit.label("· %s (MP %d) — %s" % [sk["name"], int(sk["mp"]), sk.get("desc", "")], 20))
 	else:
 		if s == GameState.companion:
-			list.add_child(UIKit.label("동반자 · 전투마다 함께 나옴 · 유지 MP 없음 · EXP %d/%d" % [s.xp, s.xp_to_next()], 18, UIKit.MUTED))
-		else:
-			list.add_child(UIKit.label("♥ %d · 유지 MP %d · 소환 MP %d · EXP %d/%d" % [s.affinity, s.upkeep(), GameState.summoner.summon_cost(s), s.xp, s.xp_to_next()], 18, UIKit.MUTED))
+			list.add_child(UIKit.label("동반자 · 전투마다 함께 나옴 · 유지 MP 없음", 18, UIKit.MUTED))
 		# 진화 조건은 알려 주지 않는다 (도감에서만). 진화할 수 있게 되면 그때 비교·버튼
 		var evo := s.next_evolution()
 		if not evo.is_empty() and s.can_evolve():
 			var evo_name := str(GameData.species[evo["species"]]["name"])
 			list.add_child(_evolve_compare(s, str(evo["species"])))
 			list.add_child(UIKit.button("✦ %s(으)로 진화시키기" % evo_name, _open_evolve_window))
-
-	# 소지창 3칸 (전투 소환 창과 같음)
-	list.add_child(UIKit.label("소지품 (3칸 · 장비·도구)", 22, UIKit.MUTED))
-	var ed := EquipEditor.new()
-	ed.set_spirit(s)
-	ed.changed.connect(_refresh)
-	list.add_child(ed)
 
 	if is_summoner:
 		vb.add_child(UIKit.button("뒤로", _on_back))

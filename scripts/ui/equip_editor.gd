@@ -36,19 +36,7 @@ func _rebuild() -> void:
 	add_child(row)
 	for i in GameData.HOLD_SLOTS:
 		var iid := str(spirit.items[i])
-		var kind := GameData.item_kind(iid)
-		var tag := "" if iid == "" else ("[도구]" if kind == "tool" else "[장비]")
-		var b := UIKit.button("%s %d %s\n%s" % ["▾" if picking == i else "▸", i + 1, tag, GameData.item_name(iid) if iid != "" else "비어 있음"],
-			_toggle.bind(i), false, 62 if compact else 72)
-		b.focus_mode = Control.FOCUS_NONE
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.clip_text = true
-		b.add_theme_font_size_override("font_size", fs)
-		if picking == i:
-			b.add_theme_color_override("font_color", UIKit.GOLD)
-		elif kind == "tool":
-			b.add_theme_color_override("font_color", Color(0.8, 0.7, 1.0))
-		row.add_child(b)
+		row.add_child(AttackCard.item_card(iid, picking == i, _toggle.bind(i), 80.0 if compact else 96.0))
 	if picking >= 0:
 		_build_picker(picking, fs)
 		_scroll_into_view.call_deferred()

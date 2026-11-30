@@ -198,25 +198,33 @@ func _on_title() -> void:
 func _build_detail(vb: VBoxContainer) -> void:
 	var s := selected
 	var is_summoner := s is Summoner
+	# 위: [초상화] [이름 줄 · 설명 · HP/MP · 능력치]
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 16)
+	vb.add_child(top)
 	var tex := GameData.portrait_for(s)
 	if tex != null:
 		var pic := TextureRect.new()
 		pic.texture = tex
-		pic.custom_minimum_size = Vector2(0, 240)
+		pic.custom_minimum_size = Vector2(260, 260)
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		if not GameData.has_illustration(s):
 			pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST  # 도트는 또렷하게
-		vb.add_child(pic)
-	# 이름 줄 (전투 유닛정보와 같은 모양: 이름 · Lv · 속성 태그)
+		top.add_child(pic)
+	var info := VBoxContainer.new()
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	info.add_theme_constant_override("separation", 6)
+	top.add_child(info)
 	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 10)
-	vb.add_child(head)
-	var nm := UIKit.label(s.display_name(), 40, Color.WHITE)
+	head.add_theme_constant_override("separation", 8)
+	info.add_child(head)
+	var nm := UIKit.label(s.display_name(), 36, Color.WHITE)
 	nm.autowrap_mode = TextServer.AUTOWRAP_OFF
 	nm.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	head.add_child(nm)
-	var lv := UIKit.label("Lv.%d" % s.level, 24, UIKit.MUTED)
+	var lv := UIKit.label("Lv.%d" % s.level, 22, UIKit.MUTED)
 	lv.autowrap_mode = TextServer.AUTOWRAP_OFF
 	lv.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	lv.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -225,22 +233,20 @@ func _build_detail(vb: VBoxContainer) -> void:
 	head.add_child(UnitCard.tag("정령사" if is_summoner else ("동반자" if s == GameState.companion else "아군"), Color(0.2, 0.3, 0.45)))
 	if not is_summoner and s.affinity >= Spirit.HEART_AFFINITY:
 		head.add_child(UnitCard.tag("♥", Color(0.95, 0.45, 0.65)))
+	info.add_child(UIKit.label(str(s.species()["desc"]), 18, UIKit.MUTED))
+	info.add_child(UnitCard.vital_bar("HP", s.hp, s.max_hp(), Color(0.4, 0.9, 0.45)))
+	info.add_child(UnitCard.vital_bar("MP", s.mp, s.max_mp(), Color(0.45, 0.62, 1.0)))
+	var stats := HBoxContainer.new()
+	stats.add_theme_constant_override("separation", 6)
+	info.add_child(stats)
+	for pair in [["공격", s.stat("atk")], ["방어", s.stat("def")], ["속도", s.stat("spd")], ["이동", s.stat("mov")]]:
+		stats.add_child(UnitCard.stat_box(str(pair[0]), int(pair[1])))
 	if message != "":
 		vb.add_child(UIKit.label(message, 22, UIKit.GOOD))
 
 	var list := UIKit.scroll_list(vb)
-	list.add_child(UIKit.label(str(s.species()["desc"]), 20, UIKit.MUTED))
-	list.add_child(UnitCard.vital_bar("HP", s.hp, s.max_hp(), Color(0.4, 0.9, 0.45)))
-	list.add_child(UnitCard.vital_bar("MP", s.mp, s.max_mp(), Color(0.45, 0.62, 1.0)))
-	# 능력치 4칸
-	var stats := HBoxContainer.new()
-	stats.add_theme_constant_override("separation", 6)
-	list.add_child(stats)
-	for pair in [["공격", s.stat("atk")], ["방어", s.stat("def")], ["속도", s.stat("spd")], ["이동", s.stat("mov")]]:
-		stats.add_child(UnitCard.stat_box(str(pair[0]), int(pair[1])))
 
 	# 공격 (아이콘 카드, 꾹 누르면 내용)
-	list.add_child(UIKit.label("공격 · 꾹 누르면 내용", 18, UIKit.MUTED))
 	var tip: Array = UnitCard.tip_box()
 	var arow := HBoxContainer.new()
 	arow.add_theme_constant_override("separation", 6)
@@ -271,18 +277,12 @@ func _build_detail(vb: VBoxContainer) -> void:
 			list.add_child(UIKit.label("동반자 · 전투마다 함께 나옴 · 유지 MP 없음 · EXP %d/%d" % [s.xp, s.xp_to_next()], 18, UIKit.MUTED))
 		else:
 			list.add_child(UIKit.label("♥ %d · 유지 MP %d · 소환 MP %d · EXP %d/%d" % [s.affinity, s.upkeep(), GameState.summoner.summon_cost(s), s.xp, s.xp_to_next()], 18, UIKit.MUTED))
-		# 진화
+		# 진화 조건은 알려 주지 않는다 (도감에서만). 진화할 수 있게 되면 그때 비교·버튼
 		var evo := s.next_evolution()
-		if evo.is_empty():
-			list.add_child(UIKit.label("진화: 최종 단계", 22, UIKit.MUTED))
-		else:
+		if not evo.is_empty() and s.can_evolve():
 			var evo_name := str(GameData.species[evo["species"]]["name"])
-			list.add_child(UIKit.label("진화: Lv.%d부터 %s(으)로 진화 가능" % [int(evo["level"]), evo_name], 22, UIKit.GOLD))
-			if s.can_evolve():
-				list.add_child(_evolve_compare(s, str(evo["species"])))
-				list.add_child(UIKit.button("✦ %s(으)로 진화시키기" % evo_name, _open_evolve_window))
-			if s.hidden_skill_level() > 0 and not s.has_hidden_skill():
-				list.add_child(UIKit.label("진화하지 않고 Lv.%d까지 키우면 숨은 기술을 익힌다는데…" % s.hidden_skill_level(), 20, UIKit.MUTED))
+			list.add_child(_evolve_compare(s, str(evo["species"])))
+			list.add_child(UIKit.button("✦ %s(으)로 진화시키기" % evo_name, _open_evolve_window))
 
 	# 소지창 3칸 (전투 소환 창과 같음)
 	list.add_child(UIKit.label("소지품 (3칸 · 장비·도구)", 22, UIKit.MUTED))

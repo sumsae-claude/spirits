@@ -216,3 +216,67 @@ static func _chip(icon: String, t: String, col: Color, light: bool = false) -> C
 		h.add_child(ic)
 	h.add_child(_lbl(t, 13, col, true))
 	return p
+
+
+## 아직 못 익힌 공격 칸: 물음표 카드 (이름·레벨은 숨김 — 익히면 열림)
+static func mystery(height: float = 118.0) -> Control:
+	var p := PanelContainer.new()
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	p.custom_minimum_size = Vector2(0, height)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var st := _bg(Color(0.4, 0.42, 0.52), false, true)
+	st.border_color = Color(0.36, 0.38, 0.48)
+	st.draw_center = true
+	p.add_theme_stylebox_override("panel", st)
+	var q := _lbl("?", int(height * 0.36), Color(0.55, 0.58, 0.7), true)
+	q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	q.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	p.add_child(q)
+	return p
+
+
+## 장비 칸 (공격 카드와 같은 틀): 아이콘 + 이름 + 효과 요약. 빈 칸이면 iid = ""
+static func item_card(iid: String, selected: bool, cb: Callable, height: float = 96.0) -> Button:
+	var kind := GameData.item_kind(iid) if iid != "" else ""
+	var col := Color(0.62, 0.5, 0.95) if kind == "tool" else (UIKit.GOLD.darkened(0.15) if iid != "" else Color(0.35, 0.37, 0.45))
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size = Vector2(0, height)
+	b.clip_contents = true
+	var st := _bg(col, selected, iid == "")
+	for k in ["normal", "hover", "pressed", "disabled"]:
+		b.add_theme_stylebox_override(k, st)
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	if cb.is_valid():
+		b.pressed.connect(cb)
+	var hb := HBoxContainer.new()
+	hb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hb.offset_left = 7
+	hb.offset_right = -6
+	hb.add_theme_constant_override("separation", 6)
+	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(hb)
+	if iid == "":
+		var e := _lbl("빈 칸", 15, Color(0.55, 0.58, 0.68), true)
+		e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		e.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		e.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		hb.add_child(e)
+		return b
+	var fr := _icon_frame(GameData.item_icon(iid), col, 44.0)
+	fr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hb.add_child(fr)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 0)
+	vb.alignment = BoxContainer.ALIGNMENT_CENTER
+	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hb.add_child(vb)
+	var nm := _lbl(GameData.item_name(iid), 13, Color(0.97, 0.92, 0.82), true)
+	nm.clip_text = true
+	vb.add_child(nm)
+	var eff := _lbl(GameData.item_short(iid), 16, DMG_COL if kind != "tool" else Color(0.85, 0.78, 1.0), true)
+	eff.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vb.add_child(eff)
+	return b

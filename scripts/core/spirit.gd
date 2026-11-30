@@ -104,6 +104,12 @@ func stat(key: String) -> int:
 	return int(round(value))
 
 
+## 장비를 뺀 기본 능력치 (원작처럼 "321(221)"의 괄호 값)
+func base_stat(key: String) -> int:
+	var sp := species()
+	return int(round(float(sp["base"].get(key, 0)) + float(sp["growth"].get(key, 0)) * float(level - 1)))
+
+
 ## HP·MP는 최대 99 (원작과 같음)
 const VITAL_CAP := 99
 

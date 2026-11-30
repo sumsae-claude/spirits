@@ -19,7 +19,8 @@ static func tag(text: String, col: Color) -> Control:
 	return p
 
 
-static func stat_box(name_text: String, v: int) -> Control:
+## 능력치 칸: 장비로 달라졌으면 원작처럼 "15(12)" — 괄호 = 장비를 뺀 값
+static func stat_box(name_text: String, v: int, base: int = -1) -> Control:
 	var p := PanelContainer.new()
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var st := StyleBoxFlat.new()
@@ -31,15 +32,27 @@ static func stat_box(name_text: String, v: int) -> Control:
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", -2)
 	p.add_child(vb)
-	var n := UIKit.label(str(v), 26, Color.WHITE, true)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 2)
+	vb.add_child(row)
+	var n := UIKit.label(str(v), 26, Color(0.55, 0.95, 0.75) if base >= 0 and base != v else Color.WHITE, true)
 	n.autowrap_mode = TextServer.AUTOWRAP_OFF
-	vb.add_child(n)
+	n.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	row.add_child(n)
+	if base >= 0 and base != v:
+		var b := UIKit.label("(%d)" % base, 16, UIKit.MUTED, true)
+		b.autowrap_mode = TextServer.AUTOWRAP_OFF
+		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		b.size_flags_vertical = Control.SIZE_SHRINK_END
+		row.add_child(b)
 	var l := UIKit.label(name_text, 15, UIKit.MUTED, true)
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
 	vb.add_child(l)
 	return p
 
 
+## HP·MP 막대 (전체 = 99)
 static func vital_bar(label: String, cur: int, mx: int, col: Color) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
@@ -48,21 +61,13 @@ static func vital_bar(label: String, cur: int, mx: int, col: Color) -> Control:
 	t.custom_minimum_size = Vector2(30, 0)
 	t.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	row.add_child(t)
-	var bar := ProgressBar.new()
-	bar.max_value = maxi(1, mx)
-	bar.value = cur
-	bar.show_percentage = false
+	var bar := VitalBar99.new()
+	bar.cur = cur
+	bar.mx = mx
+	bar.col = col
 	bar.custom_minimum_size = Vector2(0, 14)
 	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(0.15, 0.15, 0.2)
-	bg.set_corner_radius_all(4)
-	var fg := StyleBoxFlat.new()
-	fg.bg_color = col
-	fg.set_corner_radius_all(4)
-	bar.add_theme_stylebox_override("background", bg)
-	bar.add_theme_stylebox_override("fill", fg)
 	row.add_child(bar)
 	var n := UIKit.label("%d/%d" % [cur, mx], 16, Color.WHITE)
 	n.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -70,6 +75,75 @@ static func vital_bar(label: String, cur: int, mx: int, col: Color) -> Control:
 	n.size_flags_horizontal = Control.SIZE_SHRINK_END
 	row.add_child(n)
 	return row
+
+
+## 이름 아래 한 줄: 정령 = COST(소환 MP) · 이동거리 · 경험치, 정령사·동반자 = 이동거리 · 경험치
+static func cost_move_row(s: Spirit) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	if not (s is Summoner) and s != GameState.companion:
+		row.add_child(_pill("COST", str(GameState.summoner.summon_cost(s)), "", Color(0.66, 0.76, 1.0)))
+	var mv := s.stat("mov")
+	var bmv := s.base_stat("mov")
+	row.add_child(_pill("이동거리", str(mv) + ("(%d)" % bmv if bmv != mv else ""), "", Color(0.55, 0.95, 0.75)))
+	row.add_child(_pill("EXP", "%d/%d" % [s.xp, s.xp_to_next()], "", Color(1.0, 0.86, 0.55)))
+	return row
+
+
+## 친밀도 하트: 수치에 따라 모양·색이 달라지고, 누르면 숫자가 나온다
+static func heart_style(aff: int) -> Array:
+	if aff >= 90:
+		return ["♥", Color(1.0, 0.3, 0.55)]      # 진한 분홍
+	if aff >= Spirit.HEART_AFFINITY:
+		return ["♥", Color(1.0, 0.55, 0.72)]     # 분홍 (원작처럼 하트가 뜨는 단계)
+	if aff >= 40:
+		return ["♥", Color(0.85, 0.7, 0.78)]     # 옅은 하트
+	return ["♡", Color(0.62, 0.62, 0.7)]         # 빈 하트
+
+
+static func heart_button(aff: int, size: int = 26) -> Button:
+	var st: Array = heart_style(aff)
+	var b := Button.new()
+	b.flat = true
+	b.focus_mode = Control.FOCUS_NONE
+	b.text = str(st[0])
+	b.add_theme_font_size_override("font_size", size)
+	for k in ["font_color", "font_hover_color", "font_pressed_color"]:
+		b.add_theme_color_override(k, st[1])
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.pressed.connect(func():
+		b.text = str(st[0]) if b.text.length() > 1 else "%s %d" % [st[0], aff])
+	return b
+
+
+static func _pill(key: String, val: String, sub: String, col: Color) -> Control:
+	var p := PanelContainer.new()
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.08, 0.09, 0.13)
+	st.border_color = Color(col, 0.5)
+	st.set_border_width_all(1)
+	st.set_corner_radius_all(10)
+	st.content_margin_left = 10
+	st.content_margin_right = 10
+	st.content_margin_top = 2
+	st.content_margin_bottom = 2
+	p.add_theme_stylebox_override("panel", st)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 6)
+	p.add_child(h)
+	var k := UIKit.label(key, 15, UIKit.MUTED, true)
+	k.autowrap_mode = TextServer.AUTOWRAP_OFF
+	k.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(k)
+	var v := UIKit.label(val, 22, col, true)
+	v.autowrap_mode = TextServer.AUTOWRAP_OFF
+	h.add_child(v)
+	if sub != "":
+		var su := UIKit.label(sub, 14, UIKit.MUTED)
+		su.autowrap_mode = TextServer.AUTOWRAP_OFF
+		su.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(su)
+	return p
 
 
 ## 공격 탭 (전투와 같음): 정령 = 기본 공격 + 익힌 스킬, 정령사 = 기본 공격 + 공격 마법 + 디스펠

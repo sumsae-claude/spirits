@@ -13,6 +13,7 @@ var _fighters: Array[Spirit] = []
 var _panel: PanelContainer
 var _field: Control
 var _sprites := [null, null]      # 0 = 왼쪽(공격), 1 = 오른쪽(방어)
+var _puppets: Array[DuelPuppet] = [null, null]
 var _bars := [null, null]
 var _hp_labels := [null, null]
 var _heads := [null, null]
@@ -104,6 +105,9 @@ func _build(left: Spirit, right: Spirit, bg: Texture2D, left_col: Color, right_c
 		_home[i] = home
 		_field.add_child(tr)
 		_sprites[i] = tr
+		if not s is Summoner and Profiles.V4_RIGS.has(s.species_id):
+			_puppets[i] = DuelPuppet.new()
+			_puppets[i].attach(tr, Profiles.V4_RIGS[s.species_id])
 		# HP 막대
 		var bar_bg := ColorRect.new()
 		bar_bg.color = Color(0, 0, 0, 0.7)
@@ -184,7 +188,15 @@ func spend_mp(side: int, before: int, after: int) -> void:
 func _input(event: InputEvent) -> void:
 	if (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed) or (event is InputEventScreenTouch and event.pressed):
 		skip = true
+		_reset_puppets()
 		get_viewport().set_input_as_handled()
+
+
+func _reset_puppets() -> void:
+	for puppet in _puppets:
+		if puppet != null:
+			puppet.reset_immediate()
+			puppet.set_process(false)
 
 
 func _wait(sec: float) -> void:
@@ -225,13 +237,22 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 	var hold := 0.0          # 히트스톱 남은 시간: 이 동안은 연출 진행을 멈춘다 (배속이면 같이 빨라짐, 탭하면 바로 끝)
 	var ghosts := 0
 	var ghost_clock := 0.0
+	var puppet := _puppets[side]
+	if puppet != null:
+		puppet.play_windup()
 	while elapsed < fx.seconds and not skip:
 		var t := elapsed / fx.seconds
 		fx.advance(t)
 		if under and t >= fx.release_start:
 			_field.move_child(layer, -1)
 			under = false
-		_pose(sprite, side, fx, t, prof)
+		if puppet == null:
+			_pose(sprite, side, fx, t, prof)
+		else:
+			if puppet.state == DuelPuppet.PoseState.WINDUP and t >= fx.release_start:
+				puppet.play_attack(action["type"] == "attack")
+			if puppet.state == DuelPuppet.PoseState.ATTACK and elapsed >= fx.release_start * fx.seconds + 0.26:
+				puppet.play_recoil()
 		if damaging and not impact_shown and t >= fx.impact_time:
 			impact_shown = true
 			if not sync:
@@ -247,6 +268,8 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 				# 빗나감: 뒤쪽 땅에서 작은 폭발, 약한 흔들림, 히트스톱 없음, 대상은 피한다
 				_shake_field(Profiles.SHAKE_NORMAL * 0.6, 0.2)
 				_react_miss(1 - side)
+		if puppet != null:
+			puppet.frozen = hold > 0.0
 		if sync and impact_shown and hold <= 0.0:
 			# 폭발·연기 여운은 뒤에서 이어 재생하고, 전투는 바로 피격 숫자·HP를 보여 준다 (폭발과 같은 순간)
 			_play_tail(fx, layer, sprite, side, elapsed)
@@ -254,7 +277,7 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 		await get_tree().process_frame
 		var dt := get_process_delta_time()
 		# 돌진하는 동안 잔상
-		if ghosts < int(prof["afterimage"]) and _dash_amount(fx, t) > 0.25:
+		if not skip and ghosts < int(prof["afterimage"]) and _dash_amount(fx, t) > 0.25:
 			ghost_clock += dt
 			if ghost_clock >= 0.035:
 				ghost_clock = 0.0
@@ -323,6 +346,8 @@ func _ghost(sprite: TextureRect, col: Color) -> void:
 	g.expand_mode = sprite.expand_mode
 	g.stretch_mode = sprite.stretch_mode
 	g.flip_h = sprite.flip_h
+	if sprite.material != null:
+		g.material = sprite.material.duplicate()  # 잔상 생성 시점의 자세·발광을 고정
 	g.size = sprite.size
 	g.pivot_offset = sprite.pivot_offset
 	g.position = sprite.position
@@ -366,17 +391,20 @@ func _skill_title(text: String, col: Color) -> void:
 ## 폭발 뒤 여운: 공격자는 제자리로 돌아오고, 폭발·연기는 끝까지 재생된 뒤 사라진다 (탭하면 바로 정리)
 func _play_tail(fx: Sequence, layer: Control, sprite: TextureRect, side: int, elapsed: float) -> void:
 	_tails += 1
-	var back := create_tween()
-	back.tween_property(sprite, "position", _home[side], 0.16).set_ease(Tween.EASE_OUT)
-	back.parallel().tween_property(sprite, "rotation", 0.0, 0.16)
-	back.parallel().tween_property(sprite, "scale", Vector2.ONE, 0.16)
-	back.parallel().tween_property(sprite, "modulate", Color.WHITE, 0.16)
+	var back: Tween
+	if _puppets[side] == null:
+		back = create_tween()
+		back.tween_property(sprite, "position", _home[side], 0.16).set_ease(Tween.EASE_OUT)
+		back.parallel().tween_property(sprite, "rotation", 0.0, 0.16)
+		back.parallel().tween_property(sprite, "scale", Vector2.ONE, 0.16)
+		back.parallel().tween_property(sprite, "modulate", Color.WHITE, 0.16)
 	while elapsed < fx.seconds and not skip and is_inside_tree():
 		fx.advance(elapsed / fx.seconds)
 		await get_tree().process_frame
 		elapsed += get_process_delta_time()
 	if skip and is_instance_valid(sprite):
-		back.kill()
+		if back != null:
+			back.kill()
 		sprite.position = _home[side]
 		sprite.rotation = 0.0
 		sprite.scale = Vector2.ONE
@@ -404,6 +432,9 @@ func _field_flash(strength: float) -> void:
 ## 폭발 순간의 피격 반응 (프로파일의 밀림·플래시). show_hit은 숫자·HP만 보여 준다.
 func _react_hit(side: int, prof: Dictionary) -> void:
 	_reacted[side] = "hit"
+	if _puppets[side] != null:
+		_puppets[side].play_hit(clampf(float(prof.get("knock", 16.0)) / 24.0, 0.65, 1.15))
+		return
 	var spr: TextureRect = _sprites[side]
 	spr.modulate = prof.get("flash", Color(1.0, 0.4, 0.4))
 	var away := Vector2(1.0 if side == 1 else -1.0, 0.0)
@@ -421,6 +452,9 @@ func _react_hit(side: int, prof: Dictionary) -> void:
 ## 폭발 순간 회피: 위·뒤로 훌쩍 피했다 돌아온다
 func _react_miss(side: int) -> void:
 	_reacted[side] = "miss"
+	if _puppets[side] != null:
+		_puppets[side].play_dodge()
+		return
 	var spr: TextureRect = _sprites[side]
 	var away := Vector2(1.0 if side == 1 else -1.0, 0.0)
 	var dodge := create_tween()
@@ -469,6 +503,8 @@ func show_hit(side: int, dmg: int, hp: int) -> void:
 	if skip:
 		return
 	_float(side, str(dmg), Color(1.0, 0.95, 0.6))
+	if _puppets[side] != null and _reacted[side] != "hit":
+		_react_hit(side, _prof[1 - side])
 	if _reacted[side] == "hit":
 		# 폭발 순간에 밀림·플래시를 이미 보여 줌 → 숫자·HP만
 		_reacted[side] = ""
@@ -505,6 +541,8 @@ func show_miss(side: int) -> void:
 	if skip:
 		return
 	_float(side, "빗나감", Color(0.8, 0.85, 0.95), 28)
+	if _puppets[side] != null and _reacted[side] != "miss":
+		_react_miss(side)
 	if _reacted[side] == "miss":
 		_reacted[side] = ""   # 폭발 순간에 이미 피함
 		await _wait(0.4)
@@ -621,4 +659,5 @@ func finish() -> void:
 	# 폭발·연기 여운이 끝날 때까지 (탭하면 바로)
 	while _tails > 0 and not skip and is_inside_tree():
 		await get_tree().process_frame
+	_reset_puppets()
 	queue_free()

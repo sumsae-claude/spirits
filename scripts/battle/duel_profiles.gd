@@ -97,3 +97,14 @@ static func resolve(caster: Spirit, action: Dictionary) -> Dictionary:
 			out[k] = fx[k]
 	out["name"] = fx_name
 	return out
+
+
+## Gemini GPU 퍼펫 시험 대상. 같은 V3 화염을 쓰는 다른 정령은 개별 등록해야 한다.
+const V4_RIGS := {
+	"crimsonfox": {
+		"chest_center": Vector2(0.23, 0.52),
+		"tail_root": Vector2(0.47, 0.61), "tail_tip": Vector2(0.82, 0.29), "tail_radius": 0.40,
+		"spring_stiffness": 210.0, "spring_damping": 15.0,
+		"breath_amp": 0.025, "breath_freq": 2.6, "tail_wave_amp": 0.13, "tail_wave_freq": 3.6,
+	},
+}

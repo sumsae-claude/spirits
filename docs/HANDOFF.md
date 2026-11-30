@@ -123,6 +123,29 @@
 
 5. (완료) **거점 상세 공간 정리**: 위쪽 [초상화 | 이름·설명·HP/MP·능력치], 그 아래 공격 카드. '꾹 누르면 내용' 문구 뺌. **진화 조건은 상세에서 안 알려 줌**(도감에서만 "Lv.N에 ○○로 진화"), 진화할 수 있게 되면 그때 비교·진화 버튼만
 
+## 수정 목록 20차 (V4 메시 리그 미채택 · 연출 프로파일 3층 구조)
+- **V4 정령별 메시 변형 애니메이션은 채택하지 않음 (사용자 결정)**: 품질·유지보수 문제. 시험 코드는 브랜치 `claude/spirit-rig-v4`에만 남기고 **main에 병합하지 않는다**. 앞으로 main의 V3를 기반으로 개발
+- **빗나감·회피 연출 비교 결과**: V4 브랜치는 회피 관련 코드를 바꾸지 않았다 (V4의 차이는 `spirit_rig.gd`·`rig_shapes.gd`와 리그 연결뿐). V4 시험에서 본 빗나감·회피(대상 뒤 발밑 작은 폭발 + 약한 흔들림 + 히트스톱 없음 + 위·뒤로 훌쩍 피함 + "빗나감")는 V3 main에 이미 있는 코드(`DuelView._react_miss`, `show_miss`, `Sequence._sheet_finale`의 `hit=false`)라 옮길 변경 없음. V4에서만 다르게 보인 것은 리그의 대기 호흡·꼬리 살랑뿐 (가져오지 않음)
+- **`duel_profiles.gd`를 3층 구조로 정리** (연출 결과는 이전과 완전히 동일 — 정령·기술 13개 조합을 예전 파일과 값 비교, 차이 0):
+  1. `MOTION_TYPES` 유형별 공통 모션: beast_agile(네발 민첩) · beast_heavy(네발 무거움) · flyer(비행) · blob(말랑·수중) · caster(술사) · warrior(무사). **지금 쓰이는 건 beast_agile(여우)뿐**, 나머지는 값만 정해 두고 배정 대기
+  2. `SPECIES` 정령별 파라미터: `{type, fx, 고유 값(발광색·잔상색·플래시 등)}`
+  3. `FX` 고유 스킬 이펙트: 꼬리 불꽃·VFX 시트·후속 폭발·타격 동기화 (`BY_SKILL`로 기술에 직접, 빌려 쓰는 정령은 `FX.species`의 값 사용)
+  - 합치는 순서 DEFAULT ← 유형 ← 정령 ← 이펙트. SPECIES에 없는 정령은 예전 기본 연출 그대로
+
+### 전투 연출 개발 방향 (사용자 확정)
+- **개성은 정령별 고유 스킬 이펙트와 공격 방식으로** 낸다. 정령 그림 자체를 움직이는 방식(메시 변형·파츠 분리)은 하지 않는다. 그림체·전투 판정·밸런스는 바꾸지 않는다
+- **88종 관리 = 유형별 공통 모션 + 정령별 파라미터 조합**: 정령 하나 추가 = `SPECIES`에 한 줄(유형 + 몇 가지 값), 특별한 기술은 `FX`에 이펙트 하나 + `BY_SKILL`
+- 이펙트 재료: 기술 궤적·문양은 `duel_moves.gd`(SKILLS/BASIC), 속성별 연출은 `duel_fx.gd`, VFX 시트는 `assets/battle/vfx/`(4×4 = 준비/발사/폭발/여운, 원본은 `_src`로 보관, 정리는 `tools/art/clean_vfx_sheet.py`)
+- **유형 배정 초안 (화면이 바뀌므로 사용자 확인 후 적용)**:
+  - beast_agile: 잿불여우(ashfox), 홍련여우(crimsonfox), 천화여우(heavenfox), 서리늑대(frostwolf), 회오리쥐(whirlmouse), 질풍쥐(galemouse), 태풍쥐(typhoonmouse), 금염사자(goldlion), 숯도롱이(cindernewt), 용암뇽(lavanewt)
+  - beast_heavy: 불곰(emberbear), 이끼거북(mossturtle), 고목거북(oaktortoise), 세계수거북(worldtortoise), 새싹이(pebble), 덩굴거인(boulder), 대지거인(earthgiant), 바위돌이(rockling), 바위등껍질(rockshell), 바위성채(rockfort), 악어알(gatoregg), 새끼악어(babygator), 늪악어왕(swampgator), 돌문지기(stonegate), 진흙거인(mudgiant), 화산룡(volcadrake)
+  - flyer: 산들새(breezebird), 폭풍매(stormhawk), 뇌우독수리(thundereagle), 불꽃나비(flamemoth), 염천나비(skyfiremoth), 아기박쥐(batling), 밤박쥐(nightbat), 그림자박쥐(shadowbat), 잠자리(dragonfly), 왕잠자리(kingdragonfly), 폭풍잠자리(stormdragonfly), 선학(whitecrane), 구름천마(cloudpegasus), 번개구름(thundercloud)
+  - blob: 물방울이(dewdrop), 파도정령(tidesprite), 해일령(tsunamisprite), 해파리꼬마(jellykid), 독해파리(venomjelly), 해파리왕(jellyking), 흙방울(mudball), 진흙덩이(mudlump), 솜뭉치(fluffball), 구름솜(cloudfluff), 하늘솜(skyfluff), 구름알(cloudegg), 불씨콩(emberbean), 화염콩(blazebean), 태양콩(sunbean), 웃음버섯(toadstool), 올챙이(tadpole), 송사리(minnow), 진주조개(pearlclam)
+  - caster: 횃불깨비(torchimp), 귀화깨비(wispimp), 혼불왕(soulking), 반딧불요정(glowfairy), 성냥꼬마(matchkid), 화염마술사(flamemage), 업화대마법사(infernomage), 초롱꽃요정(lanternfairy), 얼음요정(icefairy), 달빛인어(moonmermaid), 꽃요정(flowerfairy), 화원여왕(gardenqueen), 꽃봉오리(budling), 천년인삼(ginsengsage), 폭풍마인(stormdjinn), 바람꽃(windflower), 안개고래(mistwhale), 심해고래(abysswhale), 창해고래(oceanwhale), 물빛용(lightdragon), 물살뱀(streamserpent), 불뱀(firesnake)
+  - warrior: 청개구리검사(frogknight), 개구리장군(froggeneral), 잎새꼬마(leafkid), 잎새전사(leafwarrior), 가시기사(thornknight), 사마귀검객(mantisblade), 칼바람검령(galeblade)
+  - 수호 정령 4종·동반자 2종은 따로 정함
+- 다음 순서 제안: (1) 유형 배정 확정 → `SPECIES`에 일괄 등록 (2) 속성별 대표 고유 이펙트(물·풀·바람 VFX 시트) (3) 진화 단계가 높을수록 이펙트 강화 값
+
 ## 수정 목록 19차 (홍련여우 V3 화염 스프라이트 시트)
 - **VFX 시트** `assets/battle/vfx/fire_v3_sheet_src.png`(사용자 제공 AI 생성 원본) → `fire_v3_sheet.png`(정리본: 알파 24 미만 배경 잡티 제거, `tools/art/clean_vfx_sheet.py`). 4×4 = 16프레임 (줄: 마법진 / 화염구 / 폭발 / 연기·잔불), 칸 크기 = 시트 너비 ÷ 4 (313.5px, 소수 영역 그대로 씀)
 - 프로파일 `fox_flame`에 `sheet`·`windup_extra 0.6`·`tail_extra 1.0`·`sync_hit`·`field_flash 0.6` 추가 (V3 모션 프로파일은 그대로)

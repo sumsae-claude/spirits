@@ -23,6 +23,8 @@ var _mp_labels := [null, null]
 var _max_mp := [1, 1]
 var _prof := [{}, {}]            # 각 쪽이 마지막으로 쓴 모션 프로파일 (피격 반응은 '때린 쪽' 프로파일을 따른다)
 var _shake_tw: Tween = null
+var _reacted := ["", ""]         # 폭발 순간에 이미 보여 준 피격 반응 ("hit" / "miss") → show_hit·show_miss가 겹쳐 하지 않게
+var _tails := 0                  # 뒤에서 아직 재생 중인 폭발·연기 여운 수 (finish가 기다림)
 var _shake_base := Vector2.ZERO
 
 
@@ -191,7 +193,8 @@ func _wait(sec: float) -> void:
 	await get_tree().create_timer(sec).timeout
 
 
-func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", title: String = "") -> void:
+## hit: 이 공격이 명중하는가 (전투가 연출 전에 판정한 값). 프로파일 sync_hit이면 폭발 순간에 피격 반응을 맞춘다.
+func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", title: String = "", hit: bool = true) -> void:
 	var prof := Profiles.resolve(_fighters[side], action)
 	_prof[side] = prof
 	if skip:
@@ -202,12 +205,18 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 	fx.size = Vector2(W - 20, FIELD_H - 70)
 	fx.configure(_fighters[side], action, _home[side] + sprite.pivot_offset,
 		_home[1 - side] + sprite.pivot_offset, col, element_fx, prof)
+	fx.hit = hit
+	var sync := bool(prof.get("sync_hit", false))
 	var layer := Control.new()
 	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.size = fx.size
 	layer.clip_contents = true
 	_field.add_child(layer)
 	layer.add_child(fx)
+	# 시트 연출: 기를 모으는 동안(마법진·꼬리 불꽃)은 캐릭터 아래에 그리고, 발사하면 위로 올린다
+	var under := fx.sheet != null
+	if under:
+		_field.move_child(layer, _sprites[0].get_index())
 	if title != "":
 		_skill_title(title, col)
 	var impact_shown := false
@@ -219,11 +228,29 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 	while elapsed < fx.seconds and not skip:
 		var t := elapsed / fx.seconds
 		fx.advance(t)
+		if under and t >= fx.release_start:
+			_field.move_child(layer, -1)
+			under = false
 		_pose(sprite, side, fx, t, prof)
 		if damaging and not impact_shown and t >= fx.impact_time:
-			_shake_field(float(prof["shake"]), float(prof["shake_time"]))
-			hold = float(prof["hitstop"])
 			impact_shown = true
+			if not sync:
+				_shake_field(float(prof["shake"]), float(prof["shake_time"]))
+				hold = float(prof["hitstop"])
+			elif hit:
+				# 명중: 창 전체 흰 번쩍 + 강한 흔들림 + 히트스톱 + 대상이 폭발과 함께 밀리며 붉게
+				_field_flash(float(prof["field_flash"]))
+				_shake_field(float(prof["shake"]), float(prof["shake_time"]))
+				hold = float(prof["hitstop"])
+				_react_hit(1 - side, prof)
+			else:
+				# 빗나감: 뒤쪽 땅에서 작은 폭발, 약한 흔들림, 히트스톱 없음, 대상은 피한다
+				_shake_field(Profiles.SHAKE_NORMAL * 0.6, 0.2)
+				_react_miss(1 - side)
+		if sync and impact_shown and hold <= 0.0:
+			# 폭발·연기 여운은 뒤에서 이어 재생하고, 전투는 바로 피격 숫자·HP를 보여 준다 (폭발과 같은 순간)
+			_play_tail(fx, layer, sprite, side, elapsed)
+			return
 		await get_tree().process_frame
 		var dt := get_process_delta_time()
 		# 돌진하는 동안 잔상
@@ -336,6 +363,71 @@ func _skill_title(text: String, col: Color) -> void:
 	tw.chain().tween_callback(band.queue_free)
 
 
+## 폭발 뒤 여운: 공격자는 제자리로 돌아오고, 폭발·연기는 끝까지 재생된 뒤 사라진다 (탭하면 바로 정리)
+func _play_tail(fx: Sequence, layer: Control, sprite: TextureRect, side: int, elapsed: float) -> void:
+	_tails += 1
+	var back := create_tween()
+	back.tween_property(sprite, "position", _home[side], 0.16).set_ease(Tween.EASE_OUT)
+	back.parallel().tween_property(sprite, "rotation", 0.0, 0.16)
+	back.parallel().tween_property(sprite, "scale", Vector2.ONE, 0.16)
+	back.parallel().tween_property(sprite, "modulate", Color.WHITE, 0.16)
+	while elapsed < fx.seconds and not skip and is_inside_tree():
+		fx.advance(elapsed / fx.seconds)
+		await get_tree().process_frame
+		elapsed += get_process_delta_time()
+	if skip and is_instance_valid(sprite):
+		back.kill()
+		sprite.position = _home[side]
+		sprite.rotation = 0.0
+		sprite.scale = Vector2.ONE
+		sprite.modulate = Color.WHITE
+		_stop_shake()
+	if is_instance_valid(layer):
+		layer.queue_free()
+	_tails -= 1
+
+
+## 명중 순간 창 전체가 하얗게 번쩍
+func _field_flash(strength: float) -> void:
+	if strength <= 0.0:
+		return
+	var f := ColorRect.new()
+	f.color = Color(1.0, 0.95, 0.8, strength)
+	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	f.size = _field.custom_minimum_size
+	_field.add_child(f)
+	var tw := f.create_tween()
+	tw.tween_property(f, "color:a", 0.0, 0.22).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(f.queue_free)
+
+
+## 폭발 순간의 피격 반응 (프로파일의 밀림·플래시). show_hit은 숫자·HP만 보여 준다.
+func _react_hit(side: int, prof: Dictionary) -> void:
+	_reacted[side] = "hit"
+	var spr: TextureRect = _sprites[side]
+	spr.modulate = prof.get("flash", Color(1.0, 0.4, 0.4))
+	var away := Vector2(1.0 if side == 1 else -1.0, 0.0)
+	var knock := float(prof["knock"])
+	var sh := create_tween()
+	sh.tween_property(spr, "position", _home[side] + away * knock + Vector2(0, -4), 0.05).set_ease(Tween.EASE_OUT)
+	sh.parallel().tween_property(spr, "rotation", away.x * 0.16, 0.05)
+	sh.tween_property(spr, "position", _home[side] + away * knock * 0.35, 0.07)
+	sh.tween_property(spr, "position", _home[side] + away * knock * 0.6, 0.05)
+	sh.tween_property(spr, "position", _home[side], 0.12).set_ease(Tween.EASE_OUT)
+	sh.parallel().tween_property(spr, "rotation", 0.0, 0.12)
+	sh.parallel().tween_property(spr, "modulate", Color.WHITE, 0.35)
+
+
+## 폭발 순간 회피: 위·뒤로 훌쩍 피했다 돌아온다
+func _react_miss(side: int) -> void:
+	_reacted[side] = "miss"
+	var spr: TextureRect = _sprites[side]
+	var away := Vector2(1.0 if side == 1 else -1.0, 0.0)
+	var dodge := create_tween()
+	dodge.tween_property(spr, "position", _home[side] + away * 18.0 + Vector2(0, -34), 0.1).set_ease(Tween.EASE_OUT)
+	dodge.tween_property(spr, "position", _home[side], 0.16).set_ease(Tween.EASE_IN)
+
+
 ## 연출 창 전체가 흔들린다. amp = 처음 세기(px), 이후 빠르게 줄어든다.
 ## 일반 흔들림 = Profiles.SHAKE_NORMAL, 강한 흔들림(폭발·강타) = Profiles.SHAKE_STRONG
 func _shake_field(amp: float = Profiles.SHAKE_NORMAL, dur: float = 0.28) -> void:
@@ -377,6 +469,15 @@ func show_hit(side: int, dmg: int, hp: int) -> void:
 	if skip:
 		return
 	_float(side, str(dmg), Color(1.0, 0.95, 0.6))
+	if _reacted[side] == "hit":
+		# 폭발 순간에 밀림·플래시를 이미 보여 줌 → 숫자·HP만
+		_reacted[side] = ""
+		if hp <= 0:
+			var fade := create_tween()
+			fade.tween_interval(0.25)
+			fade.tween_property(spr, "modulate:a", 0.0, 0.35)
+		await _wait(0.45)
+		return
 	var prof: Dictionary = _prof[1 - side]   # 때린 쪽 프로파일
 	spr.modulate = prof.get("flash", Color(1.0, 0.4, 0.4))
 	var sh := create_tween()
@@ -404,6 +505,10 @@ func show_miss(side: int) -> void:
 	if skip:
 		return
 	_float(side, "빗나감", Color(0.8, 0.85, 0.95), 28)
+	if _reacted[side] == "miss":
+		_reacted[side] = ""   # 폭발 순간에 이미 피함
+		await _wait(0.4)
+		return
 	var spr: TextureRect = _sprites[side]
 	var dodge := create_tween()
 	dodge.tween_property(spr, "position", _home[side] + Vector2(0 if side == 0 else 0, -26), 0.1)
@@ -513,4 +618,7 @@ func resist(side: int) -> void:
 
 func finish() -> void:
 	await _wait(0.35)
+	# 폭발·연기 여운이 끝날 때까지 (탭하면 바로)
+	while _tails > 0 and not skip and is_inside_tree():
+		await get_tree().process_frame
 	queue_free()

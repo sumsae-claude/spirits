@@ -27,6 +27,8 @@ var stage: int
 var facing: float
 var phase_angle: float
 var profile: Dictionary = {}   # 모션 프로파일 (duel_profiles.gd): 꼬리 불꽃·화염구 심·후속 폭발·잔불
+var sheet: Texture2D = null    # 프로파일의 4×4 VFX 시트 (줄: 0 마법진 / 1 화염구 / 2 폭발 / 3 연기·잔불)
+var hit := true                # 명중이면 대상에서 폭발, 빗나감이면 대상 뒤쪽 땅에서 작게
 
 
 func configure(caster: Spirit, action: Dictionary, start: Vector2, end: Vector2, element_color: Color, custom_release: String = "", prof: Dictionary = {}) -> void:
@@ -48,9 +50,11 @@ func configure(caster: Spirit, action: Dictionary, start: Vector2, end: Vector2,
 	stage = GameData.stage_of(caster.species_id)
 	ink = Color(INKS[GLYPHS.find(glyph)])
 	phase_angle = deg_to_rad(float(posmod(key.hash(), 360)))
-	var windup := 0.20 if basic else 0.28
+	var windup := (0.20 if basic else 0.28) + float(prof.get("windup_extra", 0.0))
 	var travel := (0.93 if basic else 1.10) + 0.13 * (beats - 1)
-	var recovery := (0.25 if basic else 0.39) + 0.045 * stage
+	var recovery := (0.25 if basic else 0.39) + 0.045 * stage + float(prof.get("tail_extra", 0.0))
+	if str(prof.get("sheet", "")) != "" and ResourceLoader.exists(str(prof["sheet"])):
+		sheet = load(str(prof["sheet"]))
 	seconds = windup + travel + recovery
 	release_start = windup / seconds
 	impact_time = (windup + travel) / seconds
@@ -121,6 +125,10 @@ func _draw() -> void:
 func _windup(q: float) -> void:
 	var alpha := sin(q * PI)
 	var open := smoothstep(0.0, 0.6, q)
+	if sheet != null:
+		# 마법진: 발밑에서 프레임 0→3으로 피어나며 커진다 + 금빛 입자가 솟는다
+		_sheet(0, 3.0 * smoothstep(0.0, 0.85, q), origin + Vector2(0, 44), lerpf(110.0, 190.0, smoothstep(0.0, 0.7, q)), smoothstep(0.0, 0.12, q))
+		_rising_sparks(q, 1.0)
 	if int(profile.get("tails", 0)) > 0:
 		_flame_tails(open, alpha, q)
 	if bool(profile.get("core", false)):
@@ -169,6 +177,11 @@ func _path(u: float, i: int) -> Vector2:
 
 
 func _release(q: float) -> void:
+	if sheet != null:
+		_sheet(0, 3.0, origin + Vector2(0, 44), 190.0 + 30.0 * q, 1.0 - smoothstep(0.0, 0.45, q))
+		_rising_sparks(1.0 + q, 1.0 - smoothstep(0.0, 0.5, q))
+		_sheet_volley(q)
+		return
 	# 한 발이 궤적 중반을 지난 뒤 다음 발을 놓아 연사의 문양이 뭉치지 않게 한다.
 	var travel_beats := 1.75
 	var beat_time := q * (beats - 1 + travel_beats)
@@ -207,6 +220,9 @@ func _release(q: float) -> void:
 
 
 func _finale(q: float) -> void:
+	if sheet != null:
+		_sheet_finale(q)
+		return
 	var rise := smoothstep(0, 0.32, q)
 	var alpha := smoothstep(0, 0.17, q) * (1.0 - smoothstep(0.47, 1.0, q))
 	var r := (57.0 + beats * 3 + stage * 6) * rise
@@ -397,3 +413,73 @@ func _embers(q: float) -> void:
 		var fade := (1.0 - smoothstep(0.5, 1.0, q)) * smoothstep(0.0, 0.06, q)
 		var col := Color("#ffd060").lerp(Color("#ff4020"), q)
 		draw_circle(p, 2.0 + 2.5 * (1.0 - q), Color(col, fade), true, -1, true)
+
+
+# ---------------------------------------------------------------- VFX 스프라이트 시트 (프로파일 "sheet")
+
+## 시트의 row 줄을 f(0~3, 소수)번째 프레임으로 그린다. 이웃 프레임을 겹쳐 그려 프레임 사이가 부드럽게 이어진다.
+func _sheet(row: int, f: float, at: Vector2, width: float, alpha: float, angle: float = 0.0, flip: bool = false) -> void:
+	if sheet == null or alpha <= 0.01 or width < 2.0:
+		return
+	f = clampf(f, 0.0, 3.0)
+	var i0 := floori(f)
+	var i1 := mini(3, i0 + 1)
+	var fr := f - i0
+	var cell := sheet.get_width() / 4.0
+	var sz := Vector2(width, width)
+	draw_set_transform(at, angle, Vector2(-1.0 if flip else 1.0, 1.0))
+	draw_texture_rect_region(sheet, Rect2(-sz * 0.5, sz), Rect2(Vector2(i0, row) * cell, Vector2(cell, cell)), Color(1, 1, 1, alpha))
+	if i1 != i0 and fr > 0.01:
+		draw_texture_rect_region(sheet, Rect2(-sz * 0.5, sz), Rect2(Vector2(i1, row) * cell, Vector2(cell, cell)), Color(1, 1, 1, alpha * fr))
+	draw_set_transform(Vector2.ZERO)
+
+
+## 마법진에서 솟는 금빛 입자
+func _rising_sparks(q: float, alpha: float) -> void:
+	if alpha <= 0.01:
+		return
+	for i in 14:
+		var k := fposmod(q * 0.9 + i * 0.137, 1.0)
+		var x := origin.x + sin(i * 2.3) * 70.0
+		var y := origin.y + 50.0 - k * 120.0
+		var a := alpha * sin(k * PI)
+		draw_circle(Vector2(x, y), 2.0 + (i % 3), Color(1.0, 0.85, 0.4, a), true, -1, true)
+
+
+## 화염구 연쇄: 박자마다 화염구(시트 1줄)가 커지며 날아가고, 뒤로 작은 화염구가 꼬리처럼 따라온다
+func _sheet_volley(q: float) -> void:
+	var travel_beats := 1.5
+	var beat_time := q * (beats - 1 + travel_beats)
+	for i in beats:
+		var u := (beat_time - i) / travel_beats
+		if u <= 0 or u >= 1:
+			continue
+		var alpha := smoothstep(0, 0.08, u) * (1.0 - smoothstep(0.9, 1.0, u))
+		for k in range(2, -1, -1):          # 꼬리 둘 → 머리
+			var uk := maxf(0.0, u - k * 0.07)
+			var p := origin.lerp(target, uk) + Vector2(0, -sin(PI * uk) * (26 + 10 * (i % 2)) + (i - (beats - 1) * 0.5) * 6.0 * sin(PI * uk))
+			var nxt := origin.lerp(target, minf(1.0, uk + 0.02)) + Vector2(0, -sin(PI * minf(1.0, uk + 0.02)) * (26 + 10 * (i % 2)))
+			var dir := (nxt - p).angle()
+			var w := lerpf(64.0, 118.0, smoothstep(0.0, 0.55, uk)) * (1.0 - k * 0.24)
+			var ang := dir if facing > 0 else dir - PI
+			_glow(p, w * 0.32, Color("#ff9a40"), alpha * (0.6 - k * 0.15))
+			_sheet(1, 3.0 * smoothstep(0.0, 0.6, uk), p, w, alpha * (1.0 - k * 0.3), ang, facing < 0)
+
+
+## 마무리: 폭발(시트 2줄)이 터졌다가 연기·잔불(시트 3줄)로 흩어진다. 빗나감이면 대상 뒤쪽 땅에서 작게.
+func _sheet_finale(q: float) -> void:
+	var at := target + Vector2(0, 6)
+	var scale_k := 1.0
+	if not hit:
+		at = target + Vector2(facing * 44.0, 46.0)   # 대상 바로 뒤쪽 발밑 (창 밖으로 잘리지 않게)
+		scale_k = 0.6
+	var boom := 1.0 - smoothstep(0.34, 0.55, q)
+	_glow(at, 120.0 * scale_k * smoothstep(0.0, 0.08, q), Color("#ffb050"), boom * 0.8)
+	_sheet(2, 3.0 * smoothstep(0.0, 0.24, q), at + Vector2(0, -24) * scale_k, lerpf(170.0, 250.0, smoothstep(0.0, 0.3, q)) * scale_k, boom)
+	var smoke := smoothstep(0.26, 0.38, q) * (1.0 - smoothstep(0.82, 1.0, q))
+	_sheet(3, 3.0 * smoothstep(0.3, 1.0, q), at + Vector2(facing * 8.0, -30) * scale_k, 230.0 * scale_k, smoke)
+	if int(profile.get("embers", 0)) > 0 and hit:
+		var save := target
+		target = at
+		_embers(q)
+		target = save

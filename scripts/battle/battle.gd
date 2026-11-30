@@ -2670,8 +2670,10 @@ func _tab_attack(u: BattleUnit, target: BattleUnit, action: Dictionary) -> void:
 		_effect("방어", target.draw_pos + Vector2(0, -34), Color(0.7, 0.85, 1.0))
 		if duel != null:
 			await duel.show_text(1, "방어", Color(0.7, 0.85, 1.0))
+	# 명중 판정은 연출 전에 (연출이 명중/빗나감을 다르게 보여 주도록). 연출에는 난수가 없어 판정 순서·결과는 예전과 같다.
+	var lands := rng.randf() * 100.0 < chance
 	if duel != null:
-		await duel.attack(0, action, GameData.element_color(element), _action_fx(action), name_text if kind != "attack" else "")
+		await duel.attack(0, action, GameData.element_color(element), _action_fx(action), name_text if kind != "attack" else "", lands)
 	elif kind == "attack":
 		await _anim_melee(u, target, element)
 	else:
@@ -2680,7 +2682,7 @@ func _tab_attack(u: BattleUnit, target: BattleUnit, action: Dictionary) -> void:
 		if duel != null:
 			await duel.finish()
 		return
-	if rng.randf() * 100.0 >= chance:
+	if not lands:
 		_log("%s의 %s! 하지만 %s이(가) 피했다. (명중 %d%%)" % [u.spirit.display_name(), name_text, target.spirit.display_name(), int(chance)])
 		_effect("빗나감", target.draw_pos, Color(0.8, 0.8, 0.9))
 		if duel != null:
@@ -2970,16 +2972,17 @@ func _try_counter(attacker: BattleUnit, defender: BattleUnit, duel: DuelView = n
 		defender.spirit.mp = maxi(0, defender.spirit.mp - cost)
 	_log("%s의 반격! (%s)" % [defender.spirit.display_name(), cname])
 	_tutorial("counter")
+	var lands := rng.randf() * 100.0 < _hit_chance(defender, attacker, ca, false)   # 연출 전에 판정 (위와 같은 이유)
 	if duel != null:
 		await duel.banner("반격! %s" % cname, Color(1.0, 0.35, 0.3))
 		if cost > 0:
 			await duel.spend_mp(1, mp_before, defender.spirit.mp)
-		await duel.attack(1, ca, GameData.element_color(el), _action_fx(ca))
+		await duel.attack(1, ca, GameData.element_color(el), _action_fx(ca), "", lands)
 	elif str(ca["type"]) == "attack":
 		await _anim_melee(defender, attacker, el)
 	else:
 		await _anim_cast(defender, attacker, el)
-	if rng.randf() * 100.0 >= _hit_chance(defender, attacker, ca, false):
+	if not lands:
 		_log("%s의 반격이 빗나갔다." % defender.spirit.display_name())
 		_effect("빗나감", attacker.draw_pos, Color(0.8, 0.8, 0.9))
 		if duel != null:

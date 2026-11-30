@@ -3417,11 +3417,26 @@ func _try_dispel(u: BattleUnit, target: BattleUnit) -> void:
 		_effect("실패", target.draw_pos, Color(0.8, 0.8, 0.9))
 
 
+## 이동: 지형 비용이 적은 길을 따라 한 칸씩 걷는다 (걸음마다 통통 뛰고 좌우로 살짝 기울어짐). 배속은 엔진 시간 배율로.
+const STEP_SEC := 0.13
+
+
 func _animate_move(u: BattleUnit, c: Vector2i) -> void:
+	var from := u.cell
+	var occ := _occupied(u)
+	var route: Array[Vector2i] = grid.path(from, c, occ, _move_cost_fn(u)) if from != c else []
+	if route.size() > 8:
+		route = [c]   # 아주 먼 길(순간이동 등)은 한 번에
 	u.cell = c
+	if route.is_empty():
+		return
+	u.walk = 0.0
 	var tw := create_tween()
-	tw.tween_property(u, "draw_pos", grid.to_pixel(c), 0.22)
+	for i in route.size():
+		tw.tween_property(u, "draw_pos", grid.to_pixel(route[i]), STEP_SEC)
+		tw.parallel().tween_property(u, "walk", float(i + 1), STEP_SEC)
 	await tw.finished
+	u.walk = -1.0
 
 
 # ================================================================ 적 AI
@@ -4018,7 +4033,20 @@ func _draw_unit(u: BattleUnit) -> void:
 	if tex != null:
 		var size := (70.0 if u.is_guardian else 60.0) * u.pop
 		var bob := 0.0 if resting else sin(time * 3.0 + float(u.get_instance_id() % 7)) * 1.5
+		var tilt := 0.0
+		var squash := Vector2.ONE
+		if u.walk >= 0.0:
+			# 걷기: 걸음마다 통통 (발 디딜 때 살짝 눌림), 걸음마다 좌우로 기울기
+			var step := fposmod(u.walk, 1.0)
+			bob = -absf(sin(step * PI)) * 8.0
+			tilt = (0.09 if int(u.walk) % 2 == 0 else -0.09) * sin(step * PI)
+			var land := 1.0 - smoothstep(0.0, 0.25, step) * smoothstep(1.0, 0.75, step)
+			squash = Vector2(1.0 + 0.08 * land, 1.0 - 0.08 * land)
 		var rect := Rect2(p + Vector2(-size * 0.5, -size * 0.5 - 6.0 + bob), Vector2(size, size))
+		if tilt != 0.0 or squash != Vector2.ONE:
+			var foot := p + Vector2(0, size * 0.5 - 6.0)
+			draw_set_transform(foot, tilt, squash)
+			rect.position -= foot
 		var mod := Color(0.45, 0.45, 0.5) if resting else Color.WHITE
 		if u.flash > 0.0:
 			mod = mod.lerp(Color(1.0, 0.35, 0.35), u.flash)
@@ -4026,6 +4054,7 @@ func _draw_unit(u: BattleUnit) -> void:
 			mod = mod.lerp(Color(0.62, 0.62, 0.64), 0.75)   # 석화: 회색
 		mod.a = u.fade
 		draw_texture_rect(tex, rect, false, mod)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	else:
 		draw_circle(p, 28.0, el_color.darkened(0.2))
 		draw_arc(p, 28.0, 0.0, TAU, 40, team_col, 3.0)

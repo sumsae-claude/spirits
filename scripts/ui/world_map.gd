@@ -53,6 +53,7 @@ var time := 0.0
 var font: Font
 var _busy := false
 var token_pos := Vector2.ZERO  # 지도 위 정령사 말 (그리기 좌표)
+var _walking := false          # 말이 걸어가는 중 (통통 걷기)
 
 var panel_box: VBoxContainer
 var panel_foot: VBoxContainer
@@ -402,7 +403,15 @@ func _draw_region(vp: Vector2) -> void:
 	var tex := GameData.sprite_for(GameState.summoner)
 	var bob := sin(time * 3.0) * 3.0
 	if tex != null:
-		draw_texture_rect(tex, Rect2(token_pos + Vector2(-60, -48 + bob), Vector2(52, 52)), false)
+		if _walking:
+			# 걷기: 통통 뛰며 좌우로 기울기
+			var st := fposmod(time * 6.0, 1.0)
+			var foot := token_pos + Vector2(-34, 4)
+			draw_set_transform(foot, (0.1 if int(time * 6.0) % 2 == 0 else -0.1) * sin(st * PI), Vector2.ONE)
+			draw_texture_rect(tex, Rect2(Vector2(-26, -52 - absf(sin(st * PI)) * 9.0), Vector2(52, 52)), false)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		else:
+			draw_texture_rect(tex, Rect2(token_pos + Vector2(-60, -48 + bob), Vector2(52, 52)), false)
 	else:
 		draw_circle(token_pos + Vector2(-34, -20 + bob), 12.0, UIKit.GOLD)
 
@@ -923,9 +932,12 @@ func _on_node_action() -> void:
 	var n: Dictionary = _nodes()[selected]
 	_busy = true
 	_rebuild_panel()
+	var dist := token_pos.distance_to(_node_pos(selected))
 	var tw := create_tween()
-	tw.tween_property(self, "token_pos", _node_pos(selected), 0.4).set_trans(Tween.TRANS_SINE)
+	_walking = dist > 4.0
+	tw.tween_property(self, "token_pos", _node_pos(selected), clampf(dist / 260.0, 0.3, 1.1))
 	await tw.finished
+	_walking = false
 	GameState.flags["pos_%d" % chapter] = str(n["id"])
 	GameState.active_chapter = chapter
 	match str(n.get("type", "battle")):

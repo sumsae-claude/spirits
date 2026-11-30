@@ -129,7 +129,7 @@
   - 안 정한 곳(항구·황야·성채·미궁·신전)은 `WORLD_SPOTS`에 `"hidden": true` → 그리지 않고 `WORLD_CLOUDS` 구름으로 가림. **설정과 어긋나는 점(두 대륙 → 그림은 한 땅, 신전은 하늘섬 → 그림은 땅 위)은 미정**
 - **새 게임 = 정령사 고르기** (`main_menu.gd` `_show_starters`/`_hero_card`): 네 명 카드(초상화·이름·영어 이름·속성·무기) → 고르면 설명·첫 정령·이름(바꿀 수 있음)·시작. `GameState.HEROES`: 불 카일 Kyle(화염 망치) / 물 마리엘 Mariel(물의 삼지창) / 풀 피오 Fio(풀베기 낫) / 바람 실피 Sylphie(바람 활). 이름을 비우면 고른 정령사 이름
 - **정령사 초상화 교체** (`assets/portraits/summoner_<속성>.png`, 사용자 제공 그림): 원본 `art/concepts/summoners_v2_src.jpg`, 예전 초상화는 `art/portraits_old/`. 자르기·배경 투명은 `tools/art/cut_summoners.py` (가장자리와 이어진 흰 배경 + 아주 큰 막힌 흰 영역(활 안쪽)만 투명, 이웃 칸 조각 제거, 불은 오른쪽을 보게 좌우 반전). 전투 맵·지도 말의 도트 스프라이트(`assets/sprites/summoner_*.png`)는 그대로
-- **걷는 애니메이션 (다음에)**: 작성만 하고 미적용 → `docs/wip/walk_anim.patch`(전투 맵: `HexGrid.path` 경로를 한 칸씩 통통 걷기) + `docs/wip/walk_anim_map_token.txt`(지역 지도 말). `git apply docs/wip/walk_anim.patch`로 적용 후 테스트
+- **걷는 애니메이션 (적용)**: 전투 맵 이동은 `HexGrid.path`(지형 비용 최소 경로)를 따라 한 칸 0.13초씩(`battle.STEP_SEC`) 걷기 — `BattleUnit.walk`로 걸음마다 통통·착지 눌림·좌우 기울기(`_draw_unit`), 8칸 넘는 이동은 한 번에. 지역 지도 말도 거리에 맞춰(0.3~1.1초) 통통 걷기(`world_map._walking`). 카메라는 따라가지 않음(사용자 확정). 이동 방향으로 몸 돌리기는 없음
 
 ## 수정 목록 20차 (V4 메시 리그 미채택 · 연출 프로파일 3층 구조)
 - **V4 정령별 메시 변형 애니메이션은 채택하지 않음 (사용자 결정)**: 품질·유지보수 문제. 시험 코드는 브랜치 `claude/spirit-rig-v4`에만 남기고 **main에 병합하지 않는다**. 앞으로 main의 V3를 기반으로 개발

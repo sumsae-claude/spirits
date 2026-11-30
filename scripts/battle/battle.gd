@@ -2439,7 +2439,14 @@ func _perform(u: BattleUnit, action: Dictionary, target: BattleUnit) -> void:
 			if str(ssk["type"]) == "attack":
 				await _tab_attack(u, target, action)
 			else:
-				await _anim_hop(u, GameData.element_color(u.spirit.element()))
+				if _duel_enabled():
+					var col := GameData.element_color(u.spirit.element())
+					var duel := DuelView.open(ui_root, s, target.spirit, bg_tex, col, GameData.element_color(target.spirit.element()))
+					duel.set_header(s.display_name(), target.spirit.display_name())
+					await duel.attack(0, action, col, "", str(ssk["name"]))
+					await duel.finish()
+				else:
+					await _anim_hop(u, GameData.element_color(u.spirit.element()))
 				_cast_summoner_skill(u, target, ssk)
 				_award_xp(u, BattleLogic.SUPPORT_XP, false)
 	await get_tree().create_timer(ACTION_DELAY).timeout
@@ -2644,7 +2651,7 @@ func _tab_attack(u: BattleUnit, target: BattleUnit, action: Dictionary) -> void:
 	var chance := _hit_chance(u, target, action, response == "defend")
 	var duel: DuelView = null
 	if _duel_enabled():
-		duel = DuelView.open(ui_root, u.spirit, target.spirit, tile_tex.get(grid.terrain_at(target.cell), bg_tex),
+		duel = DuelView.open(ui_root, u.spirit, target.spirit, bg_tex,
 			GameData.element_color(u.spirit.element()).lightened(0.4), GameData.element_color(target.spirit.element()).lightened(0.4))
 		var est := _expected_damage(u, u.cell, target, action)
 		if response == "defend" and kind != "sskill":
@@ -2664,7 +2671,7 @@ func _tab_attack(u: BattleUnit, target: BattleUnit, action: Dictionary) -> void:
 		if duel != null:
 			await duel.show_text(1, "방어", Color(0.7, 0.85, 1.0))
 	if duel != null:
-		await duel.attack(0, kind == "attack", GameData.element_color(element), _action_fx(action, element), name_text if kind != "attack" else "")
+		await duel.attack(0, action, GameData.element_color(element), _action_fx(action), name_text if kind != "attack" else "")
 	elif kind == "attack":
 		await _anim_melee(u, target, element)
 	else:
@@ -2967,7 +2974,7 @@ func _try_counter(attacker: BattleUnit, defender: BattleUnit, duel: DuelView = n
 		await duel.banner("반격! %s" % cname, Color(1.0, 0.35, 0.3))
 		if cost > 0:
 			await duel.spend_mp(1, mp_before, defender.spirit.mp)
-		await duel.attack(1, str(ca["type"]) == "attack", GameData.element_color(el), _action_fx(ca, el), cname if str(ca["type"]) != "attack" else "")
+		await duel.attack(1, ca, GameData.element_color(el), _action_fx(ca))
 	elif str(ca["type"]) == "attack":
 		await _anim_melee(defender, attacker, el)
 	else:
@@ -2990,12 +2997,13 @@ func _try_counter(attacker: BattleUnit, defender: BattleUnit, duel: DuelView = n
 func _dispel_duel_open(u: BattleUnit, target: BattleUnit, chance: float, mp_before: int) -> DuelView:
 	if not _duel_enabled():
 		return null
-	var duel := DuelView.open(ui_root, u.spirit, target.spirit, tile_tex.get(grid.terrain_at(target.cell), bg_tex),
+	var duel := DuelView.open(ui_root, u.spirit, target.spirit, bg_tex,
 		GameData.element_color(u.spirit.element()).lightened(0.4), GameData.element_color(target.spirit.element()).lightened(0.4))
 	duel.set_header("%s · 디스펠\n성공률 %d%%" % [u.spirit.display_name(), int(round(chance * 100.0))],
 		"%s · 저항\n친밀도 ♥%d" % [target.spirit.display_name(), target.spirit.affinity] if target.owned or target.team == 0 else "%s · 저항" % target.spirit.display_name())
 	if u.spirit.mp < mp_before:
 		await duel.spend_mp(0, mp_before, u.spirit.mp)
+	await duel.attack(0, {"type": "dispel", "skill_id": "dispel"}, UIKit.GOLD, "", "디스펠")
 	await duel.thread(0)
 	return duel
 
@@ -3013,15 +3021,15 @@ func _counter_info(defender: BattleUnit, attacker: BattleUnit, o: Dictionary) ->
 	return info
 
 
-## 기술별 연출 종류 (기본 공격은 "" = 돌진)
-func _action_fx(action: Dictionary, element: String) -> String:
+## 데이터에 직접 지정한 효과는 기술별 발사 궤적을 대체한다.
+func _action_fx(action: Dictionary) -> String:
 	match str(action.get("type", "")):
 		"skill":
 			var sk: Dictionary = GameData.skills[action["skill_id"]]
-			return str(sk.get("fx", DuelFx.kind_for(str(sk["name"]), element, int(sk.get("range_max", 1)))))
+			return str(sk.get("fx", ""))
 		"sskill":
 			var ssk: Dictionary = GameData.summoner_skills[action["skill_id"]]
-			return str(ssk.get("fx", DuelFx.kind_for(str(ssk["name"]), element, 3)))
+			return str(ssk.get("fx", ""))
 	return ""
 
 

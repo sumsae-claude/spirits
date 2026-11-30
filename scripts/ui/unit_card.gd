@@ -46,6 +46,7 @@ static func vital_bar(label: String, cur: int, mx: int, col: Color) -> Control:
 	var t := UIKit.label(label, 16, UIKit.MUTED)
 	t.autowrap_mode = TextServer.AUTOWRAP_OFF
 	t.custom_minimum_size = Vector2(30, 0)
+	t.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	row.add_child(t)
 	var bar := ProgressBar.new()
 	bar.max_value = maxi(1, mx)
@@ -66,6 +67,7 @@ static func vital_bar(label: String, cur: int, mx: int, col: Color) -> Control:
 	var n := UIKit.label("%d/%d" % [cur, mx], 16, Color.WHITE)
 	n.autowrap_mode = TextServer.AUTOWRAP_OFF
 	n.custom_minimum_size = Vector2(76, 0)
+	n.size_flags_horizontal = Control.SIZE_SHRINK_END
 	row.add_child(n)
 	return row
 

@@ -32,10 +32,11 @@ var world_off := Vector2.ZERO
 var _press_pos := Vector2.ZERO
 var _dragging := false
 var _pressing := false
-const TYPE_LABEL := {"battle": "전투", "boss": "수호", "event": "?", "shop": "상점", "town": "마을", "gather": "채집", "hunt": "사냥"}
+const TYPE_LABEL := {"battle": "전투", "boss": "수호", "event": "?", "shop": "상점", "town": "마을", "gather": "채집", "hunt": "사냥", "quest": "의뢰"}
 const TYPE_COLOR := {
 	"battle": Color(0.72, 0.32, 0.3), "boss": Color(0.85, 0.2, 0.35), "event": Color(0.55, 0.4, 0.8),
 	"shop": Color(0.85, 0.65, 0.25), "town": Color(0.3, 0.65, 0.45), "gather": Color(0.45, 0.7, 0.3), "hunt": Color(0.78, 0.5, 0.28),
+	"quest": Color(0.9, 0.72, 0.3),
 }
 
 var mode := "region"          # "continent" | "region"
@@ -52,7 +53,6 @@ var panel_foot: VBoxContainer
 var info_panel: PanelContainer
 var title_label: Label
 var overlay: Control = null
-var _quest_busy := false   # 의뢰 대화 중 (버튼 연타 막기)
 var gold_holder: Control       # 오른쪽 위 골드 표시 자리
 
 
@@ -148,9 +148,16 @@ func _default_node() -> int:
 	for i in nodes.size():
 		var n: Dictionary = nodes[i]
 		var t := str(n.get("type", "battle"))
-		if GameState.node_unlocked(chapter, n) and not GameState.is_cleared(str(n["id"])) and t != "shop" and t != "town" and t != "gather":
+		if GameState.node_unlocked(chapter, n) and not GameState.is_cleared(str(n["id"])) and t != "shop" and t != "town" and t != "gather" \
+				and GameState.nodes_adjacent(chapter, _token_id(), str(n["id"])):
 			return i
 	return _token_node()
+
+
+## 정령사 말이 서 있는 지점 id
+func _token_id() -> String:
+	var nodes := _nodes()
+	return str(nodes[_token_node()]["id"]) if not nodes.is_empty() else ""
 
 
 ## 정령사 말이 서 있는 지점 번호
@@ -314,13 +321,19 @@ func _draw_region(vp: Vector2) -> void:
 		var done := GameState.is_cleared(str(n["id"]))
 		var radius := NODE_RADIUS + (8.0 if t == "boss" else 0.0)
 		# 원작처럼 빛으로: 갈 수 있음 = 파랑, 지나감 = 금색, 아직 못 감 = 빨강
-		var finished := done and (t == "battle" or t == "boss" or t == "event")
+		var qst := GameState.quest_node_state(n) if t == "quest" else ""
+		var finished := (done and (t == "battle" or t == "boss" or t == "event")) or qst == "claimed"
 		var light := Color(0.35, 0.7, 1.0) if unlocked and not finished else (Color(1.0, 0.82, 0.35) if finished else Color(1.0, 0.32, 0.28))
 		if i == selected:
 			draw_arc(p, radius + 12.0, 0.0, TAU, 40, Color(1.0, 0.95, 0.6, 0.5 + 0.5 * pulse), 4.0)
 		var glow := 0.75 + 0.25 * sin(time * 3.0 + i)
 		for g in 4:
 			draw_circle(p, radius * (1.25 - g * 0.18), Color(light, (0.12 + g * 0.12) * glow))
+		# 말이 바로 갈 수 있는 곳 (이어진 지점) = 흰 점선 고리
+		if unlocked and i != _token_node() and GameState.nodes_adjacent(chapter, _token_id(), str(n["id"])):
+			for k in 12:
+				var a0 := time * 0.8 + k * TAU / 12.0
+				draw_arc(p, radius + 4.0, a0, a0 + TAU / 24.0, 4, Color(1, 1, 1, 0.85), 3.0)
 		draw_circle(p, radius * 0.55, Color(light.lightened(0.5), 0.95))
 		draw_circle(p, radius * 0.25, Color(1, 1, 1, 0.95))
 		var mark := str(TYPE_LABEL.get(t, "?"))
@@ -328,6 +341,10 @@ func _draw_region(vp: Vector2) -> void:
 			mark = "잠김"
 		elif finished:
 			mark = "✓"
+		elif qst == "ready":
+			mark = "보고!"
+		elif qst == "active":
+			mark = "의뢰 중"
 		_draw_text(mark, p + Vector2(0, -radius - 6), 16, Color(1, 1, 1, 0.95))
 		var label := GameState.fill_text(str(n.get("name", "")))
 		if bool(n.get("side", false)):
@@ -662,7 +679,21 @@ func _build_region_panel() -> void:
 		"shop":
 			status = "언제든 들를 수 있는 상점" if unlocked else "아직 갈 수 없습니다"
 		"town":
-			status = "의뢰 게시판 · 저장 · 합성 · 거점" if unlocked else "아직 갈 수 없습니다"
+			status = ("다시 들러 이야기를 나눌 수 있다" if done else "무슨 이야기가 기다리고 있을까?") if unlocked else "아직 갈 수 없습니다"
+		"quest":
+			if not unlocked:
+				status = "아직 갈 수 없습니다"
+			else:
+				var qd: Dictionary = GameState.quest_defs(n)[0] if not GameState.quest_defs(n).is_empty() else {}
+				match GameState.quest_node_state(n):
+					"":
+						status = "%s의 이야기를 들어 보자" % str(qd.get("giver", "의뢰인"))
+					"active":
+						status = "의뢰 중: %s (%d / %d)" % [GameState.quest_text(qd, "title"), GameState.quest_progress(qd), GameState.quest_goal(qd)]
+					"ready":
+						status = "의뢰 완료! %s에게 보고하자" % str(qd.get("giver", "의뢰인"))
+					_:
+						status = "끝낸 의뢰: " + GameState.quest_text(qd, "title")
 		"hunt":
 			status = "몇 번이든 싸울 수 있는 사냥터 · 적은 정령사 Lv.%d 근처 · 이길 때마다 골드" % (GameState.summoner.level if GameState.summoner != null else 1) if unlocked else "아직 갈 수 없습니다"
 		"gather":
@@ -672,6 +703,8 @@ func _build_region_panel() -> void:
 				status = "재료를 채집할 수 있다"
 			else:
 				status = "다 캤다. 전투를 몇 번 하고 오면 다시 자란다"
+	if not unlocked and str(n.get("need_key", "")) != "" and not GameState.has_key(str(n["need_key"])):
+		status = "'%s'이(가) 있어야 갈 수 있다" % GameData.key_item_name(str(n["need_key"]))
 	panel_box.add_child(UIKit.label(status, 21, UIKit.MUTED))
 	panel_box.add_child(UIKit.label(GameState.fill_text(str(n.get("desc", ""))), 23))
 	if t == "battle" or t == "boss":
@@ -690,6 +723,20 @@ func _build_region_panel() -> void:
 			if not rewards.is_empty():
 				rrow.add_child(UIKit.label(", ".join(rewards), 20, UIKit.GOOD))
 			panel_box.add_child(rrow)
+	if t == "quest" and unlocked and GameState.quest_node_state(n) != "claimed" and not GameState.quest_defs(n).is_empty():
+		var qrw: Dictionary = (GameState.quest_defs(n)[0] as Dictionary).get("reward", {})
+		var qrow := HBoxContainer.new()
+		qrow.add_theme_constant_override("separation", 10)
+		qrow.add_child(UIKit.label("의뢰 보상", 20, UIKit.GOOD))
+		if int(qrw.get("gold", 0)) > 0:
+			qrow.add_child(UIKit.gold_badge(int(qrw["gold"]), 18))
+		var qitems := PackedStringArray()
+		for item in qrw.get("items", []):
+			if GameData.items.has(str(item)):
+				qitems.append(GameData.item_name(str(item)))
+		if not qitems.is_empty():
+			qrow.add_child(UIKit.label(", ".join(qitems), 20, UIKit.GOOD))
+		panel_box.add_child(qrow)
 	var qlines := GameState.active_quest_lines()
 	if not qlines.is_empty():
 		panel_box.add_child(UIKit.label("의뢰: " + " · ".join(qlines), 19, Color(1.0, 0.85, 0.55)))
@@ -704,12 +751,24 @@ func _build_region_panel() -> void:
 		"shop":
 			action = "상점 들어가기"
 		"town":
-			action = "마을 들어가기"
+			action = "다시 들르기" if done else "마을 들르기"
 		"hunt":
 			action = "사냥하기"
 		"gather":
 			action = "채집하기"
 			blocked = blocked or not GameState.gather_ready(n)
+		"quest":
+			match GameState.quest_node_state(n):
+				"":
+					action = "이야기 듣기"
+				"ready":
+					action = "보고하기"
+				_:
+					action = "들르기"
+	# 이동은 말이 서 있는 지점과 길로 바로 이어진 곳(앞·뒤 지점)으로만
+	if unlocked and not GameState.nodes_adjacent(chapter, _token_id(), nid):
+		blocked = true
+		action = "이어진 지점으로 한 칸씩 이동하세요"
 	panel_foot.add_child(UIKit.button(action, _on_node_action, blocked or _busy, 68))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
@@ -808,10 +867,11 @@ func _on_node_action() -> void:
 			GameState.mark_visited(str(n["id"]))
 			_open_shop(n)
 		"town":
-			GameState.mark_visited(str(n["id"]))
-			_open_town(n)
+			await _do_town_story(n)
 		"gather":
 			await _do_gather(n)
+		"quest":
+			await _do_quest(n)
 	_busy = false
 	_rebuild_panel()
 
@@ -1065,132 +1125,72 @@ func _sell(eid: String) -> void:
 	_rebuild_shop.call_deferred()
 
 
-# ---- 마을: 의뢰 게시판 (받기 → 진행 → 돌아와 보고), 저장, 거점으로
-
-var town_node: Dictionary = {}
-var town_msg: Array[String] = []
-
+# ---- 채집 · 마을(이야기) · 의뢰 지점
 
 func _do_gather(n: Dictionary) -> void:
 	var got := GameState.gather(n)
 	if got.is_empty():
 		return
 	await ItemPopup.show_items(self, got, "%s에서 채집했다!" % GameState.fill_text(str(n.get("name", ""))),
-		"가방에 들어갔다 · 거점·마을의 '가방 · 합성'에서 섞어 보기")
+		"가방에 들어갔다 · 거점의 '가방 · 합성'에서 섞어 보기")
 
 
-func _open_craft() -> void:
-	var w := CraftScreen.open(self)
-	w.closed.connect(_rebuild_town)
+## 마을 = 이야기 지점: 처음 들르면 이야기(새 인물·사건) + 한 번뿐인 보상(골드·아이템·소중한 물건·정령),
+## 다시 들르면 짧은 대화("chat")만. 저장·합성은 거점에서.
+func _do_town_story(n: Dictionary) -> void:
+	var nid := str(n["id"])
+	if GameState.is_cleared(nid):
+		await _play(str(n.get("chat", "")))
+		return
+	await _play(str(n.get("story", "")))
+	GameState.mark_visited(nid)
+	var rw: Dictionary = n.get("rewards", {})
+	if rw.is_empty():
+		return
+	var before := GameState.inventory.size()
+	var lines := GameState.give_rewards(rw)
+	var got := GameState.inventory.slice(before)
+	if not lines.is_empty():
+		_show_quest_result(GameState.fill_text(str(n.get("name", ""))), lines)
+	if not got.is_empty():
+		ItemPopup.show_items(self, got, "받은 물건")
 
 
-func _open_town(n: Dictionary) -> void:
-	town_node = n
-	town_msg = []
-	_rebuild_town()
-
-
-func _rebuild_town() -> void:
-	var n := town_node
-	var vb := _open_overlay(GameState.fill_text(str(n.get("name", "마을"))))
-	vb.add_child(UIKit.label(GameState.fill_text(str(n.get("desc", ""))), 22, UIKit.MUTED, true))
-	for line in town_msg:
-		vb.add_child(UIKit.reward_line(line, 22))
-	vb.add_child(UIKit.label("의뢰 게시판", 28, UIKit.GOLD))
-	var list := UIKit.scroll_list(vb)
+## 의뢰 지점: 처음 들르면 의뢰인 이야기 → 의뢰를 받음, 다 하고 오면 보고 대화 → 보상
+func _do_quest(n: Dictionary) -> void:
 	var defs := GameState.quest_defs(n)
 	if defs.is_empty():
-		list.add_child(UIKit.label("지금은 붙어 있는 의뢰가 없다.", 22, UIKit.MUTED))
-	for o in defs:
-		list.add_child(_quest_card(o))
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	row.add_child(UIKit.button("저장", _town_save, false, 64))
-	row.add_child(UIKit.button("합성", _open_craft, false, 64))
-	row.add_child(UIKit.button("거점으로", _on_hub, false, 64))
-	row.add_child(UIKit.button("나가기", _close_overlay, false, 64))
-	vb.add_child(row)
-
-
-func _quest_card(q: Dictionary) -> Control:
-	var qid := str(q["id"])
-	var state := GameState.quest_state(qid)
-	var card := PanelContainer.new()
-	var st := StyleBoxFlat.new()
-	st.bg_color = Color(0.16, 0.14, 0.1) if state != "claimed" else Color(0.12, 0.12, 0.14)
-	st.border_color = UIKit.GOLD.darkened(0.3) if state != "claimed" else Color(0.35, 0.35, 0.4)
-	st.set_border_width_all(2)
-	st.set_corner_radius_all(10)
-	st.content_margin_left = 14
-	st.content_margin_right = 14
-	st.content_margin_top = 10
-	st.content_margin_bottom = 10
-	card.add_theme_stylebox_override("panel", st)
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 6)
-	card.add_child(vb)
-	vb.add_child(UIKit.label("%s — %s" % [GameState.quest_text(q, "title"), str(q.get("giver", ""))], 23, UIKit.GOLD if state != "claimed" else UIKit.MUTED))
-	vb.add_child(UIKit.label(GameState.quest_text(q, "desc"), 20, Color.WHITE if state != "claimed" else UIKit.MUTED))
-	var rrow := HBoxContainer.new()
-	rrow.add_theme_constant_override("separation", 8)
-	rrow.add_child(UIKit.label("보상", 19, UIKit.MUTED))
-	var rw: Dictionary = q.get("reward", {})
-	if int(rw.get("gold", 0)) > 0:
-		rrow.add_child(UIKit.gold_badge(int(rw["gold"]), 18))
-	var items := PackedStringArray()
-	for item in rw.get("items", []):
-		if GameData.items.has(str(item)):
-			items.append(GameData.item_name(str(item)))
-	if not items.is_empty():
-		rrow.add_child(UIKit.label(", ".join(items), 19, UIKit.GOOD))
-	vb.add_child(rrow)
-	var text := "받기"
-	var cb := _accept_quest.bind(q)
-	var disabled := false
-	match state:
+		return
+	var q: Dictionary = defs[0]
+	match GameState.quest_node_state(n):
+		"":
+			await _play(str(q.get("talk", "")))
+			GameState.visit_quest(n)
+			_show_quest_result("의뢰를 받았다", [GameState.quest_text(q, "title"), GameState.quest_text(q, "desc")])
+		"ready":
+			await _play(str(q.get("done_talk", "")))
+			var before := GameState.inventory.size()
+			var lines := GameState.claim_quest(q)
+			var got := GameState.inventory.slice(before)
+			var shown: Array[String] = [GameState.quest_text(q, "title")]
+			for l in lines:
+				if l.begins_with("@gold:"):
+					shown.append(l)
+			_show_quest_result("의뢰 완료!", shown)
+			if not got.is_empty():
+				ItemPopup.show_items(self, got, "의뢰 보상!")
 		"active":
-			if GameState.quest_ready(q):
-				text = "보고하기 (보상 받기)"
-				cb = _claim_quest.bind(q)
-			else:
-				text = "진행 중 %d / %d" % [GameState.quest_progress(q), GameState.quest_goal(q)]
-				disabled = true
-		"claimed":
-			text = "완료"
-			disabled = true
-	vb.add_child(UIKit.button(text, cb, disabled, 58))
-	return card
+			await _play(str(q.get("wait_talk", "")))
 
 
-## 의뢰를 받을 때·보고할 때 의뢰인과의 대화 (의뢰 데이터의 "talk" / "done_talk")
-func _accept_quest(q: Dictionary) -> void:
-	if _quest_busy:
-		return
-	_quest_busy = true
-	await _play(str(q.get("talk", "")))
-	_quest_busy = false
-	GameState.accept_quest(q)
-	town_msg = ["의뢰를 받았다: " + GameState.quest_text(q, "title")]
-	_rebuild_town.call_deferred()
-
-
-func _claim_quest(q: Dictionary) -> void:
-	if _quest_busy:
-		return
-	_quest_busy = true
-	await _play(str(q.get("done_talk", "")))
-	_quest_busy = false
-	var before := GameState.inventory.size()
-	town_msg = GameState.claim_quest(q)
-	var got := GameState.inventory.slice(before)
-	if not got.is_empty():
-		ItemPopup.show_items(self, got, "의뢰 보상!")
-	town_msg.push_front("의뢰 완료: " + GameState.quest_text(q, "title"))
-	_rebuild_town.call_deferred()
-
-
-func _town_save() -> void:
-	SaveSlots.open(self, "save")
+func _show_quest_result(title: String, lines: Array) -> void:
+	var vb := _open_overlay(title)
+	for l in lines:
+		vb.add_child(UIKit.reward_line(str(l), 24) if str(l).begins_with("@gold:") else UIKit.label(str(l), 24, Color.WHITE, true))
+	var sp := Control.new()
+	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vb.add_child(sp)
+	vb.add_child(UIKit.button("확인", _close_overlay, false, 68))
 
 
 # ---- 이벤트: 대화 → 선택지 → 결과 (한 번만)

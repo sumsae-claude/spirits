@@ -97,8 +97,14 @@ func _run() -> void:
 		if str(n.get("type", "battle")) == "gather":
 			say("1장 %s 채집: %s" % [n["id"], str(GameState.gather(n))])
 			continue
-		if str(n.get("type", "battle")) in ["town", "hunt"]:
-			continue   # 마을·사냥터는 1장 진행에 필요 없음
+		if str(n.get("type", "battle")) == "hunt":
+			continue   # 사냥터는 진행에 필요 없음
+		if str(n.get("type", "battle")) in ["town", "quest"]:
+			say("1장 %s (%s) %s" % [n["id"], n["type"], GameState.fill_text(str(n["name"]))])
+			await _do_story_node(0, i)
+			await _report_quests(0)
+			continue
+		await _report_quests(0)   # 제단 열쇠처럼 보고해야 열리는 곳이 있음
 		say("1장 %s %s (권장 Lv.%d, 정령사 Lv.%d, 파티 %s)" % [n["id"], n["name"], int(n.get("rec_level", 0)), GameState.summoner.level, _levels()])
 		var ok := await _play_node_battle(0, i)
 		if not ok:
@@ -127,13 +133,11 @@ func _run() -> void:
 					await _do_event(i)
 				"shop":
 					await _do_shop(i)
-				"town":
-					await _do_town(i)
+				"town", "quest":
+					await _do_story_node(1, i)
+			await _report_quests(1)
 		say("2장 완료? %s" % str(GameState.chapter_complete(1)))
-		# 마을에 돌아가 의뢰 보고
-		for i in n2.size():
-			if str(n2[i].get("type", "")) == "town" and GameState.is_cleared(str(n2[i]["id"])):
-				await _do_town(i)
+		say("의뢰: %s" % str(GameState.quests))
 	# 거점도 한 번 열어 보기
 	get_tree().change_scene_to_file("res://scenes/hub.tscn")
 	await wait_scene("hub")
@@ -355,24 +359,28 @@ func _do_shop(i: int) -> void:
 	await frames(5)
 
 
-func _do_town(i: int) -> void:
-	var wm := _select_node(1, i)
+## 마을(이야기)·의뢰 지점: 지도에서 눌러 진행 (대화는 frames()가 넘김), 뜬 결과 창은 닫음
+func _do_story_node(ci: int, i: int) -> void:
+	var wm := _select_node(ci, i)
 	wm._busy = false
 	wm._on_node_action()
-	await frames(40)
-	await frames(10)
-	var n: Dictionary = GameState.chapter_nodes(1)[i]
-	for q in GameState.quest_defs(n):
-		if GameState.quest_ready(q):
-			wm._claim_quest(q)
-			say("  의뢰 보고: %s → 골드 %d" % [q["id"], GameState.gold])
-		elif GameState.quest_state(str(q["id"])) == "":
-			wm._accept_quest(q)
-			say("  의뢰 받음: %s" % GameState.quest_text(q, "title"))
-		await frames(5)
-	say("  진행 중 의뢰: %s" % str(GameState.active_quest_lines()))
+	await frames(50)
+	var n: Dictionary = GameState.chapter_nodes(ci)[i]
+	if str(n.get("type", "")) == "quest":
+		say("  의뢰 상태: %s %s, 골드 %d" % [n["id"], GameState.quest_node_state(n), GameState.gold])
+	else:
+		say("  이야기 지점 지나감: %s, 소중한 물건 %s" % [str(GameState.is_cleared(str(n["id"]))), str(GameState.flags.get("key_items", []))])
 	wm._close_overlay()
 	await frames(5)
+
+
+## 챕터의 의뢰 중 보고할 수 있는 것을 보고
+func _report_quests(ci: int) -> void:
+	var nodes: Array = GameState.chapter_nodes(ci)
+	for i in nodes.size():
+		var n: Dictionary = nodes[i]
+		if str(n.get("type", "")) == "quest" and GameState.quest_node_state(n) == "ready":
+			await _do_story_node(ci, i)
 
 
 # ================================================================ 전투 자동 진행

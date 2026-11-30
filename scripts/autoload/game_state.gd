@@ -527,6 +527,8 @@ func is_cleared(stage_id: String) -> bool:
 func node_unlocked(ci: int, node: Dictionary) -> bool:
 	if not chapter_unlocked(ci):
 		return false
+	if str(node.get("need_key", "")) != "" and not has_key(str(node["need_key"])):
+		return false   # 소중한 물건이 있어야 갈 수 있는 곳
 	var nodes := chapter_nodes(ci)
 	if nodes.is_empty() or str(nodes[0]["id"]) == str(node["id"]):
 		return true
@@ -578,6 +580,70 @@ func gather(n: Dictionary) -> Array:
 
 
 ## 이벤트·상점·마을 지점을 지나간 것으로 기록
+## 소중한 물건 (이야기 열쇠): 챕터 데이터 "key_items"에 정의, 가진 것은 flags["key_items"]
+func has_key(kid: String) -> bool:
+	return (flags.get("key_items", []) as Array).has(kid)
+
+
+func give_key(kid: String) -> String:
+	if not flags.has("key_items"):
+		flags["key_items"] = []
+	if not (flags["key_items"] as Array).has(kid):
+		(flags["key_items"] as Array).append(kid)
+	return "소중한 물건: %s" % GameData.key_item_name(kid)
+
+
+## 이야기 지점(마을 등)의 한 번뿐인 보상: {"gold", "items", "key", "spirit": {species, level}}. 받은 줄 목록
+func give_rewards(rw: Dictionary) -> Array[String]:
+	var lines: Array[String] = []
+	if int(rw.get("gold", 0)) > 0:
+		gold += int(rw["gold"])
+		lines.append("@gold:%d:보유 %d" % [int(rw["gold"]), gold])
+	for item in rw.get("items", []):
+		if GameData.items.has(str(item)):
+			inventory.append(str(item))
+	if str(rw.get("key", "")) != "":
+		lines.append(give_key(str(rw["key"])))
+	if rw.has("spirit"):
+		var sd: Dictionary = rw["spirit"]
+		var sp := Spirit.create(resolve_species(str(sd["species"])), int(sd.get("level", 1)))
+		lines.append("%s 계약 완료 → %s" % [sp.display_name(), add_captured(sp)])
+	save_game()
+	return lines
+
+
+## 두 지점이 길로 바로 이어져 있는가 (앞뒤 어느 쪽이든). 지도에서는 이어진 지점으로만 한 칸씩 이동한다.
+func nodes_adjacent(ci: int, a_id: String, b_id: String) -> bool:
+	if a_id == b_id:
+		return true
+	for o in chapter_nodes(ci):
+		var n: Dictionary = o
+		var id := str(n["id"])
+		var links: Array = n.get("links", [])
+		if (id == a_id and links.has(b_id)) or (id == b_id and links.has(a_id)):
+			return true
+	return false
+
+
+## 의뢰 지점: 의뢰인의 부탁을 들으면(의뢰를 받으면) 지나간 곳이 되어 다음 지점이 열린다
+func visit_quest(node: Dictionary) -> void:
+	for o in quest_defs(node):
+		accept_quest(o)
+	mark_visited(str(node["id"]))
+
+
+## 의뢰 지점의 상태: "" (아직 안 들음) / "active" / "ready" (보고할 수 있음) / "claimed"
+func quest_node_state(node: Dictionary) -> String:
+	var defs := quest_defs(node)
+	if defs.is_empty():
+		return "claimed"
+	var q: Dictionary = defs[0]
+	var st := quest_state(str(q["id"]))
+	if st == "active" and quest_ready(q):
+		return "ready"
+	return st
+
+
 func mark_visited(node_id: String) -> void:
 	if not cleared_stages.has(node_id):
 		cleared_stages.append(node_id)
@@ -648,6 +714,8 @@ func claim_quest(q: Dictionary) -> Array[String]:
 	if int(rw.get("gold", 0)) > 0:
 		gold += int(rw["gold"])
 		lines.append("@gold:%d:의뢰 보상" % int(rw["gold"]))
+	if str(rw.get("key", "")) != "":
+		lines.append(give_key(str(rw["key"])))
 	for item in rw.get("items", []):
 		if GameData.items.has(str(item)):
 			inventory.append(str(item))

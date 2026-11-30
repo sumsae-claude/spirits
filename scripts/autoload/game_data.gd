@@ -69,8 +69,8 @@ func _setup_chapters() -> void:
 	var stages: Array = chapter1.get("stages", [])
 	for i in stages.size():
 		var st: Dictionary = (stages[i] as Dictionary).duplicate()
-		st["type"] = "boss" if st.has("guardian") else "battle"
-		st["pos"] = st.get("map_pos", [0.5, 0.5])
+		st["type"] = str(st.get("type", "boss" if st.has("guardian") else "battle"))   # 의뢰·마을 지점도 길 중간에 둘 수 있음
+		st["pos"] = st.get("map_pos", st.get("pos", [0.5, 0.5]))
 		st["links"] = [str(stages[i + 1]["id"])] if i + 1 < stages.size() else []
 		if i == stages.size() - 1:
 			st["goal"] = true
@@ -93,6 +93,19 @@ func find_node(node_id: String) -> Dictionary:
 			if str(n["id"]) == node_id:
 				return {"node": n, "chapter": ci}
 	return {}
+
+
+## 소중한 물건 정의 (모든 챕터의 "key_items": {id: {name, desc}})
+func key_item(kid: String) -> Dictionary:
+	for ch in chapters:
+		var all: Dictionary = (ch as Dictionary).get("key_items", {})
+		if all.has(kid):
+			return all[kid]
+	return {}
+
+
+func key_item_name(kid: String) -> String:
+	return str(key_item(kid).get("name", kid))
 
 
 ## 대화 (모든 챕터의 dialogues에서 찾음)

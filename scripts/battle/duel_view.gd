@@ -195,54 +195,37 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 	# HP·MP 줄 위 영역만 사용한다.
 	fx.size = Vector2(W - 20, FIELD_H - 70)
 	fx.configure(_fighters[side], action, _home[side] + sprite.pivot_offset,
-		_home[1 - side] + sprite.pivot_offset, col)
+		_home[1 - side] + sprite.pivot_offset, col, element_fx)
 	var layer := Control.new()
 	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.size = fx.size
 	layer.clip_contents = true
 	_field.add_child(layer)
-	var atmosphere := DuelFx.new()
-	atmosphere.size = layer.size
-	atmosphere.from = fx.origin
-	atmosphere.to = fx.target
-	atmosphere.col = col
-	atmosphere.modulate.a = 0.72
-	layer.add_child(atmosphere)
 	layer.add_child(fx)
 	if title != "":
 		_skill_title(title, col)
 	var impact_shown := false
-	var friendly: bool = action.get("type") == "sskill" and GameData.summoner_skills[action["skill_id"]].get("target") != "enemy"
+	var damaging: bool = action["type"] == "skill" or (action["type"] == "sskill" and GameData.summoner_skills[action["skill_id"]]["type"] == "attack")
 	var elapsed := 0.0
 	while elapsed < fx.seconds and not skip:
 		var t := elapsed / fx.seconds
 		fx.advance(t)
 		_pose(sprite, side, fx, t)
-		if t < 0.24:
-			atmosphere.kind = "cast"
-			atmosphere.t = t / 0.24
-		elif t < 0.76:
-			atmosphere.kind = element_fx
-			atmosphere.visible = element_fx != ""
-			atmosphere.t = (t - 0.24) / 0.52
-		else:
-			atmosphere.kind = "impact"
-			atmosphere.visible = not friendly
-			atmosphere.t = (t - 0.76) / 0.24
-			if not impact_shown and element_fx != "":
-				_shake_field()
-				impact_shown = true
+		if damaging and not impact_shown and t >= fx.impact_time:
+			_shake_field()
+			impact_shown = true
 		await get_tree().process_frame
 		elapsed += get_process_delta_time()
 	sprite.position = _home[side]
 	sprite.rotation = 0.0
 	sprite.scale = Vector2.ONE
+	layer.hide()
 	layer.queue_free()
 
 
 func _pose(sprite: TextureRect, side: int, fx: Sequence, t: float) -> void:
-	var charge := sin(PI * clampf(t / 0.30, 0, 1))
-	var release := smoothstep(0.21, 0.48, t) * (1.0 - smoothstep(0.68, 0.94, t))
+	var charge := sin(PI * clampf(t / fx.release_start, 0, 1))
+	var release := smoothstep(fx.release_start, fx.impact_time, t) * (1.0 - smoothstep(fx.impact_time, 1.0, t))
 	var lunge := Vector2(15 * fx.facing, -7)
 	match fx.motion:
 		"dive", "roll", "sweep", "scissor", "thrust":
@@ -254,7 +237,7 @@ func _pose(sprite: TextureRect, side: int, fx: Sequence, t: float) -> void:
 	sprite.position = _home[side] + Vector2(-12 * fx.facing * charge, lift) + lunge * release
 	sprite.rotation = fx.facing * (-0.13 * charge + release * 0.18)
 	if fx.motion == "roll":
-		sprite.rotation += fx.facing * TAU * smoothstep(0.21, 0.67, t)
+		sprite.rotation += fx.facing * TAU * smoothstep(fx.release_start, fx.impact_time, t)
 	sprite.scale = Vector2(1.0 + charge * 0.07, 1.0 - charge * 0.07)
 
 
@@ -277,7 +260,7 @@ func _skill_title(text: String, col: Color) -> void:
 	tw.set_parallel(true)
 	tw.tween_property(l, "position:x", 0.0, 0.25).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 	tw.tween_property(l, "modulate:a", 1.0, 0.2)
-	tw.chain().tween_interval(1.4)
+	tw.chain().tween_interval(0.42)
 	tw.chain().tween_property(l, "modulate:a", 0.0, 0.3)
 	tw.parallel().tween_property(band, "modulate:a", 0.0, 0.3)
 	tw.chain().tween_callback(l.queue_free)

@@ -2671,7 +2671,7 @@ func _tab_attack(u: BattleUnit, target: BattleUnit, action: Dictionary) -> void:
 		if duel != null:
 			await duel.show_text(1, "방어", Color(0.7, 0.85, 1.0))
 	if duel != null:
-		await duel.attack(0, action, GameData.element_color(element), _action_fx(action, element), name_text if kind != "attack" else "")
+		await duel.attack(0, action, GameData.element_color(element), _action_fx(action), name_text if kind != "attack" else "")
 	elif kind == "attack":
 		await _anim_melee(u, target, element)
 	else:
@@ -2974,7 +2974,7 @@ func _try_counter(attacker: BattleUnit, defender: BattleUnit, duel: DuelView = n
 		await duel.banner("반격! %s" % cname, Color(1.0, 0.35, 0.3))
 		if cost > 0:
 			await duel.spend_mp(1, mp_before, defender.spirit.mp)
-		await duel.attack(1, ca, GameData.element_color(el), _action_fx(ca, el), cname if str(ca["type"]) != "attack" else "")
+		await duel.attack(1, ca, GameData.element_color(el), _action_fx(ca))
 	elif str(ca["type"]) == "attack":
 		await _anim_melee(defender, attacker, el)
 	else:
@@ -3021,15 +3021,15 @@ func _counter_info(defender: BattleUnit, attacker: BattleUnit, o: Dictionary) ->
 	return info
 
 
-## 기술별 연출 종류 (기본 공격은 "" = 돌진)
-func _action_fx(action: Dictionary, element: String) -> String:
+## 데이터에 직접 지정한 효과는 기술별 발사 궤적을 대체한다.
+func _action_fx(action: Dictionary) -> String:
 	match str(action.get("type", "")):
 		"skill":
 			var sk: Dictionary = GameData.skills[action["skill_id"]]
-			return str(sk.get("fx", DuelFx.kind_for(str(sk["name"]), element, int(sk.get("range_max", 1)))))
+			return str(sk.get("fx", ""))
 		"sskill":
 			var ssk: Dictionary = GameData.summoner_skills[action["skill_id"]]
-			return str(ssk.get("fx", DuelFx.kind_for(str(ssk["name"]), element, 3)))
+			return str(ssk.get("fx", ""))
 	return ""
 
 

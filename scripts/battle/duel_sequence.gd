@@ -13,7 +13,10 @@ const INKS := ["ff993e", "55d9fc", "a0db63", "a4eee4", "f6cd95", "d3a778", "9deb
 var origin := Vector2.ZERO
 var target := Vector2.ZERO
 var progress := 0.0
-var seconds := 6.0
+var seconds: float
+var release_start: float
+var impact_time: float
+var release_effect: DuelFx
 var motion: String
 var glyph: String
 var finish: String
@@ -25,7 +28,7 @@ var facing: float
 var phase_angle: float
 
 
-func configure(caster: Spirit, action: Dictionary, start: Vector2, end: Vector2, element_color: Color) -> void:
+func configure(caster: Spirit, action: Dictionary, start: Vector2, end: Vector2, element_color: Color, custom_release: String = "") -> void:
 	origin = start
 	target = end
 	facing = signf(end.x - start.x)
@@ -43,13 +46,30 @@ func configure(caster: Spirit, action: Dictionary, start: Vector2, end: Vector2,
 	stage = GameData.stage_of(caster.species_id)
 	ink = Color(INKS[GLYPHS.find(glyph)])
 	phase_angle = deg_to_rad(float(posmod(key.hash(), 360)))
-	seconds = clampf((4.9 if basic else 5.55) + beats * 0.28 + stage * 0.32, 5.0, 9.5)
+	var windup := 0.20 if basic else 0.28
+	var travel := (0.93 if basic else 1.10) + 0.13 * (beats - 1)
+	var recovery := (0.25 if basic else 0.39) + 0.045 * stage
+	seconds = windup + travel + recovery
+	release_start = windup / seconds
+	impact_time = (windup + travel) / seconds
+	if custom_release != "":
+		release_effect = DuelFx.new()
+		release_effect.kind = custom_release
+		release_effect.from = origin
+		release_effect.to = target
+		release_effect.col = element_color
+		release_effect.size = size
+		release_effect.hide()
+		add_child(release_effect)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 
 
 func advance(value: float) -> void:
 	progress = clampf(value, 0.0, 1.0)
+	if release_effect != null:
+		release_effect.visible = progress >= release_start and progress < impact_time
+		release_effect.t = clampf(inverse_lerp(release_start, impact_time, progress), 0.0, 1.0)
 	queue_redraw()
 
 
@@ -87,12 +107,13 @@ func _draw() -> void:
 	var t := progress
 	var veil := smoothstep(0, 0.14, t) * (1.0 - smoothstep(0.82, 1.0, t))
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.075, 0.055, 0.15, veil * 0.16))
-	if t < 0.43:
-		_windup(t / 0.43)
-	if t >= 0.17 and t < 0.83:
-		_release(clampf((t - 0.17) / 0.66, 0, 1))
-	if t > 0.59:
-		_finale((t - 0.59) / 0.41)
+	if t < release_start:
+		_windup(t / release_start)
+	elif t < impact_time:
+		if release_effect == null:
+			_release(inverse_lerp(release_start, impact_time, t))
+	else:
+		_finale(inverse_lerp(impact_time, 1.0, t))
 
 
 func _windup(q: float) -> void:
@@ -142,9 +163,11 @@ func _path(u: float, i: int) -> Vector2:
 
 
 func _release(q: float) -> void:
+	# 한 발이 궤적 중반을 지난 뒤 다음 발을 놓아 연사의 문양이 뭉치지 않게 한다.
+	var travel_beats := 1.75
+	var beat_time := q * (beats - 1 + travel_beats)
 	for i in beats:
-		var delay := 0.54 * i / maxi(1, beats - 1)
-		var u := (q - delay) / (0.46 if beats > 1 else 1.0)
+		var u := (beat_time - i) / travel_beats
 		if u <= 0 or u >= 1:
 			continue
 		var p := _path(u, i)

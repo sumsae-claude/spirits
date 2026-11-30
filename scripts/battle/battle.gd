@@ -528,7 +528,7 @@ func _generate_theme(th: String) -> void:
 				_tblob("hill", _rand_cell(2, rows - 3), 1)
 			_tblob("forest", _rand_cell(2, rows - 3), 1)
 		"fortress":   # 결사 간부: 성벽 한 줄과 성문, 안뜰
-			var wall_r := rows / 3
+			var wall_r := rows / 2 - 1   # 적 출발 줄과 겹치지 않게
 			var gate := cols / 2
 			for x in cols:
 				if absi(x - gate) > 1:
@@ -572,7 +572,7 @@ func _generate_theme(th: String) -> void:
 		"canyon":   # 바람의 지역 야생: 모래 협곡, 절벽 줄
 			for i in 4:
 				_tblob("hill", _rand_cell(2, rows - 3), 2)
-			for y in [rows / 3, rows * 2 / 3]:
+			for y in [int(rows * 0.42), int(rows * 0.7)]:
 				var gap := rng.randi_range(2, cols - 3)
 				for x in cols:
 					if absi(x - gap) > 1 and rng.randf() < 0.7:

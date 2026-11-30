@@ -4,7 +4,7 @@ extends Node2D
 ## 전투 시작 때 한 번만 만든다 — 저해상도 지형 색 그림(경계를 노이즈로 흔들어 자연스럽게) + 나무·바위·집 같은 장식.
 ## 지형 규칙(grid.terrain)은 그대로이고, 그림만 바뀐다. battle.gd가 show_behind_parent로 맨 아래에 깐다.
 
-const RES := 4.0            # 지형 색 그림 한 픽셀 = 월드 4px (선형 보간으로 부드럽게)
+const RES := 7.0            # 지형 색 그림 한 픽셀 = 월드 7px (선형 보간으로 부드럽게 번진다)
 const MARGIN_HEX := 3       # 맵 둘레로 더 그리는 여유 (카메라가 가장자리를 보여 줄 때)
 
 var grid: HexGrid
@@ -56,11 +56,11 @@ func build(p_grid: HexGrid, p_theme: String, seed_v: int) -> void:
 	var img := Image.create(w, h, false, Image.FORMAT_RGB8)
 	var jitter := FastNoiseLite.new()
 	jitter.seed = seed_v
-	jitter.frequency = 0.012
+	jitter.frequency = 0.008
 	var tone := FastNoiseLite.new()
 	tone.seed = seed_v + 7
 	tone.frequency = 0.03
-	var amp := hs * 0.55
+	var amp := hs * 0.95   # 경계를 크게 흔들어 육각 모양이 드러나지 않게
 	for y in h:
 		for x in w:
 			var p := tl + Vector2(x * RES, y * RES)
@@ -69,7 +69,11 @@ func build(p_grid: HexGrid, p_theme: String, seed_v: int) -> void:
 			var tid := grid.terrain_at(c) if grid.in_bounds(c) else _outer_terrain()
 			var n := 0.5 + 0.5 * tone.get_noise_2d(p.x, p.y)
 			img.set_pixel(x, y, _ground(tid, n, pal))
-	tex = ImageTexture.create_from_image(img)
+	# 한 번 더 부드럽게 (축소했다 키우기)
+	var small := img.duplicate() as Image
+	small.resize(maxi(2, w / 2), maxi(2, h / 2), Image.INTERPOLATE_BILINEAR)
+	small.resize(w, h, Image.INTERPOLATE_BILINEAR)
+	tex = ImageTexture.create_from_image(small)
 	_make_decos(pal)
 	queue_redraw()
 
@@ -110,8 +114,8 @@ func _make_decos(pal: Dictionary) -> void:
 			var hs := grid.size
 			match tid:
 				"forest":
-					for i in 3 + rng.randi() % 2:
-						decos.append({"kind": "tree", "pos": center + Vector2(rng.randf_range(-0.6, 0.6), rng.randf_range(-0.55, 0.55)) * hs, "s": rng.randf_range(0.8, 1.15),
+					for i in 4 + rng.randi() % 2:
+						decos.append({"kind": "tree", "pos": center + Vector2(rng.randf_range(-0.75, 0.75), rng.randf_range(-0.7, 0.7)) * hs, "s": rng.randf_range(1.05, 1.45),
 							"c": Color8(46, 108, 52) if theme != "swamp" else Color8(64, 96, 58)})
 				"rock":
 					var k := "boulder"
@@ -138,7 +142,7 @@ func _make_decos(pal: Dictionary) -> void:
 				_:
 					if not inside and rng.randf() < 0.35:
 						decos.append({"kind": "tree", "pos": center + Vector2(rng.randf_range(-0.5, 0.5), rng.randf_range(-0.5, 0.5)) * hs, "s": 1.0, "c": Color8(60, 112, 58)})
-					elif rng.randf() < 0.5:
+					elif rng.randf() < 0.22:
 						var fk := "flower" if theme in ["meadow", "village", "altar"] and rng.randf() < 0.5 else "tuft"
 						if theme in ["ruins", "fortress"]:
 							fk = "crack_stone"
@@ -173,7 +177,7 @@ func _draw_deco(d: Dictionary) -> void:
 			draw_circle(p + Vector2(-r * 0.15, -r * 0.2), r * 0.82, c)
 			draw_circle(p + Vector2(-r * 0.35, -r * 0.45), r * 0.4, c.lightened(0.25))
 		"boulder":
-			var r := grid.size * 0.5
+			var r := grid.size * 0.72
 			draw_circle(p + Vector2(3, r * 0.5), r * 0.9, Color(0, 0, 0, 0.25))
 			draw_colored_polygon(PackedVector2Array([p + Vector2(-r, r * 0.5), p + Vector2(-r * 0.7, -r * 0.5), p + Vector2(0, -r * 0.85), p + Vector2(r * 0.85, -r * 0.3), p + Vector2(r, r * 0.55)]), Color8(108, 104, 98))
 			draw_colored_polygon(PackedVector2Array([p + Vector2(-r * 0.7, -r * 0.5), p + Vector2(0, -r * 0.85), p + Vector2(r * 0.2, -r * 0.05), p + Vector2(-r * 0.3, r * 0.1)]), Color8(160, 156, 148))
@@ -184,13 +188,13 @@ func _draw_deco(d: Dictionary) -> void:
 			for i in 3:
 				draw_line(p + Vector2(-r * 0.5 + i * r * 0.5, -r * 0.35), p + Vector2(-r * 0.6 + i * r * 0.5, r * 0.45), Color8(118, 86, 60), 2.0)
 		"house":
-			var r := grid.size * 0.52
+			var r := grid.size * 0.7
 			draw_rect(Rect2(p + Vector2(-r * 0.8, -r * 0.2), Vector2(r * 1.6, r * 0.95)), Color8(226, 206, 168))
 			draw_colored_polygon(PackedVector2Array([p + Vector2(-r, -r * 0.15), p + Vector2(0, -r * 0.95), p + Vector2(r, -r * 0.15)]), Color8(176, 74, 58))
 			draw_rect(Rect2(p + Vector2(-r * 0.18, r * 0.25), Vector2(r * 0.36, r * 0.5)), Color8(120, 82, 52))
 			draw_rect(Rect2(p + Vector2(r * 0.35, r * 0.05), Vector2(r * 0.3, r * 0.25)), Color8(150, 200, 230))
 		"pillar":
-			var r := grid.size * 0.42
+			var r := grid.size * 0.6
 			draw_circle(p + Vector2(3, r * 0.9), r * 0.8, Color(0, 0, 0, 0.25))
 			draw_rect(Rect2(p + Vector2(-r * 0.45, -r * 1.1), Vector2(r * 0.9, r * 1.9)), Color8(196, 190, 176))
 			draw_rect(Rect2(p + Vector2(-r * 0.45, -r * 1.1), Vector2(r * 0.3, r * 1.9)), Color8(220, 216, 204))

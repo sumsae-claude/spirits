@@ -210,23 +210,41 @@ func _draw() -> void:
 		_draw_region(vp)
 
 
+## 원작풍 세계 지도 그림 (지도 화면 크기·챕터가 바뀔 때만 새로 만든다)
+var _bg_tex: ImageTexture = null
+var _bg_key := ""
+var _decos: Array = []
+
+
+func _ensure_bg(key: String, vp: Vector2, make: Callable) -> void:
+	if key == _bg_key and _bg_tex != null:
+		return
+	_bg_key = key
+	make.call(vp)
+
+
 func _draw_region(vp: Vector2) -> void:
 	var el := GameState.chapter_element(chapter)
-	var base := GameData.element_color(el).darkened(0.78)
-	draw_rect(Rect2(Vector2.ZERO, vp), base)
-	for k in 70:
-		var p := Vector2(fmod(k * 137.5, vp.x), fmod(k * 91.3 + 40.0, vp.y - PANEL_HEIGHT))
-		draw_circle(p, 3.0, base.lightened(0.12))
 	var nodes := _nodes()
-	# 길
+	_ensure_bg("r%d_%d_%d" % [chapter, int(vp.x), int(vp.y)], vp, func(v: Vector2):
+		_bg_tex = WorldArt.region_texture(v, el, 1000 + chapter * 17)
+		var avoid := []
+		for i in nodes.size():
+			avoid.append(_node_pos(i))
+		_decos = WorldArt.region_decos(v, el, avoid, 2000 + chapter))
+	draw_texture_rect(_bg_tex, Rect2(Vector2.ZERO, vp), false)
+	for d in _decos:
+		WorldArt.draw_deco(self, d, time)
+	WorldArt.draw_frame(self, _area_rect().grow(26.0))
+	# 길: 구불구불한 흙길 점선
 	for i in nodes.size():
 		var n: Dictionary = nodes[i]
 		for l in n.get("links", []):
 			var j := _index_of(str(l))
-			if j < 0:
+			if j < 0 or j < i:
 				continue
 			var open := GameState.node_unlocked(chapter, nodes[j]) and GameState.node_unlocked(chapter, n)
-			_draw_dashed(_node_pos(i), _node_pos(j), Color(0.9, 0.78, 0.45, 0.85) if open else Color(0.45, 0.45, 0.5, 0.45))
+			_draw_trail(_node_pos(i), _node_pos(j), Color(0.42, 0.28, 0.14, 0.95) if open else Color(0.3, 0.3, 0.32, 0.5))
 	# 지점
 	var pulse := 0.5 + 0.5 * sin(time * 4.0)
 	for i in nodes.size():
@@ -236,24 +254,29 @@ func _draw_region(vp: Vector2) -> void:
 		var unlocked := GameState.node_unlocked(chapter, n)
 		var done := GameState.is_cleared(str(n["id"]))
 		var radius := NODE_RADIUS + (8.0 if t == "boss" else 0.0)
-		var fill: Color = TYPE_COLOR.get(t, Color.GRAY)
-		if not unlocked:
-			fill = Color(0.25, 0.25, 0.3)
-		elif done and (t == "battle" or t == "boss" or t == "event"):
-			fill = fill.darkened(0.45)
+		# 원작처럼 빛으로: 갈 수 있음 = 파랑, 지나감 = 금색, 아직 못 감 = 빨강
+		var finished := done and (t == "battle" or t == "boss" or t == "event")
+		var light := Color(0.35, 0.7, 1.0) if unlocked and not finished else (Color(1.0, 0.82, 0.35) if finished else Color(1.0, 0.32, 0.28))
 		if i == selected:
-			draw_arc(p, radius + 10.0, 0.0, TAU, 40, Color(1.0, 0.9, 0.4, 0.5 + 0.5 * pulse), 4.0)
-		draw_circle(p, radius, fill)
-		draw_arc(p, radius, 0.0, TAU, 40, Color(1, 1, 1, 0.85) if unlocked else Color(0.6, 0.6, 0.65), 3.0)
-		var mark := "잠김" if not unlocked else str(TYPE_LABEL.get(t, "?"))
-		if unlocked and done and (t == "battle" or t == "boss" or t == "event"):
+			draw_arc(p, radius + 12.0, 0.0, TAU, 40, Color(1.0, 0.95, 0.6, 0.5 + 0.5 * pulse), 4.0)
+		var glow := 0.75 + 0.25 * sin(time * 3.0 + i)
+		for g in 4:
+			draw_circle(p, radius * (1.25 - g * 0.18), Color(light, (0.12 + g * 0.12) * glow))
+		draw_circle(p, radius * 0.55, Color(light.lightened(0.5), 0.95))
+		draw_circle(p, radius * 0.25, Color(1, 1, 1, 0.95))
+		var mark := str(TYPE_LABEL.get(t, "?"))
+		if not unlocked:
+			mark = "잠김"
+		elif finished:
 			mark = "✓"
-		_draw_text(mark, p + Vector2(0, 8), 22 if mark.length() <= 2 else 18, Color.WHITE)
+		_draw_text(mark, p + Vector2(0, -radius - 6), 16, Color(1, 1, 1, 0.95))
 		var label := GameState.fill_text(str(n.get("name", "")))
 		if bool(n.get("side", false)):
 			label += " (곁길)"
-		_draw_text(label, p + Vector2(0, radius + 26), 18,
-			Color(1, 1, 1, 0.95) if unlocked else Color(0.6, 0.6, 0.65))
+		var lw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 16.0
+		draw_rect(Rect2(p + Vector2(-lw * 0.5, radius + 8), Vector2(lw, 26)), Color(0.18, 0.12, 0.06, 0.72))
+		_draw_text(label, p + Vector2(0, radius + 27), 18,
+			Color(1, 0.96, 0.85) if unlocked else Color(0.75, 0.7, 0.68))
 	# 정령사 말
 	var tex := GameData.sprite_for(GameState.summoner)
 	var bob := sin(time * 3.0) * 3.0
@@ -264,26 +287,15 @@ func _draw_region(vp: Vector2) -> void:
 
 
 func _draw_continent(vp: Vector2) -> void:
-	draw_rect(Rect2(Vector2.ZERO, vp), Color(0.07, 0.12, 0.2))
-	# 바다 물결
-	for k in 40:
-		var p := Vector2(fmod(k * 173.3, vp.x), fmod(k * 67.7 + 30.0, vp.y - PANEL_HEIGHT))
-		draw_arc(p, 10.0, PI * 1.15, PI * 1.85, 6, Color(0.3, 0.45, 0.6, 0.35), 2.0)
 	var r := _map_rect()
-	# 대륙 (울퉁불퉁한 원)
-	var land := PackedVector2Array()
-	var c := r.position + r.size * 0.5
-	for i in 48:
-		var a := TAU * i / 48.0
-		var wob := 1.0 + 0.06 * sin(a * 5.0) + 0.04 * sin(a * 11.0 + 1.3)
-		land.append(c + Vector2(cos(a) * r.size.x * 0.5, sin(a) * r.size.y * 0.5) * wob)
-	draw_colored_polygon(land, Color(0.33, 0.42, 0.3))
-	var outline := land.duplicate()
-	outline.append(land[0])
-	draw_polyline(outline, Color(0.85, 0.78, 0.55, 0.8), 3.0)
-	# 지역 영역 (속성 색 얼룩)
-	for el in REGION_POS:
-		draw_circle(_region_pos(el), r.size.x * 0.2, Color(GameData.element_color(el), 0.28))
+	_ensure_bg("c_%d_%d" % [int(vp.x), int(vp.y)], vp, func(v: Vector2):
+		var centers := {}
+		for el in REGION_POS:
+			centers[el] = _region_pos(el) / v
+		_bg_tex = WorldArt.continent_texture(v, centers, (r.position + CITY_POS * r.size) / v, 777)
+		_decos = [])
+	draw_texture_rect(_bg_tex, Rect2(Vector2.ZERO, vp), false)
+	WorldArt.draw_frame(self, _area_rect().grow(26.0))
 	# 길 (도시 ↔ 지역, 이웃 지역끼리)
 	var city := r.position + CITY_POS * r.size
 	for el in REGION_POS:
@@ -328,6 +340,16 @@ func _index_of(node_id: String) -> int:
 		if str(nodes[i]["id"]) == node_id:
 			return i
 	return -1
+
+
+## 구불구불한 흙길 점선 (두 지점 사이를 살짝 휜 곡선으로)
+func _draw_trail(a: Vector2, b: Vector2, col: Color) -> void:
+	var mid := (a + b) * 0.5 + (b - a).orthogonal().normalized() * a.distance_to(b) * 0.12 * (1.0 if int(a.x + b.y) % 2 == 0 else -1.0)
+	var n := int(a.distance_to(b) / 16.0) + 2
+	for i in n:
+		var k := float(i) / float(n - 1)
+		var p := a.lerp(mid, k).lerp(mid.lerp(b, k), k)
+		draw_circle(p, 3.5, col)
 
 
 func _draw_dashed(a: Vector2, b: Vector2, col: Color) -> void:

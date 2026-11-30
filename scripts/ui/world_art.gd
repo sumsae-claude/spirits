@@ -1,0 +1,163 @@
+class_name WorldArt
+extends RefCounted
+## 챕터 지도·대륙 지도 그림 (원작풍 세계 지도): 노이즈로 해안선·땅빛을 그린 저해상도 그림 + 산·숲·물결 장식.
+## 지점은 world_map.gd가 빛(파랑 = 갈 수 있음, 금색 = 지나감, 빨강 = 아직 못 감)으로 그린다.
+
+const RES := 2.0
+
+## 지역 속성별 땅 색 [낮은 땅, 높은 땅]
+const BIOME := {
+	"grass": [Color8(98, 150, 76), Color8(140, 178, 96)],
+	"fire": [Color8(150, 104, 70), Color8(196, 140, 88)],
+	"water": [Color8(110, 160, 120), Color8(150, 190, 140)],
+	"wind": [Color8(196, 176, 120), Color8(220, 204, 150)],
+	"city": [Color8(150, 150, 140), Color8(180, 180, 168)],
+}
+const SEA := Color8(52, 98, 150)
+const SEA2 := Color8(78, 130, 178)
+const SHORE := Color8(222, 206, 150)
+
+
+static func _noise(seed_v: int, freq: float) -> FastNoiseLite:
+	var n := FastNoiseLite.new()
+	n.seed = seed_v
+	n.frequency = freq
+	return n
+
+
+## 챕터(지역) 지도: 가운데 큰 땅 + 둘레 바다, 물 지역은 호수 몇 개
+static func region_texture(sz: Vector2, el: String, seed_v: int) -> ImageTexture:
+	var w := int(ceil(sz.x / RES))
+	var h := int(ceil(sz.y / RES))
+	var img := Image.create(w, h, false, Image.FORMAT_RGB8)
+	var shape := _noise(seed_v, 0.006)
+	var tone := _noise(seed_v + 3, 0.02)
+	var lake := _noise(seed_v + 9, 0.007)
+	var cols: Array = BIOME.get(el, BIOME["grass"])
+	for y in h:
+		for x in w:
+			var p := Vector2(x * RES, y * RES)
+			var u := p / sz - Vector2(0.5, 0.5)
+			var edge := maxf(absf(u.x) * 2.0, absf(u.y) * 2.0)   # 0 가운데 → 1 가장자리
+			var land := 1.0 - edge * 1.22 + shape.get_noise_2d(p.x, p.y) * 0.35
+			var n := 0.5 + 0.5 * tone.get_noise_2d(p.x, p.y)
+			var c: Color
+			if land < 0.0:
+				c = SEA.lerp(SEA2, clampf(1.0 + land * 4.0, 0.0, 1.0) * 0.8 + n * 0.2)
+			elif land < 0.05:
+				c = SHORE
+			else:
+				c = (cols[0] as Color).lerp(cols[1], n)
+				if el == "water" and lake.get_noise_2d(p.x, p.y) > 0.32:
+					c = SEA2.lerp(SEA, 0.3)
+				elif el == "fire" and lake.get_noise_2d(p.x, p.y) > 0.4:
+					c = Color8(150, 60, 34)   # 용암 지대
+			img.set_pixel(x, y, c)
+	img.resize(int(sz.x), int(sz.y), Image.INTERPOLATE_BILINEAR)   # 부드럽게 키워 해안선이 계단처럼 안 보이게
+	return ImageTexture.create_from_image(img)
+
+
+## 지역 지도 장식: 지점 근처는 비우고 산·숲·물결을 흩뿌린다
+static func region_decos(sz: Vector2, el: String, avoid: Array, seed_v: int) -> Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_v
+	var out := []
+	var kinds := {"grass": ["tree", "tree", "tree", "mountain"], "fire": ["volcano", "mountain", "mountain", "tree"],
+		"water": ["tree", "tree", "mountain", "reed"], "wind": ["mesa", "mesa", "mountain", "tree"]}
+	var pool: Array = kinds.get(el, kinds["grass"])
+	for i in 110:
+		var p := Vector2(rng.randf_range(0.08, 0.92) * sz.x, rng.randf_range(0.08, 0.92) * sz.y)
+		var ok := true
+		for a in avoid:
+			if p.distance_to(a) < 70.0:
+				ok = false
+				break
+		if not ok:
+			continue
+		var u := p / sz - Vector2(0.5, 0.5)
+		if maxf(absf(u.x), absf(u.y)) > 0.42:
+			out.append({"k": "wave", "p": p, "s": 1.0})
+			continue
+		out.append({"k": pool[rng.randi() % pool.size()], "p": p, "s": rng.randf_range(0.8, 1.3)})
+	out.sort_custom(func(a, b): return (a["p"] as Vector2).y < (b["p"] as Vector2).y)
+	return out
+
+
+## 대륙 지도: 네 지역이 속성 땅빛으로 이어진 큰 섬 + 가운데 도시
+static func continent_texture(sz: Vector2, centers: Dictionary, city: Vector2, seed_v: int) -> ImageTexture:
+	var w := int(ceil(sz.x / RES))
+	var h := int(ceil(sz.y / RES))
+	var img := Image.create(w, h, false, Image.FORMAT_RGB8)
+	var shape := _noise(seed_v, 0.005)
+	var tone := _noise(seed_v + 5, 0.02)
+	var warp := _noise(seed_v + 11, 0.008)
+	for y in h:
+		for x in w:
+			var p := Vector2(x * RES, y * RES)
+			var u := (p / sz - Vector2(0.5, 0.5)) * 2.0
+			var land := 1.0 - u.length() * 0.95 + shape.get_noise_2d(p.x, p.y) * 0.4
+			var n := 0.5 + 0.5 * tone.get_noise_2d(p.x, p.y)
+			var c: Color
+			if land < 0.0:
+				c = SEA.lerp(SEA2, clampf(1.0 + land * 3.0, 0.0, 1.0) * 0.8 + n * 0.2)
+			elif land < 0.05:
+				c = SHORE
+			else:
+				# 가장 가까운 지역 속성 (경계를 노이즈로 흔든다)
+				var q := p / sz + Vector2(warp.get_noise_2d(p.x, p.y), warp.get_noise_2d(p.x + 500.0, p.y)) * 0.08
+				var best := "city"
+				var bd := q.distance_to(city) * 1.7
+				for el in centers:
+					var d := q.distance_to(centers[el])
+					if d < bd:
+						bd = d
+						best = str(el)
+				var cs: Array = BIOME[best]
+				c = (cs[0] as Color).lerp(cs[1], n)
+			img.set_pixel(x, y, c)
+	img.resize(int(sz.x), int(sz.y), Image.INTERPOLATE_BILINEAR)
+	return ImageTexture.create_from_image(img)
+
+
+## 장식 하나 그리기 (CanvasItem 위에)
+static func draw_deco(ci: CanvasItem, d: Dictionary, t: float) -> void:
+	var p: Vector2 = d["p"]
+	var s: float = d["s"]
+	match str(d["k"]):
+		"tree":
+			ci.draw_circle(p + Vector2(2, 6) * s, 9.0 * s, Color(0, 0, 0, 0.18))
+			ci.draw_circle(p, 9.0 * s, Color8(48, 104, 52))
+			ci.draw_circle(p + Vector2(-3, -3) * s, 5.0 * s, Color8(84, 146, 76))
+			ci.draw_circle(p + Vector2(10, 4) * s, 7.0 * s, Color8(56, 116, 58))
+		"mountain":
+			ci.draw_colored_polygon(PackedVector2Array([p + Vector2(-22, 12) * s, p + Vector2(0, -20) * s, p + Vector2(22, 12) * s]), Color8(120, 110, 100))
+			ci.draw_colored_polygon(PackedVector2Array([p + Vector2(-22, 12) * s, p + Vector2(0, -20) * s, p + Vector2(-2, 12) * s]), Color8(150, 140, 128))
+			ci.draw_colored_polygon(PackedVector2Array([p + Vector2(-6, -11) * s, p + Vector2(0, -20) * s, p + Vector2(6, -11) * s]), Color8(240, 240, 245))
+		"volcano":
+			ci.draw_colored_polygon(PackedVector2Array([p + Vector2(-24, 12) * s, p + Vector2(-6, -16) * s, p + Vector2(6, -16) * s, p + Vector2(24, 12) * s]), Color8(110, 70, 56))
+			ci.draw_circle(p + Vector2(0, -18) * s, 5.0 * s, Color(1.0, 0.5, 0.15, 0.6 + 0.3 * sin(t * 3.0)))
+			ci.draw_circle(p + Vector2(4, -30) * s, 4.0 * s, Color(0.5, 0.45, 0.45, 0.5))
+		"mesa":
+			ci.draw_colored_polygon(PackedVector2Array([p + Vector2(-24, 10) * s, p + Vector2(-18, -10) * s, p + Vector2(18, -10) * s, p + Vector2(24, 10) * s]), Color8(178, 136, 92))
+			ci.draw_rect(Rect2(p + Vector2(-18, -10) * s, Vector2(36, 5) * s), Color8(212, 180, 128))
+		"reed":
+			for i in 3:
+				ci.draw_line(p + Vector2(-4 + i * 4, 6), p + Vector2(-5 + i * 5, -8), Color8(80, 120, 70), 2.0)
+		"wave":
+			var pts := PackedVector2Array()
+			for i in 5:
+				pts.append(p + Vector2(-10.0 + 5.0 * i, sin(i * 1.5 + t * 1.5) * 2.0))
+			ci.draw_polyline(pts, Color(1, 1, 1, 0.35), 2.0)
+
+
+## 지도 테두리 (양피지 느낌) + 나침반
+static func draw_frame(ci: CanvasItem, r: Rect2) -> void:
+	ci.draw_rect(r, Color8(92, 64, 36), false, 10.0)
+	ci.draw_rect(r.grow(-7.0), Color8(214, 180, 120), false, 3.0)
+	var c := r.position + r.size - Vector2(56, 56)
+	for i in 4:
+		var a := TAU * i / 4.0 - PI / 2.0
+		var tip := c + Vector2(cos(a), sin(a)) * 26.0
+		var side := Vector2(cos(a + PI / 2.0), sin(a + PI / 2.0)) * 6.0
+		ci.draw_colored_polygon(PackedVector2Array([tip, c + side, c - side]), Color8(230, 200, 140) if i == 0 else Color8(180, 150, 100))
+	ci.draw_circle(c, 5.0, Color8(92, 64, 36))

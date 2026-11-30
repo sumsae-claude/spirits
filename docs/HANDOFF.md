@@ -123,6 +123,11 @@
 
 5. (완료) **거점 상세 공간 정리**: 위쪽 [초상화 | 이름·설명·HP/MP·능력치], 그 아래 공격 카드. '꾹 누르면 내용' 문구 뺌. **진화 조건은 상세에서 안 알려 줌**(도감에서만 "Lv.N에 ○○로 진화"), 진화할 수 있게 되면 그때 비교·진화 버튼만
 
+## 수정 목록 12차 (전투 연출 강화, 완료)
+- 기술 공격 = 약 3~4초 3단계 (`DuelView._attack_fx`): 기술 이름 띠(속성 색, 미끄러져 들어옴) + 화면을 속성 색으로 어둡게 + **기 모으기**(발밑 회전 마법진·빛 알갱이 모임·빛 기둥) → **기술 연출**(종류별) → **맞는 순간**(흰 번쩍·충격파 3겹·파편·별빛, 대상·창 전체 흔들림). 탭하면 단계마다 바로 끝 (`DuelFx.play`가 `owner_view.skip` 확인). 연출 창 높이 200→240
+- `DuelFx` 종류 36: 불 spark fireball explosion pillar breath wisps sun lava / 물 bubbles lance wave beam mist ice song jelly / 풀 seeds vine thorn petals spores quake rocks mud seal leafblade / 바람 gust windblade tornado arrows thunder feathers sonic / 공통 slash whip charge dive melee magic. 기술 이름 낱말로 자동 지정(`kind_for`, 규칙 순서 중요), skills.json "fx"로 직접 지정 가능. 반격 기술도 같은 연출
+- 확인: 38종 중간 장면 렌더, 연출 켠 1-2 전투 오류 없음
+
 ## 수정 목록 11-1 (완료)
 - 튜토리얼 이동 단계: 물 정령(평지 이동 비용 2)은 표시한 칸에 못 가서 멈추던 문제 → 정령 고르기 단계에서 다음 이동 칸을 갈 수 있는 칸에 넣음 (`_script_tap` select). 물·풀·바람·불 4속성 모두 튜토리얼 통과 확인 (테스트 봇은 1-1을 불 외 속성으로도 돌려 볼 것)
 

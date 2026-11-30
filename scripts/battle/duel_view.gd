@@ -21,6 +21,7 @@ var _max_hp := [1, 1]
 var _mp_bars := [null, null]
 var _mp_labels := [null, null]
 var _max_mp := [1, 1]
+var _rigs := [null, null]        # 메시 변형 리그 (SpiritRig, 리그 데이터가 있는 정령만) — V4 전투 애니메이션
 var _prof := [{}, {}]            # 각 쪽이 마지막으로 쓴 모션 프로파일 (피격 반응은 '때린 쪽' 프로파일을 따른다)
 var _shake_tw: Tween = null
 var _reacted := ["", ""]         # 폭발 순간에 이미 보여 준 피격 반응 ("hit" / "miss") → show_hit·show_miss가 겹쳐 하지 않게
@@ -104,6 +105,8 @@ func _build(left: Spirit, right: Spirit, bg: Texture2D, left_col: Color, right_c
 		_home[i] = home
 		_field.add_child(tr)
 		_sprites[i] = tr
+		if not s is Summoner:
+			_rigs[i] = SpiritRig.attach(tr, s.species_id)
 		# HP 막대
 		var bar_bg := ColorRect.new()
 		bar_bg.color = Color(0, 0, 0, 0.7)
@@ -268,6 +271,7 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 	sprite.rotation = 0.0
 	sprite.scale = Vector2.ONE
 	sprite.modulate = Color.WHITE
+	_rig_relax(side)
 	if skip:
 		_stop_shake()
 	layer.hide()
@@ -292,6 +296,10 @@ func _pose(sprite: TextureRect, side: int, fx: Sequence, t: float, prof: Diction
 				lunge = (_home[1 - side] - _home[side]) * 0.76
 		"chant", "spiral": lunge = Vector2(0, -26)
 	var lift := -sin(release * PI) * (38 if fx.motion == "dive" else 12)
+	var rg: SpiritRig = _rigs[side]
+	if rg != null:
+		_pose_rig(rg, sprite, side, fx, t, prof, charge, release, lift)
+		return
 	if str(prof.get("name", "")) == "":
 		# 기본 연출 (예전 그대로)
 		sprite.position = _home[side] + Vector2(-12 * fx.facing * charge, lift) + lunge * release
@@ -313,6 +321,51 @@ func _pose(sprite: TextureRect, side: int, fx: Sequence, t: float, prof: Diction
 	sprite.scale = Vector2(1.0 + charge * crouch + dash * 0.14, 1.0 - charge * crouch - dash * 0.08)
 	var glow := charge * float(prof["charge_glow"]) if t < fx.release_start else dash * float(prof["charge_glow"]) * 0.5
 	sprite.modulate = Color.WHITE.lerp(prof["glow_col"], glow)
+
+
+## 리그가 있는 정령: 그림 전체를 늘이거나 돌리지 않고 몸의 부위를 움직인다.
+## 웅크림(고개 숙이고 다리 굽힘)·꼬리 펼침 → 머리·몸통 내밀고 꼬리가 따라옴 → 반동 → 대기. 몸 전체 이동은 작게만.
+func _pose_rig(rg: SpiritRig, sprite: TextureRect, side: int, fx: Sequence, t: float, prof: Dictionary, charge: float, release: float, lift: float) -> void:
+	var span := fx.impact_time - fx.release_start
+	var gather := smoothstep(0.0, 0.85, t / fx.release_start) if t < fx.release_start else 1.0 - smoothstep(fx.release_start, fx.release_start + span * 0.25, t)
+	var dash := _dash_amount(fx, t)
+	var rec := sin(PI * clampf((t - (fx.release_start + span * 0.16)) / (span * 0.3), 0.0, 1.0))
+	var settle := smoothstep(fx.impact_time, 1.0, t)
+	var strong := str(prof.get("name", "")) != ""
+	rg.crouch = gather * (1.0 if strong else 0.6)
+	rg.spread = gather * (1.0 if strong else 0.5)
+	rg.lunge = (dash if strong else release) * (1.0 - settle)
+	rg.recoil = rec * (1.0 if strong else 0.4)
+	var toward: Vector2 = (_home[1 - side] - _home[side]) * (maxf(0.0, float(prof["dash"])) * 0.5 if strong else 0.06)
+	var back := Vector2(-fx.facing * float(prof.get("recoil", 0.0)) * 0.4 * rec, 0.0)
+	sprite.position = _home[side] + toward * (dash if strong else release) + back + Vector2(0, lift * 0.3)
+	sprite.rotation = 0.0
+	sprite.scale = Vector2.ONE
+	var glow := gather * float(prof["charge_glow"]) if t < fx.release_start else dash * float(prof["charge_glow"]) * 0.5
+	sprite.modulate = Color.WHITE.lerp(prof["glow_col"], glow)
+
+
+## 리그 자세를 부드럽게 대기로
+func _rig_relax(side: int, sec: float = 0.25) -> void:
+	var rg: SpiritRig = _rigs[side]
+	if rg == null:
+		return
+	if skip:
+		rg.rest_pose()
+		return
+	var tw := rg.create_tween().set_parallel(true)
+	for k in ["crouch", "spread", "lunge", "recoil"]:
+		tw.tween_property(rg, k, 0.0, sec).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+
+
+## 리그 피격 움츠림: 빠르게 움츠렸다 천천히 펴진다
+func _rig_flinch(side: int) -> void:
+	var rg: SpiritRig = _rigs[side]
+	if rg == null:
+		return
+	var tw := rg.create_tween()
+	tw.tween_property(rg, "hit", 1.0, 0.06).set_ease(Tween.EASE_OUT)
+	tw.tween_property(rg, "hit", 0.0, 0.4).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
 
 
 ## 돌진 잔상: 지금 모습을 복사해 붉게 물들이고 금방 사라지게
@@ -366,6 +419,7 @@ func _skill_title(text: String, col: Color) -> void:
 ## 폭발 뒤 여운: 공격자는 제자리로 돌아오고, 폭발·연기는 끝까지 재생된 뒤 사라진다 (탭하면 바로 정리)
 func _play_tail(fx: Sequence, layer: Control, sprite: TextureRect, side: int, elapsed: float) -> void:
 	_tails += 1
+	_rig_relax(side, 0.3)
 	var back := create_tween()
 	back.tween_property(sprite, "position", _home[side], 0.16).set_ease(Tween.EASE_OUT)
 	back.parallel().tween_property(sprite, "rotation", 0.0, 0.16)
@@ -377,6 +431,8 @@ func _play_tail(fx: Sequence, layer: Control, sprite: TextureRect, side: int, el
 		elapsed += get_process_delta_time()
 	if skip and is_instance_valid(sprite):
 		back.kill()
+		if _rigs[side] != null:
+			(_rigs[side] as SpiritRig).rest_pose()
 		sprite.position = _home[side]
 		sprite.rotation = 0.0
 		sprite.scale = Vector2.ONE
@@ -406,11 +462,13 @@ func _react_hit(side: int, prof: Dictionary) -> void:
 	_reacted[side] = "hit"
 	var spr: TextureRect = _sprites[side]
 	spr.modulate = prof.get("flash", Color(1.0, 0.4, 0.4))
+	_rig_flinch(side)
+	var tilt := 0.0 if _rigs[side] != null else 0.16   # 리그가 있으면 그림을 통째로 기울이지 않고 몸을 움츠린다
 	var away := Vector2(1.0 if side == 1 else -1.0, 0.0)
 	var knock := float(prof["knock"])
 	var sh := create_tween()
 	sh.tween_property(spr, "position", _home[side] + away * knock + Vector2(0, -4), 0.05).set_ease(Tween.EASE_OUT)
-	sh.parallel().tween_property(spr, "rotation", away.x * 0.16, 0.05)
+	sh.parallel().tween_property(spr, "rotation", away.x * tilt, 0.05)
 	sh.tween_property(spr, "position", _home[side] + away * knock * 0.35, 0.07)
 	sh.tween_property(spr, "position", _home[side] + away * knock * 0.6, 0.05)
 	sh.tween_property(spr, "position", _home[side], 0.12).set_ease(Tween.EASE_OUT)
@@ -480,6 +538,7 @@ func show_hit(side: int, dmg: int, hp: int) -> void:
 		return
 	var prof: Dictionary = _prof[1 - side]   # 때린 쪽 프로파일
 	spr.modulate = prof.get("flash", Color(1.0, 0.4, 0.4))
+	_rig_flinch(side)
 	var sh := create_tween()
 	if str(prof.get("name", "")) == "":
 		sh.tween_property(spr, "position", _home[side] + Vector2(8, 0), 0.04)
@@ -490,7 +549,7 @@ func show_hit(side: int, dmg: int, hp: int) -> void:
 		var away := Vector2(1.0 if side == 1 else -1.0, 0.0)
 		var knock := float(prof["knock"])
 		sh.tween_property(spr, "position", _home[side] + away * knock + Vector2(0, -4), 0.05).set_ease(Tween.EASE_OUT)
-		sh.parallel().tween_property(spr, "rotation", away.x * 0.16, 0.05)
+		sh.parallel().tween_property(spr, "rotation", away.x * (0.0 if _rigs[side] != null else 0.16), 0.05)
 		sh.tween_property(spr, "position", _home[side] + away * knock * 0.35, 0.07)
 		sh.tween_property(spr, "position", _home[side] + away * knock * 0.6, 0.05)
 		sh.tween_property(spr, "position", _home[side], 0.1).set_ease(Tween.EASE_OUT)

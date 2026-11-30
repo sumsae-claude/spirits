@@ -7,7 +7,8 @@ extends Control
 
 const MAP_TOP := 120.0
 const PANEL_HEIGHT := 470.0
-const NODE_RADIUS := 34.0
+const NODE_RADIUS := 34.0   # 누르는 범위
+const DOT_RADIUS := 14.0    # 지점 빛 점 크기
 const ICON_SIZE := 72.0
 ## 대륙 지도에서 각 속성 지역의 위치 (지도 영역 비율)
 const REGION_POS := {"wind": Vector2(0.27, 0.2), "fire": Vector2(0.75, 0.27), "water": Vector2(0.72, 0.76), "grass": Vector2(0.26, 0.72)}
@@ -319,47 +320,35 @@ func _draw_region(vp: Vector2) -> void:
 		var t := str(n.get("type", "battle"))
 		var unlocked := GameState.node_unlocked(chapter, n)
 		var done := GameState.is_cleared(str(n["id"]))
-		var radius := NODE_RADIUS + (8.0 if t == "boss" else 0.0)
-		# 원작처럼 빛으로: 갈 수 있음 = 파랑, 지나감 = 금색, 아직 못 감 = 빨강
-		var qst := GameState.quest_node_state(n) if t == "quest" else ""
-		var finished := (done and (t == "battle" or t == "boss" or t == "event")) or qst == "claimed"
-		var light := Color(0.35, 0.7, 1.0) if unlocked and not finished else (Color(1.0, 0.82, 0.35) if finished else Color(1.0, 0.32, 0.28))
+		var radius := DOT_RADIUS + (3.0 if t == "boss" else 0.0)
+		# 원작처럼 작은 빛 점: 갈 수 있는 곳 = 파랑, 못 가는 곳 = 빨강
+		var light := Color(0.35, 0.72, 1.0) if unlocked else Color(1.0, 0.3, 0.26)
 		if i == selected:
-			draw_arc(p, radius + 12.0, 0.0, TAU, 40, Color(1.0, 0.95, 0.6, 0.5 + 0.5 * pulse), 4.0)
-		var glow := 0.75 + 0.25 * sin(time * 3.0 + i)
-		for g in 4:
-			draw_circle(p, radius * (1.25 - g * 0.18), Color(light, (0.12 + g * 0.12) * glow))
+			draw_arc(p, radius + 9.0, 0.0, TAU, 32, Color(1.0, 0.95, 0.6, 0.5 + 0.5 * pulse), 3.0)
 		# 말이 바로 갈 수 있는 곳 (이어진 지점) = 흰 점선 고리
 		if unlocked and i != _token_node() and GameState.nodes_adjacent(chapter, _token_id(), str(n["id"])):
-			for k in 12:
-				var a0 := time * 0.8 + k * TAU / 12.0
-				draw_arc(p, radius + 4.0, a0, a0 + TAU / 24.0, 4, Color(1, 1, 1, 0.85), 3.0)
-		draw_circle(p, radius * 0.55, Color(light.lightened(0.5), 0.95))
-		draw_circle(p, radius * 0.25, Color(1, 1, 1, 0.95))
-		var mark := str(TYPE_LABEL.get(t, "?"))
-		if not unlocked:
-			mark = "잠김"
-		elif finished:
-			mark = "✓"
-		elif qst == "ready":
-			mark = "보고!"
-		elif qst == "active":
-			mark = "의뢰 중"
-		_draw_text(mark, p + Vector2(0, -radius - 6), 16, Color(1, 1, 1, 0.95))
+			for k in 10:
+				var a0 := time * 0.8 + k * TAU / 10.0
+				draw_arc(p, radius + 5.0, a0, a0 + TAU / 20.0, 4, Color(1, 1, 1, 0.85), 2.0)
+		var glow := 0.75 + 0.25 * sin(time * 3.0 + i)
+		for g in 3:
+			draw_circle(p, radius * (1.5 - g * 0.3), Color(light, (0.15 + g * 0.15) * glow))
+		draw_circle(p, radius * 0.6, Color(light.lightened(0.5), 0.95))
+		draw_circle(p, radius * 0.28, Color(1, 1, 1, 0.95))
+		# 이름표: 아직 안 가 본 갈 수 있는 곳은 빨간 글자
 		var label := GameState.fill_text(str(n.get("name", "")))
-		if bool(n.get("side", false)):
-			label += " (곁길)"
+		var fresh := unlocked and not done
 		var lw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 16.0
-		draw_rect(Rect2(p + Vector2(-lw * 0.5, radius + 8), Vector2(lw, 26)), Color(0.18, 0.12, 0.06, 0.72))
-		_draw_text(label, p + Vector2(0, radius + 27), 18,
-			Color(1, 0.96, 0.85) if unlocked else Color(0.75, 0.7, 0.68))
+		draw_rect(Rect2(p + Vector2(-lw * 0.5, radius + 6), Vector2(lw, 26)), Color(0.18, 0.12, 0.06, 0.72))
+		_draw_text(label, p + Vector2(0, radius + 25), 18,
+			Color(1.0, 0.42, 0.36) if fresh else (Color(1, 0.96, 0.85) if unlocked else Color(0.75, 0.7, 0.68)))
 	# 정령사 말
 	var tex := GameData.sprite_for(GameState.summoner)
 	var bob := sin(time * 3.0) * 3.0
 	if tex != null:
-		draw_texture_rect(tex, Rect2(token_pos + Vector2(-26, -NODE_RADIUS - 52 + bob), Vector2(52, 52)), false)
+		draw_texture_rect(tex, Rect2(token_pos + Vector2(-26, -DOT_RADIUS - 50 + bob), Vector2(52, 52)), false)
 	else:
-		draw_circle(token_pos + Vector2(0, -NODE_RADIUS - 20 + bob), 12.0, UIKit.GOLD)
+		draw_circle(token_pos + Vector2(0, -DOT_RADIUS - 20 + bob), 12.0, UIKit.GOLD)
 
 
 func _draw_continent(vp: Vector2) -> void:

@@ -16,6 +16,9 @@ var is_guardian := false   # 스토리 보스 수호 정령
 var revealed := false      # 수호 정령의 실이 드러남 (디스펠 가능)
 ## 연출용 (로직에는 영향 없음)
 var anim_offset := Vector2.ZERO  # 공격 돌진·피격 흔들림
+var walk_left := false
+var walk_cycle_phase := 0.0      # 가장 최근 이동·대기 전환 시점의 프레임 위상
+var walk_idle_since := 0.0       # 맵 시계 기준 대기가 시작된 시간
 var walk := -1.0                 # 걷는 중이면 걸음 진행 (0→걸음 수), 아니면 -1
 var flash := 0.0                 # 피격 시 붉게 번쩍
 var fade := 1.0                  # 투명도 (소환 등장·퇴장)

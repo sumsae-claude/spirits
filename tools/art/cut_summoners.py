@@ -32,13 +32,10 @@ def label(mask):
             sizes.append(c)
     return lab, sizes
 
-src, out = sys.argv[1], sys.argv[2]
-im = Image.open(src).convert("RGB")
-W, H = im.size
 ORDER = [("fire", 0, 0, True), ("water", 1, 0, False), ("grass", 0, 1, False), ("wind", 1, 1, False)]  # (속성, 열, 행, 좌우반전)
 
 
-def cut(tile: Image.Image) -> Image.Image:
+def cut(tile: Image.Image, big_hole: int = BIG_HOLE) -> Image.Image:
     a = np.asarray(tile).astype(np.int16)
     h, w, _ = a.shape
     mx, mn = a.max(axis=2), a.min(axis=2)
@@ -62,7 +59,7 @@ def cut(tile: Image.Image) -> Image.Image:
     # 사방이 막힌 큰 흰 영역도 배경
     lab, sizes = label(whiteish & ~bg)
     for i, sz in enumerate(sizes):
-        if i and sz > BIG_HOLE:
+        if i and sz > big_hole:
             bg |= lab == i
     # 칸 테두리에 닿은 그림 조각 = 이웃 칸 캐릭터의 일부 → 지움
     #  (본체도 테두리에 닿을 수 있으니, 가장 큰 덩어리의 5%보다 작은 조각만)
@@ -83,17 +80,21 @@ def cut(tile: Image.Image) -> Image.Image:
     return Image.fromarray(rgba, "RGBA")
 
 
-for el, cx, cy, flip in ORDER:
-    tile = im.crop((cx * W // 2, cy * H // 2, (cx + 1) * W // 2, (cy + 1) * H // 2))
-    r = cut(tile)
-    # 작은 잡티(떨어진 파편) 무시하고 본체 경계 상자
-    bbox = r.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox()
-    r = r.crop(bbox)
-    if flip:
-        r = r.transpose(Image.FLIP_LEFT_RIGHT)   # 모두 오른쪽을 보게 (대화창·전투에서 상대를 향함)
-    k = min(476 / r.width, 476 / r.height)
-    r = r.resize((int(r.width * k), int(r.height * k)), Image.LANCZOS)
-    canvas = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
-    canvas.alpha_composite(r, ((512 - r.width) // 2, 494 - r.height))
-    canvas.save(f"{out}/summoner_{el}.png")
-    print(el, r.size)
+if __name__ == "__main__":
+    src, out = sys.argv[1], sys.argv[2]
+    im = Image.open(src).convert("RGB")
+    W, H = im.size
+    for el, cx, cy, flip in ORDER:
+        tile = im.crop((cx * W // 2, cy * H // 2, (cx + 1) * W // 2, (cy + 1) * H // 2))
+        r = cut(tile)
+        # 작은 잡티(떨어진 파편) 무시하고 본체 경계 상자
+        bbox = r.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox()
+        r = r.crop(bbox)
+        if flip:
+            r = r.transpose(Image.FLIP_LEFT_RIGHT)   # 모두 오른쪽을 보게 (대화창·전투에서 상대를 향함)
+        k = min(476 / r.width, 476 / r.height)
+        r = r.resize((int(r.width * k), int(r.height * k)), Image.LANCZOS)
+        canvas = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+        canvas.alpha_composite(r, ((512 - r.width) // 2, 494 - r.height))
+        canvas.save(f"{out}/summoner_{el}.png")
+        print(el, r.size)

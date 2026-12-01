@@ -210,6 +210,9 @@ func _setup_theme() -> void:
 func sprite_for(s: Spirit) -> Texture2D:
 	var path := ""
 	if s is Summoner:
+		var walk := summoner_walk(s.element(), true)
+		if walk != null:
+			return walk
 		path = "res://assets/sprites/summoner_%s.png" % s.element()
 	else:
 		path = "res://assets/sprites/spirits/%s.png" % s.species_id
@@ -218,6 +221,34 @@ func sprite_for(s: Spirit) -> Texture2D:
 	var tex: Texture2D = load(path) if ResourceLoader.exists(path) else null
 	_sprite_cache[path] = tex
 	return tex
+
+
+## 정령사 제자리 걷기 (8프레임, 1초에 한 바퀴): assets/sprites/summoner_walk/<속성>.png = 128×128 칸 8개 가로 띠.
+## AnimatedTexture라 그림을 쓰는 곳(전투 맵·전투 창·지도 말·마당·목록 아이콘·캐릭터 창)에서 저절로 움직인다.
+const WALK_FRAMES := 8
+const WALK_FPS := 8.0
+
+
+## small = 64px 띠 (전투 맵·지도 말·아이콘처럼 작게, 최근접 필터로 그리는 곳), 아니면 128px (캐릭터 창·마당·전투 창)
+func summoner_walk(element: String, small: bool = false) -> Texture2D:
+	var path := "res://assets/sprites/summoner_walk/%s%s.png" % [element, "_64" if small else ""]
+	var key := "walk:" + path
+	if _sprite_cache.has(key):
+		return _sprite_cache[key]
+	var anim: AnimatedTexture = null
+	if ResourceLoader.exists(path):
+		# 프레임마다 따로 잘라 ImageTexture로 (AnimatedTexture는 AtlasTexture의 잘라 낸 영역을 무시하고 띠 전체를 그림)
+		var img: Image = (load(path) as Texture2D).get_image()
+		if img.is_compressed():
+			img.decompress()
+		var cell := img.get_width() / WALK_FRAMES
+		anim = AnimatedTexture.new()
+		anim.frames = WALK_FRAMES
+		for i in WALK_FRAMES:
+			anim.set_frame_texture(i, ImageTexture.create_from_image(img.get_region(Rect2i(i * cell, 0, cell, img.get_height()))))
+			anim.set_frame_duration(i, 1.0 / WALK_FPS)
+	_sprite_cache[key] = anim
+	return anim
 
 
 ## 초상화: assets/portraits/<종족>.png(2D 일러스트)가 있으면 그것, 없으면 도트 스프라이트

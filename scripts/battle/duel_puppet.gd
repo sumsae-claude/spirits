@@ -12,6 +12,15 @@ var state := PoseState.IDLE
 var elapsed := 0.0
 var settle_after := 0.0
 var frozen := false
+var recoil_delay := 0.26
+var use_skill_motion := true
+var _physics_speed := 1.0
+var _travel_scale := Vector2.ONE
+var _dodge_scale := Vector2.ONE
+var _pose_scale := Vector3.ONE
+var _hover_px := 0.0
+var _hover_frequency := 3.0
+var _rim_strength := 1.0
 
 var travel := Vector2.ZERO
 var velocity := Vector2.ZERO
@@ -31,27 +40,42 @@ func attach(sprite: TextureRect, profile: Dictionary) -> void:
 	sprite.material = mat
 	sprite.add_child(self)
 	mat.set_shader_parameter("quad_size", sprite.size)
-	for key in ["chest_center", "tail_root", "tail_tip", "tail_radius", "breath_amp", "breath_freq", "tail_wave_amp", "tail_wave_freq"]:
-		mat.set_shader_parameter(key, profile[key])
-	stiffness = profile["spring_stiffness"]
-	damping = profile["spring_damping"]
+	for key in ["chest_center", "foot_uv", "breath_amp", "breath_freq", "tail_root", "tail_tip", "tail_radius",
+		"tail_wave_amp", "tail_wave_freq", "deform_strength", "deform_region", "protect_region", "protect_region_2"]:
+		if profile.has(key):
+			mat.set_shader_parameter(key, profile[key])
+	var tail_enabled := bool(profile.get("tail_enabled", profile.has("tail_root") and profile.has("tail_tip")))
+	mat.set_shader_parameter("tail_enabled", tail_enabled)
+	stiffness = float(profile.get("spring_stiffness", 190.0))
+	damping = float(profile.get("spring_damping", 16.0))
+	_physics_speed = maxf(0.01, float(profile.get("physics_speed", 1.0)))
+	recoil_delay = float(profile.get("recoil_delay", 0.26))
+	use_skill_motion = bool(profile.get("use_skill_motion", true))
+	_travel_scale = profile.get("travel_scale", Vector2.ONE)
+	_dodge_scale = profile.get("dodge_scale", Vector2.ONE)
+	_pose_scale = profile.get("pose_scale", Vector3.ONE)
+	_hover_px = float(profile.get("hover_px", 0.0))
+	_hover_frequency = float(profile.get("hover_frequency", 3.0))
+	_rim_strength = float(profile.get("rim_strength", 1.0))
 	reset_immediate()
 
 
 func play_windup() -> void:
 	state = PoseState.WINDUP
 	settle_after = 0.0
-	travel_goal = Vector2(-14, 8)
+	travel_goal = Vector2(-14, 8) * _travel_scale
 	pose_goal = Vector3(-0.14, -0.14, -0.27)
 	pose_velocity += Vector3(0, -1.1, -1.8)
 	rim_goal = 0.85
 
 
-func play_attack(melee: bool) -> void:
+func play_attack(melee: bool, behavior: Dictionary = {}) -> void:
 	state = PoseState.ATTACK
-	travel_goal = Vector2(48, -6) if melee else Vector2(24, -3)
+	var attack_scale: Vector2 = behavior.get("attack_scale", Vector2.ONE)
+	travel_goal = (Vector2(48, -6) if melee else Vector2(24, -3)) * _travel_scale * attack_scale
+	travel_goal.y += float(behavior.get("attack_lift", 0.0))
 	pose_goal = Vector3(0.18 if melee else 0.14, 0.10, 0.29)
-	velocity.x += 380.0 if melee else 210.0
+	velocity.x += (380.0 if melee else 210.0) * _travel_scale.x * attack_scale.x
 	pose_velocity += Vector3(1.6, 1.3, 2.6)
 	rim_goal = 0.35
 
@@ -59,9 +83,9 @@ func play_attack(melee: bool) -> void:
 func play_recoil() -> void:
 	state = PoseState.RECOIL
 	settle_after = 0.22
-	travel_goal = Vector2(-18, 4)
+	travel_goal = Vector2(-18, 4) * _travel_scale
 	pose_goal = Vector3(-0.12, -0.09, -0.24)
-	velocity.x = -260.0
+	velocity.x = -260.0 * _travel_scale.x
 	pose_velocity.x = -1.4
 	pose_velocity.z = -2.3
 	rim_goal = 0.0
@@ -70,9 +94,9 @@ func play_recoil() -> void:
 func play_hit(strength: float) -> void:
 	state = PoseState.HIT
 	settle_after = 0.19
-	travel_goal = Vector2(-26, 5) * strength
+	travel_goal = Vector2(-26, 5) * strength * _travel_scale
 	pose_goal = Vector3(-0.17, -0.15, -0.28) * strength
-	velocity = Vector2(-320, 0) * strength
+	velocity = Vector2(-320, 0) * strength * _travel_scale
 	pose_velocity = Vector3(-2.0, -1.4, -2.0) * strength
 	rim_goal = 0.0
 	flash = 0.85
@@ -82,9 +106,10 @@ func play_hit(strength: float) -> void:
 func play_dodge() -> void:
 	state = PoseState.DODGE
 	settle_after = 0.18
-	travel_goal = Vector2(-34, -14)
+	var dodge_motion := _travel_scale * _dodge_scale
+	travel_goal = Vector2(-34, -14) * dodge_motion
 	pose_goal = Vector3(-0.15, 0.10, 0.28)
-	velocity = Vector2(-340, -190)
+	velocity = Vector2(-340, -190) * dodge_motion
 	pose_velocity = Vector3(0, 1.2, 2.4)
 	rim_goal = 0.0
 
@@ -106,7 +131,7 @@ func reset_immediate() -> void:
 	pose_velocity = Vector3.ZERO
 	flash = 0.0
 	rim = 0.0
-	_sync_visuals()
+	_sync_visuals(true)
 
 
 func _process(delta: float) -> void:
@@ -114,8 +139,9 @@ func _process(delta: float) -> void:
 		return
 	elapsed += delta
 	# Godot delta already includes battle speed. Integrate all scaled time in stable small steps.
-	var steps := maxi(1, ceili(delta * 120.0))
-	var dt := delta / steps
+	var simulated := delta * _physics_speed
+	var steps := maxi(1, ceili(simulated * 120.0))
+	var dt := simulated / steps
 	for i in steps:
 		if settle_after > 0.0:
 			settle_after -= dt
@@ -131,11 +157,12 @@ func _process(delta: float) -> void:
 	_sync_visuals()
 
 
-func _sync_visuals() -> void:
+func _sync_visuals(reset: bool = false) -> void:
+	var hover_y := 0.0 if reset else sin(elapsed * _hover_frequency) * _hover_px
 	mat.set_shader_parameter("time_sec", elapsed)
-	mat.set_shader_parameter("travel_px", Vector2(travel.x * facing, travel.y))
-	mat.set_shader_parameter("lean_x", clampf(pose.x, -0.21, 0.21))
-	mat.set_shader_parameter("squash_y", clampf(pose.y, -0.19, 0.15))
-	mat.set_shader_parameter("tail_angle", clampf(pose.z, -0.38, 0.38))
+	mat.set_shader_parameter("travel_px", Vector2(travel.x * facing, travel.y + hover_y))
+	mat.set_shader_parameter("lean_x", clampf(pose.x * _pose_scale.x, -0.21, 0.21))
+	mat.set_shader_parameter("squash_y", clampf(pose.y * _pose_scale.y, -0.19, 0.15))
+	mat.set_shader_parameter("tail_angle", clampf(pose.z * _pose_scale.z, -0.38, 0.38))
 	mat.set_shader_parameter("flash_amount", flash)
-	mat.set_shader_parameter("rim_amount", rim)
+	mat.set_shader_parameter("rim_amount", clampf(rim * _rim_strength, 0.0, 1.0))

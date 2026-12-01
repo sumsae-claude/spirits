@@ -23,5 +23,26 @@ func _run() -> void:
 	assert(duel._reacted[0] == "miss")
 	await duel.show_miss(0)
 	await duel.finish()
+	# 실제 전투 창에서 고유 FX가 없는 기술에도 퍼펫이 발사 자세까지 진행하는지 확인한다.
+	var no_fx := {"type": "skill", "skill_id": "water_lance"}
+	var plain := DuelView.open(self, left, right, null, Color.WHITE, Color.WHITE)
+	_check_release_and_skip(plain)
+	await plain.attack(0, no_fx, color)
+	assert(plain.skip and plain._prof[0]["name"] == "")
+	await plain.finish()
 	print("홍련여우 명중·회피 재현 완료")
+	print("V4_NO_FX_PASS")
 	get_tree().quit()
+
+
+func _check_release_and_skip(duel: DuelView) -> void:
+	await get_tree().process_frame
+	assert(duel._puppets[0].state == DuelPuppet.PoseState.WINDUP)
+	for frame in 120:
+		await get_tree().process_frame
+		if duel._puppets[0].state == DuelPuppet.PoseState.ATTACK:
+			break
+	assert(duel._puppets[0].state == DuelPuppet.PoseState.ATTACK)
+	var tap := InputEventScreenTouch.new()
+	tap.pressed = true
+	duel._input(tap)

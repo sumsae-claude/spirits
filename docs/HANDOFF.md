@@ -123,6 +123,17 @@
 
 5. (완료) **거점 상세 공간 정리**: 위쪽 [초상화 | 이름·설명·HP/MP·능력치], 그 아래 공격 카드. '꾹 누르면 내용' 문구 뺌. **진화 조건은 상세에서 안 알려 줌**(도감에서만 "Lv.N에 ○○로 진화"), 진화할 수 있게 되면 그때 비교·진화 버튼만
 
+## Gemini V4 작업 큐 · T3 공통 엔진 확장
+
+- `duel_profiles.gd`의 `MOTION_TYPES`에 기존 여섯 유형과 유영형(`aquatic`), 고정형(`anchored`)을 둔다. V4 등록은 `V4_RIGS`에서 정령별로 한다. 기본 물리 → 프리셋의 `puppet` → 정령별 값 → 사용 기술의 행동 순서로 적용한다.
+- V3의 `resolve()`는 타격과 이펙트를, V4의 `puppet_for()`는 현재 정령의 신체 설정을 해석한다. 고유 FX가 없어도 등록된 퍼펫은 움직인다. 여우불을 빌려 쓰는 정령은 기존 V3 연출 값을 받으며, 홍련여우의 UV 좌표나 V4 설정은 적용되지 않는다.
+- 현재 적용 종족은 홍련여우다. T4에서 종족을 추가할 때 `V4_RIGS`에 `"종족 ID": {"preset": "aquatic"}`처럼 등록하면 된다. 예시 ID는 실제로 등록할 때 바꾼다. 좌표가 빠져도 이동·반동·회피·호흡과 프리셋의 부유가 동작한다. 일반형은 꼬리 셰이더를 끈 상태로 시작한다.
+- 필요할 때만 `physics_speed`, `spring_stiffness`, `spring_damping`, `travel_scale`(x/y), `dodge_scale`(x/y 추가 배율), `hover_px`·`hover_frequency`, `breath_amp`·`breath_freq`를 덮어쓴다. `PUPPET_ACTIONS`에서 발사 동작별 이동 배율·상승량과 반동 시작을 지정한다. 홍련여우는 기존 발사와 회피 타이밍을 사용한다.
+- 원화 변형을 제한할 때 `deform_region`으로 범위를 좁히고 `protect_region`, `protect_region_2`로 얼굴과 도구 등을 제외할 수 있다. 모두 `Vector4(중심 x, 중심 y, 반경 x, 반경 y)` 형식과 원화의 0~1 UV를 사용한다. 반경이 0이면 해제한다. `tail_root`와 `tail_tip`을 둘 다 지정하면 꼬리 축이 켜진다. `deform_strength: 0.0`이면 UV 변형 없이 이동·반동·발광만 적용한다.
+- Godot 4.3 및 4.7.2에서 임포트와 GL Compatibility 테스트를 실행했다. 프리셋 8개, 무좌표 기본 동작, 보호 영역의 실제 픽셀, FX 없는 시전, 빌린 FX, 미등록 fallback을 확인했다. `res://tests/duel_puppet_presets.tscn`과 `res://tests/duel_puppet_review.tscn`에서 재현한다.
+- 좌우·1/2/3배속·히트스톱·스킵과 1-3 업화 회귀가 T1 결과와 일치했다. Godot 4.3의 GL 가상 화면에서 홍련여우의 다섯 자세를 픽셀로 대조한 최대 차이는 색상 채널당 1/255였다. 모바일 성능은 측정하지 않았다.
+- 다음은 T4 대표 6종 적용 및 회귀다. [V4 작업 큐](V4_TASK_QUEUE.md)
+
 ## Gemini V4 작업 큐 · T2 정령 모션 분류 완료
 
 - 일반 88종과 수호 4종, 동반자 2종의 실제 데이터와 초상화를 대조했다. 총 94장을 시각 검토했으며 12장은 확대했다. 데이터 ID별 누락·중복 검증을 통과했다. [정령 모션 분류표](SPIRIT_MOTION_CLASSIFICATION.md)

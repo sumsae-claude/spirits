@@ -4,6 +4,13 @@ uniform vec2 quad_size = vec2(112.0);
 uniform float pad_scale = 1.35;
 uniform vec2 travel_px = vec2(0.0);
 uniform float time_sec = 0.0;
+// Optional normalized ellipses (center.xy, radius.zw). Zero radii leave the stock mapping alone.
+uniform float deform_strength = 1.0;
+uniform vec4 deform_region = vec4(0.0);
+uniform vec4 protect_region = vec4(0.0);
+uniform vec4 protect_region_2 = vec4(0.0);
+uniform vec2 foot_uv = vec2(0.5, 0.94);
+uniform bool tail_enabled = true;
 uniform float breath_amp = 0.022;
 uniform float breath_freq = 2.4;
 uniform float lean_x = 0.0;
@@ -27,32 +34,60 @@ void vertex() {
 	VERTEX = (VERTEX - quad_size * 0.5) * pad_scale + quad_size * 0.5 + travel_px;
 }
 
-void fragment() {
-	vec2 foot = vec2(0.5, 0.94);
-	vec2 p = (UV - 0.5) * pad_scale + 0.5 - foot;
+float ellipse_weight(vec2 p, vec4 region) {
+	vec2 local = (p - region.xy) / region.zw;
+	return 1.0 - smoothstep(0.62, 1.0, length(local));
+}
+
+vec2 deform_uv(vec2 original) {
+	vec2 p = original - foot_uv;
 	float sy = max(0.55, 1.0 + squash_y);
 	p.y /= sy;
 	float h = clamp(-p.y / 0.88, 0.0, 1.25);
 	p.x *= sqrt(sy);
 	p.x -= lean_x * h * h;
 	float breath = sin(time_sec * breath_freq);
-	vec2 chest = p + foot - chest_center;
+	vec2 chest = p + foot_uv - chest_center;
 	p -= chest * exp(-dot(chest, chest) * 18.0) * breath_amp * (0.5 + 0.5 * breath);
 	p.y += breath * breath_amp * 0.35 * smoothstep(0.25, 0.85, h);
 
-	vec2 uv = p + foot;
-	vec2 axis = tail_tip - tail_root;
-	float len = max(0.05, length(axis));
-	vec2 dir = axis / len;
-	vec2 rel = uv - tail_root;
-	float along = clamp(dot(rel, dir) / len, 0.0, 1.3);
-	float distance_to_axis = length(rel - dir * along * len);
-	float mask = (1.0 - smoothstep(tail_radius * 0.35, tail_radius, distance_to_axis)) * smoothstep(0.0, 0.22, along);
-	float wave = sin(time_sec * tail_wave_freq - along * 2.8) * tail_wave_amp;
-	float a = -(tail_angle + wave) * along * mask;
-	float s = sin(a);
-	float c = cos(a);
-	uv = tail_root + vec2(rel.x*c - rel.y*s, rel.x*s + rel.y*c);
+	vec2 uv = p + foot_uv;
+	if (tail_enabled) {
+		vec2 axis = tail_tip - tail_root;
+		float len = max(0.05, length(axis));
+		vec2 dir = axis / len;
+		vec2 rel = uv - tail_root;
+		float along = clamp(dot(rel, dir) / len, 0.0, 1.3);
+		float distance_to_axis = length(rel - dir * along * len);
+		float mask = (1.0 - smoothstep(tail_radius * 0.35, tail_radius, distance_to_axis)) * smoothstep(0.0, 0.22, along);
+		float wave = sin(time_sec * tail_wave_freq - along * 2.8) * tail_wave_amp;
+		float a = -(tail_angle + wave) * along * mask;
+		float s = sin(a);
+		float c = cos(a);
+		uv = tail_root + vec2(rel.x*c - rel.y*s, rel.x*s + rel.y*c);
+	}
+	return uv;
+}
+
+void fragment() {
+	vec2 original = (UV - 0.5) * pad_scale + 0.5;
+	float weight = deform_strength;
+	if (deform_region.z > 0.0 && deform_region.w > 0.0) {
+		weight *= ellipse_weight(original, deform_region);
+	}
+	if (protect_region.z > 0.0 && protect_region.w > 0.0) {
+		weight *= 1.0 - ellipse_weight(original, protect_region);
+	}
+	if (protect_region_2.z > 0.0 && protect_region_2.w > 0.0) {
+		weight *= 1.0 - ellipse_weight(original, protect_region_2);
+	}
+	vec2 uv = original;
+	if (weight >= 1.0) {
+		uv = deform_uv(original);
+	} else if (weight > 0.0) {
+		uv = mix(original, deform_uv(original), weight);
+	}
+
 	if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) {
 		COLOR = vec4(0.0);
 	} else {

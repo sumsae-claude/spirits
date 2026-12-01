@@ -105,9 +105,10 @@ func _build(left: Spirit, right: Spirit, bg: Texture2D, left_col: Color, right_c
 		_home[i] = home
 		_field.add_child(tr)
 		_sprites[i] = tr
-		if not s is Summoner and Profiles.V4_RIGS.has(s.species_id):
+		var rig := Profiles.puppet_for(s)
+		if not rig.is_empty():
 			_puppets[i] = DuelPuppet.new()
-			_puppets[i].attach(tr, Profiles.V4_RIGS[s.species_id])
+			_puppets[i].attach(tr, rig)
 		# HP 막대
 		var bar_bg := ColorRect.new()
 		bar_bg.color = Color(0, 0, 0, 0.7)
@@ -238,7 +239,13 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 	var ghosts := 0
 	var ghost_clock := 0.0
 	var puppet := _puppets[side]
+	var behavior: Dictionary = {}
+	var recoil_at := 0.0
 	if puppet != null:
+		if puppet.use_skill_motion:
+			behavior = Profiles.PUPPET_ACTIONS.get(fx.motion, {})
+		var delay := float(behavior.get("recoil_delay", puppet.recoil_delay))
+		recoil_at = fx.release_start * fx.seconds + minf(delay, (fx.impact_time - fx.release_start) * fx.seconds)
 		puppet.play_windup()
 	while elapsed < fx.seconds and not skip:
 		var t := elapsed / fx.seconds
@@ -250,8 +257,8 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 			_pose(sprite, side, fx, t, prof)
 		else:
 			if puppet.state == DuelPuppet.PoseState.WINDUP and t >= fx.release_start:
-				puppet.play_attack(action["type"] == "attack")
-			if puppet.state == DuelPuppet.PoseState.ATTACK and elapsed >= fx.release_start * fx.seconds + 0.26:
+				puppet.play_attack(action["type"] == "attack", behavior)
+			if puppet.state == DuelPuppet.PoseState.ATTACK and elapsed >= recoil_at:
 				puppet.play_recoil()
 		if damaging and not impact_shown and t >= fx.impact_time:
 			impact_shown = true

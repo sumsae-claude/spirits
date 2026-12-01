@@ -242,6 +242,6 @@ const BASIC := {
 	"cloudpegasus": ["dive", "cloud", "crest", 3],
 	"summoner_fire": ["dive", "hammer", "flare", 2],
 	"summoner_water": ["thrust", "trident", "ripple", 3],
-	"summoner_grass": ["sweep", "sickle", "bloom", 2],
+	"summoner_grass": ["sweep", "blade", "bloom", 2],   # 피오: 잎맥 도끼 (낫 → 도끼날)
 	"summoner_wind": ["volley", "arrow", "cyclone", 3],
 }

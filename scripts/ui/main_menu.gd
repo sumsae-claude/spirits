@@ -83,6 +83,7 @@ func _process(_d: float) -> void:
 
 
 func _on_new_game() -> void:
+	_pick = ""
 	_show_starters.call_deferred()
 
 
@@ -98,6 +99,10 @@ func _on_continue() -> void:
 		_show_title.call_deferred()
 
 
+## 새 게임: 정령사 네 명 중 하나를 고른다 (초상화·이름·무기·첫 정령). 이름은 바꿀 수 있다.
+var _pick := ""
+
+
 func _show_starters() -> void:
 	UIKit.clear(self)
 	_title_label = null
@@ -105,37 +110,72 @@ func _show_starters() -> void:
 	bg.show_spirits = false
 	bg.modulate = Color(0.75, 0.75, 0.75)
 	add_child(bg)
-	var vb := UIKit.screen(self, 80, 60, false)
-	vb.add_child(UIKit.label("정령사 만들기", 40, UIKit.GOLD, true))
-	vb.add_child(UIKit.label("이름", 26))
-	_name_edit = LineEdit.new()
-	_name_edit.placeholder_text = GameState.DEFAULT_NAME
-	_name_edit.max_length = 8
-	_name_edit.custom_minimum_size = Vector2(0, 72)
-	vb.add_child(_name_edit)
-	vb.add_child(UIKit.label("속성 — 정령사의 능력치·디스펠과 첫 정령이 달라집니다", 22, UIKit.MUTED))
-	var list := UIKit.scroll_list(vb)
-	for el in GameState.STARTERS:
-		var sp: Dictionary = GameData.species[GameState.STARTERS[el]]
+	var vb := UIKit.screen(self, 60, 40, false)
+	vb.add_child(UIKit.label("정령사 선택", 40, UIKit.GOLD, true))
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
+	vb.add_child(grid)
+	for el in ["fire", "water", "grass", "wind"]:
+		grid.add_child(_hero_card(el))
+	if _pick == "":
+		vb.add_child(UIKit.label("함께 여행할 정령사를 고르세요", 24, UIKit.MUTED, true))
+	else:
+		var hero: Dictionary = GameState.HEROES[_pick]
+		var sp: Dictionary = GameData.species[GameState.STARTERS[_pick]]
+		var prof: Dictionary = (GameData.summoner_data.get("profiles", {}) as Dictionary).get(_pick, {})
+		vb.add_child(UIKit.label("%s · %s" % [str(hero["desc"]), str(prof.get("desc", ""))], 20, Color(0.9, 0.88, 0.75)))
+		vb.add_child(UIKit.label("첫 정령: %s — %s" % [sp["name"], sp["desc"]], 20, UIKit.MUTED))
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
-		var icon := TextureRect.new()
-		icon.texture = load("res://assets/sprites/spirits/%s.png" % GameState.STARTERS[el])
-		icon.custom_minimum_size = Vector2(88, 88)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(icon)
-		var b := UIKit.button("%s의 정령사   (첫 정령: %s)" % [GameData.element_name(el), sp["name"]], func(): _choose(el), false, 88)
-		b.add_theme_color_override("font_color", GameData.element_color(el).lightened(0.35))
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(b)
-		list.add_child(row)
-		var prof: Dictionary = (GameData.summoner_data.get("profiles", {}) as Dictionary).get(el, {})
-		list.add_child(UIKit.label("정령사: %s (디스펠 기본 %d%%)" % [str(prof.get("desc", "")), int(round(float(prof.get("dispel_base", 0.15)) * 100))], 21, Color(0.85, 0.85, 0.6)))
-		list.add_child(UIKit.label(str(sp["desc"]), 22, UIKit.MUTED))
-	vb.add_child(UIKit.button("뒤로", _on_back))
+		row.add_child(UIKit.label("이름", 24))
+		_name_edit = LineEdit.new()
+		_name_edit.text = str(hero["name"])
+		_name_edit.max_length = 8
+		_name_edit.custom_minimum_size = Vector2(0, 64)
+		_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(_name_edit)
+		vb.add_child(row)
+		vb.add_child(UIKit.button("%s와 모험 시작" % str(hero["name"]), func(): _choose(_pick), false, 76))
+	vb.add_child(UIKit.button("뒤로", _on_back, false, 60))
+
+
+## 정령사 카드: 초상화 + 이름(영어 이름) + 속성·무기. 누르면 고름 (고른 카드는 금테)
+func _hero_card(el: String) -> Control:
+	var hero: Dictionary = GameState.HEROES[el]
+	var col := GameData.element_color(el)
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(0, 330)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var st := StyleBoxFlat.new()
+	st.bg_color = col.darkened(0.72)
+	st.border_color = UIKit.GOLD if _pick == el else col.darkened(0.2)
+	st.set_border_width_all(5 if _pick == el else 2)
+	st.set_corner_radius_all(14)
+	for k in ["normal", "hover", "pressed", "focus"]:
+		b.add_theme_stylebox_override(k, st)
+	b.pressed.connect(func():
+		_pick = el
+		_show_starters.call_deferred())
+	var vb := VBoxContainer.new()
+	vb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vb.add_theme_constant_override("separation", 2)
+	b.add_child(vb)
+	var pic := TextureRect.new()
+	pic.texture = load("res://assets/portraits/summoner_%s.png" % el)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	pic.custom_minimum_size = Vector2(0, 240)
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if _pick != "" and _pick != el:
+		pic.modulate = Color(0.6, 0.6, 0.6)
+	vb.add_child(pic)
+	vb.add_child(UIKit.label("%s  %s" % [str(hero["name"]), str(hero["en"])], 26, col.lightened(0.45), true))
+	vb.add_child(UIKit.label("%s · %s" % [GameData.element_name(el), str(hero["weapon"])], 19, UIKit.MUTED, true))
+	return b
 
 
 func _on_back() -> void:

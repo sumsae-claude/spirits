@@ -63,7 +63,7 @@ func _build_list(vb: VBoxContainer) -> void:
 	vb.add_child(head)
 	if yard_on:
 		var yard := SpiritYard.new()
-		yard.setup(GameState.party)
+		yard.setup(([GameState.summoner] if GameState.summoner != null else []) + GameState.party)   # 정령사도 마당에서 걷는다
 		yard.picked.connect(_select)
 		vb.add_child(yard)
 	else:
@@ -204,14 +204,15 @@ func _build_detail(vb: VBoxContainer) -> void:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 16)
 	vb.add_child(top)
-	var tex := GameData.portrait_for(s)
+	var walk := GameData.summoner_walk(s.element()) if is_summoner else null
+	var tex := walk if walk != null else GameData.portrait_for(s)   # 정령사는 제자리 걷기 그림
 	if tex != null:
 		var pic := TextureRect.new()
 		pic.texture = tex
 		pic.custom_minimum_size = Vector2(260, 260)
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		if not GameData.has_illustration(s):
+		if walk == null and not GameData.has_illustration(s):
 			pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST  # 도트는 또렷하게
 		top.add_child(pic)
 	var info := VBoxContainer.new()

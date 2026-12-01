@@ -81,8 +81,8 @@ func _rebuild() -> void:
 		# 엇갈려 서게 (줄마다 반 칸 밀기)
 		var base := Vector2(20.0 + col * CELL.x + (CELL.x * 0.5 if row % 2 == 1 else 0.0) * 0.5, 30.0 + row * CELL.y)
 		var spr := TextureRect.new()
-		spr.texture = GameData.sprite_for(s)
-		spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		spr.texture = GameData.summoner_walk(s.element()) if s is Summoner else GameData.sprite_for(s)
+		spr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if s is Summoner else CanvasItem.TEXTURE_FILTER_NEAREST
 		spr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		spr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		spr.size = Vector2(96, 96)

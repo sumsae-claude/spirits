@@ -93,7 +93,7 @@ func _build(left: Spirit, right: Spirit, bg: Texture2D, left_col: Color, right_c
 	for i in 2:
 		var s: Spirit = _fighters[i]
 		var tr := TextureRect.new()
-		tr.texture = GameData.sprite_for(s) if s is Summoner else GameData.portrait_for(s)
+		tr.texture = (GameData.summoner_walk(s.element()) if GameData.summoner_walk(s.element()) != null else GameData.sprite_for(s)) if s is Summoner else GameData.portrait_for(s)
 		tr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

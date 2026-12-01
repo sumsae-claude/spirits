@@ -117,6 +117,42 @@ func reachable(start: Vector2i, move: int, occupied: Dictionary, cost_fn: Callab
 	return costs
 
 
+## 이동 경로 (출발 칸 제외, 도착 칸 포함): 지형 이동 비용이 가장 적은 길. 못 찾으면 [도착 칸]
+func path(start: Vector2i, goal: Vector2i, occupied: Dictionary, cost_fn: Callable) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if start == goal:
+		return out
+	var costs := {start: 0}
+	var came := {}
+	var open: Array[Vector2i] = [start]
+	while not open.is_empty():
+		var best_i := 0
+		for i in range(1, open.size()):
+			if int(costs[open[i]]) < int(costs[open[best_i]]):
+				best_i = i
+		var cur: Vector2i = open[best_i]
+		open.remove_at(best_i)
+		if cur == goal:
+			break
+		for n in neighbors(cur):
+			if not is_walkable(n) or (occupied.has(n) and n != goal):
+				continue
+			var nc: int = int(costs[cur]) + maxi(1, int(cost_fn.call(n)))
+			if not costs.has(n) or nc < int(costs[n]):
+				costs[n] = nc
+				came[n] = cur
+				if not open.has(n):
+					open.append(n)
+	if not came.has(goal):
+		out.append(goal)
+		return out
+	var c := goal
+	while c != start:
+		out.push_front(c)
+		c = came[c]
+	return out
+
+
 func corners(center: Vector2, radius: float) -> PackedVector2Array:
 	var pts := PackedVector2Array()
 	for i in 6:

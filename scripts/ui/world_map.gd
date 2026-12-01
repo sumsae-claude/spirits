@@ -13,22 +13,27 @@ const ICON_SIZE := 72.0
 ## 대륙 지도에서 각 속성 지역의 위치 (지도 영역 비율)
 const REGION_POS := {"wind": Vector2(0.27, 0.2), "fire": Vector2(0.75, 0.27), "water": Vector2(0.72, 0.76), "grass": Vector2(0.26, 0.72)}
 const CITY_POS := Vector2(0.5, 0.48)
-## 세계 지도 지점 (docs/world_design.md). 비율 위치는 화면보다 큰 세계 지도 기준
+## 세계 지도 지점 (docs/world_design.md). 비율 위치 = 세계 지도 그림(WORLD_IMAGE) 기준
+## 1·2장에 쓰는 곳(네 속성 지역 + 무색의 도시)만 위치를 정했고, 나머지는 "hidden" = 구름으로 가림 (위치는 나중에 정함)
+const WORLD_IMAGE := "res://assets/ui/world_map.jpg"
 const WORLD_SPOTS := {
-	"wind": {"p": Vector2(0.15, 0.3), "biome": "wind"},
-	"fire": {"p": Vector2(0.36, 0.27), "biome": "fire"},
-	"grass": {"p": Vector2(0.14, 0.69), "biome": "grass"},
-	"water": {"p": Vector2(0.35, 0.72), "biome": "water"},
-	"city": {"p": Vector2(0.25, 0.5), "biome": "city", "name": "무색의 도시", "ch": 2, "desc": "네 지역이 만나는 루미나 대륙 한가운데 도시. 정령사 협회가 있다. (2장 끝)"},
-	"port": {"p": Vector2(0.45, 0.56), "biome": "city", "name": "물보라 항구", "ch": 3, "desc": "대륙 동쪽 끝 항구. 바다 건너 세렌 대륙으로 가는 배가 뜬다."},
-	"waste": {"p": Vector2(0.67, 0.33), "biome": "ash", "name": "잿빛 황야", "ch": 3, "desc": "실이 말라 버린 세렌 대륙의 메마른 땅. 정령이 거의 없다."},
-	"fort": {"p": Vector2(0.83, 0.46), "biome": "ash", "name": "회색 결사의 성채", "ch": 3, "desc": "끊어진 실을 모으는 회색 결사의 본거지."},
-	"maze": {"p": Vector2(0.73, 0.71), "biome": "dungeon", "name": "실타래 미궁", "ch": 4, "desc": "끊어진 실이 모두 흘러드는 지하 미궁. 층마다 다른 속성이 엉켜 있다."},
-	"temple": {"p": Vector2(0.885, 0.12), "biome": "temple", "name": "원초의 신전", "ch": 5, "desc": "하늘에 떠 있는 섬. 여신이 처음 실을 짠 곳."},
+	"wind": {"p": Vector2(0.5, 0.23), "biome": "wind"},
+	"fire": {"p": Vector2(0.72, 0.73), "biome": "fire"},
+	"grass": {"p": Vector2(0.2, 0.7), "biome": "grass"},
+	"water": {"p": Vector2(0.285, 0.215), "biome": "water"},
+	"city": {"p": Vector2(0.33, 0.36), "biome": "city", "name": "무색의 도시", "ch": 2, "desc": "네 지역이 만나는 루미나 대륙 한가운데 도시. 정령사 협회가 있다. (2장 끝)"},
+	"port": {"p": Vector2(0.12, 0.45), "hidden": true, "biome": "city", "name": "물보라 항구", "ch": 3, "desc": "대륙 동쪽 끝 항구. 바다 건너 세렌 대륙으로 가는 배가 뜬다."},
+	"waste": {"p": Vector2(0.82, 0.43), "hidden": true, "biome": "ash", "name": "잿빛 황야", "ch": 3, "desc": "실이 말라 버린 세렌 대륙의 메마른 땅. 정령이 거의 없다."},
+	"fort": {"p": Vector2(0.565, 0.57), "hidden": true, "biome": "ash", "name": "회색 결사의 성채", "ch": 3, "desc": "끊어진 실을 모으는 회색 결사의 본거지."},
+	"maze": {"p": Vector2(0.745, 0.17), "hidden": true, "biome": "dungeon", "name": "실타래 미궁", "ch": 4, "desc": "끊어진 실이 모두 흘러드는 지하 미궁. 층마다 다른 속성이 엉켜 있다."},
+	"temple": {"p": Vector2(0.595, 0.37), "hidden": true, "biome": "temple", "name": "원초의 신전", "ch": 5, "desc": "하늘에 떠 있는 섬. 여신이 처음 실을 짠 곳."},
 }
 const WORLD_ROUTES := [["city", "wind"], ["city", "fire"], ["city", "grass"], ["city", "water"], ["wind", "fire"], ["fire", "water"],
 	["water", "grass"], ["grass", "wind"], ["city", "port"], ["port", "waste"], ["waste", "fort"], ["fort", "maze"], ["maze", "temple"]]
-const WORLD_LABELS := [["루미나 대륙", Vector2(0.25, 0.09)], ["세렌 대륙", Vector2(0.75, 0.2)], ["잔물결 바다", Vector2(0.5, 0.4)], ["엮음의 세계", Vector2(0.5, 0.96)]]
+## 아직 정하지 않은 곳을 가리는 구름 [중심(비율), 반지름(지도 높이 비율)]
+const WORLD_CLOUDS := [[Vector2(0.84, 0.36), 0.2], [Vector2(0.92, 0.55), 0.13], [Vector2(0.6, 0.44), 0.15], [Vector2(0.74, 0.13), 0.12],
+	[Vector2(0.62, 0.08), 0.08], [Vector2(0.1, 0.46), 0.09], [Vector2(0.95, 0.15), 0.08]]
+var _world_tex: Texture2D = null
 var world_off := Vector2.ZERO
 var _press_pos := Vector2.ZERO
 var _dragging := false
@@ -48,6 +53,7 @@ var time := 0.0
 var font: Font
 var _busy := false
 var token_pos := Vector2.ZERO  # 지도 위 정령사 말 (그리기 좌표)
+var _walking := false          # 말이 걸어가는 중 (통통 걷기)
 
 var panel_box: VBoxContainer
 var panel_foot: VBoxContainer
@@ -276,7 +282,8 @@ func _region_pos(el: String) -> Vector2:
 ## 세계 지도 크기 (화면보다 크게 — 끌어서 본다)
 func _world_size() -> Vector2:
 	var a := _area_rect()
-	return Vector2(maxf(a.size.x * 2.3, 1500.0), maxf(a.size.y * 1.35, 1050.0))
+	var h := maxf(a.size.y * 1.15, 760.0)
+	return Vector2(h * 1998.0 / 1116.0, h)     # 세계 지도 그림 비율 그대로
 
 
 func _world_pos(id: String) -> Vector2:
@@ -396,7 +403,15 @@ func _draw_region(vp: Vector2) -> void:
 	var tex := GameData.sprite_for(GameState.summoner)
 	var bob := sin(time * 3.0) * 3.0
 	if tex != null:
-		draw_texture_rect(tex, Rect2(token_pos + Vector2(-60, -48 + bob), Vector2(52, 52)), false)
+		if _walking:
+			# 걷기: 통통 뛰며 좌우로 기울기
+			var st := fposmod(time * 6.0, 1.0)
+			var foot := token_pos + Vector2(-34, 4)
+			draw_set_transform(foot, (0.1 if int(time * 6.0) % 2 == 0 else -0.1) * sin(st * PI), Vector2.ONE)
+			draw_texture_rect(tex, Rect2(Vector2(-26, -52 - absf(sin(st * PI)) * 9.0), Vector2(52, 52)), false)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		else:
+			draw_texture_rect(tex, Rect2(token_pos + Vector2(-60, -48 + bob), Vector2(52, 52)), false)
 	else:
 		draw_circle(token_pos + Vector2(-34, -20 + bob), 12.0, UIKit.GOLD)
 
@@ -404,57 +419,89 @@ func _draw_region(vp: Vector2) -> void:
 func _draw_continent(vp: Vector2) -> void:
 	var ws := _world_size()
 	var origin := _area_rect().position - world_off
-	_ensure_bg("w_%d_%d" % [int(ws.x), int(ws.y)], vp, func(_v: Vector2):
-		_bg_tex = WorldArt.world_texture(ws, WORLD_SPOTS, 777)
-		_decos = WorldArt.world_decos(ws, WORLD_SPOTS, 778))
-	draw_rect(Rect2(Vector2.ZERO, vp), WorldArt.SEA)
-	draw_texture_rect(_bg_tex, Rect2(origin, ws), false)
-	draw_set_transform(origin, 0.0, Vector2.ONE)
-	for d in _decos:
-		WorldArt.draw_deco(self, d, time)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	# 대륙·바다 이름
-	for lb in WORLD_LABELS:
-		var lp: Vector2 = origin + (lb[1] as Vector2) * ws
-		draw_string_outline(font, lp - Vector2(200, 0), str(lb[0]), HORIZONTAL_ALIGNMENT_CENTER, 400, 34, 8, Color(0.2, 0.12, 0.05, 0.85))
-		draw_string(font, lp - Vector2(200, 0), str(lb[0]), HORIZONTAL_ALIGNMENT_CENTER, 400, 34, Color(1.0, 0.94, 0.78))
-	# 길 (바다·하늘 길은 연하게)
+	if _world_tex == null:
+		_world_tex = load(WORLD_IMAGE)
+	draw_rect(Rect2(Vector2.ZERO, vp), Color8(22, 60, 130))
+	draw_texture_rect(_world_tex, Rect2(origin, ws), false)
+	# 길 (정한 곳끼리만)
 	for rt in WORLD_ROUTES:
 		var a := str(rt[0])
 		var b := str(rt[1])
+		if _spot_hidden(a) or _spot_hidden(b):
+			continue
 		var open := _spot_open(a) and _spot_open(b)
-		_draw_trail(_world_pos(a), _world_pos(b), Color(0.42, 0.28, 0.14, 0.9) if open else Color(0.25, 0.25, 0.3, 0.45))
-	# 지점 빛
+		_draw_world_trail(_world_pos(a), _world_pos(b), open)
+	# 아직 정하지 않은 곳 = 구름
+	for c in WORLD_CLOUDS:
+		_draw_cloud(origin + (c[0] as Vector2) * ws, float(c[1]) * ws.y, (c[0] as Vector2).x * 10.0)
+	# 지점: 지역 지도와 같은 이름판 (보석 초록 = 갈 수 있음 / 빨강 = 못 감, 글자 검정 = 지금 있는 곳·끝낸 곳 / 빨강 = 아직)
 	var pulse := 0.5 + 0.5 * sin(time * 4.0)
-	var i := 0
+	var here_id := GameState.chapter_element(GameState.active_chapter)
 	for id in WORLD_SPOTS:
-		i += 1
+		if _spot_hidden(id):
+			continue
 		var p := _world_pos(id)
 		var open := _spot_open(id)
 		var done := _spot_done(id)
-		var light := Color(1.0, 0.82, 0.35) if done else (Color(0.35, 0.7, 1.0) if open else Color(1.0, 0.32, 0.28))
-		var radius := 30.0
-		if id == selected_region:
-			draw_arc(p, radius + 14.0, 0.0, TAU, 40, Color(1.0, 0.95, 0.6, 0.5 + 0.5 * pulse), 4.0)
-		var glow := 0.75 + 0.25 * sin(time * 3.0 + i)
-		for g in 4:
-			draw_circle(p, radius * (1.25 - g * 0.18), Color(light, (0.12 + g * 0.12) * glow))
-		draw_circle(p, radius * 0.5, Color(light.lightened(0.5), 0.95))
-		draw_circle(p, radius * 0.22, Color(1, 1, 1, 0.95))
-		var tag := _spot_tag(id)
-		_draw_text(tag, p + Vector2(0, -radius - 6), 17, Color(1, 1, 1, 0.95))
+		var here: bool = id == here_id
+		draw_circle(p, 7.0, Color8(255, 240, 160))
+		draw_arc(p, 7.0, 0.0, TAU, 16, Color8(120, 80, 20), 2.0)
 		var label := _spot_name(id)
-		var lw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 16.0
-		draw_rect(Rect2(p + Vector2(-lw * 0.5, radius + 6), Vector2(lw, 26)), Color(0.18, 0.12, 0.06, 0.75))
-		_draw_text(label, p + Vector2(0, radius + 25), 18, Color(1, 0.96, 0.85) if open or done else Color(0.78, 0.72, 0.7))
+		var tw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x
+		var pr := Rect2(p + Vector2(-(tw + 46.0) * 0.5, 10), Vector2(tw + 46.0, 30))
+		var plate := StyleBoxFlat.new()
+		plate.bg_color = Color8(214, 214, 222)
+		plate.border_color = Color8(132, 124, 178) if id != selected_region else Color(1.0, 0.8, 0.25).lerp(Color8(132, 124, 178), 0.4 * pulse)
+		plate.set_border_width_all(3)
+		plate.set_corner_radius_all(15)
+		plate.shadow_color = Color(0.1, 0.08, 0.06, 0.8)
+		plate.shadow_size = 1
+		plate.shadow_offset = Vector2(2, 3)
+		draw_style_box(plate, pr)
+		if not here:
+			var gem := pr.position + Vector2(15, 15)
+			draw_circle(gem, 8.5, Color8(60, 56, 80))
+			draw_circle(gem, 6.5, Color8(70, 190, 80) if open or done else Color8(214, 52, 62))
+			draw_circle(gem + Vector2(-2.5, -2.5), 2.0, Color(1, 1, 1, 0.85))
+		var tc := Color8(30, 26, 34) if (here or done) else Color8(200, 36, 40)
+		draw_string(font, pr.position + Vector2(30, 22), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, tc)
 	# 지금 여행 중인 지역에 정령사 말
 	var tex := GameData.sprite_for(GameState.summoner)
-	var here := _world_pos(GameState.chapter_element(GameState.active_chapter))
+	var hp := _world_pos(here_id)
 	var bob := sin(time * 3.0) * 3.0
 	if tex != null:
-		draw_texture_rect(tex, Rect2(here + Vector2(-24, -100 + bob), Vector2(48, 48)), false)
+		draw_texture_rect(tex, Rect2(hp + Vector2(-64, -50 + bob), Vector2(52, 52)), false)
 	WorldArt.draw_frame(self, _area_rect().grow(26.0))
 	_draw_text("끌어서 지도 보기", _area_rect().position + Vector2(_area_rect().size.x * 0.5, _area_rect().size.y + 18), 16, Color(1, 1, 1, 0.6))
+
+
+## 세계 지도의 길: 밝은 점선 (갈 수 없으면 흐리게)
+func _draw_world_trail(a: Vector2, b: Vector2, open: bool) -> void:
+	var mid := (a + b) * 0.5 + (b - a).orthogonal().normalized() * a.distance_to(b) * 0.08
+	var n := int(a.distance_to(b) / 16.0) + 2
+	for i in n:
+		var k := float(i) / float(n - 1)
+		var p := a.lerp(mid, k).lerp(mid.lerp(b, k), k)
+		draw_circle(p, 4.0, Color8(90, 60, 30, 230 if open else 110))
+		draw_circle(p, 2.6, Color8(250, 235, 190, 255 if open else 120))
+
+
+## 뭉게구름: 흰 원 여러 개 + 아래 그림자, 천천히 일렁임
+func _draw_cloud(c: Vector2, r: float, salt: float) -> void:
+	var puffs := [Vector2(0, 0), Vector2(-0.55, 0.12), Vector2(0.55, 0.1), Vector2(-0.25, -0.3), Vector2(0.3, -0.28), Vector2(-0.85, 0.3), Vector2(0.85, 0.28), Vector2(0, 0.32)]
+	var drift := Vector2(sin(time * 0.3 + salt) * 6.0, cos(time * 0.25 + salt) * 3.0)
+	for k in puffs.size():
+		var pp: Vector2 = c + drift + (puffs[k] as Vector2) * r
+		draw_circle(pp + Vector2(0, r * 0.12), r * 0.46, Color(0.55, 0.6, 0.75, 0.55))
+	for k in puffs.size():
+		var pp: Vector2 = c + drift + (puffs[k] as Vector2) * r
+		var rr := r * (0.46 + 0.04 * sin(time * 0.6 + k + salt))
+		draw_circle(pp, rr, Color(0.93, 0.95, 1.0, 0.97))
+		draw_circle(pp + Vector2(-rr * 0.2, -rr * 0.25), rr * 0.6, Color(1, 1, 1, 0.9))
+
+
+func _spot_hidden(id: String) -> bool:
+	return bool((WORLD_SPOTS.get(id, {}) as Dictionary).get("hidden", false))
 
 
 func _spot_name(id: String) -> String:
@@ -545,7 +592,7 @@ func _gui_input(event: InputEvent) -> void:
 				_pressing = false
 				if not _dragging:
 					for id in WORLD_SPOTS:
-						if mb.position.distance_to(_world_pos(id)) <= 50.0:
+						if not _spot_hidden(id) and mb.position.distance_to(_world_pos(id) + Vector2(0, 16)) <= 56.0:
 							selected_region = id
 							_rebuild_panel()
 							return
@@ -885,9 +932,12 @@ func _on_node_action() -> void:
 	var n: Dictionary = _nodes()[selected]
 	_busy = true
 	_rebuild_panel()
+	var dist := token_pos.distance_to(_node_pos(selected))
 	var tw := create_tween()
-	tw.tween_property(self, "token_pos", _node_pos(selected), 0.4).set_trans(Tween.TRANS_SINE)
+	_walking = dist > 4.0
+	tw.tween_property(self, "token_pos", _node_pos(selected), clampf(dist / 260.0, 0.3, 1.1))
 	await tw.finished
+	_walking = false
 	GameState.flags["pos_%d" % chapter] = str(n["id"])
 	GameState.active_chapter = chapter
 	match str(n.get("type", "battle")):

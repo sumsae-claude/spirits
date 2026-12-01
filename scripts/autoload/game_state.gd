@@ -13,7 +13,7 @@ const DEFAULT_NAME := "리안"
 const HEROES := {
 	"fire": {"name": "카일", "en": "Kyle", "weapon": "화염 망치", "desc": "망치를 휘두르는 씩씩한 소년. 힘이 세고 앞장서서 싸운다."},
 	"water": {"name": "마리엘", "en": "Mariel", "weapon": "물의 삼지창", "desc": "삼지창을 든 차분한 소녀. 마력이 높고 정령을 잘 달랜다."},
-	"grass": {"name": "피오", "en": "Fio", "weapon": "풀베기 낫", "desc": "낫을 든 밝은 소년. 튼튼하고 약초와 채집에 밝다."},
+	"grass": {"name": "피오", "en": "Fio", "weapon": "잎맥 도끼", "desc": "잎맥 도끼를 든 밝은 소년. 튼튼하고 약초와 채집에 밝다."},
 	"wind": {"name": "실피", "en": "Sylphie", "weapon": "바람 활", "desc": "활을 쏘는 날쌘 소녀. 빠르고 멀리서 노린다."},
 }
 ## 속성별 진화 전 정령 계열 [첫 정령 계열, 두 번째 계열]

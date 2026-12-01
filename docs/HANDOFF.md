@@ -125,7 +125,8 @@
 
 ## 수정 목록 22차 (정령사 제자리 걷기 8프레임)
 - 사용자 제공 걷기 띠(정령사별 8프레임, 흰 배경) → `assets/sprites/summoner_walk/<속성>.png`(128×128×8) + `<속성>_64.png`(64px, 작게 그리는 곳). 원본 `art/concepts/walk/<속성>_src.jpg`, 자르기 `tools/art/cut_walk_strips.py` (경계 = 그림이 가장 적은 세로줄, 가로는 머리 중심 정렬·세로는 원본 출렁임 유지, 배경 투명은 `cut_summoners.cut` 재사용, 막힌 흰 영역 기준 95px → 활 안쪽 제거)
-- `GameData.summoner_walk(속성, small)` = 8fps AnimatedTexture (프레임마다 ImageTexture — AtlasTexture는 AnimatedTexture에서 영역이 무시됨). `sprite_for(정령사)`가 64px 걷기를 돌려줘 전투 맵·지도 말·목록 아이콘·유닛 정보가 저절로 걷고, 캐릭터 창(거점 상세)·마당·전투 창은 128px. 마당에 정령사도 섬. 큰 초상화는 대화창·새 게임 카드에만
+- 정령사마다 몸 높이(발끝~머리, 무기 제외)가 약 104px로 같게 `SCALE_FIX` 보정, 마리엘 5번째 프레임(원본에 삼지창 없음)은 빼서 7프레임 (`SKIP`). 칸 수는 띠 너비 ÷ 높이
+- `GameData.summoner_walk(속성, small)` = 5fps(천천히) AnimatedTexture (프레임마다 ImageTexture — AtlasTexture는 AnimatedTexture에서 영역이 무시됨). `sprite_for(정령사)`가 64px 걷기를 돌려줘 전투 맵·지도 말·목록 아이콘·유닛 정보가 저절로 걷고, 캐릭터 창(거점 상세)·마당·전투 창은 128px. 마당에 정령사도 섬. 큰 초상화는 대화창·새 게임 카드에만
 - 알려진 점: 실피 1번째 프레임은 머리 깃털이 배경 판정으로 지워짐(나머지 7프레임은 있음)
 
 ## 수정 목록 21차 (세계 지도 그림 · 정령사 선택 · 정령사 초상화)

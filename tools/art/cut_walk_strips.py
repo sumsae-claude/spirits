@@ -11,9 +11,16 @@ from cut_summoners import cut   # noqa: E402
 
 FRAMES = 8
 CELL = 128
+## 정령사마다 몸(발끝~머리 꼭대기, 무기 제외) 높이가 같아지게 하는 보정 배율 — 그림을 보고 잰 값
+## (기본 = 무기 포함 전체가 칸을 채우는 크기 → 네 명 모두 몸 높이 약 104px로)
+SCALE_FIX = {"water": 0.9, "grass": 0.85, "wind": 0.85, "fire": 0.9}
+## 빼는 프레임 (마리엘 5번째 프레임은 원본에서 삼지창을 들고 있지 않음)
+SKIP = {"water": [4]}
 HOLE = 95      # 작은 그림이라 막힌 흰 영역 기준도 작게 (활 안쪽 ~115px은 지우고 깃털 ~70px·눈동자는 남김)
 
 src, dst = sys.argv[1], sys.argv[2]
+import os
+EL = os.path.basename(dst).split(".")[0]
 im = Image.open(src).convert("RGB")
 a = np.asarray(im).astype(int)
 W, H = im.size
@@ -48,14 +55,15 @@ stack = np.maximum.reduce([c[..., 3] for c in canvas])
 ys, xs = np.nonzero(stack > 40)
 box = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
 bw, bh = box[2] - box[0], box[3] - box[1]
-k = min((CELL - 4) / bw, (CELL - 4) / bh)
-out = Image.new("RGBA", (CELL * FRAMES, CELL), (0, 0, 0, 0))
-for i, c in enumerate(canvas):
-    f = Image.fromarray(c, "RGBA").crop(box)
+k = min((CELL - 4) / bw, (CELL - 4) / bh) * SCALE_FIX.get(EL, 1.0)
+keep = [i for i in range(FRAMES) if i not in SKIP.get(EL, [])]
+out = Image.new("RGBA", (CELL * len(keep), CELL), (0, 0, 0, 0))
+for j, i in enumerate(keep):
+    f = Image.fromarray(canvas[i], "RGBA").crop(box)
     f = f.resize((max(1, int(bw * k)), max(1, int(bh * k))), Image.LANCZOS)
-    out.alpha_composite(f, (i * CELL + (CELL - f.width) // 2, CELL - 2 - f.height))
+    out.alpha_composite(f, (j * CELL + (CELL - f.width) // 2, CELL - 2 - f.height))
 out.save(dst)
 # 작게 그리는 곳(전투 맵·지도 말·아이콘, 최근접 필터)용 64px 띠
-small = out.resize((CELL // 2 * FRAMES, CELL // 2), Image.LANCZOS)
+small = out.resize((CELL // 2 * len(keep), CELL // 2), Image.LANCZOS)
 small.save(dst.replace(".png", "_64.png"))
 print(dst, "cuts", cuts, "box", box)

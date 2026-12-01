@@ -223,10 +223,9 @@ func sprite_for(s: Spirit) -> Texture2D:
 	return tex
 
 
-## 정령사 제자리 걷기 (8프레임, 1초에 한 바퀴): assets/sprites/summoner_walk/<속성>.png = 128×128 칸 8개 가로 띠.
+## 정령사 제자리 걷기 (천천히: 5fps): assets/sprites/summoner_walk/<속성>.png = 정사각 칸을 가로로 이은 띠 (칸 수 = 너비 ÷ 높이, 보통 8).
 ## AnimatedTexture라 그림을 쓰는 곳(전투 맵·전투 창·지도 말·마당·목록 아이콘·캐릭터 창)에서 저절로 움직인다.
-const WALK_FRAMES := 8
-const WALK_FPS := 8.0
+const WALK_FPS := 5.0
 
 
 ## small = 64px 띠 (전투 맵·지도 말·아이콘처럼 작게, 최근접 필터로 그리는 곳), 아니면 128px (캐릭터 창·마당·전투 창)
@@ -241,10 +240,11 @@ func summoner_walk(element: String, small: bool = false) -> Texture2D:
 		var img: Image = (load(path) as Texture2D).get_image()
 		if img.is_compressed():
 			img.decompress()
-		var cell := img.get_width() / WALK_FRAMES
+		var cell := img.get_height()
+		var n := img.get_width() / cell
 		anim = AnimatedTexture.new()
-		anim.frames = WALK_FRAMES
-		for i in WALK_FRAMES:
+		anim.frames = n
+		for i in n:
 			anim.set_frame_texture(i, ImageTexture.create_from_image(img.get_region(Rect2i(i * cell, 0, cell, img.get_height()))))
 			anim.set_frame_duration(i, 1.0 / WALK_FPS)
 	_sprite_cache[key] = anim

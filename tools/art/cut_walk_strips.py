@@ -14,12 +14,14 @@ CELL = 128
 ## 정령사마다 몸(발끝~머리 꼭대기, 무기 제외) 높이가 같아지게 하는 보정 배율 — 그림을 보고 잰 값
 ## (기본 = 무기 포함 전체가 칸을 채우는 크기 → 네 명 모두 몸 높이 약 104px로)
 SCALE_FIX = {"water": 0.9, "grass": 0.85, "wind": 0.85, "fire": 0.9}
-## 빼는 프레임 (마리엘 5번째 프레임은 원본에서 삼지창을 들고 있지 않음)
-SKIP = {"water": [4]}
+## 빼는 프레임 (지금은 없음 — 무기가 빠진 프레임은 tools/art/fix_walk_weapons.py가 옆 프레임 무기를 붙인 <속성>_fixed.png를 씀)
+SKIP = {}
 HOLE = 95      # 작은 그림이라 막힌 흰 영역 기준도 작게 (활 안쪽 ~115px은 지우고 깃털 ~70px·눈동자는 남김)
 
 src, dst = sys.argv[1], sys.argv[2]
 import os
+if os.path.exists(src.replace("_src.jpg", "_fixed.png")):
+    src = src.replace("_src.jpg", "_fixed.png")   # 무기 보정본 우선
 EL = os.path.basename(dst).split(".")[0]
 im = Image.open(src).convert("RGB")
 a = np.asarray(im).astype(int)

@@ -5,7 +5,7 @@ extends Node
 ##  2) 방어 선택 창 (_ask_response, 적의 공격에 반격·방어 고르기 → _compare_card)
 ##  3) 전투 연출 창 (_perform → MP·공격·피격·반격·여운·종료, DuelView) — 1·2·3배속과 탭 스킵
 ## 팝업이 떠 있는 동안 대기 모션(걷기 프레임·퍼펫 대기·흔들림)이 바뀌면 실패. 공격 동작(DuelView의 자세·이동)은 세지 않는다.
-## 실행: godot --path . res://tests/duel_idle_trace.tscn          (-- --hold 로 화면 녹화용 대기 시간 늘림)
+## 실행: godot --path . res://tests/duel_idle_trace.tscn          (-- --hold 로 화면 녹화용 대기 시간 늘림, -- --video --hold 로 비교 영상용 3장면만)
 ## 결과: IDLE_TRACE <장면> ... changes=<대기 변화 수> → 마지막 줄 IDLE_TRACE_PASS / IDLE_TRACE_FAIL
 
 var board: Node = null
@@ -39,6 +39,14 @@ func _run() -> void:
 	board = get_tree().current_scene
 	board.tut_queue.clear()
 	board._show_next_tutorial()
+	if "--video" in OS.get_cmdline_user_args():
+		# 비교 영상용: 리안 대 이안만, 공격 선택 창 → 방어 선택 창 → 전투 연출 창 (1배속)
+		await _scenario_confirm("summoner", 1)
+		await _scenario_ask("summoner", 1)
+		await _scenario_duel("summoner", 1, false)
+		print("IDLE_TRACE_VIDEO_DONE fail=%d" % failures)
+		get_tree().quit()
+		return
 	for opponent in ["summoner", "spirit"]:
 		for speed in [1, 2, 3]:
 			await _scenario_confirm(opponent, speed)

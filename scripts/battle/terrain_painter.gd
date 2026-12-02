@@ -6,6 +6,7 @@ extends Node2D
 
 const RES := 7.0            # 지형 색 그림 한 픽셀 = 월드 7px (선형 보간으로 부드럽게 번진다)
 const MARGIN_HEX := 3       # 맵 둘레로 더 그리는 여유 (카메라가 가장자리를 보여 줄 때)
+const MAX_SURFACE_EDGE := 2048
 
 var grid: HexGrid
 var theme := "meadow"
@@ -14,6 +15,13 @@ var area := Rect2()
 var outer_col := Color(0.2, 0.3, 0.16)
 var decos: Array = []       # [{"kind", "pos", "s", "c"}]
 var rng := RandomNumberGenerator.new()
+var _surface: SubViewport
+var _surface_area: Rect2
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED and _surface != null:
+		_surface.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 ## 테마별 색 (평지·숲 바닥·물·모래·용암·바깥)
@@ -75,6 +83,7 @@ func build(p_grid: HexGrid, p_theme: String, seed_v: int) -> void:
 	small.resize(w, h, Image.INTERPOLATE_BILINEAR)
 	tex = ImageTexture.create_from_image(small)
 	_make_decos(pal)
+	_bake_surface()
 	queue_redraw()
 
 
@@ -156,73 +165,105 @@ func _make_decos(pal: Dictionary) -> void:
 	decos.sort_custom(func(a, b): return (a["pos"] as Vector2).y < (b["pos"] as Vector2).y)
 
 
+## 지형·장식·격자는 전투 중 고정이다. 한 번만 렌더링하고 카메라는 그 텍스처를 본다.
+func _bake_surface() -> void:
+	if _surface != null:
+		remove_child(_surface)
+		_surface.queue_free()
+	var padded := area.grow(grid.size)
+	var top_left := padded.position.floor()
+	_surface_area = Rect2(top_left, padded.end.ceil() - top_left)
+	var scale_factor := minf(1.0, MAX_SURFACE_EDGE / maxf(_surface_area.size.x, _surface_area.size.y))
+	_surface = SubViewport.new()
+	_surface.disable_3d = true
+	_surface.size = Vector2i((_surface_area.size * scale_factor).floor())
+	_surface.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(_surface)
+	var canvas := Node2D.new()
+	canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	canvas.scale = Vector2(_surface.size) / _surface_area.size
+	canvas.position = -_surface_area.position * canvas.scale
+	canvas.draw.connect(_draw_surface.bind(canvas))
+	_surface.add_child(canvas)
+
+
 func _draw() -> void:
-	if tex == null:
+	if _surface == null:
 		return
 	draw_rect(Rect2(area.position - Vector2(3000, 3000), area.size + Vector2(6000, 6000)), outer_col)
-	draw_texture_rect(tex, area, false)
+	draw_texture_rect(_surface.get_texture(), _surface_area, false)
+
+
+func _draw_surface(canvas: Node2D) -> void:
+	canvas.draw_rect(_surface_area, outer_col)
+	canvas.draw_texture_rect(tex, area, false)
 	for d in decos:
-		_draw_deco(d)
+		_draw_deco(canvas, d)
+	for row in grid.rows:
+		for col in grid.cols:
+			var outline := grid.corners(grid.to_pixel(Vector2i(col, row)), grid.size - 1.5)
+			outline.append(outline[0])
+			canvas.draw_polyline(outline, Color(1, 1, 1, 0.16), 1.5)
 
 
-func _draw_deco(d: Dictionary) -> void:
+func _draw_deco(canvas: Node2D, d: Dictionary) -> void:
 	var p: Vector2 = d["pos"]
 	var s: float = d["s"]
 	var c: Color = d["c"]
 	match str(d["kind"]):
 		"tree":
 			var r := 15.0 * s
-			draw_circle(p + Vector2(2, r * 0.55), r * 0.95, Color(0, 0, 0, 0.22))
-			draw_circle(p, r, c.darkened(0.25))
-			draw_circle(p + Vector2(-r * 0.15, -r * 0.2), r * 0.82, c)
-			draw_circle(p + Vector2(-r * 0.35, -r * 0.45), r * 0.4, c.lightened(0.25))
+			canvas.draw_circle(p + Vector2(2, r * 0.55), r * 0.95, Color(0, 0, 0, 0.22))
+			canvas.draw_circle(p, r, c.darkened(0.25))
+			canvas.draw_circle(p + Vector2(-r * 0.15, -r * 0.2), r * 0.82, c)
+			canvas.draw_circle(p + Vector2(-r * 0.35, -r * 0.45), r * 0.4, c.lightened(0.25))
 		"boulder":
 			var r := grid.size * 0.72
-			draw_circle(p + Vector2(3, r * 0.5), r * 0.9, Color(0, 0, 0, 0.25))
-			draw_colored_polygon(PackedVector2Array([p + Vector2(-r, r * 0.5), p + Vector2(-r * 0.7, -r * 0.5), p + Vector2(0, -r * 0.85), p + Vector2(r * 0.85, -r * 0.3), p + Vector2(r, r * 0.55)]), Color8(108, 104, 98))
-			draw_colored_polygon(PackedVector2Array([p + Vector2(-r * 0.7, -r * 0.5), p + Vector2(0, -r * 0.85), p + Vector2(r * 0.2, -r * 0.05), p + Vector2(-r * 0.3, r * 0.1)]), Color8(160, 156, 148))
+			canvas.draw_circle(p + Vector2(3, r * 0.5), r * 0.9, Color(0, 0, 0, 0.25))
+			canvas.draw_colored_polygon(PackedVector2Array([p + Vector2(-r, r * 0.5), p + Vector2(-r * 0.7, -r * 0.5), p + Vector2(0, -r * 0.85), p + Vector2(r * 0.85, -r * 0.3), p + Vector2(r, r * 0.55)]), Color8(108, 104, 98))
+			canvas.draw_colored_polygon(PackedVector2Array([p + Vector2(-r * 0.7, -r * 0.5), p + Vector2(0, -r * 0.85), p + Vector2(r * 0.2, -r * 0.05), p + Vector2(-r * 0.3, r * 0.1)]), Color8(160, 156, 148))
 		"cliff":
 			var r := grid.size * 0.62
-			draw_colored_polygon(PackedVector2Array([p + Vector2(-r, r * 0.55), p + Vector2(-r * 0.8, -r * 0.6), p + Vector2(r * 0.7, -r * 0.7), p + Vector2(r, r * 0.55)]), Color8(150, 112, 78))
-			draw_rect(Rect2(p + Vector2(-r * 0.8, -r * 0.7), Vector2(r * 1.5, r * 0.3)), Color8(196, 160, 110))
+			canvas.draw_colored_polygon(PackedVector2Array([p + Vector2(-r, r * 0.55), p + Vector2(-r * 0.8, -r * 0.6), p + Vector2(r * 0.7, -r * 0.7), p + Vector2(r, r * 0.55)]), Color8(150, 112, 78))
+			canvas.draw_rect(Rect2(p + Vector2(-r * 0.8, -r * 0.7), Vector2(r * 1.5, r * 0.3)), Color8(196, 160, 110))
 			for i in 3:
-				draw_line(p + Vector2(-r * 0.5 + i * r * 0.5, -r * 0.35), p + Vector2(-r * 0.6 + i * r * 0.5, r * 0.45), Color8(118, 86, 60), 2.0)
+				canvas.draw_line(p + Vector2(-r * 0.5 + i * r * 0.5, -r * 0.35), p + Vector2(-r * 0.6 + i * r * 0.5, r * 0.45), Color8(118, 86, 60), 2.0)
 		"house":
 			var r := grid.size * 0.7
-			draw_rect(Rect2(p + Vector2(-r * 0.8, -r * 0.2), Vector2(r * 1.6, r * 0.95)), Color8(226, 206, 168))
-			draw_colored_polygon(PackedVector2Array([p + Vector2(-r, -r * 0.15), p + Vector2(0, -r * 0.95), p + Vector2(r, -r * 0.15)]), Color8(176, 74, 58))
-			draw_rect(Rect2(p + Vector2(-r * 0.18, r * 0.25), Vector2(r * 0.36, r * 0.5)), Color8(120, 82, 52))
-			draw_rect(Rect2(p + Vector2(r * 0.35, r * 0.05), Vector2(r * 0.3, r * 0.25)), Color8(150, 200, 230))
+			canvas.draw_rect(Rect2(p + Vector2(-r * 0.8, -r * 0.2), Vector2(r * 1.6, r * 0.95)), Color8(226, 206, 168))
+			canvas.draw_colored_polygon(PackedVector2Array([p + Vector2(-r, -r * 0.15), p + Vector2(0, -r * 0.95), p + Vector2(r, -r * 0.15)]), Color8(176, 74, 58))
+			canvas.draw_rect(Rect2(p + Vector2(-r * 0.18, r * 0.25), Vector2(r * 0.36, r * 0.5)), Color8(120, 82, 52))
+			canvas.draw_rect(Rect2(p + Vector2(r * 0.35, r * 0.05), Vector2(r * 0.3, r * 0.25)), Color8(150, 200, 230))
 		"pillar":
 			var r := grid.size * 0.6
-			draw_circle(p + Vector2(3, r * 0.9), r * 0.8, Color(0, 0, 0, 0.25))
-			draw_rect(Rect2(p + Vector2(-r * 0.45, -r * 1.1), Vector2(r * 0.9, r * 1.9)), Color8(196, 190, 176))
-			draw_rect(Rect2(p + Vector2(-r * 0.45, -r * 1.1), Vector2(r * 0.3, r * 1.9)), Color8(220, 216, 204))
-			draw_rect(Rect2(p + Vector2(-r * 0.65, r * 0.65), Vector2(r * 1.3, r * 0.3)), Color8(150, 144, 132))
-			draw_colored_polygon(PackedVector2Array([p + Vector2(-r * 0.45, -r * 1.1), p + Vector2(r * 0.1, -r * 1.35), p + Vector2(r * 0.45, -r * 1.0)]), Color8(170, 164, 150))
+			canvas.draw_circle(p + Vector2(3, r * 0.9), r * 0.8, Color(0, 0, 0, 0.25))
+			canvas.draw_rect(Rect2(p + Vector2(-r * 0.45, -r * 1.1), Vector2(r * 0.9, r * 1.9)), Color8(196, 190, 176))
+			canvas.draw_rect(Rect2(p + Vector2(-r * 0.45, -r * 1.1), Vector2(r * 0.3, r * 1.9)), Color8(220, 216, 204))
+			canvas.draw_rect(Rect2(p + Vector2(-r * 0.65, r * 0.65), Vector2(r * 1.3, r * 0.3)), Color8(150, 144, 132))
+			canvas.draw_colored_polygon(PackedVector2Array([p + Vector2(-r * 0.45, -r * 1.1), p + Vector2(r * 0.1, -r * 1.35), p + Vector2(r * 0.45, -r * 1.0)]), Color8(170, 164, 150))
 		"ripple":
 			var pts := PackedVector2Array()
 			for i in 7:
 				pts.append(p + Vector2(-14.0 * s + 4.7 * s * i, sin(i * 1.4) * 2.5))
-			draw_polyline(pts, c, 2.0)
+			canvas.draw_polyline(pts, c, 2.0)
 		"reed":
 			for i in 3:
-				draw_line(p + Vector2(-5 + i * 5, 6), p + Vector2(-6 + i * 6, -12), c, 2.0)
+				canvas.draw_line(p + Vector2(-5 + i * 5, 6), p + Vector2(-6 + i * 6, -12), c, 2.0)
 		"pebble":
-			draw_circle(p, 3.0, c)
+			canvas.draw_circle(p, 3.0, c)
 		"crack":
 			var pts := PackedVector2Array([p + Vector2(-16, -6) * s, p + Vector2(-4, 2) * s, p + Vector2(4, -4) * s, p + Vector2(16, 6) * s])
-			draw_polyline(pts, Color(c, 0.9), 3.0)
-			draw_polyline(pts, Color(1, 0.9, 0.6, 0.7), 1.0)
+			canvas.draw_polyline(pts, Color(c, 0.9), 3.0)
+			canvas.draw_polyline(pts, Color(1, 0.9, 0.6, 0.7), 1.0)
 		"flower":
-			draw_circle(p, 2.6, c)
-			draw_circle(p + Vector2(5, 3), 2.2, c)
+			canvas.draw_circle(p, 2.6, c)
+			canvas.draw_circle(p + Vector2(5, 3), 2.2, c)
 		"tuft":
-			draw_line(p, p + Vector2(-3, -6), Color8(70, 120, 56), 2.0)
-			draw_line(p, p + Vector2(0, -8), Color8(80, 136, 62), 2.0)
-			draw_line(p, p + Vector2(3, -6), Color8(70, 120, 56), 2.0)
+			canvas.draw_line(p, p + Vector2(-3, -6), Color8(70, 120, 56), 2.0)
+			canvas.draw_line(p, p + Vector2(0, -8), Color8(80, 136, 62), 2.0)
+			canvas.draw_line(p, p + Vector2(3, -6), Color8(70, 120, 56), 2.0)
 		"crack_stone":
-			draw_line(p, p + Vector2(10, 4), Color(0, 0, 0, 0.25), 2.0)
-			draw_line(p + Vector2(10, 4), p + Vector2(14, -3), Color(0, 0, 0, 0.25), 2.0)
+			canvas.draw_line(p, p + Vector2(10, 4), Color(0, 0, 0, 0.25), 2.0)
+			canvas.draw_line(p + Vector2(10, 4), p + Vector2(14, -3), Color(0, 0, 0, 0.25), 2.0)
 		"ash":
-			draw_circle(p, 2.5, Color8(70, 60, 56))
+			canvas.draw_circle(p, 2.5, Color8(70, 60, 56))

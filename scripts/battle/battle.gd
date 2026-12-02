@@ -3736,18 +3736,29 @@ func _draw() -> void:
 	_update_active_overlay()
 	if _painter == null:
 		_draw_background()
+	# 카메라 화면 밖의 칸은 배경 텍스처에 남고, 움직이는 표시만 그리기에서 제외한다.
+	var view := (get_canvas_transform().affine_inverse() * get_viewport_rect()).grow(HEX_SIZE)
 	var tile_size := Vector2(HexGrid.SQRT3 * HEX_SIZE, HEX_SIZE * 2.0)
-	for row in rows:
-		for col in cols:
+	var row_step := HEX_SIZE * 1.5
+	var first_row := clampi(floori((view.position.y - grid.origin.y) / row_step), 0, rows)
+	var end_row := clampi(ceili((view.end.y - grid.origin.y) / row_step) + 1, 0, rows)
+	var pulse := 0.5 + 0.5 * sin(time * 6.0)
+	var moving := phase == "player" and active != null and not has_moved
+	var show_inspect := phase in ["select", "player"] and (inspected == null or inspected.team != 0 or inspected != active)
+	for row in range(first_row, end_row):
+		var row_x := grid.origin.x + tile_size.x * 0.5 * float(row & 1)
+		var first_col := clampi(floori((view.position.x - row_x) / tile_size.x), 0, cols)
+		var end_col := clampi(ceili((view.end.x - row_x) / tile_size.x) + 1, 0, cols)
+		for col in range(first_col, end_col):
 			var c := Vector2i(col, row)
 			var center := grid.to_pixel(c)
-			var pts := grid.corners(center, HEX_SIZE - 1.5)
 			var tid := grid.terrain_at(c)
 			if _painter != null:
-				# 지형은 TerrainPainter가 이어서 그림 — 여기선 마법진 표시와 옅은 격자만
+				# 지형과 격자는 TerrainPainter가 가지고 있다.
 				if tid == "circle":
 					_draw_circle_mark(c, center)
 			else:
+				var pts := grid.corners(center, HEX_SIZE - 1.5)
 				var tile: Texture2D = tile_tex.get(tid, null)
 				if tile != null:
 					draw_texture_rect(tile, Rect2(center - tile_size * 0.5, tile_size), false)
@@ -3756,19 +3767,18 @@ func _draw() -> void:
 				else:
 					draw_colored_polygon(pts, GameData.terrain_color(tid))
 				_draw_terrain_deco(tid, center)
-			var outline := pts.duplicate()
-			outline.append(pts[0])
-			draw_polyline(outline, Color(1, 1, 1, 0.16) if _painter != null else COLOR_OUTLINE, 1.5 if _painter != null else 2.0)
-			var over := _cell_overlay(c)
+				pts.append(pts[0])
+				draw_polyline(pts, COLOR_OUTLINE, 2.0)
+			var over := _cell_overlay(c, pulse)
 			if over.a > 0.0:
 				draw_colored_polygon(grid.corners(center, HEX_SIZE - 3.0), over)
-			if phase == "player" and active != null and not has_moved and (reachable.has(c) or c == active.cell):
+			if moving and (reachable.has(c) or c == active.cell):
 				# 이동할 칸의 지형 유불리 표시 (원작처럼 ◎ ○ = △ ×)
 				var g := GameData.terrain_grade(tid, active.spirit.element())
 				if g != 0:
 					var mcol := Color(0.55, 1.0, 0.6) if g > 0 else Color(1.0, 0.55, 0.5)
 					_draw_text(GameData.grade_mark(g), center + Vector2(HEX_SIZE * 0.42, -HEX_SIZE * 0.28), 18, mcol)
-			if phase == "player" and active != null and not has_moved and reachable.has(c):
+			if moving and reachable.has(c):
 				var ring := grid.corners(center, HEX_SIZE - 4.0)
 				ring.append(ring[0])
 				draw_polyline(ring, COLOR_MOVE_LINE if c != preview_cell else UIKit.GOLD, 3.0 if c != preview_cell else 4.0)
@@ -3787,6 +3797,8 @@ func _draw() -> void:
 				# 멀리 떨어진 우리 편 마법진도 소환 자리 — 따로 반짝이게
 				draw_arc(center, HEX_SIZE * 0.8, 0.0, TAU, 36, Color(CIRCLE_ALLY, 0.6 + 0.4 * sin(time * 6.0)), 4.0)
 			if c == inspected_cell:
+				var outline := grid.corners(center, HEX_SIZE - 1.5)
+				outline.append(outline[0])
 				draw_polyline(outline, Color(0.6, 0.9, 1.0), 3.0)
 			if preview_range_cells.has(c):
 				draw_colored_polygon(grid.corners(center, HEX_SIZE - 3.0), Color(preview_range_color, 0.42 + 0.12 * sin(time * 5.0)))
@@ -3795,7 +3807,7 @@ func _draw() -> void:
 				var inner := grid.corners(center, HEX_SIZE - 6.0)
 				inner.append(inner[0])
 				draw_polyline(inner, Color(1.0, 0.85, 0.35, 0.8), 2.5)
-			if phase in ["select", "player"] and inspect_move.has(c) and (inspected == null or inspected.team != 0 or inspected != active):
+			if show_inspect and inspect_move.has(c):
 				# 적(또는 고르지 않은 유닛)을 눌렀을 때 이동 범위: 아군보다 연한 흰 테두리
 				var ring2 := grid.corners(center, HEX_SIZE - 5.0)
 				ring2.append(ring2[0])
@@ -3823,16 +3835,15 @@ func _draw() -> void:
 
 
 ## 지형 위에 덧칠할 표시 색 (이동 가능/대상/현재 차례). 알파 = 진하기, 표시 없음은 투명.
-func _cell_overlay(c: Vector2i) -> Color:
+func _cell_overlay(c: Vector2i, pulse: float) -> Color:
 	if grid.blocked.has(c):
 		return Color(0, 0, 0, 0)
-	var pulse := 0.5 + 0.5 * sin(time * 6.0)
-	var adv := _advantage_color(c)
 	if phase == "targeting" and targets.has(c):
 		if str(pending.get("type", "")) == "item":
 			return Color(COLOR_TOOL, 0.5 + 0.2 * pulse)
 		if _pending_targets_allies():
 			return Color(COLOR_ALLY_TARGET, 0.5 + 0.2 * pulse)
+		var adv := _advantage_color(c)
 		return Color(adv if adv.a > 0.0 else COLOR_TARGET, 0.5 + 0.25 * pulse)
 	if phase == "choose" and choose_target != null and choose_target.cell == c:
 		var tint2 := COLOR_ALLY_TARGET if choose_target.team == 0 else COLOR_TARGET

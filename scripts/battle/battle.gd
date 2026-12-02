@@ -16,6 +16,7 @@ const HEX_SIZE := 46.0
 const MAP_TOP := 84.0          # 위쪽 HUD(라운드·배속) 높이
 const ENEMY_DELAY := 0.25
 const ACTION_DELAY := 0.3
+const FieldMotion = preload("res://scripts/battle/field_motion.gd")
 const ENEMY_SPAWN_COLS := [3, 4, 2, 5, 1, 6]   # 8칸 맵 기준 (넓은 맵은 가운데로 옮김)
 const WILD_SPAWN_ROW := 2
 const BOTTOM_PANEL_H := 230.0   # 아래 안내·기록 패널 높이 (맵은 그 위까지 보임)
@@ -3418,10 +3419,6 @@ func _try_dispel(u: BattleUnit, target: BattleUnit) -> void:
 
 
 ## 이동: 지형 비용이 적은 길을 따라 한 칸씩 걷는다 (걸음마다 통통 뛰고 좌우로 살짝 기울어짐). 배속은 엔진 시간 배율로.
-const STEP_SEC := 0.13
-const SUMMONER_WALK_FRAMES_PER_TILE := 2.0
-
-
 func _animate_move(u: BattleUnit, c: Vector2i) -> void:
 	var from := u.cell
 	var occ := _occupied(u)
@@ -3440,8 +3437,8 @@ func _animate_move(u: BattleUnit, c: Vector2i) -> void:
 		var point := grid.to_pixel(route[i])
 		if u.is_summoner and not is_equal_approx(point.x, prev.x):
 			tw.tween_callback(_face_walk.bind(u, point.x < prev.x))
-		tw.tween_property(u, "draw_pos", point, STEP_SEC)
-		tw.parallel().tween_property(u, "walk", float(i + 1), STEP_SEC)
+		tw.tween_property(u, "draw_pos", point, FieldMotion.STEP_SEC)
+		tw.parallel().tween_property(u, "walk", float(i + 1), FieldMotion.STEP_SEC)
 		prev = point
 	await tw.finished
 	if u.is_summoner:
@@ -3456,7 +3453,7 @@ func _face_walk(unit: BattleUnit, moving_left: bool) -> void:
 
 func _summoner_walk_phase(unit: BattleUnit) -> float:
 	# 대기와 이동은 같은 위상에서 이어진다. 맵 배속은 두 동작에 같이 적용된다.
-	var advance := unit.walk * SUMMONER_WALK_FRAMES_PER_TILE if unit.walk >= 0.0 else (time - unit.walk_idle_since) * GameData.WALK_FPS
+	var advance := unit.walk * FieldMotion.SUMMONER_FRAMES_PER_TILE if unit.walk >= 0.0 else (time - unit.walk_idle_since) * GameData.WALK_FPS
 	return unit.walk_cycle_phase + advance
 
 
@@ -4075,11 +4072,10 @@ func _draw_unit(u: BattleUnit) -> void:
 		var squash := Vector2.ONE
 		if u.walk >= 0.0 and summoner_walk == null:
 			# 걷기: 걸음마다 통통 (발 디딜 때 살짝 눌림), 걸음마다 좌우로 기울기
-			var step := fposmod(u.walk, 1.0)
-			bob = -absf(sin(step * PI)) * 8.0
-			tilt = (0.09 if int(u.walk) % 2 == 0 else -0.09) * sin(step * PI)
-			var land := 1.0 - smoothstep(0.0, 0.25, step) * smoothstep(1.0, 0.75, step)
-			squash = Vector2(1.0 + 0.08 * land, 1.0 - 0.08 * land)
+			var pose := FieldMotion.step_pose(u.walk)
+			bob = pose.x
+			tilt = pose.y
+			squash = Vector2(1.0 + pose.z, 1.0 - pose.z)
 		if summoner_walk != null:
 			bob = 0.0
 		var rect := Rect2(p + Vector2(-size * 0.5, -size * 0.5 - 6.0 + bob), Vector2(size, size))

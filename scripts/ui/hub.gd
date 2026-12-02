@@ -93,6 +93,7 @@ func _build_list(vb: VBoxContainer) -> void:
 	row2.add_theme_constant_override("separation", 12)
 	row2.add_child(UIKit.button("저장", _on_save, false, 64))
 	row2.add_child(UIKit.button("타이틀", _on_title, false, 64))
+	row2.add_child(UIKit.button("개발자 모드", DeveloperScreen.open.bind(self), false, 64))
 	vb.add_child(row2)
 
 

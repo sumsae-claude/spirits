@@ -29,14 +29,15 @@ var _tails := 0                  # 뒤에서 아직 재생 중인 폭발·연기
 var _shake_base := Vector2.ZERO
 
 
-static func open(parent: Control, left: Spirit, right: Spirit, bg: Texture2D, left_col: Color, right_col: Color) -> DuelView:
+static func open(parent: Control, left: Spirit, right: Spirit, bg: Texture2D, left_col: Color, right_col: Color,
+		tip: String = "화면을 누르면 넘김 · '?'에서 연출 끄기") -> DuelView:
 	var d := DuelView.new()
 	parent.add_child(d)
-	d._build(left, right, bg, left_col, right_col)
+	d._build(left, right, bg, left_col, right_col, tip)
 	return d
 
 
-func _build(left: Spirit, right: Spirit, bg: Texture2D, left_col: Color, right_col: Color) -> void:
+func _build(left: Spirit, right: Spirit, bg: Texture2D, left_col: Color, right_col: Color, tip: String) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_panel = PanelContainer.new()
@@ -145,8 +146,7 @@ func _build(left: Spirit, right: Spirit, bg: Texture2D, left_col: Color, right_c
 		_mp_labels[i] = ml
 		_max_mp[i] = maxi(1, s.max_mp())
 		_set_mp(i, s.mp)
-	var tip := UIKit.label("화면을 누르면 넘김 · '?'에서 연출 끄기", 15, UIKit.MUTED)
-	vb.add_child(tip)
+	vb.add_child(UIKit.label(tip, 15, UIKit.MUTED))
 
 
 static func _lbl(text: String, size: int, col: Color) -> Label:

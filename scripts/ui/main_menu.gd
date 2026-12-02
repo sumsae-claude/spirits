@@ -66,6 +66,7 @@ func _show_title() -> void:
 	vb.add_child(first)
 	vb.add_child(UIKit.button("이어하기 (최근 저장)", _on_continue, not GameState.has_save()))
 	vb.add_child(UIKit.button("불러오기", _on_load, not GameState.has_save()))
+	vb.add_child(UIKit.button("개발자 모드", DeveloperScreen.open.bind(self), false, 54))
 	vb.add_child(UIKit.label("체험판 v0.9 (1~2장)", 18, UIKit.MUTED, true))
 	# 제목이 살짝 떠오르며 나타남
 	title_box.modulate.a = 0.0

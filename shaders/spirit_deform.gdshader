@@ -22,6 +22,11 @@ uniform float tail_radius = 0.40;
 uniform float tail_angle = 0.0;
 uniform float tail_wave_amp = 0.14;
 uniform float tail_wave_freq = 3.2;
+// Optional wing segments store root.xy and tip.zw in the source portrait UV.
+uniform vec4 wing_left = vec4(0.0);
+uniform vec4 wing_right = vec4(0.0);
+uniform vec2 wing_width = vec2(0.0);
+uniform float wing_angle = 0.0;
 uniform vec4 flash_color : source_color = vec4(1.0, 0.22, 0.12, 1.0);
 uniform float flash_amount = 0.0;
 uniform vec4 rim_color : source_color = vec4(1.0, 0.65, 0.2, 1.0);
@@ -69,23 +74,51 @@ vec2 deform_uv(vec2 original) {
 	return uv;
 }
 
+vec2 wing_shift(vec2 original, vec4 wing, float width, vec2 rotation) {
+	if (width <= 0.0) {
+		return vec2(0.0);
+	}
+	vec2 span = wing.zw - wing.xy;
+	vec2 rel = original - wing.xy;
+	float along = dot(rel, span) / max(dot(span, span), 0.001);
+	float distance_to_span = length(rel - span * clamp(along, 0.0, 1.25));
+	float weight = smoothstep(0.08, 0.69, along)
+		* (1.0 - smoothstep(width * 0.60, width, distance_to_span));
+	// Inverse rotation. The two sides hinge in opposite directions around their roots.
+	float sine = -sign(span.x) * rotation.x;
+	float cosine = rotation.y;
+	vec2 rotated = vec2(cosine * rel.x - sine * rel.y, sine * rel.x + cosine * rel.y);
+	return (rotated - rel) * weight;
+}
+
 void fragment() {
 	vec2 original = (UV - 0.5) * pad_scale + 0.5;
 	float weight = deform_strength;
 	if (deform_region.z > 0.0 && deform_region.w > 0.0) {
 		weight *= ellipse_weight(original, deform_region);
 	}
+	float unprotected = 1.0;
 	if (protect_region.z > 0.0 && protect_region.w > 0.0) {
-		weight *= 1.0 - ellipse_weight(original, protect_region);
+		float exposed = 1.0 - ellipse_weight(original, protect_region);
+		weight *= exposed;
+		unprotected *= exposed;
 	}
 	if (protect_region_2.z > 0.0 && protect_region_2.w > 0.0) {
-		weight *= 1.0 - ellipse_weight(original, protect_region_2);
+		float exposed = 1.0 - ellipse_weight(original, protect_region_2);
+		weight *= exposed;
+		unprotected *= exposed;
 	}
 	vec2 uv = original;
 	if (weight >= 1.0) {
 		uv = deform_uv(original);
 	} else if (weight > 0.0) {
 		uv = mix(original, deform_uv(original), weight);
+	}
+
+	if (abs(wing_angle) > 0.0001 && unprotected > 0.0) {
+		vec2 rotation = vec2(sin(wing_angle), cos(wing_angle));
+		uv += unprotected * (wing_shift(original, wing_left, wing_width.x, rotation)
+			+ wing_shift(original, wing_right, wing_width.y, rotation));
 	}
 
 	if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) {

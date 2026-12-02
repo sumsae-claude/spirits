@@ -66,10 +66,13 @@ func _run() -> void:
 		await _verify_mixed()
 		get_tree().quit()
 		return
-	var render_smoke := "--render-smoke" in options
+	var render_wings := "--render-wings" in options
+	var render_smoke := render_wings or "--render-smoke" in options
 	for speed in ([1] if render_smoke else [1, 2, 3]):
 		Engine.time_scale = speed
 		for id in samples:
+			if render_wings and not Profiles.V4_RIGS[id].has("wing_amplitude"):
+				continue
 			var sample: String = samples[id]
 			var known: Array = GameData.species[id]["skills"].map(func(entry): return entry["id"])
 			assert(sample in known)
@@ -85,7 +88,8 @@ func _run() -> void:
 	Engine.time_scale = 1.0
 	await _verify_fallback()
 	await _verify_mixed()
-	assert(_cases == (280 if render_smoke else 1128))
+	var expected_casts := 24 if render_wings else (280 if render_smoke else 1128)
+	assert(_cases == expected_casts)
 	print("T5_ROSTER_PASS ", _cases, " casts")
 	get_tree().quit()
 
@@ -205,6 +209,8 @@ func _verify_skip(id: String, skill_id: String, side: int) -> void:
 	for puppet in duel._puppets:
 		assert(puppet.travel == Vector2.ZERO and puppet.pose == Vector3.ZERO and puppet.flash == 0.0)
 		assert(puppet.mat.get_shader_parameter("travel_px") == Vector2.ZERO and not puppet.is_processing())
+		if Profiles.V4_RIGS[id].has("wing_amplitude"):
+			assert(is_zero_approx(float(puppet.mat.get_shader_parameter("wing_angle"))))
 	await duel.finish()
 	await get_tree().process_frame
 	assert(not is_instance_valid(duel))

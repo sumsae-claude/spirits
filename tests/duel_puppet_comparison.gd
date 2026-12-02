@@ -44,6 +44,8 @@ const ROLLOUT_NOTES := {
 	"kingdragonfly": "바깥 날개가 휘며 빠르게 방향을 바꿉니다",
 }
 
+const WING_REVIEW := ["thundereagle", "shadowbat", "batling"]
+
 var _heading: Label
 var _subtitle: Label
 var _note: Label
@@ -73,9 +75,15 @@ func _record() -> void:
 		if "--" + id in args:
 			batch = id
 			break
+	var wing_review := "--wing-review" in args
+	if wing_review:
+		batch = "e3"
 	var rollout: Dictionary = Roster.ROLLOUT_SKILLS.get(batch, {})
 	var species := Roster.SPECIES if rollout.is_empty() else rollout.keys()
 	var tag := batch.to_upper()
+	if wing_review:
+		species = WING_REVIEW
+		tag = "WING"
 	for i in species.size():
 		var id: String = species[i]
 		var skill_id: String = Roster.SAMPLE_SKILLS[i] if rollout.is_empty() else rollout[id]
@@ -92,7 +100,7 @@ func _record() -> void:
 		_note.text = NOTES[i] if rollout.is_empty() else ROLLOUT_NOTES[id]
 		var landed := _make_duel(id, test_level, 270.0)
 		var avoided := _make_duel(id, test_level, 744.0)
-		await get_tree().create_timer(0.56).timeout
+		await get_tree().create_timer(1.34 if wing_review else 0.56).timeout
 		_pending = 2
 		var side := 0 if rollout.is_empty() else i % 2
 		_cast(landed, skill_id, side, true)

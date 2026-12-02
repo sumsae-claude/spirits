@@ -22,6 +22,8 @@ var _dodge_scale: Vector2
 var _pose_scale: Vector3
 var _hover_px: float
 var _hover_frequency: float
+var _wing_amplitude: float
+var _wing_frequency: float
 var _rim_strength: float
 var _attack_drop := 0.0
 var _portrait_facing: float
@@ -47,7 +49,8 @@ func attach(sprite: TextureRect, profile: Dictionary) -> void:
 	sprite.add_child(self)
 	mat.set_shader_parameter("quad_size", sprite.size)
 	for key in ["chest_center", "foot_uv", "breath_amp", "breath_freq", "tail_root", "tail_tip", "tail_radius",
-		"tail_wave_amp", "tail_wave_freq", "deform_strength", "deform_region", "protect_region", "protect_region_2"]:
+		"tail_wave_amp", "tail_wave_freq", "deform_strength", "deform_region", "protect_region", "protect_region_2",
+		"wing_left", "wing_right", "wing_width"]:
 		if profile.has(key):
 			mat.set_shader_parameter(key, profile[key])
 	mat.set_shader_parameter("tail_enabled", profile["tail_enabled"])
@@ -63,6 +66,8 @@ func attach(sprite: TextureRect, profile: Dictionary) -> void:
 	_pose_scale = profile["pose_scale"]
 	_hover_px = profile["hover_px"]
 	_hover_frequency = profile["hover_frequency"]
+	_wing_amplitude = float(profile.get("wing_amplitude", 0.0))
+	_wing_frequency = float(profile.get("wing_frequency", 0.0))
 	_rim_strength = profile["rim_strength"]
 	reset_immediate()
 
@@ -176,5 +181,10 @@ func _sync_visuals(reset: bool = false) -> void:
 	mat.set_shader_parameter("lean_x", clampf(pose.x * _pose_scale.x * _portrait_facing, -0.21, 0.21))
 	mat.set_shader_parameter("squash_y", clampf(pose.y * _pose_scale.y, -0.19, 0.15))
 	mat.set_shader_parameter("tail_angle", clampf(pose.z * _pose_scale.z, -0.38, 0.38))
+	if _wing_amplitude > 0.0:
+		# The beat runs during idle. The existing spring adds lift in windup and a downstroke on release.
+		var beat := sin(elapsed * TAU * _wing_frequency)
+		var angle := clampf(beat * _wing_amplitude + pose.x * 0.8, -0.56, 0.56)
+		mat.set_shader_parameter("wing_angle", 0.0 if reset else angle)
 	mat.set_shader_parameter("flash_amount", flash)
 	mat.set_shader_parameter("rim_amount", clampf(rim * _rim_strength, 0.0, 1.0))

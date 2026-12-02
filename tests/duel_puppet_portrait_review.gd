@@ -47,7 +47,7 @@ const E3_SAMPLES := {
 		"face_and_ear": Rect2(0.035, 0.42, 0.49, 0.39), "paws": Rect2(0.12, 0.63, 0.63, 0.27)},
 	"thundereagle": {
 		"face": Rect2(0.13, 0.29, 0.31, 0.25), "claws": Rect2(0.15, 0.65, 0.32, 0.23),
-		"wing_bolt": Rect2(0.53, 0.07, 0.36, 0.25)},
+		"medallion": Rect2(0.28, 0.52, 0.14, 0.13)},
 	"fluffball": {"face": Rect2(0.21, 0.34, 0.33, 0.24), "leaf_root": Rect2(0.46, 0.18, 0.14, 0.14)},
 	"cloudfluff": {
 		"face": Rect2(0.46, 0.29, 0.31, 0.23), "forehead": Rect2(0.51, 0.06, 0.21, 0.23),
@@ -88,20 +88,26 @@ func _run() -> void:
 	for first in range(0, species.size(), 6):
 		var batch := species.slice(first, first + 6)
 		for flip in [false, true]:
-			for state in [DuelPuppet.PoseState.WINDUP, DuelPuppet.PoseState.ATTACK, DuelPuppet.PoseState.DODGE]:
+			for state in [DuelPuppet.PoseState.IDLE, DuelPuppet.PoseState.WINDUP,
+					DuelPuppet.PoseState.ATTACK, DuelPuppet.PoseState.DODGE]:
 				for child in _root.get_children():
 					_root.remove_child(child)
 					child.queue_free()
 				var pairs := {}
 				for i in batch.size():
 					var id: String = batch[i]
+					if state == DuelPuppet.PoseState.IDLE and not Profiles.V4_RIGS[id].has("wing_amplitude"):
+						continue
 					var y := float(32 + i * 200)
 					var reference := _puppet(id, Vector2(32, y), flip, state)
 					reference.mat.set_shader_parameter("deform_strength", 0.0)
+					reference.mat.set_shader_parameter("wing_angle", 0.0)
 					var active := _puppet(id, Vector2(274, y), flip, state)
 					var erased := _puppet(id, Vector2(516, y), flip, state)
 					(erased.get_parent() as TextureRect).modulate.a = 0.0
 					pairs[id] = [reference, active, erased]
+				if pairs.is_empty():
+					continue
 				await RenderingServer.frame_post_draw
 				var image := get_viewport().get_texture().get_image()
 				for id in pairs:
@@ -124,7 +130,13 @@ func _run() -> void:
 							push_error("%s %s flip=%s pose=%s max=%s/255" % [id, part, flip, state, delta * 255.0])
 						pixels += rect.get_area()
 						worst = maxf(worst, delta)
-					if E3_SAMPLES.has(id):
+					if state == DuelPuppet.PoseState.IDLE:
+						var changed := _count_visible_motion(baseline, pose)
+						if changed < 85:
+							failures += 1
+							push_error("%s: only %d changed idle wing pixels at phone portrait size" % [id, changed])
+						print("V4_IDLE_WING ", id, " flip=", flip, " pixels=", changed)
+					elif E3_SAMPLES.has(id):
 						var changed := _count_visible_motion(baseline, pose)
 						motion_pixels[id] = maxi(changed, motion_pixels.get(id, 0))
 	for id in E3_SAMPLES:
@@ -159,7 +171,12 @@ func _puppet(id: String, position: Vector2, flip: bool, pose: int) -> DuelPuppet
 		DuelPuppet.PoseState.WINDUP: puppet.play_windup()
 		DuelPuppet.PoseState.ATTACK: puppet.play_attack(false)
 		DuelPuppet.PoseState.DODGE: puppet.play_dodge()
-	puppet._process(0.15)
+	if pose == DuelPuppet.PoseState.IDLE:
+		var cycle := 0.75 if flip else 0.25
+		puppet._process(cycle / float(Profiles.V4_RIGS[id]["wing_frequency"]))
+		puppet.mat.set_shader_parameter("deform_strength", 0.0)
+	else:
+		puppet._process(0.15)
 	puppet.mat.set_shader_parameter("travel_px", Vector2.ZERO)
 	puppet.mat.set_shader_parameter("flash_amount", 0.0)
 	puppet.mat.set_shader_parameter("rim_amount", 0.0)

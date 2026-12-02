@@ -18,7 +18,7 @@ var _time := 0.0
 
 func setup(spirit: Spirit) -> void:
 	_spirit = spirit
-	_sprite = GameData.sprite_for(spirit)
+	_sprite = GameData.battle_sprite_for(spirit)
 	_sheet = _sprite as AnimatedTexture if spirit is Summoner else null
 	_grass = GameData.battle_tex("bg_grass")
 	custom_minimum_size = Vector2(0, 318)
@@ -74,7 +74,7 @@ func _draw() -> void:
 	_draw_marker(foot, 33.0, 13.0, Color(col, 0.48))
 	var tex := _sprite
 	if _sheet != null:
-		tex = _sheet.get_frame_texture(posmod(floori(_phase), _sheet.frames))
+		tex = GameData.summoner_map_frame(_sheet, posmod(floori(_phase), _sheet.frames))
 	if tex == null:
 		draw_circle(foot - Vector2(0, 38), 38.0, col.darkened(0.22), true, -1, true)
 		draw_string(get_theme_default_font(), foot + Vector2(-13, -30), _spirit.display_name().left(1),

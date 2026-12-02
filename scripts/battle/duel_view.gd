@@ -3,6 +3,8 @@ extends Control
 ## '전투 중' 연출 창 (원작처럼): 공격할 때마다 두 유닛을 작은 전장에 띄워 공격 → 피격 → 반격을 보여 준다.
 ## 화면을 누르면 남은 연출을 건너뛴다. '?' 도움말에서 연출 자체를 끌 수 있다 (flags.battle_anim).
 
+signal attack_idle_changed(side: int, paused: bool)
+
 const W := 680.0
 const FIELD_H := 278.0
 const Sequence = preload("res://scripts/battle/duel_sequence.gd")
@@ -14,6 +16,9 @@ var _panel: PanelContainer
 var _field: Control
 var _sprites := [null, null]      # 0 = 왼쪽(공격), 1 = 오른쪽(방어)
 var _puppets: Array[DuelPuppet] = [null, null]
+var _walk_sheets: Array[AnimatedTexture] = [null, null]
+var _walk_phase := [0.0, 0.0]
+var _idle_paused := [false, false]
 var _bars := [null, null]
 var _hp_labels := [null, null]
 var _heads := [null, null]
@@ -95,7 +100,10 @@ func _build(left: Spirit, right: Spirit, bg: Texture2D, left_col: Color, right_c
 		var s: Spirit = _fighters[i]
 		var rig := Profiles.puppet_for(s)
 		var tr := TextureRect.new()
-		tr.texture = (GameData.summoner_walk(s.element()) if GameData.summoner_walk(s.element()) != null else GameData.sprite_for(s)) if s is Summoner else GameData.portrait_for(s)
+		tr.texture = GameData.battle_sprite_for(s) if s is Summoner else GameData.portrait_for(s)
+		_walk_sheets[i] = tr.texture as AnimatedTexture
+		if _walk_sheets[i] != null:
+			tr.texture = _walk_sheets[i].get_frame_texture(0)
 		tr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -149,6 +157,26 @@ func _build(left: Spirit, right: Spirit, bg: Texture2D, left_col: Color, right_c
 	vb.add_child(UIKit.label(tip, 15, UIKit.MUTED))
 
 
+func _process(delta: float) -> void:
+	for side in 2:
+		var sheet := _walk_sheets[side]
+		if sheet != null and not _idle_paused[side] and not skip:
+			var previous := floori(_walk_phase[side])
+			_walk_phase[side] = fposmod(_walk_phase[side] + delta * GameData.WALK_FPS, sheet.frames)
+			var frame := floori(_walk_phase[side])
+			if frame != previous:
+				_sprites[side].texture = sheet.get_frame_texture(frame)
+
+
+func _hold_idle(side: int, hold: bool) -> void:
+	if _idle_paused[side] == hold:
+		return
+	_idle_paused[side] = hold
+	if _puppets[side] != null:
+		_puppets[side].idle_paused = hold
+	attack_idle_changed.emit(side, hold)
+
+
 static func _lbl(text: String, size: int, col: Color) -> Label:
 	var l := UIKit.label(text, size, col)
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -194,6 +222,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _reset_puppets() -> void:
+	for side in 2:
+		_hold_idle(side, false)
 	for puppet in _puppets:
 		if puppet != null:
 			puppet.reset_immediate()
@@ -212,6 +242,7 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 	_prof[side] = prof
 	if skip:
 		return
+	_hold_idle(side, true)
 	var sprite: TextureRect = _sprites[side]
 	var fx := Sequence.new()
 	# HP·MP 줄 위 영역만 사용한다.
@@ -315,6 +346,7 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 		_stop_shake()
 	layer.hide()
 	layer.queue_free()
+	_hold_idle(side, false)
 
 
 ## 프로파일의 돌진 정도 (0 → 1 → 0): 발사 구간 앞쪽에서 튀어나갔다가 돌아온다
@@ -418,7 +450,10 @@ func _play_tail(fx: Sequence, layer: Control, sprite: TextureRect, side: int, el
 		back.parallel().tween_property(sprite, "rotation", 0.0, 0.16)
 		back.parallel().tween_property(sprite, "scale", Vector2.ONE, 0.16)
 		back.parallel().tween_property(sprite, "modulate", Color.WHITE, 0.16)
+		back.finished.connect(_hold_idle.bind(side, false))
 	while elapsed < fx.seconds and not skip and is_inside_tree():
+		if _puppets[side] != null and _puppets[side].state == DuelPuppet.PoseState.IDLE:
+			_hold_idle(side, false)
 		fx.advance(elapsed / fx.seconds)
 		await get_tree().process_frame
 		elapsed += get_process_delta_time()
@@ -433,6 +468,7 @@ func _play_tail(fx: Sequence, layer: Control, sprite: TextureRect, side: int, el
 	if is_instance_valid(layer):
 		layer.queue_free()
 	_tails -= 1
+	_hold_idle(side, false)
 
 
 ## 명중 순간 창 전체가 하얗게 번쩍

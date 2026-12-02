@@ -12,6 +12,7 @@ var state := PoseState.IDLE
 var elapsed := 0.0
 var settle_after := 0.0
 var frozen := false
+var idle_paused := false
 var recoil_delay: float
 var use_skill_motion: bool
 var sync_impact: bool
@@ -151,7 +152,8 @@ func reset_immediate() -> void:
 func _process(delta: float) -> void:
 	if frozen:
 		return
-	elapsed += delta
+	if not idle_paused:
+		elapsed += delta
 	# Godot delta already includes battle speed. Integrate all scaled time in stable small steps.
 	var simulated := delta * _physics_speed
 	var steps := maxi(1, ceili(simulated * 120.0))

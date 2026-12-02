@@ -28,6 +28,10 @@ func _run() -> void:
 	assert(board._duel_enabled())
 	board.tut_queue.clear()
 	board._show_next_tutorial()
+	if "--idle-only" in OS.get_cmdline_user_args():
+		await _verify_walk(board)
+		get_tree().quit()
+		return
 	await _verify_actions(board)
 	for batch in Roster.ROLLOUT_SKILLS:
 		await _verify_rollout_actions(board, batch)
@@ -115,8 +119,14 @@ func _verify_walk(board: Node) -> void:
 	assert(destination != origin)
 	for element in GameState.HEROES:
 		mover.spirit = Summoner.create_summoner(GameState.HEROES[element]["name"], element, 5)
-		var sheet := GameData.summoner_walk(element, true) as AnimatedTexture
+		var sheet := GameData.battle_sprite_for(mover.spirit) as AnimatedTexture
 		assert(sheet != null and sheet.frames == 8)
+		var frame := GameData.summoner_map_frame(sheet, 0) as CanvasTexture
+		assert(frame.get_size() == Vector2(128, 128) and frame.diffuse_texture == sheet.get_frame_texture(0))
+		assert(frame.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS)
+		if DisplayServer.get_name() != "headless":
+			assert(frame.diffuse_texture.get_image().has_mipmaps())
+		await _verify_attack_pause(board, mover)
 		await _verify_idle(board, mover, sheet.frames)
 		for cell in [destination, origin]:
 			var route: Array[Vector2i] = board.grid.path(mover.cell, cell, board._occupied(mover), board._move_cost_fn(mover))
@@ -137,3 +147,44 @@ func _verify_idle(board: Node, mover: BattleUnit, frame_count: int) -> void:
 		frames[posmod(floori(board._summoner_walk_phase(mover)), frame_count)] = true
 		await get_tree().process_frame
 	assert(frames.size() == frame_count)
+
+func _verify_attack_pause(board: Node, mover: BattleUnit) -> void:
+	var target: BattleUnit = board.vanguard_unit
+	target.spirit = Roster.review_spirit("batling")
+	var duel: DuelView = board._open_duel(mover, target, Color.WHITE, Color.WHITE)
+	await get_tree().create_timer(0.25).timeout
+	var initial: Texture2D = duel._sprites[0].texture
+	var phase: float = board._summoner_walk_phase(mover)
+	var other_phase := duel._puppets[1].elapsed
+	duel.attack(0, {"type": "attack"}, Color.WHITE)
+	await get_tree().create_timer(0.3).timeout
+	assert(duel._sprites[0].texture == initial and duel._idle_paused[0])
+	assert(board._summoner_walk_phase(mover) == phase)
+	assert(duel._puppets[1].elapsed > other_phase)
+	while duel._idle_paused[0]:
+		await get_tree().process_frame
+	await get_tree().create_timer(0.25).timeout
+	assert(duel._sprites[0].texture != initial and board._summoner_walk_phase(mover) > phase)
+	await duel.finish()
+	for melee in [true, false]:
+		var start: float = board._summoner_walk_phase(mover)
+		if melee:
+			board._anim_melee(mover, target, "fire")
+		else:
+			board._anim_cast(mover, target, "fire")
+		await get_tree().create_timer(0.10).timeout
+		assert(board._summoner_walk_phase(mover) == start and mover.anim_offset != Vector2.ZERO)
+		await get_tree().create_timer(0.60).timeout
+		assert(board._summoner_walk_phase(mover) > start and mover.anim_offset == Vector2.ZERO)
+	for spirit in [mover.spirit, target.spirit, Spirit.create("dewdrop", 5)]:
+		var slot: Control = board._battle_info_icon(spirit, 60)
+		add_child(slot)
+		var icon := slot.get_child(0) as TextureRect
+		await get_tree().create_timer(0.25).timeout
+		if spirit is Summoner:
+			assert(icon.texture is AnimatedTexture and icon.texture.get_width() == 128)
+		elif spirit == target.spirit:
+			assert(icon.get_child(0).elapsed > 0.0)
+		else:
+			assert(icon.position.y < 0.0)
+		slot.queue_free()

@@ -2025,13 +2025,7 @@ func _compare_side(x: BattleUnit, incoming: int, mp_cost: int) -> Control:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 6)
 	vb.add_child(top)
-	var icon := TextureRect.new()
-	icon.texture = GameData.sprite_for(x.spirit)
-	icon.custom_minimum_size = Vector2(56, 56)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	top.add_child(icon)
+	top.add_child(_battle_info_icon(x.spirit, 56))
 	var nm := UIKit.label("%s\nLv%d %s" % [x.spirit.display_name(), x.spirit.level, GameData.element_name(x.spirit.element())], 17,
 		GameData.element_color(x.spirit.element()).lightened(0.4))
 	top.add_child(nm)
@@ -2442,7 +2436,7 @@ func _perform(u: BattleUnit, action: Dictionary, target: BattleUnit) -> void:
 			else:
 				if _duel_enabled():
 					var col := GameData.element_color(u.spirit.element())
-					var duel := DuelView.open(ui_root, s, target.spirit, bg_tex, col, GameData.element_color(target.spirit.element()))
+					var duel := _open_duel(u, target, col, GameData.element_color(target.spirit.element()))
 					duel.set_header(s.display_name(), target.spirit.display_name())
 					await duel.attack(0, action, col, "", str(ssk["name"]))
 					await duel.finish()
@@ -2652,7 +2646,7 @@ func _tab_attack(u: BattleUnit, target: BattleUnit, action: Dictionary) -> void:
 	var chance := _hit_chance(u, target, action, response == "defend")
 	var duel: DuelView = null
 	if _duel_enabled():
-		duel = DuelView.open(ui_root, u.spirit, target.spirit, bg_tex,
+		duel = _open_duel(u, target,
 			GameData.element_color(u.spirit.element()).lightened(0.4), GameData.element_color(target.spirit.element()).lightened(0.4))
 		var est := _expected_damage(u, u.cell, target, action)
 		if response == "defend" and kind != "sskill":
@@ -3001,7 +2995,7 @@ func _try_counter(attacker: BattleUnit, defender: BattleUnit, duel: DuelView = n
 func _dispel_duel_open(u: BattleUnit, target: BattleUnit, chance: float, mp_before: int) -> DuelView:
 	if not _duel_enabled():
 		return null
-	var duel := DuelView.open(ui_root, u.spirit, target.spirit, bg_tex,
+	var duel := _open_duel(u, target,
 		GameData.element_color(u.spirit.element()).lightened(0.4), GameData.element_color(target.spirit.element()).lightened(0.4))
 	duel.set_header("%s · 디스펠\n성공률 %d%%" % [u.spirit.display_name(), int(round(chance * 100.0))],
 		"%s · 저항\n친밀도 ♥%d" % [target.spirit.display_name(), target.spirit.affinity] if target.owned or target.team == 0 else "%s · 저항" % target.spirit.display_name())
@@ -3035,6 +3029,14 @@ func _action_fx(action: Dictionary) -> String:
 			var ssk: Dictionary = GameData.summoner_skills[action["skill_id"]]
 			return str(ssk.get("fx", ""))
 	return ""
+
+
+func _open_duel(left: BattleUnit, right: BattleUnit, left_color: Color, right_color: Color) -> DuelView:
+	var duel := DuelView.open(ui_root, left.spirit, right.spirit, bg_tex, left_color, right_color)
+	duel.attack_idle_changed.connect(func(side: int, paused: bool):
+		var actor := left if side == 0 else right
+		actor.hold_idle(paused, time))
+	return duel
 
 
 ## 전투 연출 창을 띄우는가: 설정(flags.battle_anim, 기본 켬). 튜토리얼 스크립트 중에는 말풍선과 겹치지 않게 끔
@@ -3136,6 +3138,7 @@ func _counter_damage(defender: BattleUnit, attacker: BattleUnit, use_rng: bool, 
 
 ## 근접 공격: 살짝 물러났다가 돌진 → 베기 효과
 func _anim_melee(u: BattleUnit, t: BattleUnit, element: String) -> void:
+	u.hold_idle(true, time)
 	var dir := (t.draw_pos - u.draw_pos).normalized()
 	var tw := create_tween()
 	tw.tween_property(u, "anim_offset", -dir * 6.0, 0.08)
@@ -3144,16 +3147,19 @@ func _anim_melee(u: BattleUnit, t: BattleUnit, element: String) -> void:
 	_add_fx("slash", t.draw_pos, GameData.element_color(element).lightened(0.35), 0.3, {"dir": dir})
 	var back := create_tween()
 	back.tween_property(u, "anim_offset", Vector2.ZERO, 0.15)
+	back.tween_callback(func(): u.hold_idle(false, time))
 
 
 ## 스킬: 깡충 기를 모으고 → 속성 투사체 발사 → 착탄 폭발
 func _anim_cast(u: BattleUnit, t: BattleUnit, element: String) -> void:
+	u.hold_idle(true, time)
 	var col := GameData.element_color(element).lightened(0.2)
 	await _anim_hop(u, col)
 	var dur := clampf(0.1 + 0.05 * grid.distance(u.cell, t.cell), 0.12, 0.3)
 	_add_fx("projectile", u.draw_pos + Vector2(0, -8), col, dur, {"to": t.draw_pos, "el": element})
 	await get_tree().create_timer(dur).timeout
 	_add_fx("burst", t.draw_pos, col, 0.4, {"el": element})
+	u.hold_idle(false, time)
 
 
 ## 기 모으기: 깡충 뛰며 빛이 모여든다
@@ -3443,7 +3449,7 @@ func _animate_move(u: BattleUnit, c: Vector2i) -> void:
 	await tw.finished
 	if u.is_summoner:
 		u.walk_cycle_phase = _summoner_walk_phase(u)
-		u.walk_idle_since = time
+		u.walk_idle_since = u.idle_time(time)
 	u.walk = -1.0
 
 
@@ -3453,7 +3459,7 @@ func _face_walk(unit: BattleUnit, moving_left: bool) -> void:
 
 func _summoner_walk_phase(unit: BattleUnit) -> float:
 	# 대기와 이동은 같은 위상에서 이어진다. 맵 배속은 두 동작에 같이 적용된다.
-	var advance := unit.walk * FieldMotion.SUMMONER_FRAMES_PER_TILE if unit.walk >= 0.0 else (time - unit.walk_idle_since) * GameData.WALK_FPS
+	var advance := unit.walk * FieldMotion.SUMMONER_FRAMES_PER_TILE if unit.walk >= 0.0 else (unit.idle_time(time) - unit.walk_idle_since) * GameData.WALK_FPS
 	return unit.walk_cycle_phase + advance
 
 
@@ -4022,10 +4028,10 @@ func _load_battle_art() -> void:
 func _draw_unit(u: BattleUnit) -> void:
 	var p := u.draw_pos + u.anim_offset
 	var el_color := GameData.element_color(u.spirit.element())
-	var tex := GameData.sprite_for(u.spirit)
+	var tex := GameData.battle_sprite_for(u.spirit)
 	var summoner_walk := tex as AnimatedTexture if u.is_summoner else null
 	if summoner_walk != null:
-		tex = summoner_walk.get_frame_texture(posmod(floori(_summoner_walk_phase(u)), summoner_walk.frames))
+		tex = GameData.summoner_map_frame(summoner_walk, posmod(floori(_summoner_walk_phase(u)), summoner_walk.frames))
 	if u.vanishing:
 		# 사라지는 중: 스프라이트만 옅어지며 그린다
 		var vs := (70.0 if u.is_guardian else 60.0) * u.pop
@@ -4067,7 +4073,7 @@ func _draw_unit(u: BattleUnit) -> void:
 
 	if tex != null:
 		var size := (70.0 if u.is_guardian else 60.0) * u.pop
-		var bob := 0.0 if resting else sin(time * 3.0 + float(u.get_instance_id() % 7)) * 1.5
+		var bob := sin(u.idle_time(time) * 3.0 + float(u.get_instance_id() % 7)) * 1.5
 		var tilt := 0.0
 		var squash := Vector2.ONE
 		if u.walk >= 0.0 and summoner_walk == null:
@@ -4265,7 +4271,9 @@ func _draw_preview_ghost() -> void:
 	if active == null or phase != "player" or not grid.in_bounds(preview_cell):
 		return
 	var p := grid.to_pixel(preview_cell)
-	var tex := GameData.sprite_for(active.spirit)
+	var tex := GameData.battle_sprite_for(active.spirit)
+	if tex is AnimatedTexture:
+		tex = GameData.summoner_map_frame(tex, posmod(floori(_summoner_walk_phase(active)), tex.frames))
 	if tex != null:
 		draw_texture_rect(tex, Rect2(p + Vector2(-30, -36), Vector2(60, 60)), false, Color(1, 1, 1, 0.45))
 	else:
@@ -5556,6 +5564,32 @@ func _unit_info(u: BattleUnit) -> String:
 		GameData.terrain_name(grid.terrain_at(u.cell)), GameData.grade_mark(g)]
 
 
+## 정보창의 레이아웃은 고정하고 그림에만 대기 모션을 적용한다.
+func _battle_info_icon(spirit: Spirit, side: int) -> Control:
+	var slot := Control.new()
+	slot.custom_minimum_size = Vector2(side, side)
+	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var icon := TextureRect.new()
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.size = slot.custom_minimum_size
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	slot.add_child(icon)
+	if spirit is Summoner:
+		icon.texture = GameData.battle_sprite_for(spirit)
+	else:
+		icon.texture = GameData.portrait_for(spirit)
+		var rig := DuelView.Profiles.puppet_for(spirit)
+		if not rig.is_empty():
+			DuelPuppet.new().attach(icon, rig)
+		else:
+			var bob := get_tree().create_tween().bind_node(icon).set_loops().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			bob.tween_property(icon, "position:y", -2.0, 0.6)
+			bob.tween_property(icon, "position:y", 0.0, 0.6)
+	return slot
+
+
 ## 유닛정보 카드 (사용자 확정 샘플): 이름·Lv·속성 태그 / HP·MP 막대 / 능력치 4칸 / 공격 칩(이름 (MP) + 위력·명중%) / 소지품 칩 / 작은 한 줄
 func _status_card(u: BattleUnit) -> Control:
 	var s := u.spirit
@@ -5564,13 +5598,7 @@ func _status_card(u: BattleUnit) -> Control:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 10)
 	box.add_child(top)
-	var icon := TextureRect.new()
-	icon.texture = GameData.sprite_for(s)
-	icon.custom_minimum_size = Vector2(60, 60)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	top.add_child(icon)
+	top.add_child(_battle_info_icon(s, 60))
 	var mid := VBoxContainer.new()
 	mid.add_theme_constant_override("separation", 2)
 	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL

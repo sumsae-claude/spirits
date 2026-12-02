@@ -165,10 +165,14 @@ func _watch_impact(duel: DuelView, side: int, hit: bool, label: Label,
 	var actor := duel._puppets[side]
 	var target := duel._puppets[1 - side]
 	var center: Vector2 = duel._home[1 - side] + duel._sprites[1 - side].pivot_offset
+	var idle_phase := actor.elapsed
 	var risen := false
 	# Covers the full windup and travel, then stops when the effect begins its finale.
 	for frame in 240:
 		await get_tree().process_frame
+		if actor.state in [Pose.WINDUP, Pose.ATTACK, Pose.RECOIL]:
+			assert(actor.idle_paused and actor.elapsed == idle_phase)
+		assert(not target.idle_paused)
 		evidence[actor.state] = true
 		assert(actor.travel.is_finite() and actor.pose.is_finite() and target.travel.is_finite())
 		if actor.state == Pose.ATTACK:

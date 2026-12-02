@@ -228,7 +228,7 @@ func sprite_for(s: Spirit) -> Texture2D:
 const WALK_FPS := 5.0
 
 
-## small = 64px 띠 (전투 맵·지도 말·아이콘처럼 작게, 최근접 필터로 그리는 곳), 아니면 128px (캐릭터 창·마당·전투 창)
+## small = 64px 띠 (지도 말·아이콘처럼 작게, 최근접 필터로 그리는 곳), 아니면 128px (캐릭터 창·마당·전투 창)
 func summoner_walk(element: String, small: bool = false) -> Texture2D:
 	var path := "res://assets/sprites/summoner_walk/%s%s.png" % [element, "_64" if small else ""]
 	var key := "walk:" + path
@@ -245,10 +245,33 @@ func summoner_walk(element: String, small: bool = false) -> Texture2D:
 		anim = AnimatedTexture.new()
 		anim.frames = n
 		for i in n:
-			anim.set_frame_texture(i, ImageTexture.create_from_image(img.get_region(Rect2i(i * cell, 0, cell, img.get_height()))))
+			var frame := img.get_region(Rect2i(i * cell, 0, cell, cell))
+			if not small:
+				frame.generate_mipmaps()
+			anim.set_frame_texture(i, ImageTexture.create_from_image(frame))
 			anim.set_frame_duration(i, 1.0 / WALK_FPS)
 	_sprite_cache[key] = anim
 	return anim
+
+
+## 전투에서 원본 128px 정령사 시트를 맵·정보창·공격 창에 공통 사용한다.
+func battle_sprite_for(s: Spirit) -> Texture2D:
+	if s is Summoner:
+		var walk := summoner_walk(s.element())
+		if walk != null:
+			return walk
+	return sprite_for(s)
+
+
+## 맵의 다른 도트 그림에는 최근접 필터를 유지한다. 정령사 프레임만 축소 필터를 적용한다.
+func summoner_map_frame(sheet: AnimatedTexture, frame: int) -> Texture2D:
+	var source := sheet.get_frame_texture(frame)
+	if not _sprite_cache.has(source):
+		var filtered := CanvasTexture.new()
+		filtered.diffuse_texture = source
+		filtered.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_sprite_cache[source] = filtered
+	return _sprite_cache[source]
 
 
 ## 초상화: assets/portraits/<종족>.png(2D 일러스트)가 있으면 그것, 없으면 도트 스프라이트

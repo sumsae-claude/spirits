@@ -227,7 +227,7 @@ func _process(_d: float) -> void:
 	if _duel == null:
 		return
 	_duel_frames += 1
-	# 실제 화면 픽셀 검사: 공격 전(MP 표시·1초 대기) 구간에 양쪽 그림 영역의 화면이 바뀌면 대기 모션이 보이는 것
+	# 실제 화면 픽셀 검사: 공격 전(MP 표시·연출 전 대기) 구간에 양쪽 그림 영역의 화면이 바뀌면 대기 모션이 보이는 것
 	# (텍스처 객체가 같아도 GL Compatibility에서 AnimatedTexture 공유 프레임은 화면이 바뀔 수 있어 텍스처 비교만으로는 부족)
 	# 공격이 한 번 시작된 뒤에는 피격 플래시·숫자 등으로 화면이 바뀌는 게 정상 → 화면 검사는 공격 전 구간(창이 뜬 3프레임 뒤 ~ 첫 공격)만
 	if _duel_attacking():
@@ -252,7 +252,7 @@ func _process(_d: float) -> void:
 		var puppet_t := -1.0
 		if _duel._puppets[side] != null:
 			puppet_t = _duel._puppets[side].elapsed
-		# 연출 창이 떠 있는 동안 내내 (공격 전 MP 표시·1초 대기 포함) 정지해 있어야 함
+		# 연출 창이 떠 있는 동안 내내 (공격 전 MP 표시·연출 전 대기 포함) 정지해 있어야 함
 		if not _duel._idle_paused[side] and not _duel.skip and not _duel.is_queued_for_deletion():   # 창이 닫히는 프레임은 제외
 			_duel_changes += 1
 			if "--dump" in OS.get_cmdline_user_args(): print("UNHELD side=", side, " frame=", _duel_frames)

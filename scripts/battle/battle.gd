@@ -2025,7 +2025,7 @@ func _compare_side(x: BattleUnit, incoming: int, mp_cost: int) -> Control:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 6)
 	vb.add_child(top)
-	top.add_child(_battle_info_icon(x.spirit, 56))
+	top.add_child(_battle_info_icon(x.spirit, 56, false))   # 공격 선택·방어 선택 창: 양쪽 대기 모션 정지
 	var nm := UIKit.label("%s\nLv%d %s" % [x.spirit.display_name(), x.spirit.level, GameData.element_name(x.spirit.element())], 17,
 		GameData.element_color(x.spirit.element()).lightened(0.4))
 	top.add_child(nm)
@@ -5573,7 +5573,10 @@ func _unit_info(u: BattleUnit) -> String:
 
 
 ## 정보창의 레이아웃은 고정하고 그림에만 대기 모션을 적용한다.
-func _battle_info_icon(spirit: Spirit, side: int) -> Control:
+## idle = false: 공격 선택 창·방어 선택 창(비교 카드)용. 정령사 걷기 시트는 첫 프레임 고정(전투 연출 창과 같은 프레임),
+## V4 정령은 퍼펫을 붙이되 대기 시계를 멈추고, 그 밖의 정령은 흔들기 트윈을 걸지 않는다.
+## (원인: AnimatedTexture를 그대로 넣으면 엔진이 스스로 프레임을 넘겨 DuelView의 _hold_idle·배경 정지와 무관하게 계속 걷는다)
+func _battle_info_icon(spirit: Spirit, side: int, idle: bool = true) -> Control:
 	var slot := Control.new()
 	slot.custom_minimum_size = Vector2(side, side)
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -5586,12 +5589,16 @@ func _battle_info_icon(spirit: Spirit, side: int) -> Control:
 	slot.add_child(icon)
 	if spirit is Summoner:
 		icon.texture = GameData.battle_sprite_for(spirit)
+		if not idle and icon.texture is AnimatedTexture:
+			icon.texture = (icon.texture as AnimatedTexture).get_frame_texture(0)
 	else:
 		icon.texture = GameData.portrait_for(spirit)
 		var rig := DuelView.Profiles.puppet_for(spirit)
 		if not rig.is_empty():
-			DuelPuppet.new().attach(icon, rig)
-		else:
+			var puppet := DuelPuppet.new()
+			puppet.attach(icon, rig)
+			puppet.idle_paused = not idle
+		elif idle:
 			var bob := get_tree().create_tween().bind_node(icon).set_loops().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 			bob.tween_property(icon, "position:y", -2.0, 0.6)
 			bob.tween_property(icon, "position:y", 0.0, 0.6)

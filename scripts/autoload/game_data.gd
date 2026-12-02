@@ -36,6 +36,7 @@ var chapters: Array = []
 
 var ui_font: Font
 var _sprite_cache: Dictionary = {}
+var _walk_stills: Dictionary = {}   # AnimatedTexture → 별도 프레임 텍스처 목록 (summoner_still)
 var theme: Theme
 
 
@@ -244,14 +245,27 @@ func summoner_walk(element: String, small: bool = false) -> Texture2D:
 		var n := img.get_width() / cell
 		anim = AnimatedTexture.new()
 		anim.frames = n
+		var stills: Array[Texture2D] = []
 		for i in n:
 			var frame := img.get_region(Rect2i(i * cell, 0, cell, cell))
 			if not small:
 				frame.generate_mipmaps()
 			anim.set_frame_texture(i, ImageTexture.create_from_image(frame))
 			anim.set_frame_duration(i, 1.0 / WALK_FPS)
+			# 한 프레임을 직접 고르는 곳(맵·전투 창·비교 카드)용 별도 텍스처. AnimatedTexture의 프레임 텍스처를 그대로 쓰면
+			# GL Compatibility(안드로이드)에서 그 AnimatedTexture가 다른 곳(유닛 정보창 등)에서 재생될 때 같이 바뀌어 보인다.
+			stills.append(ImageTexture.create_from_image(frame))
+		_walk_stills[anim] = stills
 	_sprite_cache[key] = anim
 	return anim
+
+
+## 걷기 시트의 한 프레임 (AnimatedTexture와 공유하지 않는 별도 텍스처) — 대기 정지·프레임 직접 제어용
+func summoner_still(sheet: AnimatedTexture, frame: int) -> Texture2D:
+	var stills: Array = _walk_stills.get(sheet, [])
+	if stills.is_empty():
+		return sheet.get_frame_texture(posmod(frame, sheet.frames))
+	return stills[posmod(frame, stills.size())]
 
 
 ## 전투에서 원본 128px 정령사 시트를 맵·정보창·공격 창에 공통 사용한다.
@@ -265,7 +279,7 @@ func battle_sprite_for(s: Spirit) -> Texture2D:
 
 ## 맵의 다른 도트 그림에는 최근접 필터를 유지한다. 정령사 프레임만 축소 필터를 적용한다.
 func summoner_map_frame(sheet: AnimatedTexture, frame: int) -> Texture2D:
-	var source := sheet.get_frame_texture(frame)
+	var source := summoner_still(sheet, frame)
 	if not _sprite_cache.has(source):
 		var filtered := CanvasTexture.new()
 		filtered.diffuse_texture = source

@@ -5578,7 +5578,8 @@ func _unit_info(u: BattleUnit) -> String:
 ## 정보창의 레이아웃은 고정하고 그림에만 대기 모션을 적용한다.
 ## idle = false: 공격 선택 창·방어 선택 창(비교 카드)용. 정령사 걷기 시트는 첫 프레임 고정(전투 연출 창과 같은 프레임),
 ## V4 정령은 퍼펫을 붙이되 대기 시계를 멈추고, 그 밖의 정령은 흔들기 트윈을 걸지 않는다.
-## (원인: AnimatedTexture를 그대로 넣으면 엔진이 스스로 프레임을 넘겨 DuelView의 _hold_idle·배경 정지와 무관하게 계속 걷는다)
+## (원인 1: AnimatedTexture를 그대로 넣으면 엔진이 스스로 프레임을 넘겨 DuelView의 _hold_idle·배경 정지와 무관하게 계속 걷는다.
+##  원인 2: AnimatedTexture의 프레임 텍스처를 그대로 써도 GL Compatibility에서는 그 AnimatedTexture가 다른 곳에서 재생되면 같이 바뀐다 → summoner_still)
 func _battle_info_icon(spirit: Spirit, side: int, idle: bool = true) -> Control:
 	var slot := Control.new()
 	slot.custom_minimum_size = Vector2(side, side)
@@ -5593,7 +5594,7 @@ func _battle_info_icon(spirit: Spirit, side: int, idle: bool = true) -> Control:
 	if spirit is Summoner:
 		icon.texture = GameData.battle_sprite_for(spirit)
 		if not idle and icon.texture is AnimatedTexture:
-			icon.texture = (icon.texture as AnimatedTexture).get_frame_texture(0)
+			icon.texture = GameData.summoner_still(icon.texture as AnimatedTexture, 0)
 	else:
 		icon.texture = GameData.portrait_for(spirit)
 		var rig := DuelView.Profiles.puppet_for(spirit)

@@ -15,6 +15,18 @@ var _duel_changes := 0
 var _duel_frames := 0
 var _duel_last: Array = [null, null]
 var _duel_last_puppet: Array = [-1.0, -1.0]
+var _duel_pix: Array = [0, 0]
+var _duel_pix_changes := 0
+
+
+## 연출 창 안에서 공격 연출이 진행 중인가 (공격·피격·여운 동안은 화면이 바뀌는 게 정상)
+func _duel_attacking() -> bool:
+	if _duel == null:
+		return false
+	for c in _duel._field.get_children():
+		if c is Control and (c as Control).clip_contents and c.get_child_count() > 0:
+			return true    # attack()이 만든 연출 층
+	return _duel._tails > 0 or not _duel._sprites[0].position.is_equal_approx(_duel._home[0]) or not _duel._sprites[1].position.is_equal_approx(_duel._home[1])
 
 
 func _ready() -> void:
@@ -79,6 +91,7 @@ func _setup(opponent: String) -> Array:
 ## 팝업 안 그림들의 대기 모션 상태 (걷기 프레임·텍스처, 퍼펫 대기 시계, 위치)
 func _snapshot(root: Node) -> Array:
 	var out := []
+	var shot := get_viewport().get_texture().get_image()
 	for tr in root.find_children("*", "TextureRect", true, false):
 		var t: TextureRect = tr
 		if t.texture == null or t.size.x < 40.0:
@@ -90,7 +103,9 @@ func _snapshot(root: Node) -> Array:
 		for ch in t.get_children():
 			if ch is DuelPuppet:
 				puppet_t = (ch as DuelPuppet).elapsed
-		out.append([t.get_instance_id(), t.texture.get_rid().get_id(), frame, puppet_t, t.position])
+		var r := Rect2i(Vector2i(t.global_position), Vector2i(t.size)).intersection(Rect2i(Vector2i.ZERO, shot.get_size()))
+		var pix := hash(shot.get_region(r).get_data()) if r.has_area() else 0
+		out.append([t.get_instance_id(), t.texture.get_rid().get_id(), frame, puppet_t, t.position, pix])
 	return out
 
 
@@ -119,6 +134,9 @@ func _trace(root: Node, seconds: float) -> Array:
 				changes += 1
 			elif not (cur[i][4] as Vector2).is_equal_approx(prev[i][4]):
 				kinds["bob"] = true
+				changes += 1
+			elif cur[i][5] != prev[i][5]:
+				kinds["screen_pixels"] = true    # 텍스처는 같아도 화면에 그려진 그림이 바뀜
 				changes += 1
 		prev = cur
 	return [frames, changes, kinds.keys(), prev.size()]
@@ -174,6 +192,8 @@ func _scenario_duel(opponent: String, speed: int, skip: bool) -> void:
 	_duel = null
 	_duel_changes = 0
 	_duel_frames = 0
+	_duel_pix = [0, 0]
+	_duel_pix_changes = 0
 	set_process(true)
 	if skip:
 		get_tree().create_timer(0.9 * speed).timeout.connect(func():
@@ -184,7 +204,7 @@ func _scenario_duel(opponent: String, speed: int, skip: bool) -> void:
 		await get_tree().process_frame
 	set_process(false)
 	Engine.time_scale = 1.0
-	_report("duel/%s/x%d%s" % [opponent, speed, "/skip" if skip else ""], [_duel_frames, _duel_changes, ["duel_idle"] if _duel_changes > 0 else [], 2])
+	_report("duel/%s/x%d%s" % [opponent, speed, "/skip" if skip else ""], [_duel_frames, _duel_changes, (["screen_pixels"] if _duel_pix_changes > 0 else []) + (["duel_idle"] if _duel_changes > _duel_pix_changes else []), 2])
 	await get_tree().process_frame
 
 
@@ -201,6 +221,20 @@ func _process(_d: float) -> void:
 	if _duel == null:
 		return
 	_duel_frames += 1
+	# 실제 화면 픽셀 검사: 공격 전(MP 표시·1초 대기) 구간에 양쪽 그림 영역의 화면이 바뀌면 대기 모션이 보이는 것
+	# (텍스처 객체가 같아도 GL Compatibility에서 AnimatedTexture 공유 프레임은 화면이 바뀔 수 있어 텍스처 비교만으로는 부족)
+	if _duel._idle_paused[0] and not _duel_attacking():
+		var shot := get_viewport().get_texture().get_image()
+		for side in 2:
+			var spr: TextureRect = _duel._sprites[side]
+			var r := Rect2i(Vector2i(spr.global_position), Vector2i(spr.size)).intersection(Rect2i(Vector2i.ZERO, shot.get_size()))
+			var h := hash(shot.get_region(r).get_data())
+			if _duel_pix[side] != 0 and h != _duel_pix[side]:
+				_duel_changes += 1
+				_duel_pix_changes += 1
+			_duel_pix[side] = h
+	else:
+		_duel_pix = [0, 0]
 	for side in 2:
 		var spr: TextureRect = _duel._sprites[side]
 		var puppet_t := -1.0

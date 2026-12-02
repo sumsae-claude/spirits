@@ -103,7 +103,7 @@ func _build(left: Spirit, right: Spirit, bg: Texture2D, left_col: Color, right_c
 		tr.texture = GameData.battle_sprite_for(s) if s is Summoner else GameData.portrait_for(s)
 		_walk_sheets[i] = tr.texture as AnimatedTexture
 		if _walk_sheets[i] != null:
-			tr.texture = _walk_sheets[i].get_frame_texture(0)
+			tr.texture = GameData.summoner_still(_walk_sheets[i], 0)   # AnimatedTexture와 공유하지 않는 프레임
 		tr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -168,7 +168,7 @@ func _process(delta: float) -> void:
 			_walk_phase[side] = fposmod(_walk_phase[side] + delta * GameData.WALK_FPS, sheet.frames)
 			var frame := floori(_walk_phase[side])
 			if frame != previous:
-				_sprites[side].texture = sheet.get_frame_texture(frame)
+				_sprites[side].texture = GameData.summoner_still(sheet, frame)
 
 
 ## 전투 연출 창이 뜬 뒤 첫 공격 전에 두 캐릭터가 마주 보고 서 있는 시간.

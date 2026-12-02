@@ -122,7 +122,7 @@ func _verify_walk(board: Node) -> void:
 		var sheet := GameData.battle_sprite_for(mover.spirit) as AnimatedTexture
 		assert(sheet != null and sheet.frames == 8)
 		var frame := GameData.summoner_map_frame(sheet, 0) as CanvasTexture
-		assert(frame.get_size() == Vector2(128, 128) and frame.diffuse_texture == sheet.get_frame_texture(0))
+		assert(frame.get_size() == Vector2(128, 128) and frame.diffuse_texture == GameData.summoner_still(sheet, 0))
 		assert(frame.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS)
 		if DisplayServer.get_name() != "headless":
 			assert(frame.diffuse_texture.get_image().has_mipmaps())

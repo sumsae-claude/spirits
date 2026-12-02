@@ -26,6 +26,19 @@ const SAMPLE_UV := {
 	"froggeneral": {
 		"face": Rect2(0.38, 0.26, 0.31, 0.23), "lance": Rect2(0.04, 0.05, 0.25, 0.91)},
 	"gatoregg": {"body": Rect2(0.0, 0.0, 1.0, 1.0)},
+	"swampgator": {
+		"head": Rect2(0.10, 0.06, 0.53, 0.47), "armor": Rect2(0.10, 0.48, 0.62, 0.36)},
+	"minnow": {"face": Rect2(0.04, 0.32, 0.44, 0.32)},
+	"pearlclam": {"body": Rect2(0.0, 0.0, 1.0, 1.0)},
+	"frostwolf": {
+		"head": Rect2(0.04, 0.37, 0.49, 0.39), "paws": Rect2(0.07, 0.77, 0.86, 0.19)},
+	"flowerfairy": {"face_and_crown": Rect2(0.48, 0.02, 0.36, 0.51)},
+	"mudball": {"face": Rect2(0.19, 0.49, 0.45, 0.27)},
+	"leafkid": {"face": Rect2(0.15, 0.38, 0.41, 0.34),
+		"head_leaf": Rect2(0.20, 0.07, 0.45, 0.34), "hands_and_feet": Rect2(0.27, 0.65, 0.37, 0.29)},
+	"thornknight": {"armor_and_weapon": Rect2(0.03, 0.11, 0.69, 0.78)},
+	"stonegate": {"body": Rect2(0.0, 0.0, 1.0, 1.0)},
+	"whirlmouse": {"face_and_ears": Rect2(0.04, 0.29, 0.65, 0.53)},
 }
 
 var _root: Node2D

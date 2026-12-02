@@ -12,7 +12,7 @@ const NOTES := [
 	"왕관과 눈 유지 · 몸통과 촉수의 수축과 팽창",
 ]
 
-const E1_NOTES := {
+const ROLLOUT_NOTES := {
 	"ashfox": "민첩하게 몸을 낮추고 불꽃을 쏩니다",
 	"cindernewt": "낮은 무게중심으로 불씨를 뱉고 물러섭니다",
 	"glowfairy": "공중에서 가루를 뿌리고 위로 피합니다",
@@ -23,6 +23,16 @@ const E1_NOTES := {
 	"tadpole": "물에 뜬 듯 흔들리며 꼬리로 방향을 틉니다",
 	"froggeneral": "창을 잡은 자세를 유지한 채 앞으로 돌진합니다",
 	"gatoregg": "껍질 모양을 유지하며 짧게 박치기합니다",
+	"swampgator": "갑옷과 턱을 유지하며 묵직하게 내딛습니다",
+	"minnow": "물에 뜬 채 움직이고 꼬리지느러미가 따라옵니다",
+	"pearlclam": "조개껍질 모양을 유지하며 짧게 물러섭니다",
+	"frostwolf": "빠르게 몸을 낮추고 반동으로 물러섭니다",
+	"flowerfairy": "가볍게 떠오르며 꽃잎 칼날을 날립니다",
+	"mudball": "몸이 오므라들었다 펴지며 공격합니다",
+	"leafkid": "재빠르게 내딛고 망토가 움직입니다",
+	"thornknight": "창과 갑옷을 유지하며 앞으로 내딛습니다",
+	"stonegate": "단단한 문틀을 유지하며 충격에 물러섭니다",
+	"whirlmouse": "빠르게 내딛고 바람 꼬리가 흔들립니다",
 }
 
 var _heading: Label
@@ -48,27 +58,34 @@ func _record() -> void:
 	_label("빗나감  ·  HP 유지", 700, 26, Color("#9bdaff"))
 	_note = _label("", 1205, 24, Color("#e4d4b1"))
 
-	var e1 := "--e1" in OS.get_cmdline_user_args()
-	var species := Roster.E1_SKILLS.keys() if e1 else Roster.SPECIES
+	var batch := "t5"
+	var args := OS.get_cmdline_user_args()
+	for id in Roster.ROLLOUT_SKILLS:
+		if "--" + id in args:
+			batch = id
+			break
+	var rollout: Dictionary = Roster.ROLLOUT_SKILLS.get(batch, {})
+	var species := Roster.SPECIES if rollout.is_empty() else rollout.keys()
+	var tag := batch.to_upper()
 	for i in species.size():
 		var id: String = species[i]
-		var skill_id: String = Roster.E1_SKILLS[id] if e1 else Roster.SAMPLE_SKILLS[i]
+		var skill_id: String = Roster.SAMPLE_SKILLS[i] if rollout.is_empty() else rollout[id]
 		var skill: Dictionary = GameData.skills[skill_id]
 		var test_level := 16
 		for entry in GameData.species[id]["skills"]:
 			if entry["id"] == skill_id:
 				test_level = maxi(test_level, int(entry["level"]))
-		if e1:
+		if not rollout.is_empty():
 			test_level = Roster.review_spirit(id).level
-		print("E1_VIDEO_CHAPTER " if e1 else "T5_VIDEO_CHAPTER ", id, " frame=", Engine.get_process_frames())
+		print(tag, "_VIDEO_CHAPTER ", id, " frame=", Engine.get_process_frames())
 		_heading.text = GameData.species[id]["name"]
 		_subtitle.text = str(skill["name"])
-		_note.text = E1_NOTES[id] if e1 else NOTES[i]
+		_note.text = NOTES[i] if rollout.is_empty() else ROLLOUT_NOTES[id]
 		var landed := _make_duel(id, test_level, 270.0)
 		var avoided := _make_duel(id, test_level, 744.0)
 		await get_tree().create_timer(0.56).timeout
 		_pending = 2
-		var side := i % 2 if e1 else 0
+		var side := 0 if rollout.is_empty() else i % 2
 		_cast(landed, skill_id, side, true)
 		_cast(avoided, skill_id, 1 if id == "crimsonfox" else side, false)
 		while _pending > 0 or landed._tails > 0 or avoided._tails > 0:
@@ -77,7 +94,7 @@ func _record() -> void:
 		landed.queue_free()
 		avoided.queue_free()
 		await get_tree().process_frame
-	print("E1_VIDEO_PASS " if e1 else "T5_VIDEO_PASS ", species.size(), " pairs")
+	print(tag, "_VIDEO_PASS ", species.size(), " pairs")
 	get_tree().quit()
 
 

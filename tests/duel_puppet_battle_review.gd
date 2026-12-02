@@ -29,7 +29,8 @@ func _run() -> void:
 	board.tut_queue.clear()
 	board._show_next_tutorial()
 	await _verify_actions(board)
-	await _verify_e1_actions(board)
+	for batch in Roster.ROLLOUT_SKILLS:
+		await _verify_rollout_actions(board, batch)
 	await _verify_walk(board)
 	get_tree().quit()
 
@@ -60,14 +61,15 @@ func _verify_actions(board: Node) -> void:
 	print("T5_BOARD_PASS 24 seeded actions")
 
 
-func _verify_e1_actions(board: Node) -> void:
+func _verify_rollout_actions(board: Node, batch: String) -> void:
 	var actor: BattleUnit = board.vanguard_unit
 	var target: BattleUnit = board.stage_enemy_units[0] if not board.stage_enemy_units.is_empty() else board.enemy_summoner_unit
 	assert(target != null)
 	var probe := RandomNumberGenerator.new()
 	var cases := 0
-	for id in Roster.E1_SKILLS:
-		var skill: String = Roster.E1_SKILLS[id]
+	var samples: Dictionary = Roster.ROLLOUT_SKILLS[batch]
+	for id in samples:
+		var skill: String = samples[id]
 		for basic in [true, false]:
 			var action := {"type": "attack"} if basic else {"type": "skill", "skill_id": skill}
 			for hit in [true, false]:
@@ -93,11 +95,11 @@ func _verify_e1_actions(board: Node) -> void:
 				await board._perform(actor, action, target)
 				assert((target.spirit.hp < before_hp) if hit else target.spirit.hp == before_hp)
 				assert(actor.spirit.mp == before_mp - (0 if basic else int(GameData.skills[skill]["mp"])))
-				print("E1_BOARD_STATE ", [id, action, hit, chance, seed_value, before_hp, target.spirit.hp,
+				print(batch.to_upper(), "_BOARD_STATE ", [id, action, hit, chance, seed_value, before_hp, target.spirit.hp,
 					before_mp, actor.spirit.mp, target.status, target.status_turns, actor.spirit.xp])
 				cases += 1
-	assert(cases == 40)
-	print("E1_BOARD_PASS ", cases, " seeded actions")
+	assert(cases == 4 * samples.size())
+	print(batch.to_upper(), "_BOARD_PASS ", cases, " seeded actions")
 
 
 func _verify_walk(board: Node) -> void:

@@ -157,6 +157,25 @@ const V4_RIGS := {
 	"froggeneral": {"preset": "warrior",
 		"deform_region": Vector4(0.65, 0.77, 0.35, 0.28)},
 	"gatoregg": {"preset": "anchored"},
+	# E2: 얼굴·무기·갑옷을 피해 지느러미, 바깥 털, 망토 등을 움직인다.
+	"swampgator": {"preset": "beast_heavy", "portrait_faces_left": true,
+		"deform_region": Vector4(0.865, 0.68, 0.14, 0.19)},
+	"minnow": {"preset": "aquatic", "portrait_faces_left": true,
+		"deform_region": Vector4(0.83, 0.55, 0.17, 0.23)},
+	"pearlclam": {"preset": "anchored"},
+	"frostwolf": {"preset": "beast_agile", "portrait_faces_left": true,
+		"deform_region": Vector4(0.745, 0.22, 0.23, 0.185)},
+	"flowerfairy": {"preset": "flyer",
+		"deform_region": Vector4(0.26, 0.29, 0.21, 0.24)},
+	"mudball": {"preset": "blob", "portrait_faces_left": true,
+		"deform_region": Vector4(0.59, 0.285, 0.36, 0.20)},
+	"leafkid": {"preset": "warrior", "portrait_faces_left": true,
+		"deform_region": Vector4(0.80, 0.61, 0.16, 0.18)},
+	"thornknight": {"preset": "warrior", "portrait_faces_left": true,
+		"deform_region": Vector4(0.875, 0.49, 0.145, 0.22)},
+	"stonegate": {"preset": "anchored"},
+	"whirlmouse": {"preset": "beast_agile", "portrait_faces_left": true,
+		"deform_region": Vector4(0.70, 0.175, 0.23, 0.111)},
 }
 
 

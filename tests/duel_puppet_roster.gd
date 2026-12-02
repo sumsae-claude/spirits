@@ -18,6 +18,19 @@ const E1_SKILLS := {
 	"froggeneral": "lance_charge",
 	"gatoregg": "shell_bump",
 }
+const E2_SKILLS := {
+	"swampgator": "swamp_crush",
+	"minnow": "bubble_shot",
+	"pearlclam": "pearl_shot",
+	"frostwolf": "blizzard_howl",
+	"flowerfairy": "petal_blade",
+	"mudball": "mud_splash",
+	"leafkid": "leaf_cut",
+	"thornknight": "thorn_lance",
+	"stonegate": "ancient_seal",
+	"whirlmouse": "gust",
+}
+const ROLLOUT_SKILLS := {"e1": E1_SKILLS, "e2": E2_SKILLS}
 const LEVEL := 25
 const Pose = DuelPuppet.PoseState
 
@@ -34,7 +47,8 @@ func _run() -> void:
 	var samples := {}
 	for i in SPECIES.size():
 		samples[SPECIES[i]] = SAMPLE_SKILLS[i]
-	samples.merge(E1_SKILLS)
+	for batch in ROLLOUT_SKILLS.values():
+		samples.merge(batch)
 	assert(active.size() == samples.size() and active.all(func(id): return samples.has(id)))
 	var options := OS.get_cmdline_user_args()
 	if "--mixed-only" in options:
@@ -60,7 +74,7 @@ func _run() -> void:
 	Engine.time_scale = 1.0
 	await _verify_fallback()
 	await _verify_mixed()
-	assert(_cases == (128 if render_smoke else 516))
+	assert(_cases == (208 if render_smoke else 828))
 	print("T5_ROSTER_PASS ", _cases, " casts")
 	get_tree().quit()
 
@@ -213,7 +227,7 @@ func _verify_removal(id: String, skill_id: String) -> void:
 func _verify_fallback() -> void:
 	for left_id in ["dewdrop", "jellyking"]:
 		var left := Spirit.create(left_id, 5)
-		var right := Spirit.create("minnow", 5)
+		var right := Spirit.create("galemouse", 5)
 		var duel := DuelView.open(self, left, right, null, Color.WHITE, Color.WHITE)
 		assert((duel._puppets[0] == null) == (left_id == "dewdrop") and duel._puppets[1] == null)
 		await duel.attack(0, {"type": "attack"}, Color.WHITE, "", "", false)

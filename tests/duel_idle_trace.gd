@@ -17,6 +17,7 @@ var _duel_last: Array = [null, null]
 var _duel_last_puppet: Array = [-1.0, -1.0]
 var _duel_pix: Array = [0, 0]
 var _duel_pix_changes := 0
+var _attack_seen := false
 
 
 ## 연출 창 안에서 공격 연출이 진행 중인가 (공격·피격·여운 동안은 화면이 바뀌는 게 정상)
@@ -51,6 +52,10 @@ func _run() -> void:
 	board = get_tree().current_scene
 	board.tut_queue.clear()
 	board._show_next_tutorial()
+	if "--dump" in OS.get_cmdline_user_args():
+		await _scenario_duel("summoner", 1, false)
+		get_tree().quit()
+		return
 	if "--video" in OS.get_cmdline_user_args():
 		# 비교 영상용: 리안 대 이안만, 공격 선택 창 → 방어 선택 창 → 전투 연출 창 (1배속)
 		await _scenario_confirm("summoner", 1)
@@ -194,6 +199,7 @@ func _scenario_duel(opponent: String, speed: int, skip: bool) -> void:
 	_duel_frames = 0
 	_duel_pix = [0, 0]
 	_duel_pix_changes = 0
+	_attack_seen = false
 	set_process(true)
 	if skip:
 		get_tree().create_timer(0.9 * speed).timeout.connect(func():
@@ -223,7 +229,10 @@ func _process(_d: float) -> void:
 	_duel_frames += 1
 	# 실제 화면 픽셀 검사: 공격 전(MP 표시·1초 대기) 구간에 양쪽 그림 영역의 화면이 바뀌면 대기 모션이 보이는 것
 	# (텍스처 객체가 같아도 GL Compatibility에서 AnimatedTexture 공유 프레임은 화면이 바뀔 수 있어 텍스처 비교만으로는 부족)
-	if _duel._idle_paused[0] and not _duel_attacking():
+	# 공격이 한 번 시작된 뒤에는 피격 플래시·숫자 등으로 화면이 바뀌는 게 정상 → 화면 검사는 공격 전 구간(창이 뜬 3프레임 뒤 ~ 첫 공격)만
+	if _duel_attacking():
+		_attack_seen = true
+	if _duel._idle_paused[0] and not _attack_seen and _duel_frames > 3:
 		var shot := get_viewport().get_texture().get_image()
 		for side in 2:
 			var spr: TextureRect = _duel._sprites[side]
@@ -232,6 +241,9 @@ func _process(_d: float) -> void:
 			if _duel_pix[side] != 0 and h != _duel_pix[side]:
 				_duel_changes += 1
 				_duel_pix_changes += 1
+				if "--dump" in OS.get_cmdline_user_args() and _duel_pix_changes <= 12:
+					shot.get_region(r).save_png("user://pixdiff_%02d_s%d.png" % [_duel_pix_changes, side])
+					print("PIXDIFF ", _duel_pix_changes, " side=", side, " frame=", _duel_frames, " paused=", _duel._idle_paused, " tex=", _duel._sprites[side].texture)
 			_duel_pix[side] = h
 	else:
 		_duel_pix = [0, 0]

@@ -155,6 +155,9 @@ func _build(left: Spirit, right: Spirit, bg: Texture2D, left_col: Color, right_c
 		_max_mp[i] = maxi(1, s.max_mp())
 		_set_mp(i, s.mp)
 	vb.add_child(UIKit.label(tip, 15, UIKit.MUTED))
+	# 창이 뜨는 순간부터 닫힐 때까지 양쪽 대기 모션(제자리 걷기·퍼펫 대기)을 멈춘다 (MP 표시·1초 대기·공격·반격·여운 모두)
+	for side in 2:
+		_hold_idle(side, true)
 
 
 func _process(delta: float) -> void:
@@ -168,8 +171,9 @@ func _process(delta: float) -> void:
 				_sprites[side].texture = sheet.get_frame_texture(frame)
 
 
-## 전투 연출 창이 뜬 뒤 첫 공격 전에 두 캐릭터가 마주 보고 서 있는 시간 (대기 모션 재생).
-## 배속(Engine.time_scale)을 따르고, 탭하면 바로 넘어간다. 공격이 시작되면 _hold_idle로 양쪽 대기 모션이 멈춘다.
+## 전투 연출 창이 뜬 뒤 첫 공격 전에 두 캐릭터가 마주 보고 서 있는 시간.
+## 이때도 양쪽 대기 모션(제자리 걷기·퍼펫 대기)은 멈춘 채다 (_build에서 정지, 사용자 요청: 연출 창 안에서는 제자리걸음 없음).
+## 배속(Engine.time_scale)을 따르고, 탭하면 바로 넘어간다.
 const INTRO_SEC := 1.0
 
 

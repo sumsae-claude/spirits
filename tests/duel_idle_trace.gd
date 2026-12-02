@@ -206,7 +206,10 @@ func _process(_d: float) -> void:
 		var puppet_t := -1.0
 		if _duel._puppets[side] != null:
 			puppet_t = _duel._puppets[side].elapsed
-		if _duel._idle_paused[side]:
+		# 연출 창이 떠 있는 동안 내내 (공격 전 MP 표시·1초 대기 포함) 정지해 있어야 함
+		if not _duel._idle_paused[side] and not _duel.skip:
+			_duel_changes += 1
+		if true:
 			if _duel_last[side] != null and spr.texture != _duel_last[side]:
 				_duel_changes += 1
 			if _duel_last_puppet[side] >= 0.0 and puppet_t >= 0.0 and not is_equal_approx(puppet_t, _duel_last_puppet[side]):

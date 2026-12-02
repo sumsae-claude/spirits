@@ -2438,6 +2438,7 @@ func _perform(u: BattleUnit, action: Dictionary, target: BattleUnit) -> void:
 					var col := GameData.element_color(u.spirit.element())
 					var duel := _open_duel(u, target, col, GameData.element_color(target.spirit.element()))
 					duel.set_header(s.display_name(), target.spirit.display_name())
+					await duel.intro()
 					await duel.attack(0, action, col, "", str(ssk["name"]))
 					await duel.finish()
 				else:
@@ -2668,6 +2669,7 @@ func _tab_attack(u: BattleUnit, target: BattleUnit, action: Dictionary) -> void:
 	# 명중 판정은 연출 전에 (연출이 명중/빗나감을 다르게 보여 주도록). 연출에는 난수가 없어 판정 순서·결과는 예전과 같다.
 	var lands := rng.randf() * 100.0 < chance
 	if duel != null:
+		await duel.intro()
 		await duel.attack(0, action, GameData.element_color(element), _action_fx(action), name_text if kind != "attack" else "", lands)
 	elif kind == "attack":
 		await _anim_melee(u, target, element)
@@ -3001,6 +3003,7 @@ func _dispel_duel_open(u: BattleUnit, target: BattleUnit, chance: float, mp_befo
 		"%s · 저항\n친밀도 ♥%d" % [target.spirit.display_name(), target.spirit.affinity] if target.owned or target.team == 0 else "%s · 저항" % target.spirit.display_name())
 	if u.spirit.mp < mp_before:
 		await duel.spend_mp(0, mp_before, u.spirit.mp)
+	await duel.intro()
 	await duel.attack(0, {"type": "dispel", "skill_id": "dispel"}, UIKit.GOLD, "", "디스펠")
 	await duel.thread(0)
 	return duel

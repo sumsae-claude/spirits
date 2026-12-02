@@ -168,6 +168,15 @@ func _process(delta: float) -> void:
 				_sprites[side].texture = sheet.get_frame_texture(frame)
 
 
+## 전투 연출 창이 뜬 뒤 첫 공격 전에 두 캐릭터가 마주 보고 서 있는 시간 (대기 모션 재생).
+## 배속(Engine.time_scale)을 따르고, 탭하면 바로 넘어간다. 공격이 시작되면 _hold_idle로 양쪽 대기 모션이 멈춘다.
+const INTRO_SEC := 1.0
+
+
+func intro() -> void:
+	await _wait(INTRO_SEC)
+
+
 func _hold_idle(side: int, hold: bool) -> void:
 	if _idle_paused[side] == hold:
 		return

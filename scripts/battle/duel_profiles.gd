@@ -176,6 +176,28 @@ const V4_RIGS := {
 	"stonegate": {"preset": "anchored"},
 	"whirlmouse": {"preset": "beast_agile", "portrait_faces_left": true,
 		"deform_region": Vector4(0.70, 0.175, 0.23, 0.111)},
+	# E3: 얼굴·장식을 고정하고 바깥 날개와 바람결 등 움직이는 부분의 범위를 확보한다.
+	"galemouse": {"preset": "beast_agile", "portrait_faces_left": true,
+		"deform_region": Vector4(0.64, 0.215, 0.36, 0.19)},
+	"thundereagle": {"preset": "flyer", "portrait_faces_left": true,
+		"deform_region": Vector4(0.80, 0.40, 0.23, 0.38),
+		"protect_region": Vector4(0.71, 0.195, 0.43, 0.31), "pose_scale": Vector3(0.70, 0.68, 0.0)},
+	"fluffball": {"preset": "blob", "portrait_faces_left": true,
+		"protect_region": Vector4(0.42, 0.38, 0.45, 0.49)},
+	"cloudfluff": {"preset": "blob",
+		"protect_region": Vector4(0.62, 0.37, 0.49, 0.64), "hover_px": 3.0},
+	"skyfluff": {"preset": "flyer",
+		"protect_region": Vector4(0.48, 0.36, 0.51, 0.60)},
+	"batling": {"preset": "flyer",
+		"protect_region": Vector4(0.45, 0.48, 0.46, 0.49), "pose_scale": Vector3(0.75, 0.66, 0.0)},
+	"nightbat": {"preset": "flyer", "portrait_faces_left": true,
+		"deform_region": Vector4(0.79, 0.35, 0.27, 0.31),
+		"protect_region": Vector4(0.565, 0.505, 0.22, 0.30)},
+	"shadowbat": {"preset": "flyer", "portrait_faces_left": true,
+		"protect_region": Vector4(0.49, 0.44, 0.48, 0.53)},
+	"kingdragonfly": {"preset": "flyer", "portrait_faces_left": true,
+		"deform_region": Vector4(0.65, 0.26, 0.36, 0.28),
+		"protect_region": Vector4(0.505, 0.54, 0.31, 0.32)},
 }
 
 

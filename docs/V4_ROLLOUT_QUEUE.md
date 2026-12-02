@@ -13,7 +13,7 @@
 ## 배치 큐
 - [x] E1. 공통 프리셋 우선 10종: `ashfox`, `cindernewt`, `glowfairy`, `emberbear`, `firesnake`, `goldlion`, `abysswhale`, `tadpole`, `froggeneral`, `gatoregg`
 - [x] E2. 공통 프리셋 우선 10종: `swampgator`, `minnow`, `pearlclam`, `frostwolf`, `flowerfairy`, `mudball`, `leafkid`, `thornknight`, `stonegate`, `whirlmouse`
-- [ ] E3. 공통 프리셋 우선 9종: `galemouse`, `thundereagle`, `fluffball`, `cloudfluff`, `skyfluff`, `batling`, `nightbat`, `shadowbat`, `kingdragonfly`
+- [x] E3. 공통 프리셋 우선 9종: `galemouse`, `thundereagle`, `fluffball`, `cloudfluff`, `skyfluff`, `batling`, `nightbat`, `shadowbat`, `kingdragonfly`
 - [ ] E4. 개별 보정 후보 13종: `emberbean`, `blazebean`, `sunbean`, `wispimp`, `dewdrop`, `tidesprite`, `jellykid`, `pebble`, `budling`, `mudlump`, `toadstool`, `thundercloud`, `flamemoth`
 - [ ] E5. 개별 보정 후보 13종: `skyfiremoth`, `icefairy`, `dragonfly`, `stormdragonfly`, `lavanewt`, `boulder`, `mossturtle`, `oaktortoise`, `rockling`, `rockshell`, `torchimp`, `soulking`, `matchkid`
 - [ ] E6. 개별 보정 후보 12종: `infernomage`, `gardenqueen`, `ginsengsage`, `stormdjinn`, `windflower`, `frogknight`, `leafwarrior`, `mantisblade`, `mistwhale`, `streamserpent`, `cloudegg`, `typhoonmouse`
@@ -36,3 +36,4 @@
 - 2026-12-02: 사용자 모바일 플레이 확인 및 E1 착수 승인으로 E0를 완료했다. 모바일 실기 FPS는 미측정이다.
 - 2026-12-02: E1 10종을 공통 프리셋에 등록했다. 원화 방향을 적용하고, 얼굴·창 보호가 필요한 8종에 변형 영역을 지정했다. Godot 4.3·4.7.2 각각 헤드리스 516건, GL Compatibility 128건과 보호·알파 검사를 통과했다. 실제 1-3 전투 신규 40건의 판정과 HP·MP·상태가 기준 커밋과 일치했다. 모바일 실기 FPS는 미측정이다. 다음은 E2다. [재현 명령·변경 파일·검증 상세](HANDOFF.md#gemini-v4-확장--e1-공통-프리셋-10종) · [10종 명중·회피 비교 MP4](media/spirit-v4-e1-comparison.mp4)
 - 2026-12-02: E2 10종을 기존 공통 프리셋 7개에 등록했다. 얼굴·갑옷·무기 보호가 필요한 8종의 변형 영역을 지정했다. Godot 4.3·4.7.2에서 각각 헤드리스 828건, GL Compatibility 208건, 보호 영역과 알파 검사를 통과했다. 실제 1-3 전투의 E2 신규 40건은 기준 커밋과 같은 판정과 HP·MP·상태 결과를 보였다. 모바일 실기 FPS는 미측정이다. 다음은 E3다. [변경 파일·테스트 재현](HANDOFF.md#gemini-v4-확장--e2-공통-프리셋-10종) · [10종 명중·회피 비교 MP4](media/spirit-v4-e2-comparison.mp4)
+- 2026-12-02: E3 9종을 기존 공통 프리셋 3개에 등록했다. 얼굴·장식·날개 뿌리를 보호하면서, 56px 초상화에서 전체 이동을 제거한 상태로 부위 움직임을 검증했다. Godot 4.3·4.7.2에서 각각 헤드리스 1,128건과 GL Compatibility 280건을 통과했다. 실제 1-3 전투 신규 36건의 판정·HP·MP·상태가 기준과 일치했다. 모바일 실기 FPS는 미측정이다. 다음은 E4다. [변경 파일·테스트 재현](HANDOFF.md#gemini-v4-확장--e3-공통-프리셋-9종) · [9종 명중·회피 비교 MP4](media/spirit-v4-e3-comparison.mp4)

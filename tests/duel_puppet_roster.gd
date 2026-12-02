@@ -30,7 +30,18 @@ const E2_SKILLS := {
 	"stonegate": "ancient_seal",
 	"whirlmouse": "gust",
 }
-const ROLLOUT_SKILLS := {"e1": E1_SKILLS, "e2": E2_SKILLS}
+const E3_SKILLS := {
+	"galemouse": "air_blade",
+	"thundereagle": "thunder_dive",
+	"fluffball": "fluff_puff",
+	"cloudfluff": "cloud_bounce",
+	"skyfluff": "sky_fluff_wind",
+	"batling": "bat_bite",
+	"nightbat": "night_wing",
+	"shadowbat": "shadow_dive",
+	"kingdragonfly": "wing_buzz",
+}
+const ROLLOUT_SKILLS := {"e1": E1_SKILLS, "e2": E2_SKILLS, "e3": E3_SKILLS}
 const LEVEL := 25
 const Pose = DuelPuppet.PoseState
 
@@ -74,7 +85,7 @@ func _run() -> void:
 	Engine.time_scale = 1.0
 	await _verify_fallback()
 	await _verify_mixed()
-	assert(_cases == (208 if render_smoke else 828))
+	assert(_cases == (280 if render_smoke else 1128))
 	print("T5_ROSTER_PASS ", _cases, " casts")
 	get_tree().quit()
 
@@ -227,7 +238,7 @@ func _verify_removal(id: String, skill_id: String) -> void:
 func _verify_fallback() -> void:
 	for left_id in ["dewdrop", "jellyking"]:
 		var left := Spirit.create(left_id, 5)
-		var right := Spirit.create("galemouse", 5)
+		var right := Spirit.create("pebble", 5)
 		var duel := DuelView.open(self, left, right, null, Color.WHITE, Color.WHITE)
 		assert((duel._puppets[0] == null) == (left_id == "dewdrop") and duel._puppets[1] == null)
 		await duel.attack(0, {"type": "attack"}, Color.WHITE, "", "", false)

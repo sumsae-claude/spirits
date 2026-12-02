@@ -33,6 +33,15 @@ const ROLLOUT_NOTES := {
 	"thornknight": "창과 갑옷을 유지하며 앞으로 내딛습니다",
 	"stonegate": "단단한 문틀을 유지하며 충격에 물러섭니다",
 	"whirlmouse": "빠르게 내딛고 바람 꼬리가 흔들립니다",
+	"galemouse": "등 뒤의 바람이 휘며 짧게 몸을 내밉니다",
+	"thundereagle": "날개 끝이 휘며 상승했다가 급강하합니다",
+	"fluffball": "솜 외곽을 누르며 튕겨 나갑니다",
+	"cloudfluff": "공중에서 구름과 숄 끝이 부드럽게 일렁입니다",
+	"skyfluff": "날개 끝을 움직이며 가볍게 떠오릅니다",
+	"batling": "양쪽 막날개 끝이 휘며 앞으로 파고듭니다",
+	"nightbat": "바깥 날개가 휘고 앞으로 파고듭니다",
+	"shadowbat": "큰 날개 끝을 휘며 급강하합니다",
+	"kingdragonfly": "바깥 날개가 휘며 빠르게 방향을 바꿉니다",
 }
 
 var _heading: Label

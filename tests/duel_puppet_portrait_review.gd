@@ -2,6 +2,8 @@ extends Control
 ## Check the real portrait regions that must stay intact through poses and both facings.
 
 const Profiles = preload("res://scripts/battle/duel_profiles.gd")
+# A 112 px game portrait appears 56 px wide on a 360 px viewport.
+const PHONE_PORTRAIT_WIDTH := 56
 const WIDTH := 144
 const PADDING := 26
 const BG := Color("#171a25")
@@ -40,6 +42,28 @@ const SAMPLE_UV := {
 	"stonegate": {"body": Rect2(0.0, 0.0, 1.0, 1.0)},
 	"whirlmouse": {"face_and_ears": Rect2(0.04, 0.29, 0.65, 0.53)},
 }
+const E3_SAMPLES := {
+	"galemouse": {
+		"face_and_ear": Rect2(0.035, 0.42, 0.49, 0.39), "paws": Rect2(0.12, 0.63, 0.63, 0.27)},
+	"thundereagle": {
+		"face": Rect2(0.13, 0.29, 0.31, 0.25), "claws": Rect2(0.15, 0.65, 0.32, 0.23),
+		"wing_bolt": Rect2(0.53, 0.07, 0.36, 0.25)},
+	"fluffball": {"face": Rect2(0.21, 0.34, 0.33, 0.24), "leaf_root": Rect2(0.46, 0.18, 0.14, 0.14)},
+	"cloudfluff": {
+		"face": Rect2(0.46, 0.29, 0.31, 0.23), "forehead": Rect2(0.51, 0.06, 0.21, 0.23),
+		"brooch": Rect2(0.57, 0.50, 0.14, 0.19)},
+	"skyfluff": {
+		"face": Rect2(0.44, 0.28, 0.26, 0.21), "diadem": Rect2(0.29, 0.06, 0.38, 0.22),
+		"brooch": Rect2(0.38, 0.46, 0.17, 0.18)},
+	"batling": {"face": Rect2(0.31, 0.42, 0.30, 0.26), "ear_roots": Rect2(0.22, 0.35, 0.46, 0.17)},
+	"nightbat": {"face": Rect2(0.19, 0.38, 0.27, 0.25), "wing_root": Rect2(0.48, 0.38, 0.17, 0.25)},
+	"shadowbat": {
+		"face": Rect2(0.31, 0.34, 0.26, 0.26), "horns": Rect2(0.32, 0.20, 0.34, 0.22),
+		"brooch": Rect2(0.38, 0.48, 0.19, 0.18)},
+	"kingdragonfly": {
+		"eyes": Rect2(0.22, 0.53, 0.26, 0.21),
+		"wing_roots": Rect2(0.41, 0.42, 0.19, 0.24)},
+}
 
 var _root: Node2D
 
@@ -60,6 +84,7 @@ func _run() -> void:
 	var worst := 0.0
 	var species := Profiles.V4_RIGS.keys()
 	var failures := 0
+	var motion_pixels := {}
 	for first in range(0, species.size(), 6):
 		var batch := species.slice(first, first + 6)
 		for flip in [false, true]:
@@ -85,7 +110,7 @@ func _run() -> void:
 					var erased := pairs[id][2].get_parent() as TextureRect
 					var erased_rect := Rect2i(Vector2i(erased.position), Vector2i(WIDTH, WIDTH)).grow(PADDING)
 					assert(_max_delta(image.get_region(erased_rect), BG) <= 1.1 / 255.0)
-					var protected: Dictionary = SAMPLE_UV.get(id, {})
+					var protected: Dictionary = E3_SAMPLES.get(id, SAMPLE_UV.get(id, {}))
 					var baseline := image.get_region(Rect2i(Vector2i(reference.position), Vector2i(WIDTH, WIDTH)))
 					var pose := image.get_region(Rect2i(Vector2i(active.position), Vector2i(WIDTH, WIDTH)))
 					for part in protected:
@@ -99,6 +124,15 @@ func _run() -> void:
 							push_error("%s %s flip=%s pose=%s max=%s/255" % [id, part, flip, state, delta * 255.0])
 						pixels += rect.get_area()
 						worst = maxf(worst, delta)
+					if E3_SAMPLES.has(id):
+						var changed := _count_visible_motion(baseline, pose)
+						motion_pixels[id] = maxi(changed, motion_pixels.get(id, 0))
+	for id in E3_SAMPLES:
+		var count := int(motion_pixels.get(id, 0))
+		if count < 32:
+			failures += 1
+			push_error("%s: only %d changed pixels at phone portrait size" % [id, count])
+		print("E3_BODY_MOTION ", id, " pixels=", count)
 	if failures > 0:
 		get_tree().quit(1)
 		return
@@ -130,6 +164,17 @@ func _puppet(id: String, position: Vector2, flip: bool, pose: int) -> DuelPuppet
 	puppet.mat.set_shader_parameter("flash_amount", 0.0)
 	puppet.mat.set_shader_parameter("rim_amount", 0.0)
 	return puppet
+
+
+func _count_visible_motion(neutral: Image, pose: Image) -> int:
+	neutral.resize(PHONE_PORTRAIT_WIDTH, PHONE_PORTRAIT_WIDTH, Image.INTERPOLATE_BILINEAR)
+	pose.resize(PHONE_PORTRAIT_WIDTH, PHONE_PORTRAIT_WIDTH, Image.INTERPOLATE_BILINEAR)
+	var changed := 0
+	for y in PHONE_PORTRAIT_WIDTH:
+		for x in PHONE_PORTRAIT_WIDTH:
+			if _rgb_delta(neutral.get_pixel(x, y), pose.get_pixel(x, y)) >= 32.0 / 255.0:
+				changed += 1
+	return changed
 
 
 func _max_difference(a: Image, b: Image) -> float:

@@ -53,7 +53,7 @@ func _run() -> void:
 	board.tut_queue.clear()
 	board._show_next_tutorial()
 	if "--dump" in OS.get_cmdline_user_args():
-		await _scenario_duel("summoner", 1, false)
+		await _scenario_duel("spirit", 1, false)
 		get_tree().quit()
 		return
 	if "--video" in OS.get_cmdline_user_args():
@@ -253,12 +253,14 @@ func _process(_d: float) -> void:
 		if _duel._puppets[side] != null:
 			puppet_t = _duel._puppets[side].elapsed
 		# 연출 창이 떠 있는 동안 내내 (공격 전 MP 표시·1초 대기 포함) 정지해 있어야 함
-		if not _duel._idle_paused[side] and not _duel.skip:
+		if not _duel._idle_paused[side] and not _duel.skip and not _duel.is_queued_for_deletion():   # 창이 닫히는 프레임은 제외
 			_duel_changes += 1
+			if "--dump" in OS.get_cmdline_user_args(): print("UNHELD side=", side, " frame=", _duel_frames)
 		if true:
 			if _duel_last[side] != null and spr.texture != _duel_last[side]:
 				_duel_changes += 1
 			if _duel_last_puppet[side] >= 0.0 and puppet_t >= 0.0 and not is_equal_approx(puppet_t, _duel_last_puppet[side]):
 				_duel_changes += 1
+				if "--dump" in OS.get_cmdline_user_args(): print("PUPPET side=", side, " frame=", _duel_frames, " ", _duel_last_puppet[side], "->", puppet_t, " state=", _duel._puppets[side].state)
 		_duel_last[side] = spr.texture
 		_duel_last_puppet[side] = puppet_t

@@ -29,6 +29,7 @@ var phase_angle: float
 var profile: Dictionary = {}   # 모션 프로파일 (duel_profiles.gd): 꼬리 불꽃·화염구 심·후속 폭발·잔불
 var sheet: Texture2D = null    # 프로파일의 4×4 VFX 시트 (줄: 0 마법진 / 1 화염구 / 2 폭발 / 3 연기·잔불)
 var hit := true                # 명중이면 대상에서 폭발, 빗나감이면 대상 뒤쪽 땅에서 작게
+var puppet_impact := false
 
 
 func configure(caster: Spirit, action: Dictionary, start: Vector2, end: Vector2, element_color: Color, custom_release: String = "", prof: Dictionary = {}) -> void:
@@ -69,6 +70,14 @@ func configure(caster: Spirit, action: Dictionary, start: Vector2, end: Vector2,
 		add_child(release_effect)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+
+
+func sync_puppet_impact() -> void:
+	puppet_impact = true
+	if not hit:
+		target += Vector2(facing * 62.0, 40.0)
+		if release_effect != null:
+			release_effect.to = target
 
 
 func advance(value: float) -> void:
@@ -223,6 +232,16 @@ func _finale(q: float) -> void:
 	if sheet != null:
 		_sheet_finale(q)
 		return
+	if puppet_impact:
+		if not hit:
+			var dust := 1.0 - smoothstep(0.02, 0.72, q)
+			var radius := 10.0 + 32.0 * smoothstep(0.0, 0.6, q)
+			_glow(target, radius, ink, dust * 0.65)
+			_ellipse(target, radius, radius * 0.27, 0.0, dust * 0.8)
+			_stamp(glyph, target + Vector2(0.0, -radius * 0.24), 16.0 + radius * 0.28, facing * 0.25, dust)
+			return
+		# 작은 첫 섬광을 피격·히트스톱과 같은 프레임에 보여 준다.
+		_glow(target, 34.0, ink, 1.0 - smoothstep(0.0, 0.2, q))
 	var rise := smoothstep(0, 0.32, q)
 	var alpha := smoothstep(0, 0.17, q) * (1.0 - smoothstep(0.47, 1.0, q))
 	var r := (57.0 + beats * 3 + stage * 6) * rise

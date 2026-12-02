@@ -92,6 +92,7 @@ func _build(left: Spirit, right: Spirit, bg: Texture2D, left_col: Color, right_c
 	var cols := [left_col, right_col]
 	for i in 2:
 		var s: Spirit = _fighters[i]
+		var rig := Profiles.puppet_for(s)
 		var tr := TextureRect.new()
 		tr.texture = (GameData.summoner_walk(s.element()) if GameData.summoner_walk(s.element()) != null else GameData.sprite_for(s)) if s is Summoner else GameData.portrait_for(s)
 		tr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -99,13 +100,12 @@ func _build(left: Spirit, right: Spirit, bg: Texture2D, left_col: Color, right_c
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		tr.size = Vector2(112, 112)
 		tr.pivot_offset = Vector2(56, 56)
-		tr.flip_h = i == 1
+		tr.flip_h = (i == 1) != bool(rig.get("portrait_faces_left", false))
 		var home := Vector2(110.0 if i == 0 else W - 20.0 - 110.0 - 112.0, 65.0)
 		tr.position = home
 		_home[i] = home
 		_field.add_child(tr)
 		_sprites[i] = tr
-		var rig := Profiles.puppet_for(s)
 		if not rig.is_empty():
 			_puppets[i] = DuelPuppet.new()
 			_puppets[i].attach(tr, rig)
@@ -219,7 +219,15 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 	fx.configure(_fighters[side], action, _home[side] + sprite.pivot_offset,
 		_home[1 - side] + sprite.pivot_offset, col, element_fx, prof)
 	fx.hit = hit
-	var sync := bool(prof.get("sync_hit", false))
+	var puppet := _puppets[side]
+	var defender := _puppets[1 - side]
+	var sheet_sync := bool(prof["sync_hit"])
+	var regular_attack: bool = action["type"] in ["attack", "skill"]
+	var puppet_sync := regular_attack and (
+		(puppet != null and puppet.sync_impact) or (defender != null and defender.sync_impact))
+	var sync := sheet_sync or puppet_sync
+	if puppet_sync and not sheet_sync:
+		fx.sync_puppet_impact()
 	var layer := Control.new()
 	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.size = fx.size
@@ -233,17 +241,18 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 	if title != "":
 		_skill_title(title, col)
 	var impact_shown := false
-	var damaging: bool = action["type"] == "skill" or (action["type"] == "sskill" and GameData.summoner_skills[action["skill_id"]]["type"] == "attack")
+	var damaging: bool = action["type"] == "skill" or puppet_sync or (
+		action["type"] == "sskill" and GameData.summoner_skills[action["skill_id"]]["type"] == "attack")
 	var elapsed := 0.0
 	var hold := 0.0          # 히트스톱 남은 시간: 이 동안은 연출 진행을 멈춘다 (배속이면 같이 빨라짐, 탭하면 바로 끝)
 	var ghosts := 0
 	var ghost_clock := 0.0
-	var puppet := _puppets[side]
 	var behavior: Dictionary = {}
 	var recoil_at := 0.0
 	if puppet != null:
 		if puppet.use_skill_motion:
-			behavior = Profiles.PUPPET_ACTIONS.get(fx.motion, {})
+			var motion: String = puppet.action_motions.get(fx.motion, fx.motion)
+			behavior = Profiles.PUPPET_ACTIONS.get(motion, {})
 		var delay := float(behavior.get("recoil_delay", puppet.recoil_delay))
 		recoil_at = fx.release_start * fx.seconds + minf(delay, (fx.impact_time - fx.release_start) * fx.seconds)
 		puppet.play_windup()
@@ -270,11 +279,13 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 				_field_flash(float(prof["field_flash"]))
 				_shake_field(float(prof["shake"]), float(prof["shake_time"]))
 				hold = float(prof["hitstop"])
-				_react_hit(1 - side, prof)
+				if sheet_sync or defender != null:
+					_react_hit(1 - side, prof)
 			else:
 				# 빗나감: 뒤쪽 땅에서 작은 폭발, 약한 흔들림, 히트스톱 없음, 대상은 피한다
 				_shake_field(Profiles.SHAKE_NORMAL * 0.6, 0.2)
-				_react_miss(1 - side)
+				if sheet_sync or defender != null:
+					_react_miss(1 - side)
 		if puppet != null:
 			puppet.frozen = hold > 0.0
 		if sync and impact_shown and hold <= 0.0:

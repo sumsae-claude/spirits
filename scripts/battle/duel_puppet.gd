@@ -14,6 +14,8 @@ var settle_after := 0.0
 var frozen := false
 var recoil_delay := 0.26
 var use_skill_motion := true
+var sync_impact := true
+var action_motions: Dictionary = {}
 var _physics_speed := 1.0
 var _travel_scale := Vector2.ONE
 var _dodge_scale := Vector2.ONE
@@ -21,6 +23,8 @@ var _pose_scale := Vector3.ONE
 var _hover_px := 0.0
 var _hover_frequency := 3.0
 var _rim_strength := 1.0
+var _attack_drop := 0.0
+var _portrait_facing := 1.0
 
 var travel := Vector2.ZERO
 var velocity := Vector2.ZERO
@@ -35,7 +39,8 @@ var rim_goal := 0.0
 
 
 func attach(sprite: TextureRect, profile: Dictionary) -> void:
-	facing = -1.0 if sprite.flip_h else 1.0
+	_portrait_facing = -1.0 if profile.get("portrait_faces_left", false) else 1.0
+	facing = (-1.0 if sprite.flip_h else 1.0) * _portrait_facing
 	mat.shader = DEFORM_SHADER
 	sprite.material = mat
 	sprite.add_child(self)
@@ -51,6 +56,8 @@ func attach(sprite: TextureRect, profile: Dictionary) -> void:
 	_physics_speed = maxf(0.01, float(profile.get("physics_speed", 1.0)))
 	recoil_delay = float(profile.get("recoil_delay", 0.26))
 	use_skill_motion = bool(profile.get("use_skill_motion", true))
+	sync_impact = bool(profile.get("sync_impact", true))
+	action_motions = profile.get("action_motions", {})
 	_travel_scale = profile.get("travel_scale", Vector2.ONE)
 	_dodge_scale = profile.get("dodge_scale", Vector2.ONE)
 	_pose_scale = profile.get("pose_scale", Vector3.ONE)
@@ -73,7 +80,9 @@ func play_attack(melee: bool, behavior: Dictionary = {}) -> void:
 	state = PoseState.ATTACK
 	var attack_scale: Vector2 = behavior.get("attack_scale", Vector2.ONE)
 	travel_goal = (Vector2(48, -6) if melee else Vector2(24, -3)) * _travel_scale * attack_scale
-	travel_goal.y += float(behavior.get("attack_lift", 0.0))
+	travel_goal.y += float(behavior.get("attack_lift", 0.0)) * _travel_scale.y
+	settle_after = float(behavior.get("drop_after", 0.0))
+	_attack_drop = float(behavior.get("attack_drop", 0.0)) * _travel_scale.y
 	pose_goal = Vector3(0.18 if melee else 0.14, 0.10, 0.29)
 	velocity.x += (380.0 if melee else 210.0) * _travel_scale.x * attack_scale.x
 	pose_velocity += Vector3(1.6, 1.3, 2.6)
@@ -146,7 +155,10 @@ func _process(delta: float) -> void:
 		if settle_after > 0.0:
 			settle_after -= dt
 			if settle_after <= 0.0:
-				set_idle()
+				if state == PoseState.ATTACK:
+					travel_goal.y = _attack_drop
+				else:
+					set_idle()
 		velocity += ((travel_goal - travel) * Vector2(1, 1.1) * stiffness - velocity * damping) * dt
 		travel += velocity * dt
 		pose_velocity += ((pose_goal - pose) * Vector3(0.95, 1.2, 0.55) * stiffness
@@ -161,7 +173,7 @@ func _sync_visuals(reset: bool = false) -> void:
 	var hover_y := 0.0 if reset else sin(elapsed * _hover_frequency) * _hover_px
 	mat.set_shader_parameter("time_sec", elapsed)
 	mat.set_shader_parameter("travel_px", Vector2(travel.x * facing, travel.y + hover_y))
-	mat.set_shader_parameter("lean_x", clampf(pose.x * _pose_scale.x, -0.21, 0.21))
+	mat.set_shader_parameter("lean_x", clampf(pose.x * _pose_scale.x * _portrait_facing, -0.21, 0.21))
 	mat.set_shader_parameter("squash_y", clampf(pose.y * _pose_scale.y, -0.19, 0.15))
 	mat.set_shader_parameter("tail_angle", clampf(pose.z * _pose_scale.z, -0.38, 0.38))
 	mat.set_shader_parameter("flash_amount", flash)

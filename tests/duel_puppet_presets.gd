@@ -11,9 +11,8 @@ func _ready() -> void:
 func _run() -> void:
 	var fox := Spirit.create("crimsonfox", 15)
 	var borrower := Spirit.create("ashfox", 5)
-	var normal := Spirit.create("moonmermaid", 15)
+	var normal := Spirit.create("dewdrop", 15)
 	assert(fox.species_id == "crimsonfox" and borrower.species_id == "ashfox")
-	assert(Profiles.V4_RIGS.size() == 1)
 	assert(Profiles.puppet_for(borrower).is_empty() and Profiles.puppet_for(normal).is_empty())
 	var borrowed := Profiles.resolve(borrower, {"type": "skill", "skill_id": "foxfire_dance"})
 	assert(borrowed["name"] == "fox_flame" and borrowed["sync_hit"])

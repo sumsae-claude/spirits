@@ -36,12 +36,14 @@ const MOTION_TYPES := {
 	"beast_heavy": {"crouch": 0.12, "crouch_drop": 14.0, "dash": 0.18, "recoil": 8.0, "afterimage": 0,
 		"hitstop": 0.1, "shake": SHAKE_STRONG, "shake_time": 0.5, "knock": 14.0,
 		"puppet": {"spring_stiffness": 138.0, "spring_damping": 18.0, "physics_speed": 0.92, "travel_scale": Vector2(0.53, 0.48),
-			"dodge_scale": Vector2(0.8, 0.65), "pose_scale": Vector3(0.31, 0.23, 0.0), "recoil_delay": 0.30}},
+			"dodge_scale": Vector2(0.8, 0.65), "pose_scale": Vector3(0.31, 0.23, 0.0), "recoil_delay": 0.30,
+			"action_motions": {"dive": "thrust"}}},
 	## 비행형 (새·박쥐·나방·잠자리): 떠오르며 돌진, 잔상 많고 가벼운 타격
 	"flyer": {"crouch": 0.05, "crouch_drop": -8.0, "dash": 0.35, "recoil": 14.0, "afterimage": 5,
 		"hitstop": 0.05, "shake": 9.0, "shake_time": 0.3, "knock": 18.0,
 		"puppet": {"spring_stiffness": 235.0, "spring_damping": 18.0, "physics_speed": 1.06, "travel_scale": Vector2(0.94, 1.35),
-			"pose_scale": Vector3(0.51, 0.35, 0.0), "hover_px": 5.0, "hover_frequency": 5.0}},
+			"pose_scale": Vector3(0.51, 0.35, 0.0), "hover_px": 5.0, "hover_frequency": 5.0,
+			"action_motions": {"sweep": "dive"}}},
 	## 수중·말랑형 (물방울·해파리·젤리·진흙): 크게 눌렸다 튕겨 나감
 	"blob": {"crouch": 0.22, "crouch_drop": 6.0, "dash": 0.22, "recoil": 12.0, "afterimage": 2,
 		"hitstop": 0.06, "shake": 9.0, "shake_time": 0.32, "knock": 16.0,
@@ -121,12 +123,20 @@ static func resolve(caster: Spirit, action: Dictionary) -> Dictionary:
 ## V4 적용 목록. 새 정령은 {"preset": "flyer"}처럼 한 줄로 시작할 수 있다.
 const V4_RIGS := {
 	"crimsonfox": {
-		"preset": "beast_agile", "pose_scale": Vector3.ONE, "use_skill_motion": false,
+		"preset": "beast_agile", "pose_scale": Vector3.ONE, "use_skill_motion": false, "sync_impact": false,
 		"chest_center": Vector2(0.23, 0.52),
 		"tail_root": Vector2(0.47, 0.61), "tail_tip": Vector2(0.82, 0.29), "tail_radius": 0.40,
 		"spring_stiffness": 210.0, "spring_damping": 15.0,
 		"breath_amp": 0.025, "breath_freq": 2.6, "tail_wave_amp": 0.13, "tail_wave_freq": 3.6,
 	},
+	"moonmermaid": {"preset": "aquatic", "deform_region": Vector4(0.66, 0.74, 0.38, 0.33),
+		"tail_root": Vector2(0.40, 0.56), "tail_tip": Vector2(0.83, 0.85), "tail_radius": 0.26},
+	"flamemage": {"preset": "caster", "deform_region": Vector4(0.41, 0.83, 0.35, 0.25), "hover_px": 3.0},
+	"earthgiant": {"preset": "beast_heavy", "deform_strength": 0.0},
+	"stormhawk": {"preset": "flyer", "deform_region": Vector4(0.76, 0.38, 0.25, 0.39),
+		"portrait_faces_left": true},
+	"jellyking": {"preset": "blob", "deform_region": Vector4(0.50, 0.75, 0.56, 0.44), "hover_px": 4.5,
+		"tail_root": Vector2(0.50, 0.52), "tail_tip": Vector2(0.55, 0.94)},
 }
 
 
@@ -134,7 +144,7 @@ const PUPPET_DEFAULT := {
 	"spring_stiffness": 190.0, "spring_damping": 16.0, "physics_speed": 1.0,
 	"travel_scale": Vector2.ONE, "dodge_scale": Vector2.ONE,
 	"pose_scale": Vector3(0.56, 0.56, 0.0), "recoil_delay": 0.26,
-	"hover_px": 0.0, "hover_frequency": 3.0, "rim_strength": 1.0, "use_skill_motion": true,
+	"hover_px": 0.0, "hover_frequency": 3.0, "rim_strength": 1.0, "use_skill_motion": true, "sync_impact": true,
 	"chest_center": Vector2(0.50, 0.52), "foot_uv": Vector2(0.50, 0.94),
 	"breath_amp": 0.012, "breath_freq": 2.4, "tail_wave_amp": 0.0, "tail_wave_freq": 3.2,
 	"deform_strength": 1.0, "deform_region": Vector4.ZERO, "protect_region": Vector4.ZERO, "protect_region_2": Vector4.ZERO,
@@ -142,7 +152,8 @@ const PUPPET_DEFAULT := {
 
 # 기술 궤적이 요구하는 짧은 몸 동작은 체형의 위치·속도에 겹쳐 적용한다.
 const PUPPET_ACTIONS := {
-	"dive": {"attack_scale": Vector2(1.08, 1.2), "attack_lift": -14.0, "recoil_delay": 0.30},
+	"dive": {"attack_scale": Vector2(1.08, 1.2), "attack_lift": -14.0, "attack_drop": 11.0,
+		"drop_after": 0.12, "recoil_delay": 0.32},
 	"thrust": {"attack_scale": Vector2(1.18, 0.75)},
 	"chant": {"attack_scale": Vector2(0.38, 0.74), "recoil_delay": 0.22},
 	"spiral": {"attack_scale": Vector2(0.67, 1.10), "attack_lift": -5.0},

@@ -4,14 +4,14 @@
 이 문서는 대표 6종 이후의 별도 확장 계획이다. 기존 V4_TASK_QUEUE.md의 T1~T6을 반복하지 않는다. 사용자 응답에 따라 계획을 등록하지만 영상 품질·모바일 검증 및 실제 확장 착수 승인은 별도 게이트로 남긴다. main 병합은 명시 승인 전 금지한다. design/world-encounters 및 다른 브랜치 수정 금지.
 
 ## 선행 게이트
-- [ ] E0. 대표 6종 영상 사용자 검토, 모바일 실제 플레이 확인 및 확장 착수 승인. 스마트폰에서 테스트할 수 있도록 현재 브랜치 ZIP 또는 Godot 실행 절차를 제공한다. 모바일 FPS 미측정이면 미측정으로 기록하고 사용자 판단을 받는다. main 병합 여부는 별도 결정한다.
+- [x] E0. 대표 6종 영상 사용자 검토, 모바일 실제 플레이 확인 및 확장 착수 승인. 스마트폰에서 테스트할 수 있도록 현재 브랜치 ZIP 또는 Godot 실행 절차를 제공한다. 모바일 FPS 미측정이면 미측정으로 기록하고 사용자 판단을 받는다. main 병합 여부는 별도 결정한다.
   - [x] 대표 영상과 사용자 의견 확인. 움직임은 괜찮다는 의견을 받았으며, 홍련여우 업화 미스의 폭발은 기존 V3에서 지정된 착탄 연출이다.
   - [x] 원격 소스 ZIP의 임포트·실행, 전투 회귀 및 비교 영상 재생 검증. [Android 실행 절차](HANDOFF.md#gemini-v4-확장--e0-모바일-검토-준비)
-  - [ ] Android 실기 플레이 결과 확인. 현재 모바일 FPS 미측정.
-  - [ ] E1 확장 착수 승인.
+  - [x] 사용자가 모바일 실제 플레이에 문제가 없음을 확인했다. 모바일 실기 FPS는 미측정이다.
+  - [x] 사용자가 E1 착수를 명시적으로 승인했다.
 
 ## 배치 큐
-- [ ] E1. 공통 프리셋 우선 10종: `ashfox`, `cindernewt`, `glowfairy`, `emberbear`, `firesnake`, `goldlion`, `abysswhale`, `tadpole`, `froggeneral`, `gatoregg`
+- [x] E1. 공통 프리셋 우선 10종: `ashfox`, `cindernewt`, `glowfairy`, `emberbear`, `firesnake`, `goldlion`, `abysswhale`, `tadpole`, `froggeneral`, `gatoregg`
 - [ ] E2. 공통 프리셋 우선 10종: `swampgator`, `minnow`, `pearlclam`, `frostwolf`, `flowerfairy`, `mudball`, `leafkid`, `thornknight`, `stonegate`, `whirlmouse`
 - [ ] E3. 공통 프리셋 우선 9종: `galemouse`, `thundereagle`, `fluffball`, `cloudfluff`, `skyfluff`, `batling`, `nightbat`, `shadowbat`, `kingdragonfly`
 - [ ] E4. 개별 보정 후보 13종: `emberbean`, `blazebean`, `sunbean`, `wispimp`, `dewdrop`, `tidesprite`, `jellykid`, `pebble`, `budling`, `mudlump`, `toadstool`, `thundercloud`, `flamemoth`
@@ -32,3 +32,6 @@
 ## 진행 기록
 - 2026-12-02: ChatGPT가 T6 분류표의 88종을 중복 없이 8개 배치로 분할. 구현·테스트 및 병합은 아직 하지 않음.
 - 2026-12-02: E0 검토 자료를 준비했다. 원격 `563edd2`의 ZIP에서 데스크톱 Godot 4.3·4.7.2 검증을 수행했다. 모바일 실기 결과와 E1 착수 승인을 기다린다. [테스트 및 실행 절차](HANDOFF.md#gemini-v4-확장--e0-모바일-검토-준비) · [6종 비교 MP4](media/spirit-v4-roster-comparison.mp4)
+
+- 2026-12-02: 사용자 모바일 플레이 확인 및 E1 착수 승인으로 E0를 완료했다. 모바일 실기 FPS는 미측정이다.
+- 2026-12-02: E1 10종을 공통 프리셋에 등록했다. 원화 방향을 적용하고, 얼굴·창 보호가 필요한 8종에 변형 영역을 지정했다. Godot 4.3·4.7.2 각각 헤드리스 516건, GL Compatibility 128건과 보호·알파 검사를 통과했다. 실제 1-3 전투 신규 40건의 판정과 HP·MP·상태가 기준 커밋과 일치했다. 모바일 실기 FPS는 미측정이다. 다음은 E2다. [재현 명령·변경 파일·검증 상세](HANDOFF.md#gemini-v4-확장--e1-공통-프리셋-10종) · [10종 명중·회피 비교 MP4](media/spirit-v4-e1-comparison.mp4)

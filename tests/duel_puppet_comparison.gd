@@ -12,6 +12,19 @@ const NOTES := [
 	"왕관과 눈 유지 · 몸통과 촉수의 수축과 팽창",
 ]
 
+const E1_NOTES := {
+	"ashfox": "민첩하게 몸을 낮추고 불꽃을 쏩니다",
+	"cindernewt": "낮은 무게중심으로 불씨를 뱉고 물러섭니다",
+	"glowfairy": "공중에서 가루를 뿌리고 위로 피합니다",
+	"emberbear": "묵직하게 앞으로 나가 용암을 내려칩니다",
+	"firesnake": "감긴 몸을 유지하며 내밀고 뒤로 피합니다",
+	"goldlion": "몸을 낮춘 뒤 앞으로 튀어나가 포효합니다",
+	"abysswhale": "떠 있는 몸이 크게 움직이며 해일을 부릅니다",
+	"tadpole": "물에 뜬 듯 흔들리며 꼬리로 방향을 틉니다",
+	"froggeneral": "창을 잡은 자세를 유지한 채 앞으로 돌진합니다",
+	"gatoregg": "껍질 모양을 유지하며 짧게 박치기합니다",
+}
+
 var _heading: Label
 var _subtitle: Label
 var _note: Label
@@ -35,38 +48,43 @@ func _record() -> void:
 	_label("빗나감  ·  HP 유지", 700, 26, Color("#9bdaff"))
 	_note = _label("", 1205, 24, Color("#e4d4b1"))
 
-	for i in Roster.SPECIES.size():
-		var id: String = Roster.SPECIES[i]
-		var skill_id: String = Roster.SAMPLE_SKILLS[i]
+	var e1 := "--e1" in OS.get_cmdline_user_args()
+	var species := Roster.E1_SKILLS.keys() if e1 else Roster.SPECIES
+	for i in species.size():
+		var id: String = species[i]
+		var skill_id: String = Roster.E1_SKILLS[id] if e1 else Roster.SAMPLE_SKILLS[i]
 		var skill: Dictionary = GameData.skills[skill_id]
 		var test_level := 16
 		for entry in GameData.species[id]["skills"]:
 			if entry["id"] == skill_id:
 				test_level = maxi(test_level, int(entry["level"]))
-		print("T5_VIDEO_CHAPTER ", id, " frame=", Engine.get_process_frames())
+		if e1:
+			test_level = Roster.review_spirit(id).level
+		print("E1_VIDEO_CHAPTER " if e1 else "T5_VIDEO_CHAPTER ", id, " frame=", Engine.get_process_frames())
 		_heading.text = GameData.species[id]["name"]
 		_subtitle.text = str(skill["name"])
-		_note.text = NOTES[i]
+		_note.text = E1_NOTES[id] if e1 else NOTES[i]
 		var landed := _make_duel(id, test_level, 270.0)
 		var avoided := _make_duel(id, test_level, 744.0)
 		await get_tree().create_timer(0.56).timeout
 		_pending = 2
-		_cast(landed, skill_id, 0, true)
-		# Same casting face in each row, except the red fox's right-side miss matches the older recording.
-		_cast(avoided, skill_id, 1 if id == "crimsonfox" else 0, false)
+		var side := i % 2 if e1 else 0
+		_cast(landed, skill_id, side, true)
+		_cast(avoided, skill_id, 1 if id == "crimsonfox" else side, false)
 		while _pending > 0 or landed._tails > 0 or avoided._tails > 0:
 			await get_tree().process_frame
 		await get_tree().create_timer(0.46).timeout
 		landed.queue_free()
 		avoided.queue_free()
 		await get_tree().process_frame
-	print("T5_VIDEO_PASS ", Roster.SPECIES.size(), " pairs")
+	print("E1_VIDEO_PASS " if e1 else "T5_VIDEO_PASS ", species.size(), " pairs")
 	get_tree().quit()
 
 
 func _make_duel(id: String, test_level: int, top: float) -> DuelView:
 	var left := Spirit.create(id, test_level)
 	var right := Spirit.create(id, test_level)
+	assert(left.species_id == id and right.species_id == id)
 	var duel := DuelView.open(self, left, right, BG, Color.WHITE, Color.WHITE)
 	duel.set_process_input(false)
 	duel.set_header(left.display_name(), right.display_name())
@@ -82,7 +100,10 @@ func _cast(duel: DuelView, id: String, side: int, hit: bool) -> void:
 	var element: String = skill["element"]
 	var caster := duel._fighters[side]
 	var target := duel._fighters[1 - side]
-	await duel.spend_mp(side, caster.mp, maxi(0, caster.mp - int(skill["mp"])))
+	var before_mp := caster.mp
+	caster.mp -= int(skill["mp"])
+	assert(caster.mp >= 0)
+	await duel.spend_mp(side, before_mp, caster.mp)
 	await duel.attack(side, action, GameData.element_color(element), str(skill.get("fx", "")), skill["name"], hit)
 	if hit:
 		var damage := mini(BattleLogic.calc_damage(caster, target, skill["power"], element), target.hp)

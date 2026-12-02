@@ -138,6 +138,25 @@ const V4_RIGS := {
 	"jellyking": {"preset": "blob", "deform_region": Vector4(0.50, 0.75, 0.56, 0.44), "hover_px": 4.5,
 		"protect_region": Vector4(0.52, 0.32, 0.27, 0.145),
 		"tail_root": Vector2(0.50, 0.52), "tail_tip": Vector2(0.55, 0.94)},
+	# E1: 원화 테스트에서 얼굴·무기가 움직인 경우에만 UV 변형 범위를 좁힌다.
+	"ashfox": {"preset": "beast_agile", "portrait_faces_left": true,
+		"deform_region": Vector4(0.63, 0.63, 0.31, 0.30)},
+	"cindernewt": {"preset": "beast_heavy", "portrait_faces_left": true,
+		"deform_region": Vector4(0.66, 0.73, 0.31, 0.26)},
+	"glowfairy": {"preset": "flyer", "portrait_faces_left": true,
+		"deform_region": Vector4(0.74, 0.48, 0.28, 0.32)},
+	"emberbear": {"preset": "beast_heavy",
+		"deform_region": Vector4(0.36, 0.70, 0.30, 0.27)},
+	"firesnake": {"preset": "anchored", "portrait_faces_left": true},
+	"goldlion": {"preset": "beast_agile", "portrait_faces_left": true,
+		"deform_region": Vector4(0.69, 0.66, 0.33, 0.29)},
+	"abysswhale": {"preset": "aquatic",
+		"deform_region": Vector4(0.35, 0.68, 0.33, 0.28)},
+	"tadpole": {"preset": "aquatic", "portrait_faces_left": true,
+		"deform_region": Vector4(0.73, 0.31, 0.27, 0.31)},
+	"froggeneral": {"preset": "warrior",
+		"deform_region": Vector4(0.65, 0.77, 0.35, 0.28)},
+	"gatoregg": {"preset": "anchored"},
 }
 
 

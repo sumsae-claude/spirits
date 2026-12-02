@@ -1,11 +1,23 @@
 extends Control
-## T5: each basic attack and real skill on both sides, at every battle speed.
+## Roster regression: each basic attack and real skill on both sides, at every battle speed.
 
 const Profiles = preload("res://scripts/battle/duel_profiles.gd")
 const Sequence = preload("res://scripts/battle/duel_sequence.gd")
 const BACKGROUND = preload("res://assets/battle/bg_grass.png")
 const SPECIES := ["crimsonfox", "moonmermaid", "flamemage", "earthgiant", "stormhawk", "jellyking"]
 const SAMPLE_SKILLS := ["inferno", "moon_song", "fire_ring", "earth_rumble", "air_blade", "jelly_storm"]
+const E1_SKILLS := {
+	"ashfox": "spark",
+	"cindernewt": "ember_spit",
+	"glowfairy": "glow_dust",
+	"emberbear": "magma_maul",
+	"firesnake": "fang_strike",
+	"goldlion": "golden_roar",
+	"abysswhale": "tidal_crash",
+	"tadpole": "tail_flick",
+	"froggeneral": "lance_charge",
+	"gatoregg": "shell_bump",
+}
 const LEVEL := 25
 const Pose = DuelPuppet.PoseState
 
@@ -19,7 +31,11 @@ func _ready() -> void:
 
 func _run() -> void:
 	var active := Profiles.V4_RIGS.keys()
-	assert(active.size() == SPECIES.size() and active.all(func(id): return id in SPECIES))
+	var samples := {}
+	for i in SPECIES.size():
+		samples[SPECIES[i]] = SAMPLE_SKILLS[i]
+	samples.merge(E1_SKILLS)
+	assert(active.size() == samples.size() and active.all(func(id): return samples.has(id)))
 	var options := OS.get_cmdline_user_args()
 	if "--mixed-only" in options:
 		await _verify_mixed()
@@ -28,32 +44,37 @@ func _run() -> void:
 	var render_smoke := "--render-smoke" in options
 	for speed in ([1] if render_smoke else [1, 2, 3]):
 		Engine.time_scale = speed
-		for i in SPECIES.size():
-			var id: String = SPECIES[i]
-			var skills: Array = [SAMPLE_SKILLS[i]] if render_smoke else (
-				[""] + GameData.species[id]["skills"].map(func(entry): return entry["id"]))
+		for id in samples:
+			var sample: String = samples[id]
+			var known: Array = GameData.species[id]["skills"].map(func(entry): return entry["id"])
+			assert(sample in known)
+			var skills: Array = ["", sample] if render_smoke else ([""] + known)
 			for skill in skills:
 				for side in 2:
 					await _verify_cast(id, skill, side, true)
 					await _verify_cast(id, skill, side, false)
-			await _verify_skip(id, SAMPLE_SKILLS[i], speed % 2)
+			await _verify_skip(id, sample, speed % 2)
 			if speed == 1:
-				await _verify_removal(id, SAMPLE_SKILLS[i])
+				await _verify_removal(id, sample)
 			print("T5_SPIRIT_PASS ", id, " speed=", speed)
 	Engine.time_scale = 1.0
 	await _verify_fallback()
 	await _verify_mixed()
-	assert(_cases == (24 if render_smoke else 216))
+	assert(_cases == (128 if render_smoke else 516))
 	print("T5_ROSTER_PASS ", _cases, " casts")
 	get_tree().quit()
 
 
-func _verify_cast(id: String, skill_id: String, side: int, hit: bool) -> void:
+static func review_spirit(id: String) -> Spirit:
 	var evolve_at := int(GameData.species[id].get("evolve_level", 0))
-	var test_level := mini(LEVEL, evolve_at - 1) if evolve_at > 0 else LEVEL
-	var left := Spirit.create(id, test_level)
-	var right := Spirit.create(id, test_level)
-	assert(left.species_id == id)
+	var spirit := Spirit.create(id, mini(LEVEL, evolve_at - 1) if evolve_at > 0 else LEVEL)
+	assert(spirit.species_id == id)
+	return spirit
+
+
+func _verify_cast(id: String, skill_id: String, side: int, hit: bool) -> void:
+	var left := review_spirit(id)
+	var right := review_spirit(id)
 	var defender := right if side == 0 else left
 	var attacker := left if side == 0 else right
 	var skill: Dictionary = GameData.skills.get(skill_id, {})
@@ -65,10 +86,11 @@ func _verify_cast(id: String, skill_id: String, side: int, hit: bool) -> void:
 	assert(actor != null and target != null)
 	assert(actor.mat != target.mat)
 	assert(actor.facing == (1.0 if side == 0 else -1.0))
-	assert(duel._sprites[side].flip_h == ((side == 1) != (id == "stormhawk")))
+	var faces_left := bool(Profiles.V4_RIGS[id].get("portrait_faces_left", false))
+	assert(duel._sprites[side].flip_h == ((side == 1) != faces_left))
 	# Floating spirits visibly move before they take an action.
 	await get_tree().create_timer(0.13).timeout
-	if id in ["moonmermaid", "flamemage", "stormhawk", "jellyking"]:
+	if float(Profiles.puppet_for(attacker)["hover_px"]) > 0.0:
 		assert(absf(actor.mat.get_shader_parameter("travel_px").y) > 0.5)
 	var before := defender.hp
 	var label: Label = duel._hp_labels[1 - side]
@@ -80,14 +102,15 @@ func _verify_cast(id: String, skill_id: String, side: int, hit: bool) -> void:
 		str(skill.get("name", "")), hit)
 	await get_tree().process_frame
 	assert(evidence.has(Pose.WINDUP) and evidence.has(Pose.ATTACK) and evidence.has(Pose.RECOIL))
-	assert(bool(evidence.get("frozen", false)) == (id == "crimsonfox" and hit))
+	var vfx := Profiles.resolve(attacker, action)
+	assert(bool(evidence.get("frozen", false)) == (hit and float(vfx["hitstop"]) > 0.0))
 	if id == "stormhawk":
 		assert(bool(evidence.get("swoop", false)) == (skill_id != "tempest"))
 	assert(defender.hp == before and label.text == hp_text)
 	assert(duel._reacted[1 - side] == ("hit" if hit else "miss"))
 	assert(target.state == (Pose.HIT if hit else Pose.DODGE))
 	assert(target.flash > 0.0 if hit else target.flash == 0.0)
-	assert(evidence.has("impact") and evidence.has("ghost") == (id == "crimsonfox"))
+	assert(evidence.has("impact") and evidence.has("ghost") == (int(vfx["afterimage"]) > 0))
 
 	if hit:
 		var power := int(skill.get("power", BattleLogic.BASIC_ATTACK_POWER))
@@ -134,7 +157,8 @@ func _watch_impact(duel: DuelView, side: int, hit: bool, label: Label,
 				continue
 			var start: Vector2 = duel._home[side] + duel._sprites[side].pivot_offset
 			assert(effect.origin == start)
-			assert(effect.sheet == (preload("res://assets/battle/vfx/fire_v3_sheet.png") if duel._fighters[side].species_id == "crimsonfox" else null))
+			var sheet := str(duel._prof[side]["sheet"])
+			assert(effect.sheet == (load(sheet) if not sheet.is_empty() else null))
 			if effect.puppet_impact:
 				assert(effect.target == (center if hit else center + Vector2(effect.facing * 62.0, 40.0)))
 			else:
@@ -147,8 +171,8 @@ func _watch_impact(duel: DuelView, side: int, hit: bool, label: Label,
 
 
 func _verify_skip(id: String, skill_id: String, side: int) -> void:
-	var left := Spirit.create(id, 16)
-	var right := Spirit.create(id, 16)
+	var left := review_spirit(id)
+	var right := review_spirit(id)
 	var duel := DuelView.open(self, left, right, BACKGROUND, Color.WHITE, Color.WHITE)
 	_skip_during_release(duel, side)
 	await duel.attack(side, {"type": "skill", "skill_id": skill_id}, Color.WHITE)
@@ -172,8 +196,8 @@ func _skip_during_release(duel: DuelView, side: int) -> void:
 
 
 func _verify_removal(id: String, skill_id: String) -> void:
-	var left := Spirit.create(id, 16)
-	var right := Spirit.create(id, 16)
+	var left := review_spirit(id)
+	var right := review_spirit(id)
 	var duel := DuelView.open(self, left, right, BACKGROUND, Color.WHITE, Color.WHITE)
 	await duel.attack(0, {"type": "skill", "skill_id": skill_id}, Color.WHITE)
 	var sprite: TextureRect = duel._sprites[1]
@@ -189,7 +213,7 @@ func _verify_removal(id: String, skill_id: String) -> void:
 func _verify_fallback() -> void:
 	for left_id in ["dewdrop", "jellyking"]:
 		var left := Spirit.create(left_id, 5)
-		var right := Spirit.create("ashfox", 5)
+		var right := Spirit.create("minnow", 5)
 		var duel := DuelView.open(self, left, right, null, Color.WHITE, Color.WHITE)
 		assert((duel._puppets[0] == null) == (left_id == "dewdrop") and duel._puppets[1] == null)
 		await duel.attack(0, {"type": "attack"}, Color.WHITE, "", "", false)
@@ -204,16 +228,19 @@ func _verify_mixed() -> void:
 	for side in 2:
 		for hit in [true, false]:
 			await _verify_mixed_cast(mage, mermaid, {"type": "sskill", "skill_id": "fire_bolt"}, side, hit)
-	var borrower := Spirit.create("ashfox", 5)
+	var borrower := review_spirit("ashfox")
+	var legacy_borrower := Spirit.create("dewdrop", 5)
 	for hit in [true, false]:
-		await _verify_mixed_cast(borrower, mermaid, {"type": "skill", "skill_id": "foxfire_dance"}, 0, hit)
+		for side in 2:
+			await _verify_mixed_cast(borrower, mermaid, {"type": "skill", "skill_id": "foxfire_dance"}, side, hit)
+		await _verify_mixed_cast(legacy_borrower, mermaid, {"type": "skill", "skill_id": "foxfire_dance"}, 0, hit)
 	var support := DuelView.open(self, mage, mermaid, BACKGROUND, Color.WHITE, Color.WHITE)
 	var hp_label := support._hp_labels[1] as Label
 	var initial_hp := hp_label.text
 	await support.attack(0, {"type": "sskill", "skill_id": "heal_light"}, Color.WHITE)
 	assert(support._reacted[1] == "" and support._puppets[1].flash == 0.0 and hp_label.text == initial_hp)
 	await support.finish()
-	assert(_mixed_cases == 6)
+	assert(_mixed_cases == 10)
 	print("T6_MIXED_PASS summon hit/miss/support, borrowed V3 sheet")
 
 
@@ -224,8 +251,18 @@ func _verify_mixed_cast(caster: Spirit, defender: Spirit, action: Dictionary, si
 	var puppet := duel._puppets[receiver]
 	var label := duel._hp_labels[receiver] as Label
 	var initial_hp := label.text
-	assert(duel._puppets[side] == null and duel._sprites[side].material == null and puppet != null)
+	var registered := not Profiles.puppet_for(caster).is_empty()
+	assert((duel._puppets[side] != null) == registered)
+	assert((duel._sprites[side].material != null) == registered and puppet != null)
+	var evidence := {}
+	if registered:
+		assert(caster.species_id == "ashfox" and not duel._puppets[side].mat.get_shader_parameter("tail_enabled"))
+		_watch_impact(duel, side, hit, label, initial_hp, evidence)
 	await duel.attack(side, action, Color.WHITE, "", "", hit)
+	if registered:
+		await get_tree().process_frame
+		assert(evidence.has("impact") and evidence.has("ghost"))
+		assert(bool(evidence.get("frozen", false)) == hit)
 	assert(duel._reacted[receiver] == ("hit" if hit else "miss"), "Reaction must begin at impact.")
 	assert(puppet.state == (Pose.HIT if hit else Pose.DODGE))
 	var has_sheet: bool = action["type"] == "skill"

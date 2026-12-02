@@ -15,6 +15,17 @@ const SAMPLE_UV := {
 		"face": Rect2(0.22, 0.38, 0.17, 0.18), "talons": Rect2(0.22, 0.63, 0.27, 0.15)},
 	"jellyking": {
 		"eyes": Rect2(0.41, 0.28, 0.23, 0.09), "crown": Rect2(0.24, 0.06, 0.48, 0.19)},
+	"ashfox": {"face": Rect2(0.08, 0.50, 0.23, 0.19)},
+	"cindernewt": {"face": Rect2(0.08, 0.42, 0.27, 0.18)},
+	"glowfairy": {"face": Rect2(0.15, 0.29, 0.30, 0.24)},
+	"emberbear": {"face": Rect2(0.63, 0.24, 0.31, 0.24)},
+	"firesnake": {"body": Rect2(0.0, 0.0, 1.0, 1.0)},
+	"goldlion": {"face": Rect2(0.08, 0.30, 0.27, 0.26)},
+	"abysswhale": {"face": Rect2(0.62, 0.17, 0.33, 0.34)},
+	"tadpole": {"face": Rect2(0.06, 0.55, 0.46, 0.25)},
+	"froggeneral": {
+		"face": Rect2(0.38, 0.26, 0.31, 0.23), "lance": Rect2(0.04, 0.05, 0.25, 0.91)},
+	"gatoregg": {"body": Rect2(0.0, 0.0, 1.0, 1.0)},
 }
 
 var _root: Node2D
@@ -35,41 +46,49 @@ func _run() -> void:
 	var pixels := 0
 	var worst := 0.0
 	var species := Profiles.V4_RIGS.keys()
-	for flip in [false, true]:
-		for state in [DuelPuppet.PoseState.WINDUP, DuelPuppet.PoseState.ATTACK, DuelPuppet.PoseState.DODGE]:
-			for child in _root.get_children():
-				_root.remove_child(child)
-				child.queue_free()
-			var pairs := {}
-			for i in species.size():
-				var id: String = species[i]
-				var y := float(32 + i * 200)
-				var reference := _puppet(id, Vector2(32, y), flip, state)
-				reference.mat.set_shader_parameter("deform_strength", 0.0)
-				var active := _puppet(id, Vector2(274, y), flip, state)
-				var erased := _puppet(id, Vector2(516, y), flip, state)
-				(erased.get_parent() as TextureRect).modulate.a = 0.0
-				pairs[id] = [reference, active, erased]
-			await RenderingServer.frame_post_draw
-			var image := get_viewport().get_texture().get_image()
-			for id in pairs:
-				var reference := pairs[id][0].get_parent() as TextureRect
-				var active := pairs[id][1].get_parent() as TextureRect
-				var erased := pairs[id][2].get_parent() as TextureRect
-				var erased_rect := Rect2i(Vector2i(erased.position), Vector2i(WIDTH, WIDTH)).grow(PADDING)
-				assert(_max_delta(image.get_region(erased_rect), BG) <= 1.1 / 255.0)
-				var protected: Dictionary = SAMPLE_UV.get(id, {})
-				var baseline := image.get_region(Rect2i(Vector2i(reference.position), Vector2i(WIDTH, WIDTH)))
-				var pose := image.get_region(Rect2i(Vector2i(active.position), Vector2i(WIDTH, WIDTH)))
-				for part in protected:
-					var area: Rect2 = protected[part]
-					if flip:
-						area.position.x = 1.0 - area.end.x
-					var rect := Rect2i(area.position * WIDTH, area.size * WIDTH)
-					var delta := _max_difference(baseline.get_region(rect), pose.get_region(rect))
-					assert(delta <= 2.1 / 255.0, "%s %s flip=%s pose=%s max=%s/255" % [id, part, flip, state, delta * 255.0])
-					pixels += rect.get_area()
-					worst = maxf(worst, delta)
+	var failures := 0
+	for first in range(0, species.size(), 6):
+		var batch := species.slice(first, first + 6)
+		for flip in [false, true]:
+			for state in [DuelPuppet.PoseState.WINDUP, DuelPuppet.PoseState.ATTACK, DuelPuppet.PoseState.DODGE]:
+				for child in _root.get_children():
+					_root.remove_child(child)
+					child.queue_free()
+				var pairs := {}
+				for i in batch.size():
+					var id: String = batch[i]
+					var y := float(32 + i * 200)
+					var reference := _puppet(id, Vector2(32, y), flip, state)
+					reference.mat.set_shader_parameter("deform_strength", 0.0)
+					var active := _puppet(id, Vector2(274, y), flip, state)
+					var erased := _puppet(id, Vector2(516, y), flip, state)
+					(erased.get_parent() as TextureRect).modulate.a = 0.0
+					pairs[id] = [reference, active, erased]
+				await RenderingServer.frame_post_draw
+				var image := get_viewport().get_texture().get_image()
+				for id in pairs:
+					var reference := pairs[id][0].get_parent() as TextureRect
+					var active := pairs[id][1].get_parent() as TextureRect
+					var erased := pairs[id][2].get_parent() as TextureRect
+					var erased_rect := Rect2i(Vector2i(erased.position), Vector2i(WIDTH, WIDTH)).grow(PADDING)
+					assert(_max_delta(image.get_region(erased_rect), BG) <= 1.1 / 255.0)
+					var protected: Dictionary = SAMPLE_UV.get(id, {})
+					var baseline := image.get_region(Rect2i(Vector2i(reference.position), Vector2i(WIDTH, WIDTH)))
+					var pose := image.get_region(Rect2i(Vector2i(active.position), Vector2i(WIDTH, WIDTH)))
+					for part in protected:
+						var area: Rect2 = protected[part]
+						if flip:
+							area.position.x = 1.0 - area.end.x
+						var rect := Rect2i(area.position * WIDTH, area.size * WIDTH)
+						var delta := _max_difference(baseline.get_region(rect), pose.get_region(rect))
+						if delta > 2.1 / 255.0:
+							failures += 1
+							push_error("%s %s flip=%s pose=%s max=%s/255" % [id, part, flip, state, delta * 255.0])
+						pixels += rect.get_area()
+						worst = maxf(worst, delta)
+	if failures > 0:
+		get_tree().quit(1)
+		return
 	print("T5_PORTRAIT_PASS ", pixels, " sampled pixels; max channel delta=", roundi(worst * 255.0))
 	_root.queue_free()
 	await get_tree().process_frame

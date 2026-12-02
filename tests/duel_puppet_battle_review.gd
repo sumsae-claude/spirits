@@ -29,6 +29,7 @@ func _run() -> void:
 	board.tut_queue.clear()
 	board._show_next_tutorial()
 	await _verify_actions(board)
+	await _verify_e1_actions(board)
 	await _verify_walk(board)
 	get_tree().quit()
 
@@ -57,6 +58,46 @@ func _verify_actions(board: Node) -> void:
 				assert(target.spirit.hp == (expected[1 if basic else 2] if hit else expected[0]))
 				assert(actor.spirit.mp == expected[4 if basic else 5] and target.status.is_empty())
 	print("T5_BOARD_PASS 24 seeded actions")
+
+
+func _verify_e1_actions(board: Node) -> void:
+	var actor: BattleUnit = board.vanguard_unit
+	var target: BattleUnit = board.stage_enemy_units[0] if not board.stage_enemy_units.is_empty() else board.enemy_summoner_unit
+	assert(target != null)
+	var probe := RandomNumberGenerator.new()
+	var cases := 0
+	for id in Roster.E1_SKILLS:
+		var skill: String = Roster.E1_SKILLS[id]
+		for basic in [true, false]:
+			var action := {"type": "attack"} if basic else {"type": "skill", "skill_id": skill}
+			for hit in [true, false]:
+				actor.spirit = Roster.review_spirit(id)
+				target.spirit = Roster.review_spirit(id)
+				actor.status = ""
+				target.status = ""
+				actor.status_turns = 0
+				target.status_turns = 0
+				assert(skill in actor.spirit.known_skills())
+				var response: String = await board._choose_response(actor, target, action)
+				var chance: float = board._hit_chance(actor, target, action, response == "defend")
+				var seed_value := 0
+				for candidate in range(1, 256):
+					probe.seed = candidate
+					if (probe.randf() * 100.0 < chance) == hit:
+						seed_value = candidate
+						break
+				assert(seed_value > 0)
+				var before_hp := target.spirit.hp
+				var before_mp := actor.spirit.mp
+				board.rng.seed = seed_value
+				await board._perform(actor, action, target)
+				assert((target.spirit.hp < before_hp) if hit else target.spirit.hp == before_hp)
+				assert(actor.spirit.mp == before_mp - (0 if basic else int(GameData.skills[skill]["mp"])))
+				print("E1_BOARD_STATE ", [id, action, hit, chance, seed_value, before_hp, target.spirit.hp,
+					before_mp, actor.spirit.mp, target.status, target.status_turns, actor.spirit.xp])
+				cases += 1
+	assert(cases == 40)
+	print("E1_BOARD_PASS ", cases, " seeded actions")
 
 
 func _verify_walk(board: Node) -> void:

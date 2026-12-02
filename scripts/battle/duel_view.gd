@@ -242,7 +242,10 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 	_prof[side] = prof
 	if skip:
 		return
-	_hold_idle(side, true)
+	# 공격 시작부터 반격·피격·회피·여운까지 양쪽의 대기 위상만 정지한다.
+	# 스프링과 이펙트는 계속 처리하며 finish/skip에서 정지를 해제한다.
+	for idle_side in 2:
+		_hold_idle(idle_side, true)
 	var sprite: TextureRect = _sprites[side]
 	var fx := Sequence.new()
 	# HP·MP 줄 위 영역만 사용한다.
@@ -346,7 +349,6 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 		_stop_shake()
 	layer.hide()
 	layer.queue_free()
-	_hold_idle(side, false)
 
 
 ## 프로파일의 돌진 정도 (0 → 1 → 0): 발사 구간 앞쪽에서 튀어나갔다가 돌아온다
@@ -450,10 +452,7 @@ func _play_tail(fx: Sequence, layer: Control, sprite: TextureRect, side: int, el
 		back.parallel().tween_property(sprite, "rotation", 0.0, 0.16)
 		back.parallel().tween_property(sprite, "scale", Vector2.ONE, 0.16)
 		back.parallel().tween_property(sprite, "modulate", Color.WHITE, 0.16)
-		back.finished.connect(_hold_idle.bind(side, false))
 	while elapsed < fx.seconds and not skip and is_inside_tree():
-		if _puppets[side] != null and _puppets[side].state == DuelPuppet.PoseState.IDLE:
-			_hold_idle(side, false)
 		fx.advance(elapsed / fx.seconds)
 		await get_tree().process_frame
 		elapsed += get_process_delta_time()
@@ -468,7 +467,6 @@ func _play_tail(fx: Sequence, layer: Control, sprite: TextureRect, side: int, el
 	if is_instance_valid(layer):
 		layer.queue_free()
 	_tails -= 1
-	_hold_idle(side, false)
 
 
 ## 명중 순간 창 전체가 하얗게 번쩍

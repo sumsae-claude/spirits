@@ -161,18 +161,17 @@ func _verify_attack_pause(board: Node, mover: BattleUnit) -> void:
 	_assert_map_idle_held(board, phases)
 	var initial: Texture2D = duel._sprites[0].texture
 	var other_phase := duel._puppets[1].elapsed
-	duel.attack(0, {"type": "attack"}, Color.WHITE)
-	await get_tree().create_timer(0.3).timeout
-	assert(duel._sprites[0].texture == initial and duel._idle_paused[0])
-	assert(board._summoner_walk_phase(mover) == phase)
-	_assert_map_idle_held(board, phases)
-	assert(duel._puppets[1].elapsed > other_phase)
-	while duel._idle_paused[0]:
+	_check_popup_windup(duel, board, mover, initial, phase, other_phase, phases)
+	await duel.attack(0, {"type": "attack"}, Color.WHITE)
+	# 첫 공격의 여운이 끝나도 반격 전 대기 모션이 다시 시작되지 않는다.
+	while duel._tails > 0 or duel._puppets[1].state != DuelPuppet.PoseState.IDLE:
 		await get_tree().process_frame
-	await get_tree().create_timer(0.25).timeout
-	assert(duel._sprites[0].texture != initial and board._summoner_walk_phase(mover) == phase)
+	assert(duel._idle_paused[0] and duel._idle_paused[1])
+	assert(duel._sprites[0].texture == initial and board._summoner_walk_phase(mover) == phase)
 	_assert_map_idle_held(board, phases)
 	await duel.attack(1, {"type": "attack"}, Color.WHITE)
+	assert(duel._idle_paused[0] and duel._idle_paused[1])
+	assert(duel._sprites[0].texture == initial and duel._puppets[1].elapsed == other_phase)
 	_assert_map_idle_held(board, phases)
 	await duel.finish()
 	await get_tree().process_frame
@@ -238,3 +237,11 @@ func _verify_popup_skip(board: Node, mover: BattleUnit, target: BattleUnit) -> v
 			assert(u.idle_time(board.time) > phases[u])
 	Engine.time_scale = previous_speed
 	print("MAP_POPUP_IDLE_PASS all units, normal/counter/skip")
+
+func _check_popup_windup(duel: DuelView, board: Node, mover: BattleUnit, initial: Texture2D,
+		phase: float, other_phase: float, phases: Dictionary) -> void:
+	await get_tree().create_timer(0.3).timeout
+	assert(duel._sprites[0].texture == initial and duel._idle_paused[0])
+	assert(board._summoner_walk_phase(mover) == phase)
+	_assert_map_idle_held(board, phases)
+	assert(duel._idle_paused[1] and duel._puppets[1].elapsed == other_phase)

@@ -1,0 +1,206 @@
+extends Node
+## 전투 팝업 대기 모션 추적 (리안 대 이안 = 정령사 대 정령사, 정령사 대 V4 정령).
+## 실제 전투 흐름의 팝업 세 가지에서 매 프레임 양쪽 그림의 실제 텍스처·프레임·V4 퍼펫 대기 시계·위치를 기록한다.
+##  1) 공격 선택 창 (_show_attack_confirm → _compare_card)
+##  2) 방어 선택 창 (_ask_response, 적의 공격에 반격·방어 고르기 → _compare_card)
+##  3) 전투 연출 창 (_perform → MP·공격·피격·반격·여운·종료, DuelView) — 1·2·3배속과 탭 스킵
+## 팝업이 떠 있는 동안 대기 모션(걷기 프레임·퍼펫 대기·흔들림)이 바뀌면 실패. 공격 동작(DuelView의 자세·이동)은 세지 않는다.
+## 실행: godot --path . res://tests/duel_idle_trace.tscn          (-- --hold 로 화면 녹화용 대기 시간 늘림)
+## 결과: IDLE_TRACE <장면> ... changes=<대기 변화 수> → 마지막 줄 IDLE_TRACE_PASS / IDLE_TRACE_FAIL
+
+var board: Node = null
+var failures := 0
+var _duel: DuelView = null
+var _duel_changes := 0
+var _duel_frames := 0
+var _duel_last: Array = [null, null]
+var _duel_last_puppet: Array = [-1.0, -1.0]
+
+
+func _ready() -> void:
+	call_deferred("_run")
+
+
+func _hold() -> float:
+	return 2.5 if "--hold" in OS.get_cmdline_user_args() else 1.2
+
+
+func _run() -> void:
+	var placeholder := Node.new()
+	get_tree().root.add_child(placeholder)
+	get_tree().current_scene = placeholder
+	GameState.new_game("리안", "fire")
+	GameState.flags["battle_anim"] = true
+	GameState.flags["response_mode"] = "counter"
+	GameState.cleared_stages = ["1-1", "1-2"]
+	GameState.start_stage(GameData.find_node("1-3")["node"])
+	for frame in 90:
+		await get_tree().process_frame
+	board = get_tree().current_scene
+	board.tut_queue.clear()
+	board._show_next_tutorial()
+	for opponent in ["summoner", "spirit"]:
+		for speed in [1, 2, 3]:
+			await _scenario_confirm(opponent, speed)
+			await _scenario_ask(opponent, speed)
+			await _scenario_duel(opponent, speed, false)
+		await _scenario_duel(opponent, 1, true)
+	print("IDLE_TRACE_PASS" if failures == 0 else "IDLE_TRACE_FAIL %d" % failures)
+	get_tree().quit()
+
+
+## 리안(아군 정령사)과 상대(이안 정령사 또는 홍련여우)를 나란히 세운다
+func _setup(opponent: String) -> Array:
+	var actor: BattleUnit = board.summoner_unit
+	actor.spirit = GameState.summoner
+	actor.spirit.hp = actor.spirit.max_hp()
+	actor.spirit.mp = actor.spirit.max_mp()
+	var target: BattleUnit = board.stage_enemy_units[0] if not board.stage_enemy_units.is_empty() else board.enemy_summoner_unit
+	target.spirit = Summoner.create_summoner("이안", "water", 5) if opponent == "summoner" else Spirit.create("crimsonfox", 8)
+	target.team = 1
+	target.status = ""
+	actor.status = ""
+	for c in board.grid.neighbors(actor.cell):
+		if board.grid.is_walkable(c) and not board._occupied(target).has(c):
+			target.cell = c
+			target.draw_pos = board.grid.to_pixel(c)
+			break
+	return [actor, target]
+
+
+## 팝업 안 그림들의 대기 모션 상태 (걷기 프레임·텍스처, 퍼펫 대기 시계, 위치)
+func _snapshot(root: Node) -> Array:
+	var out := []
+	for tr in root.find_children("*", "TextureRect", true, false):
+		var t: TextureRect = tr
+		if t.texture == null or t.size.x < 40.0:
+			continue
+		var frame := -1
+		if t.texture is AnimatedTexture:
+			frame = (t.texture as AnimatedTexture).current_frame
+		var puppet_t := -1.0
+		for ch in t.get_children():
+			if ch is DuelPuppet:
+				puppet_t = (ch as DuelPuppet).elapsed
+		out.append([t.get_instance_id(), t.texture.get_rid().get_id(), frame, puppet_t, t.position])
+	return out
+
+
+func _trace(root: Node, seconds: float) -> Array:
+	var changes := 0
+	var frames := 0
+	var prev := _snapshot(root)
+	var t0 := Time.get_ticks_msec()
+	var kinds := {}
+	while (Time.get_ticks_msec() - t0) / 1000.0 < seconds and is_instance_valid(root):
+		await get_tree().process_frame
+		if not is_instance_valid(root):
+			break
+		var cur := _snapshot(root)
+		frames += 1
+		for i in mini(cur.size(), prev.size()):
+			if cur[i][1] != prev[i][1]:
+				kinds["texture"] = true
+				changes += 1
+			elif cur[i][2] != prev[i][2]:
+				kinds["walk_frame"] = true
+				changes += 1
+			elif not is_equal_approx(cur[i][3], prev[i][3]):
+				kinds["puppet_idle"] = true
+				changes += 1
+			elif not (cur[i][4] as Vector2).is_equal_approx(prev[i][4]):
+				kinds["bob"] = true
+				changes += 1
+		prev = cur
+	return [frames, changes, kinds.keys(), prev.size()]
+
+
+func _report(name: String, res: Array) -> void:
+	var ok: bool = res[1] == 0 and res[3] >= 2
+	if not ok:
+		failures += 1
+	print("IDLE_TRACE %s frames=%d icons=%d changes=%d kinds=%s %s" % [name, res[0], res[3], res[1], str(res[2]), "OK" if ok else "FAIL"])
+
+
+func _scenario_confirm(opponent: String, speed: int) -> void:
+	var pair := _setup(opponent)
+	Engine.time_scale = float(speed)
+	board.active = pair[0]
+	board.choose_target = pair[1]
+	board.confirm_pick = 0
+	board._show_attack_confirm()
+	await get_tree().process_frame
+	_report("confirm/%s/x%d" % [opponent, speed], await _trace(board.attack_confirm, _hold()))
+	board._close_attack_confirm()
+	Engine.time_scale = 1.0
+	await get_tree().process_frame
+
+
+func _scenario_ask(opponent: String, speed: int) -> void:
+	var pair := _setup(opponent)
+	Engine.time_scale = float(speed)
+	var before := board.ui_root.get_child_count()
+	board._ask_response(pair[1], pair[0], {"type": "attack"}, true)   # 상대가 리안을 공격 → 반격/방어 고르기
+	await get_tree().process_frame
+	var overlay: Node = board.ui_root.get_child(board.ui_root.get_child_count() - 1)
+	assert(board.ui_root.get_child_count() > before)
+	_report("ask/%s/x%d" % [opponent, speed], await _trace(overlay, _hold()))
+	for b in overlay.find_children("*", "Button", true, false):
+		if "확인" in (b as Button).text or "결정" in (b as Button).text:
+			(b as Button).pressed.emit()
+			break
+	for i in 10:
+		await get_tree().process_frame
+	if is_instance_valid(overlay) and not overlay.is_queued_for_deletion():
+		overlay.queue_free()
+	Engine.time_scale = 1.0
+	await get_tree().process_frame
+
+
+## 전투 연출 창: 양쪽 걷기 프레임·퍼펫 대기 시계는 공격 시작(양쪽 정지)부터 종료까지 바뀌면 안 됨
+func _scenario_duel(opponent: String, speed: int, skip: bool) -> void:
+	var pair := _setup(opponent)
+	Engine.time_scale = float(speed)
+	board.rng.seed = 1
+	_duel = null
+	_duel_changes = 0
+	_duel_frames = 0
+	set_process(true)
+	if skip:
+		get_tree().create_timer(0.9 * speed).timeout.connect(func():
+			if _duel != null and is_instance_valid(_duel):
+				_duel.skip = true)
+	await board._perform(pair[0], {"type": "attack"}, pair[1])
+	while _duel != null and is_instance_valid(_duel):
+		await get_tree().process_frame
+	set_process(false)
+	Engine.time_scale = 1.0
+	_report("duel/%s/x%d%s" % [opponent, speed, "/skip" if skip else ""], [_duel_frames, _duel_changes, ["duel_idle"] if _duel_changes > 0 else [], 2])
+	await get_tree().process_frame
+
+
+func _process(_d: float) -> void:
+	if board == null:
+		return
+	if _duel == null or not is_instance_valid(_duel):
+		_duel = null
+		for c in board.ui_root.get_children():
+			if c is DuelView and not c.is_queued_for_deletion():
+				_duel = c
+				_duel_last = [null, null]
+				_duel_last_puppet = [-1.0, -1.0]
+	if _duel == null:
+		return
+	_duel_frames += 1
+	for side in 2:
+		var spr: TextureRect = _duel._sprites[side]
+		var puppet_t := -1.0
+		if _duel._puppets[side] != null:
+			puppet_t = _duel._puppets[side].elapsed
+		if _duel._idle_paused[side]:
+			if _duel_last[side] != null and spr.texture != _duel_last[side]:
+				_duel_changes += 1
+			if _duel_last_puppet[side] >= 0.0 and puppet_t >= 0.0 and not is_equal_approx(puppet_t, _duel_last_puppet[side]):
+				_duel_changes += 1
+		_duel_last[side] = spr.texture
+		_duel_last_puppet[side] = puppet_t

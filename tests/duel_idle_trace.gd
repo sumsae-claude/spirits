@@ -139,7 +139,7 @@ func _scenario_confirm(opponent: String, speed: int) -> void:
 func _scenario_ask(opponent: String, speed: int) -> void:
 	var pair := _setup(opponent)
 	Engine.time_scale = float(speed)
-	var before := board.ui_root.get_child_count()
+	var before: int = board.ui_root.get_child_count()
 	board._ask_response(pair[1], pair[0], {"type": "attack"}, true)   # 상대가 리안을 공격 → 반격/방어 고르기
 	await get_tree().process_frame
 	var overlay: Node = board.ui_root.get_child(board.ui_root.get_child_count() - 1)

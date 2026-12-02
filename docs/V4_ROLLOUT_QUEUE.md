@@ -1,0 +1,29 @@
+# V4 전체 정령 확장 작업 큐
+
+기준: gemini/spirit-v4 fa23784 (T1~T6 완료), main 0d09440.
+이 문서는 대표 6종 이후의 별도 확장 계획이다. 기존 V4_TASK_QUEUE.md의 T1~T6을 반복하지 않는다. 사용자 응답에 따라 계획을 등록하지만 영상 품질·모바일 검증 및 실제 확장 착수 승인은 별도 게이트로 남긴다. main 병합은 명시 승인 전 금지한다. design/world-encounters 및 다른 브랜치 수정 금지.
+
+## 선행 게이트
+- [ ] E0. 대표 6종 영상 사용자 검토, 모바일 실제 플레이 확인 및 확장 착수 승인. 스마트폰에서 테스트할 수 있도록 현재 브랜치 ZIP 또는 Godot 실행 절차를 제공한다. 모바일 FPS 미측정이면 미측정으로 기록하고 사용자 판단을 받는다. main 병합 여부는 별도 결정한다.
+
+## 배치 큐
+- [ ] E1. 공통 프리셋 우선 10종: `ashfox`, `cindernewt`, `glowfairy`, `emberbear`, `firesnake`, `goldlion`, `abysswhale`, `tadpole`, `froggeneral`, `gatoregg`
+- [ ] E2. 공통 프리셋 우선 10종: `swampgator`, `minnow`, `pearlclam`, `frostwolf`, `flowerfairy`, `mudball`, `leafkid`, `thornknight`, `stonegate`, `whirlmouse`
+- [ ] E3. 공통 프리셋 우선 9종: `galemouse`, `thundereagle`, `fluffball`, `cloudfluff`, `skyfluff`, `batling`, `nightbat`, `shadowbat`, `kingdragonfly`
+- [ ] E4. 개별 보정 후보 13종: `emberbean`, `blazebean`, `sunbean`, `wispimp`, `dewdrop`, `tidesprite`, `jellykid`, `pebble`, `budling`, `mudlump`, `toadstool`, `thundercloud`, `flamemoth`
+- [ ] E5. 개별 보정 후보 13종: `skyfiremoth`, `icefairy`, `dragonfly`, `stormdragonfly`, `lavanewt`, `boulder`, `mossturtle`, `oaktortoise`, `rockling`, `rockshell`, `torchimp`, `soulking`, `matchkid`
+- [ ] E6. 개별 보정 후보 12종: `infernomage`, `gardenqueen`, `ginsengsage`, `stormdjinn`, `windflower`, `frogknight`, `leafwarrior`, `mantisblade`, `mistwhale`, `streamserpent`, `cloudegg`, `typhoonmouse`
+- [ ] E7. 복합 조정 후보 10종: `guardian_fire`, `guardian_water`, `guardian_grass`, `guardian_wind`, `companion_grass`, `companion_wind`, `heavenfox`, `volcadrake`, `oceanwhale`, `worldtortoise`
+- [ ] E8. 복합 조정 후보 11종: `rockfort`, `lanternfairy`, `tsunamisprite`, `venomjelly`, `mudgiant`, `babygator`, `lightdragon`, `breezebird`, `whitecrane`, `cloudpegasus`, `galeblade`
+- [ ] E9. 전체 94종 통합 회귀, 최종 영상·문서, 사용자 검토 및 병합 승인 대기.
+
+## 배치 실행 규칙
+1. E0 승인 전 E1 이후 구현 금지. 승인 근거를 기록한다. 최신 원격 브랜치, HANDOFF.md, V4_TASK_QUEUE.md, SPIRIT_MOTION_CLASSIFICATION.md 및 이 문서를 읽는다. 한 세션에 최초 미완료 배치 하나만 실행한다. 다른 에이전트와 동시 작업 금지.
+2. 실제 원화·스킬·분류표에 맞춰 V4_RIGS와 기존 8개 프리셋을 사용한다. 등록 한 줄부터 시작하고 필요할 때만 보정한다. 공통 설정 변경은 기존 등록 전부 회귀한다. 새로운 엔진, 원화 변경, 밸런스 수정 금지. 무기·얼굴·갑옷·실루엣 보호, 방향·부유·접지, 기존 V3 효과와 미스 회피 유지. 복합 자세 전환이나 독립 관절 등 기존 UV 방식 한계는 기록하고 별도 승인 없이 대규모 구현하지 않는다.
+3. 로스터 테스트의 기존 6종 고정 등록 개수 가정을 배치 확장에 대응하게 수정하되 기존 검증을 약화하지 않는다. 등록 ID와 분류표·데이터 간 일치, 중복·누락 및 미등록 fallback을 확인한다. 신규 각 종 기본 공격·대표 기술 좌우 명중/미스, 1/2/3배속, 히트스톱·스킵·퇴장, HP/MP·판정, 알파·보호 영역, 투사체 및 HUD 동기화 검증. Godot 4.3+ GL Compatibility와 헤드리스에서 실행하고 기존 6종 및 앞선 배치 회귀를 수행한다. 가능한 경우 두 검증 버전 유지. 실제 모바일 FPS와 가상 고정 FPS 구분.
+4. 배치별 모든 신규 정령의 명중/회피를 식별할 수 있는 MP4를 docs/media에 저장한다(모바일 재생 가능 H.264). 실제 시각 검토를 수행하고 결함을 수정하거나 미완료로 남긴다. 검증을 생략하지 않는다.
+5. 테스트 명령·결과·영상 링크·예외·변경 파일을 HANDOFF와 이 문서에 기록한다. 완료 조건 충족 시에만 체크 후 커밋·푸시. 다음 배치로 자동 진입하지 않는다. 사용자 또는 검수자가 영상 확인 후 다음 세션 진행. 강제 푸시·main 병합 금지.
+6. E9는 94종 모두 등록·검증, 진화 계열과 수호·동반자 확인, 정령사 공격/회복 및 혼합 전투, 기존 필드 이동·원화·전투 데이터 보존, 모든 스킬의 가능한 자동 검증, 실제 모바일 검증 기록과 전체 변경 diff 검토를 포함한다. 고유 스킬 새 이펙트 제작은 별도 범위.
+
+## 진행 기록
+- 2026-12-02: ChatGPT가 T6 분류표의 88종을 중복 없이 8개 배치로 분할. 구현·테스트 및 병합은 아직 하지 않음.

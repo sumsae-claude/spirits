@@ -123,6 +123,23 @@
 
 5. (완료) **거점 상세 공간 정리**: 위쪽 [초상화 | 이름·설명·HP/MP·능력치], 그 아래 공격 카드. '꾹 누르면 내용' 문구 뺌. **진화 조건은 상세에서 안 알려 줌**(도감에서만 "Lv.N에 ○○로 진화"), 진화할 수 있게 되면 그때 비교·진화 버튼만
 
+## Gemini V4 확장 · E0 모바일 검토 준비
+
+검토용 프로젝트는 원격 `gemini/spirit-v4`의 `563edd2` 기준이다. 정령 V4는 대표 6종에 켜져 있다. 사용자는 비교 영상의 움직임을 괜찮다고 평가했고, 홍련여우 업화가 빗나갈 때 발생하는 폭발의 의도를 확인했다. [검토용 프로젝트 ZIP](https://github.com/sumsae-claude/spirits/archive/563edd29bcce33ed58ef21ba129164c0148cdf77.zip) · [대표 6종 비교 MP4](https://raw.githubusercontent.com/sumsae-claude/spirits/563edd29bcce33ed58ef21ba129164c0148cdf77/docs/media/spirit-v4-roster-comparison.mp4)
+
+### Android에서 실행
+
+1. Android용 Godot Editor를 설치한다. ZIP을 내려받아 문서 폴더 등에 압축을 풀고 안쪽의 `project.godot`을 찾는다. [Google Play](https://play.google.com/store/apps/details?id=org.godotengine.editor.v4) · [Android 편집기 안내](https://docs.godotengine.org/en/stable/tutorials/editor/using_the_android_editor.html)
+2. Godot 프로젝트 관리자에서 **Import**를 누르고 `project.godot`을 선택한다. 편집기가 리소스를 읽은 다음 **프로젝트 실행 ▶**으로 타이틀을 열고 **새 게임**에서 실제 전투에 진입한다. 프로젝트 렌더러는 GL Compatibility로 설정돼 있다.
+3. 대표 6종을 바로 보려면 편집기 파일 목록에서 `tests/duel_puppet_comparison.tscn`을 연 뒤 **현재 씬 실행**을 누른다. 위쪽에서 명중과 HP 감소, 아래쪽에서 회피와 HP 유지를 확인한다. 터치 스킵은 새 게임의 실제 전투 팝업에서 확인한다.
+4. 기기명과 Android 버전, 실제 전투에서 확인한 명중·회피·스킵 결과를 기록한다. FPS를 확인할 수 있으면 측정값을 추가한다.
+
+### 실행 검증
+
+- 공개 GitHub ZIP의 압축 무결성을 확인했다. 다운로드한 소스에서 Godot 4.3 및 4.7.2의 임포트·타이틀 실행, 헤드리스 전투 조합 216건과 혼합 7건, 실제 1-3 전투 24건, 정령사 4명의 맵 이동을 각각 실행했다.
+- 두 버전의 데스크톱 GL Compatibility에서 대표 시전 24건, 혼합 7건, 보호 픽셀 검증을 각각 통과했다. Godot 4.3에서 대표 6종 영상을 다시 캡처했고, 기존 영상 제작에 사용한 T6 원본과 729프레임이 일치했다. 위 MP4를 E0 비교 자료로 사용한다.
+- 실행 명령은 아래 T5 재현 명령을 사용한다. 타이틀 시작 검증은 압축을 푼 프로젝트 폴더에서 `godot --headless --quit-after 75`로 재현한다. 모바일 실기 플레이와 FPS는 아직 확인하지 않았다. E0는 실기 결과와 E1 착수 승인 대기다. [확장 작업 큐](V4_ROLLOUT_QUEUE.md)
+
 ## Gemini V4 작업 큐 · T6 최종 검수
 
 - V3 `33b1d6a`, Gemini 초판 `9fd2cfc`, T5 `fc83b6a`, 최신 `main` `0d09440`을 대조했다. 브랜치의 게임 변경은 전투 팝업과 모션 셰이더에 집중돼 있다. 원화, 필드 이동과 정령사 걷기, 밸런스·판정·스킬 데이터는 최신 `main`과 일치한다. V3 화염 시트도 V3 기준선과 일치한다.

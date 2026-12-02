@@ -3037,10 +3037,12 @@ func _open_duel(left: BattleUnit, right: BattleUnit, left_color: Color, right_co
 	# 팝업 내부 공격/반격의 대기 제어와는 분리한다.
 	var held_units := units.duplicate()
 	var source := duel.get_instance_id()
-	for u: BattleUnit in held_units:
+	for entry in held_units:
+		var u: BattleUnit = entry
 		u.hold_idle(true, time, source)
 	duel.tree_exited.connect(func():
-		for u: BattleUnit in held_units:
+		for entry in held_units:
+			var u: BattleUnit = entry
 			u.hold_idle(false, time, source), CONNECT_ONE_SHOT)
 	return duel
 

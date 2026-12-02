@@ -152,7 +152,8 @@ func _verify_attack_pause(board: Node, mover: BattleUnit) -> void:
 	var target: BattleUnit = board.vanguard_unit
 	target.spirit = Roster.review_spirit("batling")
 	var phases := {}
-	for u: BattleUnit in board.units:
+	for entry in board.units:
+		var u: BattleUnit = entry
 		phases[u] = u.idle_time(board.time)
 	var phase: float = board._summoner_walk_phase(mover)
 	var duel: DuelView = board._open_duel(mover, target, Color.WHITE, Color.WHITE)
@@ -176,7 +177,8 @@ func _verify_attack_pause(board: Node, mover: BattleUnit) -> void:
 	await duel.finish()
 	await get_tree().process_frame
 	await get_tree().create_timer(0.25).timeout
-	for u: BattleUnit in phases:
+	for entry in phases:
+		var u: BattleUnit = entry
 		assert(u.idle_time(board.time) > phases[u])
 	assert(board._summoner_walk_phase(mover) > phase)
 	await _verify_popup_skip(board, mover, target)
@@ -205,7 +207,8 @@ func _verify_attack_pause(board: Node, mover: BattleUnit) -> void:
 
 ## 배경 맵 전체의 시계(참전자·비참전자, 양 진영)를 검사한다.
 func _assert_map_idle_held(board: Node, phases: Dictionary) -> void:
-	for u: BattleUnit in phases:
+	for entry in phases:
+		var u: BattleUnit = entry
 		assert(is_equal_approx(u.idle_time(board.time), phases[u]))
 
 
@@ -214,7 +217,8 @@ func _verify_popup_skip(board: Node, mover: BattleUnit, target: BattleUnit) -> v
 	for speed in [1.0, 2.0, 3.0]:
 		Engine.time_scale = speed
 		var phases := {}
-		for u: BattleUnit in board.units:
+		for entry in board.units:
+			var u: BattleUnit = entry
 			phases[u] = u.idle_time(board.time)
 		# 기존 맵 공격 정지와 팝업 정지의 중첩도 검증한다.
 		mover.hold_idle(true, board.time)
@@ -229,7 +233,8 @@ func _verify_popup_skip(board: Node, mover: BattleUnit, target: BattleUnit) -> v
 		await duel.finish()
 		await get_tree().process_frame
 		await get_tree().create_timer(0.1).timeout
-		for u: BattleUnit in phases:
+		for entry in phases:
+			var u: BattleUnit = entry
 			assert(u.idle_time(board.time) > phases[u])
 	Engine.time_scale = previous_speed
 	print("MAP_POPUP_IDLE_PASS all units, normal/counter/skip")

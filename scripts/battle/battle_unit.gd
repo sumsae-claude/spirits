@@ -18,6 +18,7 @@ var revealed := false      # 수호 정령의 실이 드러남 (디스펠 가능
 var anim_offset := Vector2.ZERO  # 공격 돌진·피격 흔들림
 var idle_hold_since := -1.0
 var idle_held_time := 0.0
+var _idle_hold_sources: Dictionary = {}
 var walk_left := false
 var walk_cycle_phase := 0.0      # 가장 최근 이동·대기 전환 시점의 프레임 위상
 var walk_idle_since := 0.0       # 맵 시계 기준 대기가 시작된 시간
@@ -40,17 +41,23 @@ const STATUS_NAMES := {"poison": "독", "sleep": "잠", "confusion": "혼란", "
 const STATUS_COLORS := {"poison": Color(0.7, 0.4, 0.95), "sleep": Color(0.55, 0.7, 1.0), "confusion": Color(1.0, 0.75, 0.3), "slow": Color(0.6, 0.85, 0.6), "petrify": Color(0.7, 0.7, 0.72)}
 
 
-## 공격 연출 중에는 이 유닛의 대기 시계만 멈춘다.
+## 공격 연출/전투 팝업 중에는 이 유닛의 대기 시계만 멈춘다.
 func idle_time(now: float) -> float:
 	return (idle_hold_since if idle_hold_since >= 0.0 else now) - idle_held_time
 
 
-func hold_idle(hold: bool, now: float) -> void:
-	if hold and idle_hold_since < 0.0:
-		idle_hold_since = now
-	elif not hold and idle_hold_since >= 0.0:
-		idle_held_time += now - idle_hold_since
-		idle_hold_since = -1.0
+## source 0은 맵 공격, 팝업은 별도 인스턴스 ID를 사용한다.
+## 중첩 정지 중 하나만 해제돼도 나머지 정지가 유지된다.
+func hold_idle(hold: bool, now: float, source: int = 0) -> void:
+	if hold:
+		if _idle_hold_sources.is_empty():
+			idle_hold_since = now
+		_idle_hold_sources[source] = true
+	else:
+		_idle_hold_sources.erase(source)
+		if _idle_hold_sources.is_empty() and idle_hold_since >= 0.0:
+			idle_held_time += now - idle_hold_since
+			idle_hold_since = -1.0
 
 
 ## 스스로 행동할 수 없는 상태 (잠·석화). 혼란은 제멋대로 움직인다.

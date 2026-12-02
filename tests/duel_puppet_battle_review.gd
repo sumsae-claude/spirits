@@ -151,21 +151,35 @@ func _verify_idle(board: Node, mover: BattleUnit, frame_count: int) -> void:
 func _verify_attack_pause(board: Node, mover: BattleUnit) -> void:
 	var target: BattleUnit = board.vanguard_unit
 	target.spirit = Roster.review_spirit("batling")
+	var phases := {}
+	for u: BattleUnit in board.units:
+		phases[u] = u.idle_time(board.time)
+	var phase: float = board._summoner_walk_phase(mover)
 	var duel: DuelView = board._open_duel(mover, target, Color.WHITE, Color.WHITE)
 	await get_tree().create_timer(0.25).timeout
+	_assert_map_idle_held(board, phases)
 	var initial: Texture2D = duel._sprites[0].texture
-	var phase: float = board._summoner_walk_phase(mover)
 	var other_phase := duel._puppets[1].elapsed
 	duel.attack(0, {"type": "attack"}, Color.WHITE)
 	await get_tree().create_timer(0.3).timeout
 	assert(duel._sprites[0].texture == initial and duel._idle_paused[0])
 	assert(board._summoner_walk_phase(mover) == phase)
+	_assert_map_idle_held(board, phases)
 	assert(duel._puppets[1].elapsed > other_phase)
 	while duel._idle_paused[0]:
 		await get_tree().process_frame
 	await get_tree().create_timer(0.25).timeout
-	assert(duel._sprites[0].texture != initial and board._summoner_walk_phase(mover) > phase)
+	assert(duel._sprites[0].texture != initial and board._summoner_walk_phase(mover) == phase)
+	_assert_map_idle_held(board, phases)
+	await duel.attack(1, {"type": "attack"}, Color.WHITE)
+	_assert_map_idle_held(board, phases)
 	await duel.finish()
+	await get_tree().process_frame
+	await get_tree().create_timer(0.25).timeout
+	for u: BattleUnit in phases:
+		assert(u.idle_time(board.time) > phases[u])
+	assert(board._summoner_walk_phase(mover) > phase)
+	await _verify_popup_skip(board, mover, target)
 	for melee in [true, false]:
 		var start: float = board._summoner_walk_phase(mover)
 		if melee:
@@ -188,3 +202,34 @@ func _verify_attack_pause(board: Node, mover: BattleUnit) -> void:
 		else:
 			assert(icon.position.y < 0.0)
 		slot.queue_free()
+
+## 배경 맵 전체의 시계(참전자·비참전자, 양 진영)를 검사한다.
+func _assert_map_idle_held(board: Node, phases: Dictionary) -> void:
+	for u: BattleUnit in phases:
+		assert(is_equal_approx(u.idle_time(board.time), phases[u]))
+
+
+func _verify_popup_skip(board: Node, mover: BattleUnit, target: BattleUnit) -> void:
+	var previous_speed := Engine.time_scale
+	for speed in [1.0, 2.0, 3.0]:
+		Engine.time_scale = speed
+		var phases := {}
+		for u: BattleUnit in board.units:
+			phases[u] = u.idle_time(board.time)
+		# 기존 맵 공격 정지와 팝업 정지의 중첩도 검증한다.
+		mover.hold_idle(true, board.time)
+		var duel: DuelView = board._open_duel(target, mover, Color.WHITE, Color.WHITE)
+		mover.hold_idle(false, board.time)
+		await get_tree().create_timer(0.1).timeout
+		_assert_map_idle_held(board, phases)
+		var tap := InputEventScreenTouch.new()
+		tap.pressed = true
+		duel._input(tap)
+		_assert_map_idle_held(board, phases)
+		await duel.finish()
+		await get_tree().process_frame
+		await get_tree().create_timer(0.1).timeout
+		for u: BattleUnit in phases:
+			assert(u.idle_time(board.time) > phases[u])
+	Engine.time_scale = previous_speed
+	print("MAP_POPUP_IDLE_PASS all units, normal/counter/skip")

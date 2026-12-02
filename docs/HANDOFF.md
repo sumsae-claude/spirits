@@ -123,17 +123,19 @@
 
 5. (완료) **거점 상세 공간 정리**: 위쪽 [초상화 | 이름·설명·HP/MP·능력치], 그 아래 공격 카드. '꾹 누르면 내용' 문구 뺌. **진화 조건은 상세에서 안 알려 줌**(도감에서만 "Lv.N에 ○○로 진화"), 진화할 수 있게 되면 그때 비교·진화 버튼만
 
-## 전투 팝업 대기 모션 근본 수정 (공격 선택·방어 선택 창) + 연출 전 1초 대기
-- **증상**: Android 실기에서 리안·이안(정령사 대 정령사)의 공격·반격 중 제자리 걷기가 계속 보임. ef15ec8·983067a·6c6f03f는 맵 유닛과 전투 연출 창(DuelView)만 멈춤
-- **원인 (실제 텍스처 추적으로 확인)**: 공격 직전 '공격 선택' 창과 반격/방어를 고르는 '방어 선택' 창의 비교 카드(`_compare_card` → `_battle_info_icon`)가 정령사 걷기 `AnimatedTexture`를 그대로 넣음 → 엔진이 스스로 프레임을 넘겨 `_hold_idle`·맵 정지와 무관하게 계속 걸음. 정령 쪽도 V4 퍼펫 대기 시계(`elapsed`)와 흔들기 트윈이 계속 돎. DuelView 자체는 이미 멈춰 있었음(아래 추적에서 0건)
-- **수정**: `_battle_info_icon(spirit, side, idle = true)` — 비교 카드는 `idle=false`: 정령사는 걷기 첫 프레임 고정(전투 연출 창과 같은 프레임), V4 퍼펫은 붙이되 `idle_paused = true`, 그 밖의 정령은 흔들기 트윈 없음. 유닛 정보창(`_status_card`)은 그대로 대기 모션
-- **연출 전 1초 대기** (사용자 요청): `DuelView.intro()`(`INTRO_SEC` 1.0) — 전투 연출 창이 뜬 뒤 첫 공격 전에 대기 모션으로 마주 섬. `_wait` 사용 → 배속(2배 0.5초·3배 0.33초)을 따르고 탭하면 바로 넘김. 일반·스킬 공격, 정령사 스킬, 디스펠의 첫 공격 앞. 명중 판정(`lands`)은 그 전에 끝나 판정 순서·결과 불변
-- **검증** `tests/duel_idle_trace.tscn` (Godot 4.3, xvfb GL Compatibility): 실제 1-3 전투에서 리안(불 정령사) 대 이안(물 정령사)·리안 대 홍련여우(V4)로 공격 선택 창 / 방어 선택 창 / 전투 연출 창(_perform: MP → 공격 → 피격 → 반격 → 여운 → 종료)을 1·2·3배속과 탭 스킵으로 재현, 매 프레임 팝업 안 그림의 텍스처 RID·`AnimatedTexture.current_frame`·퍼펫 `elapsed`·위치를 기록
-  - 수정 전: 20건 중 **12건 실패** — 선택 창 12개 모두 걷기 프레임 12~36회 변경(정령 상대는 퍼펫 대기도), 전투 연출 창 8건은 0건
-  - 수정 후: **20건 모두 통과** (변경 0) `IDLE_TRACE_PASS`. 공격·피격·회피 동작(DuelView 자세·이동)은 대기 정지와 별개라 그대로 재생
-  - 전후 비교 영상 [docs/media/duel-idle-popup-fix.mp4](media/duel-idle-popup-fix.mp4) (왼쪽 수정 전 c999ecd, 오른쪽 수정 후, 1배속: 공격 선택 창 → 방어 선택 창 → 1초 대기 → 공격·반격)
-  - 실행: `xvfb-run -a godot --path . res://tests/duel_idle_trace.tscn` (영상: `-- --video --hold` + `--fixed-fps 60 --write-movie`)
-  - 기존 V4 회귀(`duel_puppet_battle_review`)는 사용자 요청으로 생략 (판정·V4 모션 코드 무변경). 모바일 실기 미확인
+## 전투 팝업 대기 모션 근본 수정 (2단계 원인) + 연출 전 1초 대기
+- **증상**: Android 실기에서 리안·이안(정령사 대 정령사)의 공격·반격 중 제자리 걷기가 계속 보임. ef15ec8·983067a·6c6f03f는 맵 유닛과 DuelView의 대기 플래그만 멈춤
+- **원인 1 — 선택 창**: '공격 선택' 창·'방어 선택' 창의 비교 카드(`_compare_card` → `_battle_info_icon`)가 정령사 걷기 `AnimatedTexture`를 그대로 사용 → 엔진이 스스로 프레임을 넘김(정령 쪽은 V4 퍼펫 대기·흔들기 트윈). → `_battle_info_icon(spirit, side, idle=false)`로 정지 프레임·퍼펫 `idle_paused`·흔들기 없음
+- **원인 2 — 렌더러 (근본)**: 위를 고친 뒤에도 사용자 영상 7초(연출 창 1초 대기)에 이안이 계속 걸음. DuelView `_sprites[1].texture`는 프레임 0 그대로(텍스처 객체·이미지 데이터 해시 매 프레임 동일)인데 **실제 화면 픽셀은 3~7프레임마다 바뀜**(뷰포트 읽기). 그 그림만 숨기면 변화가 사라지고, 같은 이미지로 별도 `ImageTexture`를 만들어 넣으면 멈춤 → **GL Compatibility 렌더러(안드로이드 기본)에서 `AnimatedTexture.get_frame_texture(i)`로 꺼낸 프레임을 직접 그려도, 같은 AnimatedTexture가 다른 곳(아래 유닛 정보창 아이콘 등)에서 재생되면 그 프레임 자리에 다른 프레임이 그려짐**. 텍스처·플래그 비교 테스트로는 보이지 않아 이전 수정들이 통과했던 이유
+- **수정**: `GameData.summoner_still(sheet, frame)` — 걷기 시트를 만들 때 AnimatedTexture와 공유하지 않는 별도 `ImageTexture` 프레임 목록(`_walk_stills`)을 함께 만들고, 한 프레임을 직접 고르는 곳은 모두 이것을 씀: DuelView(첫 프레임·대기 진행), 비교 카드, 맵 프레임(`summoner_map_frame`, 맵·미리보기·필드 미리보기). AnimatedTexture 자체는 계속 재생해야 하는 곳(유닛 정보창·거점·마당·목록)만
+- **연출 창 전체 정지**: `DuelView._build`에서 창이 뜨는 순간부터 닫힐 때까지 양쪽 `_hold_idle(true)` (MP 표시·1초 대기·공격·반격·여운). 공격·피격·회피 동작(자세·이동·플래시)은 대기와 별개라 그대로
+- **연출 전 1초 대기** (사용자 요청): `DuelView.intro()`(`INTRO_SEC` 1.0) — 첫 공격 전 마주 선 채 정지. `_wait` 사용 → 배속(2배 0.5초·3배 0.33초)·탭 스킵을 따름. 일반·스킬 공격, 정령사 스킬, 디스펠 앞. 명중 판정(`lands`)은 그 전에 끝나 판정 순서·결과 불변
+- **검증** `tests/duel_idle_trace.tscn` (Godot 4.3, xvfb GL Compatibility): 실제 1-3 전투에서 리안(불) 대 이안(물 정령사)·리안 대 홍련여우(V4)로 공격 선택 / 방어 선택 / 전투 연출 창(_perform: MP → 1초 대기 → 공격 → 피격 → 반격 → 여운 → 종료)을 1·2·3배속과 탭 스킵으로 재현. 매 프레임 그림의 텍스처 RID·`current_frame`·퍼펫 `elapsed`·위치·**뷰포트 실제 픽셀 해시**(연출 창은 첫 공격 전 구간, 이후는 피격 플래시·숫자가 정상이라 제외)를 기록
+  - 수정 전(c999ecd): 20건 중 12건 실패 (선택 창). 1차 수정(23de16c): 픽셀 검사로 13건 실패 (선택 창 + 연출 창 1초 대기). **최종: 20건 모두 통과 `IDLE_TRACE_PASS`**
+  - 영상에서 이안 영역 변화: 1차 수정은 1초 대기 동안 약 3프레임마다 변화, 최종은 창이 뜬 뒤 첫 공격(약 1초 뒤)까지 변화 0
+  - 비교 영상 [docs/media/duel-idle-popup-fix.mp4](media/duel-idle-popup-fix.mp4): 왼쪽 수정 전 / 가운데 1차 수정 / 오른쪽 최종 (리안 대 이안, 1배속: 공격 선택 창 → 방어 선택 창 → 연출 창 1초 대기 → 공격·반격)
+  - 실행: `xvfb-run -a godot --path . res://tests/duel_idle_trace.tscn` (영상: `-- --video --hold` + `--fixed-fps 60 --write-movie`, 픽셀 변화 캡처: `-- --dump`)
+  - 기존 V4 회귀(`duel_puppet_battle_review`)는 사용자 요청으로 생략 (판정·V4 모션 코드 무변경, 그 테스트의 프레임 비교 한 줄만 `summoner_still`로 갱신). 모바일 실기 미확인 — 같은 GL Compatibility 렌더러라 같은 원인으로 판단
 
 ## 전투 팝업 내부 양쪽 대기 모션 정지
 

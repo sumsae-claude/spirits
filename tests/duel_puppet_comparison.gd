@@ -1,0 +1,102 @@
+extends Control
+## Records the in-game duel popup twice with the same fixture, once per outcome.
+
+const Roster = preload("res://tests/duel_puppet_roster.gd")
+const BG = preload("res://assets/battle/bg_grass.png")
+const NOTES := [
+	"웅크림 뒤 화염구 발사 · 반동과 꼬리 움직임",
+	"몸을 띄운 채 시전 · 꼬리지느러미에 남는 물결",
+	"얼굴과 지팡이 유지 · 하체 불꽃의 움직임",
+	"형태가 고정된 바위 몸체 · 짧은 체중 이동",
+	"상승 후 급강하 · 바람칼날 발사와 복귀",
+	"왕관과 눈 유지 · 몸통과 촉수의 수축과 팽창",
+]
+
+var _heading: Label
+var _subtitle: Label
+var _note: Label
+var _pending := 0
+
+
+func _ready() -> void:
+	call_deferred("_record")
+
+
+func _record() -> void:
+	Engine.time_scale = 1.0
+	var background := ColorRect.new()
+	background.color = Color("#111622")
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(background)
+	_label("정령 전투 연출 비교", 36, 21, Color("#d6bf91"))
+	_heading = _label("", 82, 52, Color.WHITE)
+	_subtitle = _label("", 153, 28, Color("#d6bf91"))
+	_label("명중  ·  HP 감소", 226, 26, Color("#ffba8f"))
+	_label("빗나감  ·  HP 유지", 700, 26, Color("#9bdaff"))
+	_note = _label("", 1205, 24, Color("#e4d4b1"))
+
+	for i in Roster.SPECIES.size():
+		var id: String = Roster.SPECIES[i]
+		var skill_id: String = Roster.SAMPLE_SKILLS[i]
+		var skill: Dictionary = GameData.skills[skill_id]
+		var test_level := 16
+		for entry in GameData.species[id]["skills"]:
+			if entry["id"] == skill_id:
+				test_level = maxi(test_level, int(entry["level"]))
+		print("T5_VIDEO_CHAPTER ", id, " frame=", Engine.get_process_frames())
+		_heading.text = GameData.species[id]["name"]
+		_subtitle.text = str(skill["name"])
+		_note.text = NOTES[i]
+		var landed := _make_duel(id, test_level, 270.0)
+		var avoided := _make_duel(id, test_level, 744.0)
+		await get_tree().create_timer(0.56).timeout
+		_pending = 2
+		_cast(landed, skill_id, 0, true)
+		# Same casting face in each row, except the red fox's right-side miss matches the older recording.
+		_cast(avoided, skill_id, 1 if id == "crimsonfox" else 0, false)
+		while _pending > 0 or landed._tails > 0 or avoided._tails > 0:
+			await get_tree().process_frame
+		await get_tree().create_timer(0.46).timeout
+		landed.queue_free()
+		avoided.queue_free()
+		await get_tree().process_frame
+	print("T5_VIDEO_PASS ", Roster.SPECIES.size(), " pairs")
+	get_tree().quit()
+
+
+func _make_duel(id: String, test_level: int, top: float) -> DuelView:
+	var left := Spirit.create(id, test_level)
+	var right := Spirit.create(id, test_level)
+	var duel := DuelView.open(self, left, right, BG, Color.WHITE, Color.WHITE)
+	duel.set_process_input(false)
+	duel.set_header(left.display_name(), right.display_name())
+	duel._panel.position.y = top
+	var layout := duel._panel.get_child(0)
+	layout.get_child(layout.get_child_count() - 1).hide()
+	return duel
+
+
+func _cast(duel: DuelView, id: String, side: int, hit: bool) -> void:
+	var skill: Dictionary = GameData.skills[id]
+	var action := {"type": "skill", "skill_id": id}
+	var element: String = skill["element"]
+	var caster := duel._fighters[side]
+	var target := duel._fighters[1 - side]
+	await duel.spend_mp(side, caster.mp, maxi(0, caster.mp - int(skill["mp"])))
+	await duel.attack(side, action, GameData.element_color(element), str(skill.get("fx", "")), skill["name"], hit)
+	if hit:
+		var damage := mini(BattleLogic.calc_damage(caster, target, skill["power"], element), target.hp)
+		target.hp -= damage
+		await duel.show_hit(1 - side, damage, target.hp)
+	else:
+		await duel.show_miss(1 - side)
+	_pending -= 1
+
+
+func _label(content: String, top: float, font_size: int, tint: Color) -> Label:
+	var label := UIKit.label(content, font_size, tint)
+	label.position = Vector2(30.0, top)
+	label.size.x = 660.0
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(label)
+	return label

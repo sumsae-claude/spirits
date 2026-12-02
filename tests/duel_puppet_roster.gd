@@ -1,10 +1,11 @@
 extends Control
-## T4: six spirits, their basic attacks and unlocked skills, with a hit and a miss per action.
+## T5: each basic attack and real skill on both sides, at every battle speed.
 
 const Profiles = preload("res://scripts/battle/duel_profiles.gd")
 const Sequence = preload("res://scripts/battle/duel_sequence.gd")
 const BACKGROUND = preload("res://assets/battle/bg_grass.png")
 const SPECIES := ["crimsonfox", "moonmermaid", "flamemage", "earthgiant", "stormhawk", "jellyking"]
+const SAMPLE_SKILLS := ["inferno", "moon_song", "fire_ring", "earth_rumble", "air_blade", "jelly_storm"]
 const LEVEL := 25
 const Pose = DuelPuppet.PoseState
 
@@ -18,13 +19,25 @@ func _ready() -> void:
 func _run() -> void:
 	var active := Profiles.V4_RIGS.keys()
 	assert(active.size() == SPECIES.size() and active.all(func(id): return id in SPECIES))
-	for id in SPECIES:
-		for skill in [""] + GameData.species[id]["skills"].map(func(entry): return entry["id"]):
-			await _verify_cast(id, skill, 0, true)
-			await _verify_cast(id, skill, 1, false)
-		print("T4_SPIRIT_PASS ", id)
+	var render_smoke := "--render-smoke" in OS.get_cmdline_user_args()
+	for speed in ([1] if render_smoke else [1, 2, 3]):
+		Engine.time_scale = speed
+		for i in SPECIES.size():
+			var id: String = SPECIES[i]
+			var skills: Array = [SAMPLE_SKILLS[i]] if render_smoke else (
+				[""] + GameData.species[id]["skills"].map(func(entry): return entry["id"]))
+			for skill in skills:
+				for side in 2:
+					await _verify_cast(id, skill, side, true)
+					await _verify_cast(id, skill, side, false)
+			await _verify_skip(id, SAMPLE_SKILLS[i], speed % 2)
+			if speed == 1:
+				await _verify_removal(id, SAMPLE_SKILLS[i])
+			print("T5_SPIRIT_PASS ", id, " speed=", speed)
+	Engine.time_scale = 1.0
 	await _verify_fallback()
-	print("T4_ROSTER_PASS ", _cases, " casts")
+	assert(_cases == (24 if render_smoke else 216))
+	print("T5_ROSTER_PASS ", _cases, " casts")
 	get_tree().quit()
 
 
@@ -43,6 +56,7 @@ func _verify_cast(id: String, skill_id: String, side: int, hit: bool) -> void:
 	var actor := duel._puppets[side]
 	var target := duel._puppets[1 - side]
 	assert(actor != null and target != null)
+	assert(actor.mat != target.mat)
 	assert(actor.facing == (1.0 if side == 0 else -1.0))
 	assert(duel._sprites[side].flip_h == ((side == 1) != (id == "stormhawk")))
 	# Floating spirits visibly move before they take an action.
@@ -53,21 +67,20 @@ func _verify_cast(id: String, skill_id: String, side: int, hit: bool) -> void:
 	var label: Label = duel._hp_labels[1 - side]
 	var hp_text := label.text
 	var evidence := {}
-	var synced := id != "crimsonfox" or not skill_id.is_empty()
-	_watch_impact(duel, side, hit, synced, evidence)
+	_watch_impact(duel, side, hit, label, hp_text, evidence)
 	var element := str(skill.get("element", attacker.element()))
 	await duel.attack(side, action, GameData.element_color(element), str(skill.get("fx", "")),
 		str(skill.get("name", "")), hit)
 	await get_tree().process_frame
 	assert(evidence.has(Pose.WINDUP) and evidence.has(Pose.ATTACK) and evidence.has(Pose.RECOIL))
+	assert(bool(evidence.get("frozen", false)) == (id == "crimsonfox" and hit))
 	if id == "stormhawk":
 		assert(bool(evidence.get("swoop", false)) == (skill_id != "tempest"))
 	assert(defender.hp == before and label.text == hp_text)
-	if synced:
-		assert(duel._reacted[1 - side] == ("hit" if hit else "miss"))
-		assert(target.state == (Pose.HIT if hit else Pose.DODGE))
-		assert(target.flash > 0.0 if hit else target.flash == 0.0)
-		assert(bool(evidence.get("impact", false)))
+	assert(duel._reacted[1 - side] == ("hit" if hit else "miss"))
+	assert(target.state == (Pose.HIT if hit else Pose.DODGE))
+	assert(target.flash > 0.0 if hit else target.flash == 0.0)
+	assert(evidence.has("impact") and evidence.has("ghost") == (id == "crimsonfox"))
 
 	if hit:
 		var power := int(skill.get("power", BattleLogic.BASIC_ATTACK_POWER))
@@ -79,11 +92,17 @@ func _verify_cast(id: String, skill_id: String, side: int, hit: bool) -> void:
 		await duel.show_miss(1 - side)
 		assert(target.flash == 0.0 and defender.hp == before and label.text == hp_text)
 	assert(actor.state == Pose.IDLE and target.state == Pose.IDLE)
+	assert(duel._reacted[1 - side] == "")
+	assert(duel._sprites[side].position == duel._home[side])
+	assert(duel._sprites[1 - side].position == duel._home[1 - side])
 	await duel.finish()
+	await get_tree().process_frame
+	assert(not is_instance_valid(duel))
 	_cases += 1
 
 
-func _watch_impact(duel: DuelView, side: int, hit: bool, synced: bool, evidence: Dictionary) -> void:
+func _watch_impact(duel: DuelView, side: int, hit: bool, label: Label,
+		hp_before: String, evidence: Dictionary) -> void:
 	var actor := duel._puppets[side]
 	var target := duel._puppets[1 - side]
 	var center: Vector2 = duel._home[1 - side] + duel._sprites[1 - side].pivot_offset
@@ -92,22 +111,72 @@ func _watch_impact(duel: DuelView, side: int, hit: bool, synced: bool, evidence:
 	for frame in 240:
 		await get_tree().process_frame
 		evidence[actor.state] = true
+		assert(actor.travel.is_finite() and actor.pose.is_finite() and target.travel.is_finite())
 		if actor.state == Pose.ATTACK:
 			risen = risen or actor.travel.y < -5.0
 			if risen and actor.travel_goal.y > 0.0 and actor.velocity.y > 0.0:
 				evidence["swoop"] = true
 		for layer in duel._field.get_children():
+			if layer is TextureRect and layer not in duel._sprites and layer.texture == duel._sprites[side].texture:
+				assert(layer.material != actor.mat and layer.modulate.a > 0.0 and layer.modulate.a < 1.0)
+				evidence["ghost"] = true
 			if layer.get_child_count() == 0:
 				continue
 			var effect := layer.get_child(0) as Sequence
 			if effect == null or effect.progress < effect.impact_time:
 				continue
+			var start: Vector2 = duel._home[side] + duel._sprites[side].pivot_offset
+			assert(effect.origin == start)
+			assert(effect.sheet == (preload("res://assets/battle/vfx/fire_v3_sheet.png") if duel._fighters[side].species_id == "crimsonfox" else null))
 			if effect.puppet_impact:
 				assert(effect.target == (center if hit else center + Vector2(effect.facing * 62.0, 40.0)))
-			if synced:
-				assert(target.state == (Pose.HIT if hit else Pose.DODGE))
+			else:
+				assert(effect.target == center and effect.hit == hit)
+			assert(target.state == (Pose.HIT if hit else Pose.DODGE))
+			assert(label.text == hp_before)
+			evidence["frozen"] = actor.frozen
 			evidence["impact"] = true
 			return
+
+
+func _verify_skip(id: String, skill_id: String, side: int) -> void:
+	var left := Spirit.create(id, 16)
+	var right := Spirit.create(id, 16)
+	var duel := DuelView.open(self, left, right, BACKGROUND, Color.WHITE, Color.WHITE)
+	_skip_during_release(duel, side)
+	await duel.attack(side, {"type": "skill", "skill_id": skill_id}, Color.WHITE)
+	assert(duel.skip)
+	for puppet in duel._puppets:
+		assert(puppet.travel == Vector2.ZERO and puppet.pose == Vector3.ZERO and puppet.flash == 0.0)
+		assert(puppet.mat.get_shader_parameter("travel_px") == Vector2.ZERO and not puppet.is_processing())
+	await duel.finish()
+	await get_tree().process_frame
+	assert(not is_instance_valid(duel))
+
+
+func _skip_during_release(duel: DuelView, side: int) -> void:
+	for frame in 120:
+		await get_tree().process_frame
+		if duel._puppets[side].state == Pose.ATTACK:
+			var tap := InputEventScreenTouch.new()
+			tap.pressed = true
+			duel._input(tap)
+			return
+
+
+func _verify_removal(id: String, skill_id: String) -> void:
+	var left := Spirit.create(id, 16)
+	var right := Spirit.create(id, 16)
+	var duel := DuelView.open(self, left, right, BACKGROUND, Color.WHITE, Color.WHITE)
+	await duel.attack(0, {"type": "skill", "skill_id": skill_id}, Color.WHITE)
+	var sprite: TextureRect = duel._sprites[1]
+	await duel.show_hit(1, right.hp, 0)
+	assert(sprite.modulate.a > 0.0 and sprite.modulate.a < 1.0)
+	await get_tree().create_timer(0.20).timeout
+	assert(sprite.modulate.a == 0.0)
+	await duel.finish()
+	await get_tree().process_frame
+	assert(not is_instance_valid(duel) and not is_instance_valid(sprite))
 
 
 func _verify_fallback() -> void:

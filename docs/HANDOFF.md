@@ -123,6 +123,38 @@
 
 5. (완료) **거점 상세 공간 정리**: 위쪽 [초상화 | 이름·설명·HP/MP·능력치], 그 아래 공격 카드. '꾹 누르면 내용' 문구 뺌. **진화 조건은 상세에서 안 알려 줌**(도감에서만 "Lv.N에 ○○로 진화"), 진화할 수 있게 되면 그때 비교·진화 버튼만
 
+## Gemini V4 작업 큐 · T5 세부 검증 및 비교 영상
+
+[대표 6종 명중·회피 비교 MP4](media/spirit-v4-roster-comparison.mp4)는 실제 전투 창을 위아래로 배치한 세로 영상이다. 위쪽은 명중과 HP 감소, 아래쪽은 회피와 HP 유지다. 720×1280, 30 FPS, H.264, 약 24초이며 빠른 재생 시작이 가능하도록 저장했다. 홍련여우는 기존 비교와 같은 Lv.16 업화, 왼쪽 명중·오른쪽 미스다. [기존 홍련여우 비교 영상](media/crimsonfox-v4-comparison.mp4)
+
+| 영상 시작 | 정령 | 기술과 모션 |
+| --- | --- | --- |
+| 00:00 | 홍련여우 | 업화 · 웅크림, 화염구, 꼬리 반동 |
+| 00:05.6 | 달빛인어 | 달의 노래 · 부유와 꼬리지느러미 |
+| 00:09.4 | 화염마술사 | 불꽃 고리 · 지팡이를 든 시전과 하체 불꽃 |
+| 00:13.0 | 대지거인 | 대지 울림 · 몸체를 유지한 짧은 체중 이동 |
+| 00:16.9 | 폭풍매 | 바람칼날 · 상승 후 급강하와 복귀 |
+| 00:20.2 | 해파리왕 | 해파리 폭풍 · 왕관과 눈을 유지한 수축·팽창 |
+
+- 홍련여우 기본 공격에서 V3 폭발과 피격·회피가 고정 60 Hz 기준 77프레임 어긋났다. V4 퍼펫이 V3 시트를 쓰는 기본 공격을 기존 타격 동기화 경로에 연결했다. 업화의 시트·판정·명중/미스 타이밍은 T4 기준과 일치한다.
+- 해파리왕은 눈 주변까지 하체 변형이 닿는 구간이 있어 눈에 보호 영역을 추가했다. 두 방향의 준비·발사·회피 세 자세에서 신규 5종의 얼굴·지팡이·발톱·왕관 또는 전체 몸체를 중립 UV와 비교했다. 검사 영역 158,814픽셀에서 색상 채널 차이는 0이었다. 여섯 종의 알파 0 출력도 배경색과 일치했다.
+- Godot 4.3, 4.7.2에서 임포트·파싱과 헤드리스 216건을 각각 통과했다. 기본 공격과 기술 12개의 좌우·명중/미스·1/2/3배속, 여섯 자세, V3 히트스톱, 탭 스킵, 효과 원점·표적, HUD, 잔상, 알파·퇴장 및 미등록 정령의 기존 동작을 확인했다. 두 버전의 GL Compatibility에서도 대표 시전 24건과 보호 픽셀을 각각 확인했다.
+- 실제 1-3 전투에서 난수 고정 24건의 HP·MP·상태 결과가 T4와 일치했고 정령사 4명의 맵 대기 8프레임·경로 왕복을 확인했다. 캡처에서 얼굴·무기, 실루엣 경계, V3 화염 시트와 피격·회피 시점을 함께 확인했다. GL은 Mesa llvmpipe에서 실행했으며 모바일 실기 FPS는 미측정이다.
+
+재현 명령
+
+```sh
+godot --headless --path . --import
+godot --headless --fixed-fps 60 res://tests/duel_puppet_roster.tscn
+godot --headless --fixed-fps 60 res://tests/duel_puppet_battle_review.tscn
+godot --rendering-method gl_compatibility --resolution 360x640 --fixed-fps 60 res://tests/duel_puppet_roster.tscn -- --render-smoke
+godot --rendering-method gl_compatibility --resolution 720x1280 res://tests/duel_puppet_portrait_review.tscn
+godot --rendering-method gl_compatibility --resolution 720x1280 --fixed-fps 30 --write-movie /tmp/spirit-v4-review.avi res://tests/duel_puppet_comparison.tscn
+ffmpeg -i /tmp/spirit-v4-review.avi -an -c:v libx264 -pix_fmt yuv420p -color_range tv -movflags +faststart /tmp/spirit-v4-review.mp4
+```
+
+다음은 T6 최종 자체 검수 및 사용자 검토 준비다. [V4 작업 큐](V4_TASK_QUEUE.md)
+
 ## Gemini V4 작업 큐 · T4 대표 정령 모션
 
 `V4_RIGS`에 대표 5종을 추가했다. 홍련여우의 기존 동작과 V3 화염 시트는 그대로 사용한다. 기존 프리셋 위에 추가한 설정은 아래와 같다.

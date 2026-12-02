@@ -241,7 +241,9 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 	if title != "":
 		_skill_title(title, col)
 	var impact_shown := false
-	var damaging: bool = action["type"] == "skill" or puppet_sync or (
+	# V3 sheet basics also reach the impact cue when a V4 puppet uses them.
+	var sheet_basic: bool = sheet_sync and puppet != null and action["type"] == "attack"
+	var damaging: bool = action["type"] == "skill" or puppet_sync or sheet_basic or (
 		action["type"] == "sskill" and GameData.summoner_skills[action["skill_id"]]["type"] == "attack")
 	var elapsed := 0.0
 	var hold := 0.0          # 히트스톱 남은 시간: 이 동안은 연출 진행을 멈춘다 (배속이면 같이 빨라짐, 탭하면 바로 끝)

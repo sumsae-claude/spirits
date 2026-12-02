@@ -136,6 +136,7 @@ const V4_RIGS := {
 	"stormhawk": {"preset": "flyer", "deform_region": Vector4(0.76, 0.38, 0.25, 0.39),
 		"portrait_faces_left": true},
 	"jellyking": {"preset": "blob", "deform_region": Vector4(0.50, 0.75, 0.56, 0.44), "hover_px": 4.5,
+		"protect_region": Vector4(0.52, 0.32, 0.27, 0.145),
 		"tail_root": Vector2(0.50, 0.52), "tail_tip": Vector2(0.55, 0.94)},
 }
 

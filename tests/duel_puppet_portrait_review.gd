@@ -1,0 +1,120 @@
+extends Control
+## Check the real portrait regions that must stay intact through poses and both facings.
+
+const Profiles = preload("res://scripts/battle/duel_profiles.gd")
+const WIDTH := 144
+const PADDING := 26
+const BG := Color("#171a25")
+const SAMPLE_UV := {
+	"moonmermaid": {
+		"face": Rect2(0.49, 0.15, 0.12, 0.12), "staff": Rect2(0.74, 0.07, 0.16, 0.24)},
+	"flamemage": {
+		"face": Rect2(0.45, 0.31, 0.16, 0.16), "staff": Rect2(0.65, 0.32, 0.10, 0.24)},
+	"earthgiant": {"body": Rect2(0.0, 0.0, 1.0, 1.0)},
+	"stormhawk": {
+		"face": Rect2(0.22, 0.38, 0.17, 0.18), "talons": Rect2(0.22, 0.63, 0.27, 0.15)},
+	"jellyking": {
+		"eyes": Rect2(0.41, 0.28, 0.23, 0.09), "crown": Rect2(0.24, 0.06, 0.48, 0.19)},
+}
+
+var _root: Node2D
+
+
+func _ready() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	assert(DisplayServer.get_name() != "headless", "Run in GL Compatibility, with a display.")
+	var background := ColorRect.new()
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	background.color = BG
+	add_child(background)
+	_root = Node2D.new()
+	add_child(_root)
+	var pixels := 0
+	var worst := 0.0
+	var species := Profiles.V4_RIGS.keys()
+	for flip in [false, true]:
+		for state in [DuelPuppet.PoseState.WINDUP, DuelPuppet.PoseState.ATTACK, DuelPuppet.PoseState.DODGE]:
+			for child in _root.get_children():
+				_root.remove_child(child)
+				child.queue_free()
+			var pairs := {}
+			for i in species.size():
+				var id: String = species[i]
+				var y := float(32 + i * 200)
+				var reference := _puppet(id, Vector2(32, y), flip, state)
+				reference.mat.set_shader_parameter("deform_strength", 0.0)
+				var active := _puppet(id, Vector2(274, y), flip, state)
+				var erased := _puppet(id, Vector2(516, y), flip, state)
+				(erased.get_parent() as TextureRect).modulate.a = 0.0
+				pairs[id] = [reference, active, erased]
+			await RenderingServer.frame_post_draw
+			var image := get_viewport().get_texture().get_image()
+			for id in pairs:
+				var reference := pairs[id][0].get_parent() as TextureRect
+				var active := pairs[id][1].get_parent() as TextureRect
+				var erased := pairs[id][2].get_parent() as TextureRect
+				var erased_rect := Rect2i(Vector2i(erased.position), Vector2i(WIDTH, WIDTH)).grow(PADDING)
+				assert(_max_delta(image.get_region(erased_rect), BG) <= 1.1 / 255.0)
+				var protected: Dictionary = SAMPLE_UV.get(id, {})
+				var baseline := image.get_region(Rect2i(Vector2i(reference.position), Vector2i(WIDTH, WIDTH)))
+				var pose := image.get_region(Rect2i(Vector2i(active.position), Vector2i(WIDTH, WIDTH)))
+				for part in protected:
+					var area: Rect2 = protected[part]
+					if flip:
+						area.position.x = 1.0 - area.end.x
+					var rect := Rect2i(area.position * WIDTH, area.size * WIDTH)
+					var delta := _max_difference(baseline.get_region(rect), pose.get_region(rect))
+					assert(delta <= 2.1 / 255.0, "%s %s flip=%s pose=%s max=%s/255" % [id, part, flip, state, delta * 255.0])
+					pixels += rect.get_area()
+					worst = maxf(worst, delta)
+	print("T5_PORTRAIT_PASS ", pixels, " sampled pixels; max channel delta=", roundi(worst * 255.0))
+	_root.queue_free()
+	await get_tree().process_frame
+	get_tree().quit.call_deferred()
+
+
+func _puppet(id: String, position: Vector2, flip: bool, pose: int) -> DuelPuppet:
+	var sprite := TextureRect.new()
+	sprite.texture = GameData.portrait_by_key(id)
+	sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	sprite.size = Vector2(WIDTH, WIDTH)
+	sprite.position = position
+	sprite.flip_h = flip
+	_root.add_child(sprite)
+	var puppet := DuelPuppet.new()
+	puppet.attach(sprite, Profiles.puppet_profile(Profiles.V4_RIGS[id]))
+	puppet.set_process(false)
+	match pose:
+		DuelPuppet.PoseState.WINDUP: puppet.play_windup()
+		DuelPuppet.PoseState.ATTACK: puppet.play_attack(false)
+		DuelPuppet.PoseState.DODGE: puppet.play_dodge()
+	puppet._process(0.15)
+	puppet.mat.set_shader_parameter("travel_px", Vector2.ZERO)
+	puppet.mat.set_shader_parameter("flash_amount", 0.0)
+	puppet.mat.set_shader_parameter("rim_amount", 0.0)
+	return puppet
+
+
+func _max_difference(a: Image, b: Image) -> float:
+	var delta := 0.0
+	for y in a.get_height():
+		for x in a.get_width():
+			delta = maxf(delta, _rgb_delta(a.get_pixel(x, y), b.get_pixel(x, y)))
+	return delta
+
+
+func _max_delta(a: Image, color: Color) -> float:
+	var delta := 0.0
+	for y in a.get_height():
+		for x in a.get_width():
+			delta = maxf(delta, _rgb_delta(a.get_pixel(x, y), color))
+	return delta
+
+
+func _rgb_delta(a: Color, b: Color) -> float:
+	return maxf(absf(a.r - b.r), maxf(absf(a.g - b.g), absf(a.b - b.b)))

@@ -5,26 +5,26 @@ const DEFORM_SHADER := preload("res://shaders/spirit_deform.gdshader")
 enum PoseState { IDLE, WINDUP, ATTACK, RECOIL, HIT, DODGE }
 
 var mat := ShaderMaterial.new()
-var facing := 1.0
-var stiffness := 190.0
-var damping := 16.0
+var facing: float
+var stiffness: float
+var damping: float
 var state := PoseState.IDLE
 var elapsed := 0.0
 var settle_after := 0.0
 var frozen := false
-var recoil_delay := 0.26
-var use_skill_motion := true
-var sync_impact := true
-var action_motions: Dictionary = {}
-var _physics_speed := 1.0
-var _travel_scale := Vector2.ONE
-var _dodge_scale := Vector2.ONE
-var _pose_scale := Vector3.ONE
-var _hover_px := 0.0
-var _hover_frequency := 3.0
-var _rim_strength := 1.0
+var recoil_delay: float
+var use_skill_motion: bool
+var sync_impact: bool
+var action_motions: Dictionary
+var _physics_speed: float
+var _travel_scale: Vector2
+var _dodge_scale: Vector2
+var _pose_scale: Vector3
+var _hover_px: float
+var _hover_frequency: float
+var _rim_strength: float
 var _attack_drop := 0.0
-var _portrait_facing := 1.0
+var _portrait_facing: float
 
 var travel := Vector2.ZERO
 var velocity := Vector2.ZERO
@@ -38,8 +38,9 @@ var rim := 0.0
 var rim_goal := 0.0
 
 
+## profile은 DuelProfiles.puppet_for 또는 puppet_profile에서 해석한 결과를 받는다.
 func attach(sprite: TextureRect, profile: Dictionary) -> void:
-	_portrait_facing = -1.0 if profile.get("portrait_faces_left", false) else 1.0
+	_portrait_facing = -1.0 if profile["portrait_faces_left"] else 1.0
 	facing = (-1.0 if sprite.flip_h else 1.0) * _portrait_facing
 	mat.shader = DEFORM_SHADER
 	sprite.material = mat
@@ -49,21 +50,20 @@ func attach(sprite: TextureRect, profile: Dictionary) -> void:
 		"tail_wave_amp", "tail_wave_freq", "deform_strength", "deform_region", "protect_region", "protect_region_2"]:
 		if profile.has(key):
 			mat.set_shader_parameter(key, profile[key])
-	var tail_enabled := bool(profile.get("tail_enabled", profile.has("tail_root") and profile.has("tail_tip")))
-	mat.set_shader_parameter("tail_enabled", tail_enabled)
-	stiffness = float(profile.get("spring_stiffness", 190.0))
-	damping = float(profile.get("spring_damping", 16.0))
-	_physics_speed = maxf(0.01, float(profile.get("physics_speed", 1.0)))
-	recoil_delay = float(profile.get("recoil_delay", 0.26))
-	use_skill_motion = bool(profile.get("use_skill_motion", true))
-	sync_impact = bool(profile.get("sync_impact", true))
-	action_motions = profile.get("action_motions", {})
-	_travel_scale = profile.get("travel_scale", Vector2.ONE)
-	_dodge_scale = profile.get("dodge_scale", Vector2.ONE)
-	_pose_scale = profile.get("pose_scale", Vector3.ONE)
-	_hover_px = float(profile.get("hover_px", 0.0))
-	_hover_frequency = float(profile.get("hover_frequency", 3.0))
-	_rim_strength = float(profile.get("rim_strength", 1.0))
+	mat.set_shader_parameter("tail_enabled", profile["tail_enabled"])
+	stiffness = profile["spring_stiffness"]
+	damping = profile["spring_damping"]
+	_physics_speed = maxf(0.01, profile["physics_speed"])
+	recoil_delay = profile["recoil_delay"]
+	use_skill_motion = profile["use_skill_motion"]
+	sync_impact = profile["sync_impact"]
+	action_motions = profile["action_motions"]
+	_travel_scale = profile["travel_scale"]
+	_dodge_scale = profile["dodge_scale"]
+	_pose_scale = profile["pose_scale"]
+	_hover_px = profile["hover_px"]
+	_hover_frequency = profile["hover_frequency"]
+	_rim_strength = profile["rim_strength"]
 	reset_immediate()
 
 

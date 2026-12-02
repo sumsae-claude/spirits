@@ -25,7 +25,7 @@
 
 얼굴과 도구·갑옷은 보호 마스크로 다룬다. 도구는 손과 함께 움직일 수 있지만 길이와 윤곽은 고정한다. 체형은 몸의 반응을 정하고, 기술은 준비·발사·반동의 행동과 V3 이펙트를 정한다. 이펙트가 같은 정령 사이에서도 신체 좌표나 보호 영역은 공유하지 않는다.
 
-T4 검증에서는 홍련여우의 기존 값을 먼저 재현한다. 이후 달빛인어는 꼬리, 화염마술사는 하체 불꽃, 대지거인은 무변형에 가까운 반동, 폭풍매는 날개 끝, 해파리왕은 갓 둘레와 촉수에 집중한다. 아래 내용은 T3에서 사용할 설계 자료다.
+T4 검증에서는 홍련여우의 기존 값을 먼저 재현한다. 이후 달빛인어는 꼬리, 화염마술사는 하체 불꽃, 대지거인은 무변형에 가까운 반동, 폭풍매는 날개 끝, 해파리왕은 갓 둘레와 촉수에 집중한다. 하단의 T6 예상표에 대표 6종을 제외한 적용 우선순위를 기록했다.
 
 ## 불
 
@@ -140,3 +140,46 @@ T4 검증에서는 홍련여우의 기존 값을 먼저 재현한다. 이후 달
 | `whitecrane` | 선학 | 날개를 편 학과 목 장식 | 비행·지상 | `flyer` | 날개와 꼬리깃 끝 | 머리·목·부리·장식 테두리 | 서 있을 때 발 고정 |
 | `galeblade` | 칼바람검령 | 검을 든 바람 정령, 하체가 바람결 | 부유 | `warrior` | 머리카락과 뒤 바람결 끝 | 얼굴·검날·두 손·금 장식 | 지상 돌진 대신 공중 반동, 검 변형 끔 |
 | `cloudpegasus` | 구름천마 | 날개 달린 말과 구름 갈기 | 비행·지상 | `flyer` | 날개 끝·갈기와 꼬리 구름 | 얼굴·발굽·가슴 장식·날개 뿌리 | 지상 모드에서는 네발 접지 |
+
+## T6 이후 전체 적용 예상
+
+현행 V4 등록은 대표 6종이다. 남은 88종은 일반 82종·수호 4종·동반자 2종이다. 아래 작업량은 T2의 원화 분류와 대표 6종 조정 사례를 근거로 한 예측이다. 모든 후보는 기본 공격과 대표 기술을 양쪽에서 명중·회피로 재생해 개별 설정의 필요 여부를 판정한다.
+
+| 구분 | 대상 | 예상 작업 | 1종 기준 | 소계 |
+| --- | ---: | --- | --- | --- |
+| 공통 프리셋 우선 | 29종 | 프리셋 선택, 원화 방향과 기본 동작 확인 | 6~10분 | 약 3~5시간 |
+| 개별 보정 후보 | 38종 | 변형 강도·영역, 보호 영역, 부유 중 필요한 값 1~2종류 조정 | 12~20분 | 약 8~13시간 |
+| 복합 조정·검증 후보 | 21종 | 부위 경계, 부유·접지 조합, 수호·동반자 경로 검증 | 25~45분 | 약 9~16시간 |
+| 공통 회귀·비교 | 8개 프리셋 및 변경 대상 | 배치별 회귀, 장면 캡처 및 재검수 | — | 5~8시간 |
+
+**1인 기준 약 24~42시간**이다. 이 범위는 기존 프리셋·부위 설정으로 기본 공격과 대표 기술을 맞추고 1·2·3배속을 자동 회귀하는 데 드는 시간이다. 지형에 따라 접지·유영을 전환하는 새 동작, 기술별 투사체 교체, 꼬리 여러 갈래·귀·다리의 독립 움직임, 모바일 실기 성능 측정은 별도 범위다. 실제 캡처 결과에 따라 후보의 등급은 바뀔 수 있다.
+
+### 공통 프리셋부터 검증할 29종
+
+분류표에서 별도 조합이 제시되지 않은 25종과, `anchored`의 UV 변형 없음으로 형태를 유지할 수 있는 4종(불뱀·악어알·진주조개·돌문지기)이다.
+
+`ashfox`, `cindernewt`, `glowfairy`, `emberbear`, `firesnake`, `goldlion`, `abysswhale`, `tadpole`, `froggeneral`, `gatoregg`, `swampgator`, `minnow`, `pearlclam`, `frostwolf`, `flowerfairy`, `mudball`, `leafkid`, `thornknight`, `stonegate`, `whirlmouse`, `galemouse`, `thundereagle`, `fluffball`, `cloudfluff`, `skyfluff`, `batling`, `nightbat`, `shadowbat`, `kingdragonfly`
+
+### 개별 보정 후보 38종
+
+| 프리셋 | 정령 | 먼저 확인할 부분 |
+| --- | --- | --- |
+| `blob` | 불씨콩 `emberbean`, 화염콩 `blazebean`, 태양콩 `sunbean`, 귀화깨비 `wispimp`, 물방울이 `dewdrop`, 파도정령 `tidesprite`, 해파리꼬마 `jellykid`, 새싹이 `pebble`, 꽃봉오리 `budling`, 진흙덩이 `mudlump`, 웃음버섯 `toadstool`, 번개구름 `thundercloud` | 껍질·갓의 형태, 불꽃·잎·물결 부위, 부유와 접지 |
+| `flyer` | 불꽃나비 `flamemoth`, 염천나비 `skyfiremoth`, 얼음요정 `icefairy`, 잠자리 `dragonfly`, 폭풍잠자리 `stormdragonfly` | 얼음 날개·날개 무늬·갑각의 변형 강도 |
+| `beast_heavy` | 용암뇽 `lavanewt`, 덩굴거인 `boulder`, 이끼거북 `mossturtle`, 고목거북 `oaktortoise`, 바위돌이 `rockling`, 바위등껍질 `rockshell` | 등판·등껍질·돌 몸체를 고정할 영역 |
+| `caster` | 횃불깨비 `torchimp`, 혼불왕 `soulking`, 성냥꼬마 `matchkid`, 업화대마법사 `infernomage`, 화원여왕 `gardenqueen`, 천년인삼 `ginsengsage`, 폭풍마인 `stormdjinn`, 바람꽃 `windflower` | 소품과 쥔 손, 얼굴·상체, 하체 불꽃·잎 |
+| `warrior` | 청개구리검사 `frogknight`, 잎새전사 `leafwarrior`, 사마귀검객 `mantisblade` | 검·방패·전완 날의 길이와 잡은 손 |
+| `aquatic` | 안개고래 `mistwhale`, 물살뱀 `streamserpent` | 구름 부유와 몸 중간 파동 강도 |
+| `anchored` | 구름알 `cloudegg` | 구름알 몸체의 형태와 부유 높이 |
+| `beast_agile` | 태풍쥐 `typhoonmouse` | 태풍쥐의 부유 동작 적용 구간 |
+
+### 복합 조정·검증 후보 21종
+
+| 검토 항목 | 정령 | 확인할 부분 |
+| --- | --- | --- |
+| 수호·동반자 | 화련 `guardian_fire`, 수련 `guardian_water`, 녹엽 `guardian_grass`, 실피아 `guardian_wind`, 여울 `companion_grass`, 하늘 `companion_wind` | 관·뿔·활과 손을 보호한다. 동반자와 수호의 등장·타격·퇴장 흐름도 확인한다. |
+| 큰 꼬리·부속과 몸체 | 천화여우 `heavenfox`, 화산룡 `volcadrake`, 창해고래 `oceanwhale`, 세계수거북 `worldtortoise`, 바위성채 `rockfort` | 천화여우 꼬리축은 새로 잡고, 나머지는 몸체 형태를 유지하며 연기·등 장식·깃발이 겹치는 경계를 확인한다. |
+| 부드러운 부위 경계 | 초롱꽃요정 `lanternfairy`, 해일령 `tsunamisprite`, 독해파리 `venomjelly`, 진흙거인 `mudgiant` | 등불 줄기·물결·촉수 뿌리를 고정할 지점을 정한다. 진흙거인은 말랑형 변형과 중량형 이동을 조합한다. |
+| 여러 자세와 무기 | 새끼악어 `babygator`, 물빛용 `lightdragon`, 산들새 `breezebird`, 선학 `whitecrane`, 구름천마 `cloudpegasus`, 칼바람검령 `galeblade` | 접지와 유영·비행 사이의 발 위치 및 좌우 반전을 확인한다. 칼바람검령은 손과 검을 보호하고 공중 반동을 쓴다. |
+
+승인 후에는 공통 프리셋부터 소규모 배치로 확인하고, 형태가 흐트러지는 개체에만 설정을 추가한다. 프리셋에 문제가 없으면 `V4_RIGS`에 `{"preset": "flyer"}` 한 줄로 등록한다. 개별 영역은 원화 UV 기준으로 정하고 필요하면 `portrait_faces_left`, `hover_px`, `deform_strength`, `protect_region`, `deform_region`, `tail_root`·`tail_tip`을 추가한다.

@@ -1,5 +1,5 @@
 extends RefCounted
-## 전투 연출 창의 모션·이펙트 프로파일 — 88종을 효율적으로 관리하기 위한 3층 구조
+## 전투 연출 창의 모션·이펙트 프로파일
 ##   1) MOTION_TYPES  유형별 공통 모션: 몸놀림의 큰 틀 (네발 민첩형, 무거운형, 비행형 …)
 ##   2) SPECIES       정령별 파라미터: 유형 하나 + 그 정령만의 값(발광색·잔상색·플래시 등) + 고유 이펙트(fx)
 ##   3) FX            고유 스킬 이펙트: 꼬리 불꽃·VFX 시트·후속 폭발·타격 동기화 등 (BY_SKILL로 기술에 직접 걸 수도)
@@ -143,6 +143,7 @@ const V4_RIGS := {
 
 const PUPPET_DEFAULT := {
 	"spring_stiffness": 190.0, "spring_damping": 16.0, "physics_speed": 1.0,
+	"portrait_faces_left": false, "action_motions": {},
 	"travel_scale": Vector2.ONE, "dodge_scale": Vector2.ONE,
 	"pose_scale": Vector3(0.56, 0.56, 0.0), "recoil_delay": 0.26,
 	"hover_px": 0.0, "hover_frequency": 3.0, "rim_strength": 1.0, "use_skill_motion": true, "sync_impact": true,

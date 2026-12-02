@@ -222,10 +222,14 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 	var puppet := _puppets[side]
 	var defender := _puppets[1 - side]
 	var sheet_sync := bool(prof["sync_hit"])
-	var regular_attack: bool = action["type"] in ["attack", "skill"]
-	var puppet_sync := regular_attack and (
+	var kind: String = action["type"]
+	var basic := kind == "attack"
+	var damaging_skill: bool = kind == "skill" or (
+		kind == "sskill" and GameData.summoner_skills[action["skill_id"]]["type"] == "attack")
+	var puppet_sync := (basic or damaging_skill) and (
 		(puppet != null and puppet.sync_impact) or (defender != null and defender.sync_impact))
 	var sync := sheet_sync or puppet_sync
+	var damaging := damaging_skill or (basic and (puppet_sync or (sheet_sync and puppet != null)))
 	if puppet_sync and not sheet_sync:
 		fx.sync_puppet_impact()
 	var layer := Control.new()
@@ -241,10 +245,6 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 	if title != "":
 		_skill_title(title, col)
 	var impact_shown := false
-	# V3 sheet basics also reach the impact cue when a V4 puppet uses them.
-	var sheet_basic: bool = sheet_sync and puppet != null and action["type"] == "attack"
-	var damaging: bool = action["type"] == "skill" or puppet_sync or sheet_basic or (
-		action["type"] == "sskill" and GameData.summoner_skills[action["skill_id"]]["type"] == "attack")
 	var elapsed := 0.0
 	var hold := 0.0          # 히트스톱 남은 시간: 이 동안은 연출 진행을 멈춘다 (배속이면 같이 빨라짐, 탭하면 바로 끝)
 	var ghosts := 0
@@ -268,7 +268,7 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 			_pose(sprite, side, fx, t, prof)
 		else:
 			if puppet.state == DuelPuppet.PoseState.WINDUP and t >= fx.release_start:
-				puppet.play_attack(action["type"] == "attack", behavior)
+				puppet.play_attack(basic, behavior)
 			if puppet.state == DuelPuppet.PoseState.ATTACK and elapsed >= recoil_at:
 				puppet.play_recoil()
 		if damaging and not impact_shown and t >= fx.impact_time:

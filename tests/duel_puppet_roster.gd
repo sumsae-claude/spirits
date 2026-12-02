@@ -10,6 +10,7 @@ const LEVEL := 25
 const Pose = DuelPuppet.PoseState
 
 var _cases := 0
+var _mixed_cases := 0
 
 
 func _ready() -> void:
@@ -19,7 +20,12 @@ func _ready() -> void:
 func _run() -> void:
 	var active := Profiles.V4_RIGS.keys()
 	assert(active.size() == SPECIES.size() and active.all(func(id): return id in SPECIES))
-	var render_smoke := "--render-smoke" in OS.get_cmdline_user_args()
+	var options := OS.get_cmdline_user_args()
+	if "--mixed-only" in options:
+		await _verify_mixed()
+		get_tree().quit()
+		return
+	var render_smoke := "--render-smoke" in options
 	for speed in ([1] if render_smoke else [1, 2, 3]):
 		Engine.time_scale = speed
 		for i in SPECIES.size():
@@ -36,6 +42,7 @@ func _run() -> void:
 			print("T5_SPIRIT_PASS ", id, " speed=", speed)
 	Engine.time_scale = 1.0
 	await _verify_fallback()
+	await _verify_mixed()
 	assert(_cases == (24 if render_smoke else 216))
 	print("T5_ROSTER_PASS ", _cases, " casts")
 	get_tree().quit()
@@ -189,3 +196,58 @@ func _verify_fallback() -> void:
 		assert(duel._reacted[1] == "")
 		await duel.show_miss(1)
 		await duel.finish()
+
+
+func _verify_mixed() -> void:
+	var mage := Summoner.create_summoner("카일", "fire", 16)
+	var mermaid := Spirit.create("moonmermaid", 16)
+	for side in 2:
+		for hit in [true, false]:
+			await _verify_mixed_cast(mage, mermaid, {"type": "sskill", "skill_id": "fire_bolt"}, side, hit)
+	var borrower := Spirit.create("ashfox", 5)
+	for hit in [true, false]:
+		await _verify_mixed_cast(borrower, mermaid, {"type": "skill", "skill_id": "foxfire_dance"}, 0, hit)
+	var support := DuelView.open(self, mage, mermaid, BACKGROUND, Color.WHITE, Color.WHITE)
+	var hp_label := support._hp_labels[1] as Label
+	var initial_hp := hp_label.text
+	await support.attack(0, {"type": "sskill", "skill_id": "heal_light"}, Color.WHITE)
+	assert(support._reacted[1] == "" and support._puppets[1].flash == 0.0 and hp_label.text == initial_hp)
+	await support.finish()
+	assert(_mixed_cases == 6)
+	print("T6_MIXED_PASS summon hit/miss/support, borrowed V3 sheet")
+
+
+func _verify_mixed_cast(caster: Spirit, defender: Spirit, action: Dictionary, side: int, hit: bool) -> void:
+	var duel := DuelView.open(self, caster if side == 0 else defender, defender if side == 0 else caster,
+		BACKGROUND, Color.WHITE, Color.WHITE)
+	var receiver := 1 - side
+	var puppet := duel._puppets[receiver]
+	var label := duel._hp_labels[receiver] as Label
+	var initial_hp := label.text
+	assert(duel._puppets[side] == null and duel._sprites[side].material == null and puppet != null)
+	await duel.attack(side, action, Color.WHITE, "", "", hit)
+	assert(duel._reacted[receiver] == ("hit" if hit else "miss"), "Reaction must begin at impact.")
+	assert(puppet.state == (Pose.HIT if hit else Pose.DODGE))
+	var has_sheet: bool = action["type"] == "skill"
+	assert((duel._prof[side]["name"] == "fox_flame") == has_sheet)
+	var effect: Sequence
+	for layer in duel._field.get_children():
+		if layer.get_child_count() > 0 and layer.get_child(0) is Sequence:
+			effect = layer.get_child(0) as Sequence
+			break
+	assert(effect != null and effect.progress >= effect.impact_time)
+	assert((effect.sheet != null) == has_sheet and effect.puppet_impact != has_sheet)
+	if not has_sheet and not hit:
+		var center: Vector2 = duel._home[receiver] + duel._sprites[receiver].pivot_offset
+		assert(effect.target == center + Vector2(effect.facing * 62.0, 40.0))
+	assert(puppet.mat == duel._sprites[receiver].material and label.text == initial_hp)
+	if hit:
+		await duel.show_hit(receiver, 3, defender.hp - 3)
+		assert(label.text.begins_with("HP %d/" % (defender.hp - 3)))
+	else:
+		await duel.show_miss(receiver)
+		assert(label.text == initial_hp and puppet.flash == 0.0)
+	await duel.finish()
+	await get_tree().process_frame
+	assert(not is_instance_valid(duel))
+	_mixed_cases += 1

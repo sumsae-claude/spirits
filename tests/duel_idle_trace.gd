@@ -98,10 +98,11 @@ func _trace(root: Node, seconds: float) -> Array:
 	var changes := 0
 	var frames := 0
 	var prev := _snapshot(root)
-	var t0 := Time.get_ticks_msec()
+	var waited := 0.0     # 게임 시간(배속 제외) 기준 — 녹화(--fixed-fps)에서도 같은 길이
 	var kinds := {}
-	while (Time.get_ticks_msec() - t0) / 1000.0 < seconds and is_instance_valid(root):
+	while waited < seconds and is_instance_valid(root):
 		await get_tree().process_frame
+		waited += get_process_delta_time() / maxf(0.01, Engine.time_scale)
 		if not is_instance_valid(root):
 			break
 		var cur := _snapshot(root)

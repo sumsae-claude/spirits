@@ -48,7 +48,13 @@ const E4_SKILLS := {
 	"jellykid": "jelly_bump", "pebble": "", "budling": "seed_missile",
 	"mudlump": "mud_hug", "toadstool": "spore_puff", "thundercloud": "zap_kick", "flamemoth": "wing_flare",
 }
-const ROLLOUT_SKILLS := {"e1": E1_SKILLS, "e2": E2_SKILLS, "e3": E3_SKILLS, "e4": E4_SKILLS}
+const E5_SKILLS := {
+	"skyfiremoth": "sky_flare", "icefairy": "frost_lullaby", "dragonfly": "wing_buzz",
+	"stormdragonfly": "storm_wings", "lavanewt": "lava_breath", "boulder": "quake",
+	"mossturtle": "pebble_shot", "oaktortoise": "rock_slam", "rockling": "pebble_toss",
+	"rockshell": "shell_slam", "torchimp": "wisp_light", "soulking": "soul_blaze", "matchkid": "match_flick",
+}
+const ROLLOUT_SKILLS := {"e1": E1_SKILLS, "e2": E2_SKILLS, "e3": E3_SKILLS, "e4": E4_SKILLS, "e5": E5_SKILLS}
 const LEVEL := 25
 const Pose = DuelPuppet.PoseState
 
@@ -73,15 +79,19 @@ func _run() -> void:
 		await _verify_mixed()
 		get_tree().quit()
 		return
-	var render_e4 := "--render-e4" in options
+	var render_batch := {}
+	for batch in ROLLOUT_SKILLS:
+		if "--render-" + batch in options:
+			render_batch = ROLLOUT_SKILLS[batch]
+			break
 	var render_wings := "--render-wings" in options
-	var render_smoke := render_e4 or render_wings or "--render-smoke" in options
+	var render_smoke := not render_batch.is_empty() or render_wings or "--render-smoke" in options
 	for speed in ([1] if render_smoke else [1, 2, 3]):
 		Engine.time_scale = speed
 		for id in samples:
 			if render_wings and not Profiles.V4_RIGS[id].has("wing_amplitude"):
 				continue
-			if render_e4 and not E4_SKILLS.has(id):
+			if not render_batch.is_empty() and not render_batch.has(id):
 				continue
 			var sample: String = samples[id]
 			var known: Array = GameData.species[id]["skills"].map(func(entry): return entry["id"])
@@ -102,11 +112,11 @@ func _run() -> void:
 	Engine.time_scale = 1.0
 	await _verify_fallback()
 	await _verify_mixed()
-	var expected_casts := 1500
-	if render_e4:
-		expected_casts = 92
+	var expected_casts := 1908
+	if not render_batch.is_empty():
+		expected_casts = 8 * render_batch.size() - 4 * render_batch.values().count("")
 	elif render_smoke:
-		expected_casts = 32 if render_wings else 372
+		expected_casts = 48 if render_wings else 476
 	assert(_cases == expected_casts)
 	print("T5_ROSTER_PASS ", _cases, " casts")
 	get_tree().quit()
@@ -268,11 +278,11 @@ func _verify_removal(id: String, skill_id: String) -> void:
 
 
 func _verify_fallback() -> void:
-	for left_id in ["rockling", "jellyking"]:
+	for left_id in ["rockfort", "jellyking"]:
 		var left := Spirit.create(left_id, 5)
-		var right := Spirit.create("rockling", 5)
+		var right := Spirit.create("rockfort", 5)
 		var duel := DuelView.open(self, left, right, null, Color.WHITE, Color.WHITE)
-		assert((duel._puppets[0] == null) == (left_id == "rockling") and duel._puppets[1] == null)
+		assert((duel._puppets[0] == null) == (left_id == "rockfort") and duel._puppets[1] == null)
 		await duel.attack(0, {"type": "attack"}, Color.WHITE, "", "", false)
 		assert(duel._reacted[1] == "")
 		await duel.show_miss(1)
@@ -286,7 +296,7 @@ func _verify_mixed() -> void:
 		for hit in [true, false]:
 			await _verify_mixed_cast(mage, mermaid, {"type": "sskill", "skill_id": "fire_bolt"}, side, hit)
 	var borrower := review_spirit("ashfox")
-	var legacy_borrower := Spirit.create("rockling", 5)
+	var legacy_borrower := Spirit.create("rockfort", 5)
 	for hit in [true, false]:
 		for side in 2:
 			await _verify_mixed_cast(borrower, mermaid, {"type": "skill", "skill_id": "foxfire_dance"}, side, hit)

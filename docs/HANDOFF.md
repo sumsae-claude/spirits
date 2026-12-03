@@ -123,6 +123,31 @@
 
 5. (완료) **거점 상세 공간 정리**: 위쪽 [초상화 | 이름·설명·HP/MP·능력치], 그 아래 공격 카드. '꾹 누르면 내용' 문구 뺌. **진화 조건은 상세에서 안 알려 줌**(도감에서만 "Lv.N에 ○○로 진화"), 진화할 수 있게 되면 그때 비교·진화 버튼만
 
+## Gemini V4 확장 · E5 개별 모션 13종
+
+`fbe018b` 기준으로 기존 프리셋 `flyer`, `beast_heavy`, `caster`에 13종을 등록했다. [13종 명중·회피 비교 MP4](media/spirit-v4-e5-comparison.mp4)
+
+| 정령 | 움직이는 부위와 보정 |
+| --- | --- |
+| 염천나비 · 얼음요정 · 잠자리 · 폭풍잠자리 | 염천나비는 위쪽 날개 끝을 접고 장식의 형태를 유지한다. 얼음요정은 수정 날개와 눈결정을 유지하며 치마 끝을 움직인다. 잠자리는 바깥 날개와 배 끝, 폭풍잠자리는 번개 무늬를 피해 배 끝을 움직인다. |
+| 용암뇽 · 덩굴거인 · 이끼거북 · 고목거북 | 용암뇽은 등판과 발톱을 유지하며 꼬리 불꽃 끝을 휜다. 덩굴거인은 얼굴에서 먼 덩굴, 이끼거북은 등껍질 위 식물, 고목거북은 뿌리에서 먼 나뭇잎을 흔든다. |
+| 바위돌이 · 바위등껍질 | 돌 몸통과 발은 형태를 유지하며 등 위 이끼가 작게 움직인다. 바위돌이는 반동이 빠르고 바위등껍질은 낮게 움직인다. |
+| 횃불깨비 · 혼불왕 · 성냥꼬마 | 손과 소품을 보호하며 각각 횃불 불꽃, 푸른 하체 불꽃, 스카프 끝을 움직인다. |
+
+- 1-3 전투에서 각 Godot 버전으로 238건을 검증했다. E1~E5의 시드 고정 판정·HP·MP·상태·경험치 214건을 `fbe018b`와 대조했으며 일치했다. 그중 E5 기본 공격·대표 기술의 명중·회피는 52건이다. 정령사 4명의 필드 이동·대기·스킵 복귀도 통과했다.
+- Godot 4.3·4.7.2에서 전체 61종의 헤드리스 시전 1,908건씩을 통과했다. GL Compatibility에서 신규 시전과 회피도 104건씩 검증했다. 보호 영역 1,884,780px의 최대 채널 차이는 2/255이며, 56px 기준에서 E5 13종의 부위 움직임을 각각 확인했다.
+- 0.5초 대치는 1·2·3배속에서 각각 0.500초, 0.250초, 약 0.167초다. Godot 4.7.2 GL Compatibility에서 팝업 양쪽 대기 정지 20건과 대치 시간·탭 스킵 4건을 통과했다.
+- H.264 비교 영상은 720×1280, 30fps, 46초다. 13종의 시전부터 피격·회피까지 화면을 확인했다. 위에 명중, 아래에 빗나감과 회피를 배치했다. 모바일 실기 성능은 미측정이다.
+
+```sh
+godot --headless --fixed-fps 60 res://tests/duel_puppet_roster.tscn
+godot --headless --fixed-fps 60 res://tests/duel_puppet_battle_review.tscn
+godot --rendering-method gl_compatibility --resolution 180x320 --fixed-fps 60 res://tests/duel_puppet_roster.tscn -- --render-e5
+godot --rendering-method gl_compatibility --resolution 720x1280 --fixed-fps 60 res://tests/duel_puppet_portrait_review.tscn
+godot --rendering-method gl_compatibility --resolution 720x1280 --fixed-fps 60 res://tests/duel_idle_trace.tscn
+godot --rendering-method gl_compatibility --resolution 720x1280 --fixed-fps 30 --write-movie /tmp/e5-comparison.avi res://tests/duel_puppet_comparison.tscn -- --e5
+```
+
 ## Gemini V4 확장 · E4 개별 모션 13종
 
 `7ac5eb9`의 대치 0.5초와 양쪽 대기 정지를 기준으로 검증했다. 기존 `blob`과 `flyer` 프리셋에 13종을 등록했다. [13종 명중·회피 비교 MP4](media/spirit-v4-e4-comparison.mp4)

@@ -81,6 +81,24 @@ const E4_SAMPLES := {
 	"flamemoth": {"face_and_chest": Rect2(0.23, 0.37, 0.24, 0.23)},
 }
 
+const E5_SAMPLES := {
+	"skyfiremoth": {
+		"face": Rect2(0.21, 0.32, 0.23, 0.24), "charms": Rect2(0.08, 0.67, 0.85, 0.20),
+		"wing_pattern": Rect2(0.64, 0.38, 0.19, 0.14)},
+	"icefairy": {"face": Rect2(0.38, 0.22, 0.23, 0.23), "crystal_wing": Rect2(0.61, 0.09, 0.27, 0.48)},
+	"dragonfly": {"eye_and_root": Rect2(0.19, 0.37, 0.28, 0.27)},
+	"stormdragonfly": {"eyes": Rect2(0.13, 0.48, 0.24, 0.26), "lightning_wing": Rect2(0.56, 0.13, 0.29, 0.46)},
+	"lavanewt": {"face_and_plates": Rect2(0.07, 0.38, 0.43, 0.35), "claws": Rect2(0.08, 0.73, 0.82, 0.22)},
+	"boulder": {"eyes_and_center": Rect2(0.44, 0.32, 0.34, 0.45), "feet": Rect2(0.24, 0.78, 0.59, 0.18)},
+	"mossturtle": {"face": Rect2(0.08, 0.37, 0.26, 0.32), "shell": Rect2(0.49, 0.45, 0.39, 0.29)},
+	"oaktortoise": {"face": Rect2(0.10, 0.50, 0.32, 0.30), "roots": Rect2(0.45, 0.31, 0.34, 0.41)},
+	"rockling": {"face_and_stone": Rect2(0.20, 0.35, 0.56, 0.60)},
+	"rockshell": {"head": Rect2(0.07, 0.45, 0.37, 0.28), "feet": Rect2(0.18, 0.77, 0.67, 0.18)},
+	"torchimp": {"face": Rect2(0.22, 0.36, 0.48, 0.24), "hand_and_torch": Rect2(0.69, 0.33, 0.20, 0.21)},
+	"soulking": {"face_and_crown": Rect2(0.36, 0.18, 0.29, 0.40), "hand": Rect2(0.11, 0.36, 0.25, 0.21)},
+	"matchkid": {"face": Rect2(0.22, 0.30, 0.38, 0.22), "match_and_hand": Rect2(0.17, 0.22, 0.14, 0.48)},
+}
+
 var _root: Node2D
 
 
@@ -132,7 +150,7 @@ func _run() -> void:
 					var erased := pairs[id][2].get_parent() as TextureRect
 					var erased_rect := Rect2i(Vector2i(erased.position), Vector2i(WIDTH, WIDTH)).grow(PADDING)
 					assert(_max_delta(image.get_region(erased_rect), BG) <= 1.1 / 255.0)
-					var protected: Dictionary = E4_SAMPLES.get(id, E3_SAMPLES.get(id, SAMPLE_UV.get(id, {})))
+					var protected: Dictionary = E5_SAMPLES.get(id, E4_SAMPLES.get(id, E3_SAMPLES.get(id, SAMPLE_UV.get(id, {}))))
 					var baseline := image.get_region(Rect2i(Vector2i(reference.position), Vector2i(WIDTH, WIDTH)))
 					var pose := image.get_region(Rect2i(Vector2i(active.position), Vector2i(WIDTH, WIDTH)))
 					for part in protected:
@@ -152,15 +170,16 @@ func _run() -> void:
 							failures += 1
 							push_error("%s: only %d changed idle wing pixels at phone portrait size" % [id, changed])
 						print("V4_IDLE_WING ", id, " flip=", flip, " pixels=", changed)
-					elif E3_SAMPLES.has(id) or E4_SAMPLES.has(id):
+					elif E3_SAMPLES.has(id) or E4_SAMPLES.has(id) or E5_SAMPLES.has(id):
 						var changed := _count_visible_motion(baseline, pose)
 						motion_pixels[id] = maxi(changed, motion_pixels.get(id, 0))
-	for id in E3_SAMPLES.keys() + E4_SAMPLES.keys():
+	for id in E3_SAMPLES.keys() + E4_SAMPLES.keys() + E5_SAMPLES.keys():
 		var count := int(motion_pixels.get(id, 0))
-		if count < (20 if E4_SAMPLES.has(id) else 32):
+		if count < (32 if E3_SAMPLES.has(id) else 20):
 			failures += 1
 			push_error("%s: only %d changed pixels at phone portrait size" % [id, count])
-		print("E4_BODY_MOTION " if E4_SAMPLES.has(id) else "E3_BODY_MOTION ", id, " pixels=", count)
+		var batch := "E5" if E5_SAMPLES.has(id) else ("E4" if E4_SAMPLES.has(id) else "E3")
+		print(batch, "_BODY_MOTION ", id, " pixels=", count)
 	if failures > 0:
 		get_tree().quit(1)
 		return

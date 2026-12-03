@@ -16,7 +16,7 @@
 - [x] E3. 공통 프리셋 우선 9종: `galemouse`, `thundereagle`, `fluffball`, `cloudfluff`, `skyfluff`, `batling`, `nightbat`, `shadowbat`, `kingdragonfly`
 - [x] E4. 개별 보정 13종: `emberbean`, `blazebean`, `sunbean`, `wispimp`, `dewdrop`, `tidesprite`, `jellykid`, `pebble`, `budling`, `mudlump`, `toadstool`, `thundercloud`, `flamemoth`
 - [x] E5. 개별 보정 13종: `skyfiremoth`, `icefairy`, `dragonfly`, `stormdragonfly`, `lavanewt`, `boulder`, `mossturtle`, `oaktortoise`, `rockling`, `rockshell`, `torchimp`, `soulking`, `matchkid`
-- [ ] E6. 개별 보정 후보 12종: `infernomage`, `gardenqueen`, `ginsengsage`, `stormdjinn`, `windflower`, `frogknight`, `leafwarrior`, `mantisblade`, `mistwhale`, `streamserpent`, `cloudegg`, `typhoonmouse`
+- [x] E6. 개별 보정 12종: `infernomage`, `gardenqueen`, `ginsengsage`, `stormdjinn`, `windflower`, `frogknight`, `leafwarrior`, `mantisblade`, `mistwhale`, `streamserpent`, `cloudegg`, `typhoonmouse`
 - [ ] E7. 복합 조정 후보 10종: `guardian_fire`, `guardian_water`, `guardian_grass`, `guardian_wind`, `companion_grass`, `companion_wind`, `heavenfox`, `volcadrake`, `oceanwhale`, `worldtortoise`
 - [ ] E8. 복합 조정 후보 11종: `rockfort`, `lanternfairy`, `tsunamisprite`, `venomjelly`, `mudgiant`, `babygator`, `lightdragon`, `breezebird`, `whitecrane`, `cloudpegasus`, `galeblade`
 - [ ] E9. 전체 94종 통합 회귀, 최종 영상·문서, 사용자 검토 및 병합 승인 대기.
@@ -43,3 +43,4 @@
 - 2026-12-02: 공격하는 유닛의 대기 주기만 잠시 멈추고 전투 맵·정보창의 제자리 모션을 유지하도록 반영했다. 정령사 4명의 맵 걷기에 128px 프레임과 축소 필터를 적용했다. 다음 배치는 E4다. [동작 및 재현 절차](HANDOFF.md#공격-중-대기-모션과-전투-맵-화질)
 - 2026-12-03. E4 13종에 기존 프리셋과 부위별 보정을 적용했다. Godot 4.3·4.7.2에서 각각 시전 1,500건, GL 시전 92건, 실제 전투 186건, 팝업 정지 및 0.5초 대치·스킵을 검증했다. 모바일 실기 FPS는 미측정이다. 사용자 영상 검토 뒤 다음 배치는 E5다. [검증 및 재현](HANDOFF.md#gemini-v4-확장--e4-개별-모션-13종) · [13종 명중·회피 비교 MP4](media/spirit-v4-e4-comparison.mp4)
 - 2026-12-03. E5 13종에 부위별 보정을 적용했다. Godot 4.3·4.7.2에서 각각 전체 시전 1,908건, GL 시전 104건, 실제 전투 238건을 통과했다. 4.7.2 GL에서 양쪽 대기 정지와 0.5초 대치, 배속, 탭 스킵을 검증했다. 모바일 실기 FPS는 미측정이다. 사용자 영상 검토 뒤 다음 배치는 E6다. [검증 및 재현](HANDOFF.md#gemini-v4-확장--e5-개별-모션-13종) · [13종 명중·회피 비교 MP4](media/spirit-v4-e5-comparison.mp4)
+- 2026-12-03. E6 12종에 부위별 보정을 적용했다. Godot 4.3·4.7.2에서 각각 전체 시전 2,316건, GL 시전 96건, 실제 전투 286건을 통과했다. 4.7.2 GL에서 양쪽 대기 정지와 0.5초 대치, 배속, 탭 스킵을 확인했다. 모바일 실기 FPS는 미측정이다. 사용자 영상 검토 뒤 다음 배치는 E7이다. [검증 및 재현](HANDOFF.md#gemini-v4-확장--e6-개별-모션-12종) · [12종 명중·회피 비교 MP4](media/spirit-v4-e6-comparison.mp4)

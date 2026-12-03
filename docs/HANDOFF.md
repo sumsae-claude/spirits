@@ -123,6 +123,32 @@
 
 5. (완료) **거점 상세 공간 정리**: 위쪽 [초상화 | 이름·설명·HP/MP·능력치], 그 아래 공격 카드. '꾹 누르면 내용' 문구 뺌. **진화 조건은 상세에서 안 알려 줌**(도감에서만 "Lv.N에 ○○로 진화"), 진화할 수 있게 되면 그때 비교·진화 버튼만
 
+## Gemini V4 확장 · E6 개별 모션 12종
+
+`528c916` 기준으로 기존 프리셋 `caster`, `warrior`, `aquatic`, `anchored`, `beast_agile`에 12종을 등록했다. [12종 명중·회피 비교 MP4](media/spirit-v4-e6-comparison.mp4)
+
+| 정령 | 움직이는 부위와 보정 |
+| --- | --- |
+| 업화대마법사 · 화원여왕 · 천년인삼 | 지팡이와 손을 보호하고 각각 하체 불꽃, 치마 바깥 꽃잎, 인삼 뿌리를 움직인다. |
+| 폭풍마인 · 바람꽃 | 각각 금 장식 아래 구름 끝과 몸 아래 잎을 움직인다. |
+| 청개구리검사 · 잎새전사 · 사마귀검객 | 각각 등 뒤 망토, 머리 위 잎, 더듬이 끝을 움직인다. 검·방패·앞다리 날의 각도를 유지한다. |
+| 안개고래 · 물살뱀 | 얼굴과 배의 띠를 보호하고 꼬리지느러미를 움직인다. |
+| 구름알 · 태풍쥐 | 구름알은 알의 균열과 눈을 보호하고 아래쪽 구름을 움직인다. 태풍쥐는 얼굴 위쪽의 바람이 휜다. |
+
+- 1-3 전투에서 Godot 버전별 286건을 실행했다. E1~E6의 판정·HP·MP·상태·경험치 262건은 `528c916`과 일치했다. 신규 12종의 기본 공격과 대표 기술은 명중·회피 48건을 확인했다. 정령사 4명의 이동과 스킵 복귀도 확인했다.
+- Godot 4.3·4.7.2에서 전체 73종의 헤드리스 시전 2,316건씩을 통과했다. GL Compatibility에서 신규 시전도 96건씩 통과했다. 보호 영역 2,301,894px을 비교했다. 최대 채널 차이는 2/255였으며 56px 기준에서 신규 12종의 부위 움직임이 보였다.
+- 0.5초 대치는 1·2·3배속에서 각각 0.500초, 0.250초, 약 0.167초다. Godot 4.7.2 GL Compatibility에서 팝업 양쪽 대기 정지 20건과 대치 시간·탭 스킵 4건을 통과했다.
+- H.264 비교 영상은 720×1280, 30fps, 43.5초다. 12종의 시전부터 피격·회피까지 화면을 확인했다. 위에 명중, 아래에 빗나감과 회피를 배치했다. 모바일 실기 FPS는 미측정이다.
+
+```sh
+godot --headless --fixed-fps 60 res://tests/duel_puppet_roster.tscn
+godot --headless --fixed-fps 60 res://tests/duel_puppet_battle_review.tscn
+godot --rendering-method gl_compatibility --resolution 180x320 --fixed-fps 60 res://tests/duel_puppet_roster.tscn -- --render-e6
+godot --rendering-method gl_compatibility --resolution 720x1280 --fixed-fps 60 res://tests/duel_puppet_portrait_review.tscn
+godot --rendering-method gl_compatibility --resolution 720x1280 --fixed-fps 60 res://tests/duel_idle_trace.tscn
+godot --rendering-method gl_compatibility --resolution 720x1280 --fixed-fps 30 --write-movie /tmp/e6-comparison.avi res://tests/duel_puppet_comparison.tscn -- --e6
+```
+
 ## Gemini V4 확장 · E5 개별 모션 13종
 
 `fbe018b` 기준으로 기존 프리셋 `flyer`, `beast_heavy`, `caster`에 13종을 등록했다. [13종 명중·회피 비교 MP4](media/spirit-v4-e5-comparison.mp4)

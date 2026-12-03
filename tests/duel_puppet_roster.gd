@@ -54,7 +54,15 @@ const E5_SKILLS := {
 	"mossturtle": "pebble_shot", "oaktortoise": "rock_slam", "rockling": "pebble_toss",
 	"rockshell": "shell_slam", "torchimp": "wisp_light", "soulking": "soul_blaze", "matchkid": "match_flick",
 }
-const ROLLOUT_SKILLS := {"e1": E1_SKILLS, "e2": E2_SKILLS, "e3": E3_SKILLS, "e4": E4_SKILLS, "e5": E5_SKILLS}
+const E6_SKILLS := {
+	"infernomage": "hellfire", "gardenqueen": "garden_bloom", "ginsengsage": "elixir_mist",
+	"stormdjinn": "storm_lamp", "windflower": "dancing_gale", "frogknight": "frog_slash",
+	"leafwarrior": "leaf_cut", "mantisblade": "mantis_rush", "mistwhale": "splash",
+	"streamserpent": "stream_whip", "cloudegg": "egg_roll", "typhoonmouse": "typhoon_tail",
+}
+const ROLLOUT_SKILLS := {
+	"e1": E1_SKILLS, "e2": E2_SKILLS, "e3": E3_SKILLS, "e4": E4_SKILLS, "e5": E5_SKILLS, "e6": E6_SKILLS,
+}
 const LEVEL := 25
 const Pose = DuelPuppet.PoseState
 
@@ -112,11 +120,11 @@ func _run() -> void:
 	Engine.time_scale = 1.0
 	await _verify_fallback()
 	await _verify_mixed()
-	var expected_casts := 1908
+	var expected_casts := 2316
 	if not render_batch.is_empty():
 		expected_casts = 8 * render_batch.size() - 4 * render_batch.values().count("")
 	elif render_smoke:
-		expected_casts = 48 if render_wings else 476
+		expected_casts = 48 if render_wings else 572
 	assert(_cases == expected_casts)
 	print("T5_ROSTER_PASS ", _cases, " casts")
 	get_tree().quit()

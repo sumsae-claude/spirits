@@ -123,6 +123,35 @@
 
 5. (완료) **거점 상세 공간 정리**: 위쪽 [초상화 | 이름·설명·HP/MP·능력치], 그 아래 공격 카드. '꾹 누르면 내용' 문구 뺌. **진화 조건은 상세에서 안 알려 줌**(도감에서만 "Lv.N에 ○○로 진화"), 진화할 수 있게 되면 그때 비교·진화 버튼만
 
+## Gemini V4 확장 · E8 복합 체형 11종
+
+`485f8d6`을 기준으로 마지막 11종을 기존 공통 프리셋에 등록했다. [11종 명중·회피 비교 MP4](media/spirit-v4-e8-comparison.mp4)
+
+| 정령 | 모션 보정 |
+| --- | --- |
+| 바위성채 · 초롱꽃요정 | 바위성채는 성벽·방패·깃대를 고정하고 가장 높은 깃발의 천 끝을 흔든다. 초롱꽃요정은 등불을 유지하며 아랫자락의 꽃잎을 움직인다. |
+| 해일령 · 독해파리 | 얼굴·손·갓을 유지하며 해일령의 하체 물결과 독해파리의 아래쪽 촉수를 휜다. |
+| 진흙거인 · 새끼악어 · 물빛용 | 진흙거인은 낮고 느리게 움직이며 흙 끝을 흔든다. 새끼악어는 위로 말린 꼬리, 물빛용은 꼬리지느러미를 휜다. |
+| 산들새 · 선학 · 구름천마 | 산들새는 낮게 움직이며 꼬리깃을 흔든다. 선학은 날개 끝과 꼬리깃, 구름천마는 뒤쪽 날개와 구름 꼬리를 움직인다. |
+| 칼바람검령 | 검·두 손의 형태를 유지하고 뒤쪽 바람 자락이 따라온다. |
+
+- Godot 4.3·4.7.2에서 각각 94종 시전 3,048건, GL 신규 시전 84건, 실제 1-3 전투 368건을 통과했다. E1~E8의 판정·HP·MP·상태·경험치 344건은 `485f8d6`과 일치했다. 그중 E8 기본 공격과 대표 기술 명중·회피는 42건이다.
+- 1-6 수호 정령 4종과 동반자 2종의 공격·디스펠·퇴장을 두 버전에서 검증했다. 4.7.2 GL에서 팝업 양쪽 대기 정지 20건, 1·2·3배속 대치 0.500초·0.250초·0.167초와 대치 중 탭 스킵을 확인했다.
+- Godot 4.3·4.7.2 GL Compatibility에서 양방향 보호 영역 3,168,270px을 확인했다. 최대 채널 차이는 2/255였으며 56px 초상화에서 E8 11종의 부위 움직임을 확인했다.
+- 산들새는 자체 기술이 없어 비교 영상에서 기본 공격으로 명중·회피를 비교했다. 94종 등록 뒤에도 구형 경로를 검사할 수 있도록 기존 초상화를 사용하는 테스트 전용 미등록 정령을 추가했다.
+- 독해파리의 촉수는 함께 움직인다. 촉수별 위상차는 파츠별 축을 분리해야 한다. 초롱꽃요정의 등불 진자, 물빛용의 날개 막과 꼬리 조합, 구름천마와 산들새의 발 디딤은 독립 파츠나 뼈대가 필요한 개선 후보다. 바위성채의 작은 깃발 천과 진흙거인의 진흙 끝은 보호 영역을 피해 좁게 움직여 작은 기기에서 변화가 은은하다.
+- H.264 비교 영상은 720×1280, 30fps, 약 40초다. 11종의 공격부터 피격·회피까지 화면을 확인했다. 위에 명중, 아래에 빗나감과 회피를 배치했다. 모바일 실기 FPS는 미측정이다.
+
+```sh
+godot --headless --fixed-fps 60 res://tests/duel_puppet_roster.tscn
+godot --headless --fixed-fps 60 res://tests/duel_puppet_battle_review.tscn
+godot --headless --fixed-fps 60 res://tests/duel_puppet_battle_review.tscn -- --guardian-lifecycle
+godot --rendering-method gl_compatibility --resolution 180x320 --fixed-fps 60 res://tests/duel_puppet_roster.tscn -- --render-e8
+godot --rendering-method gl_compatibility --resolution 720x1280 --fixed-fps 60 res://tests/duel_puppet_portrait_review.tscn
+godot --rendering-method gl_compatibility --resolution 720x1280 --fixed-fps 60 res://tests/duel_idle_trace.tscn
+godot --rendering-method gl_compatibility --resolution 720x1280 --fixed-fps 30 --write-movie /tmp/e8-comparison.avi res://tests/duel_puppet_comparison.tscn -- --e8
+```
+
 ## Gemini V4 확장 · E7 복합 체형 10종
 
 `e6fca8f` 기준으로 기존 스프링, 변형 영역, 꼬리 축, 날개, 시전 시퀀스를 사용했다. [10종 명중·회피 비교 MP4](media/spirit-v4-e7-comparison.mp4)

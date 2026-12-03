@@ -2,6 +2,7 @@ extends Control
 ## T3 공통 프리셋 계약. 테스트에서만 인스턴스를 만들어 실제 종족 등록은 유지한다.
 
 const Profiles = preload("res://scripts/battle/duel_profiles.gd")
+const LegacySpirit = preload("res://tests/duel_legacy_spirit_fixture.gd")
 
 
 func _ready() -> void:
@@ -11,7 +12,7 @@ func _ready() -> void:
 func _run() -> void:
 	var fox := Spirit.create("crimsonfox", 15)
 	var borrower := Spirit.create("ashfox", 5)
-	var normal := Spirit.create("rockfort", 5)
+	var normal := LegacySpirit.new()
 	assert(fox.species_id == "crimsonfox" and borrower.species_id == "ashfox")
 	var ash_fox := Profiles.puppet_for(borrower)
 	assert(ash_fox["preset"] == "beast_agile" and not ash_fox["tail_enabled"])

@@ -1,6 +1,7 @@
 extends Node
 ## The actual 1-3 battle exercises the same actions and seeds as the T4 baseline.
 
+const LegacySpirit = preload("res://tests/duel_legacy_spirit_fixture.gd")
 const Roster = preload("res://tests/duel_puppet_roster.gd")
 # Before, basic hit, skill hit, basic miss seed, basic MP, skill MP.
 const EXPECTED := [
@@ -195,7 +196,7 @@ func _verify_attack_pause(board: Node, mover: BattleUnit) -> void:
 		assert(board._summoner_walk_phase(mover) == start and mover.anim_offset != Vector2.ZERO)
 		await get_tree().create_timer(0.60).timeout
 		assert(board._summoner_walk_phase(mover) > start and mover.anim_offset == Vector2.ZERO)
-	for spirit in [mover.spirit, target.spirit, Spirit.create("rockfort", 5)]:
+	for spirit in [mover.spirit, target.spirit, LegacySpirit.new()]:
 		var slot: Control = board._battle_info_icon(spirit, 60)
 		add_child(slot)
 		var icon := slot.get_child(0) as TextureRect

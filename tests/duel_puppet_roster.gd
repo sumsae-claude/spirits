@@ -67,12 +67,20 @@ const E7_SKILLS := {
 	"heavenfox": "nine_tail_fire", "volcadrake": "lava_breath",
 	"oceanwhale": "ocean_song", "worldtortoise": "worldtree_shell",
 }
+const E8_SKILLS := {
+	"rockfort": "fortress_quake", "lanternfairy": "lantern_blaze", "tsunamisprite": "great_tsunami",
+	"venomjelly": "venom_sting", "mudgiant": "mudslide", "babygator": "jaw_bite",
+	"lightdragon": "aqua_beam", "breezebird": "", "whitecrane": "white_feather",
+	"cloudpegasus": "sky_charge", "galeblade": "gale_slash",
+}
 const ROLLOUT_SKILLS := {
 	"e1": E1_SKILLS, "e2": E2_SKILLS, "e3": E3_SKILLS, "e4": E4_SKILLS,
-	"e5": E5_SKILLS, "e6": E6_SKILLS, "e7": E7_SKILLS,
+	"e5": E5_SKILLS, "e6": E6_SKILLS, "e7": E7_SKILLS, "e8": E8_SKILLS,
 }
 const LEVEL := 25
 const Pose = DuelPuppet.PoseState
+
+const LegacySpirit = preload("res://tests/duel_legacy_spirit_fixture.gd")
 
 var _cases := 0
 var _mixed_cases := 0
@@ -128,11 +136,11 @@ func _run() -> void:
 	Engine.time_scale = 1.0
 	await _verify_fallback()
 	await _verify_mixed()
-	var expected_casts := 2676
+	var expected_casts := 3048
 	if not render_batch.is_empty():
 		expected_casts = 8 * render_batch.size() - 4 * render_batch.values().count("")
 	elif render_smoke:
-		expected_casts = 56 if render_wings else 652
+		expected_casts = 72 if render_wings else 736
 	assert(_cases == expected_casts)
 	print("T5_ROSTER_PASS ", _cases, " casts")
 	get_tree().quit()
@@ -312,11 +320,12 @@ func _verify_removal(id: String, skill_id: String) -> void:
 
 
 func _verify_fallback() -> void:
-	for left_id in ["rockfort", "jellyking"]:
-		var left := Spirit.create(left_id, 5)
-		var right := Spirit.create("rockfort", 5)
+	var legacy := LegacySpirit.new()
+	for left in [legacy, Spirit.create("jellyking", 5)]:
+		var right := LegacySpirit.new()
 		var duel := DuelView.open(self, left, right, null, Color.WHITE, Color.WHITE)
-		assert((duel._puppets[0] == null) == (left_id == "rockfort") and duel._puppets[1] == null)
+		assert((duel._puppets[0] == null) == (left == legacy) and duel._puppets[1] == null)
+		assert(duel._sprites[1].texture != null and duel._sprites[1].material == null)
 		await duel.attack(0, {"type": "attack"}, Color.WHITE, "", "", false)
 		assert(duel._reacted[1] == "")
 		await duel.show_miss(1)
@@ -330,7 +339,7 @@ func _verify_mixed() -> void:
 		for hit in [true, false]:
 			await _verify_mixed_cast(mage, mermaid, {"type": "sskill", "skill_id": "fire_bolt"}, side, hit)
 	var borrower := review_spirit("ashfox")
-	var legacy_borrower := Spirit.create("rockfort", 5)
+	var legacy_borrower := LegacySpirit.new()
 	for hit in [true, false]:
 		for side in 2:
 			await _verify_mixed_cast(borrower, mermaid, {"type": "skill", "skill_id": "foxfire_dance"}, side, hit)

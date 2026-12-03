@@ -140,6 +140,28 @@ const E7_SAMPLES := {
 	"worldtortoise": {"body_and_roots": Rect2(0.07, 0.37, 0.86, 0.59)},
 }
 
+const E8_SAMPLES := {
+	"rockfort": {"stonework_and_shield": Rect2(0.04, 0.17, 0.91, 0.75),
+		"flagpole": Rect2(0.57, 0.03, 0.021, 0.17)},
+	"lanternfairy": {"face_and_bloom": Rect2(0.21, 0.25, 0.54, 0.43),
+		"lantern": Rect2(0.68, 0.08, 0.27, 0.30)},
+	"tsunamisprite": {"face_and_hand": Rect2(0.45, 0.19, 0.51, 0.40)},
+	"venomjelly": {"cap_and_eyes": Rect2(0.21, 0.05, 0.76, 0.47)},
+	"mudgiant": {"face_and_fists": Rect2(0.14, 0.14, 0.82, 0.46),
+		"stone": Rect2(0.26, 0.75, 0.29, 0.14)},
+	"babygator": {"snout_and_teeth": Rect2(0.04, 0.24, 0.49, 0.36),
+		"claws": Rect2(0.08, 0.69, 0.80, 0.23)},
+	"lightdragon": {"face_and_horns": Rect2(0.10, 0.07, 0.50, 0.38),
+		"wing_root": Rect2(0.38, 0.36, 0.35, 0.23), "paws": Rect2(0.15, 0.49, 0.47, 0.15)},
+	"breezebird": {"face": Rect2(0.23, 0.31, 0.30, 0.37),
+		"feet": Rect2(0.37, 0.80, 0.23, 0.16)},
+	"whitecrane": {"head_and_necklace": Rect2(0.23, 0.14, 0.32, 0.59)},
+	"cloudpegasus": {"face_and_breastplate": Rect2(0.08, 0.15, 0.43, 0.48),
+		"hooves": Rect2(0.10, 0.72, 0.49, 0.23)},
+	"galeblade": {"face_and_grip": Rect2(0.35, 0.20, 0.44, 0.45),
+		"sword_edge": Rect2(0.19, 0.68, 0.47, 0.21)},
+}
+
 var _root: Node2D
 
 
@@ -160,7 +182,10 @@ func _run() -> void:
 	var species := Profiles.V4_RIGS.keys()
 	var failures := 0
 	var motion_pixels := {}
-	var rollout_samples := {"E3": E3_SAMPLES, "E4": E4_SAMPLES, "E5": E5_SAMPLES, "E6": E6_SAMPLES, "E7": E7_SAMPLES}
+	var rollout_samples := {
+		"E3": E3_SAMPLES, "E4": E4_SAMPLES, "E5": E5_SAMPLES,
+		"E6": E6_SAMPLES, "E7": E7_SAMPLES, "E8": E8_SAMPLES,
+	}
 	var protected_regions := SAMPLE_UV.duplicate()
 	for samples in rollout_samples.values():
 		protected_regions.merge(samples)

@@ -80,6 +80,16 @@ const ROLLOUT_NOTES := {
 	"streamserpent": "등의 색 경계를 유지하고 꼬리지느러미를 흔듭니다",
 	"cloudegg": "알의 균열은 그대로인 채 구름이 작게 움직입니다",
 	"typhoonmouse": "얼굴 위쪽에 감긴 바람이 휘며 솟구칩니다",
+	"guardian_fire": "갈기 불꽃이 흔들리며 지면 쪽으로 강하게 밀고 나갑니다",
+	"guardian_water": "물결을 모으고 몸을 띄운 뒤 큰 지느러미가 따라옵니다",
+	"guardian_grass": "뿔과 꽃의 형태를 유지하면서 길게 내디딥니다",
+	"guardian_wind": "날개 끝을 접으며 상승한 뒤 아래로 급강하합니다",
+	"companion_grass": "바구니를 든 손을 유지한 채 치맛자락이 움직입니다",
+	"companion_wind": "활과 활시위 모양을 유지하며 스카프 끝이 흔들립니다",
+	"heavenfox": "얼굴과 구슬을 유지하면서 바깥 꼬리 묶음이 휘어집니다",
+	"volcadrake": "바위 등판을 유지하며 꼬리 위 불꽃을 흔듭니다",
+	"oceanwhale": "이마 장식과 배를 유지한 채 큰 꼬리지느러미를 휩니다",
+	"worldtortoise": "몸은 낮게 움직이고 등에 난 숲의 잎 끝이 흔들립니다",
 }
 
 const WING_REVIEW := ["thundereagle", "shadowbat", "batling"]
@@ -138,7 +148,7 @@ func _record() -> void:
 		_note.text = NOTES[i] if rollout.is_empty() else ROLLOUT_NOTES[id]
 		var landed := _make_duel(id, test_level, 270.0)
 		var avoided := _make_duel(id, test_level, 744.0)
-		var show_intro := batch in ["e4", "e5", "e6"]
+		var show_intro := batch in ["e4", "e5", "e6", "e7"]
 		if not show_intro:
 			await get_tree().create_timer(1.34 if wing_review else 0.56).timeout
 		_pending = 2

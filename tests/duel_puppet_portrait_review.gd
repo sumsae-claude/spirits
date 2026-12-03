@@ -120,6 +120,26 @@ const E6_SAMPLES := {
 	"typhoonmouse": {"face_and_headpiece": Rect2(0.12, 0.30, 0.43, 0.42)},
 }
 
+const E7_SAMPLES := {
+	"guardian_fire": {"face_and_crown": Rect2(0.29, 0.04, 0.43, 0.59),
+		"necklace_and_paws": Rect2(0.33, 0.64, 0.50, 0.31)},
+	"guardian_water": {"face_and_crown": Rect2(0.14, 0.03, 0.47, 0.55),
+		"necklace": Rect2(0.27, 0.61, 0.25, 0.23)},
+	"guardian_grass": {"antlers_and_face": Rect2(0.21, 0.07, 0.53, 0.28),
+		"hooves": Rect2(0.22, 0.70, 0.66, 0.25)},
+	"guardian_wind": {"face_and_crown": Rect2(0.22, 0.24, 0.34, 0.33)},
+	"companion_grass": {"face": Rect2(0.25, 0.15, 0.38, 0.35),
+		"basket": Rect2(0.19, 0.47, 0.28, 0.20), "hand": Rect2(0.68, 0.34, 0.18, 0.18)},
+	"companion_wind": {"face": Rect2(0.34, 0.21, 0.30, 0.22),
+		"bow_and_string": Rect2(0.61, 0.05, 0.32, 0.70)},
+	"heavenfox": {"face_and_jewels": Rect2(0.14, 0.36, 0.35, 0.49),
+		"paws": Rect2(0.16, 0.71, 0.53, 0.25)},
+	"volcadrake": {"horn_and_face": Rect2(0.02, 0.22, 0.43, 0.38),
+		"rock_plates": Rect2(0.46, 0.27, 0.26, 0.39), "paws": Rect2(0.07, 0.72, 0.81, 0.25)},
+	"oceanwhale": {"head_and_belly": Rect2(0.07, 0.19, 0.49, 0.58)},
+	"worldtortoise": {"body_and_roots": Rect2(0.07, 0.37, 0.86, 0.59)},
+}
+
 var _root: Node2D
 
 
@@ -140,6 +160,10 @@ func _run() -> void:
 	var species := Profiles.V4_RIGS.keys()
 	var failures := 0
 	var motion_pixels := {}
+	var rollout_samples := {"E3": E3_SAMPLES, "E4": E4_SAMPLES, "E5": E5_SAMPLES, "E6": E6_SAMPLES, "E7": E7_SAMPLES}
+	var protected_regions := SAMPLE_UV.duplicate()
+	for samples in rollout_samples.values():
+		protected_regions.merge(samples)
 	for first in range(0, species.size(), 6):
 		var batch := species.slice(first, first + 6)
 		for flip in [false, true]:
@@ -171,7 +195,7 @@ func _run() -> void:
 					var erased := pairs[id][2].get_parent() as TextureRect
 					var erased_rect := Rect2i(Vector2i(erased.position), Vector2i(WIDTH, WIDTH)).grow(PADDING)
 					assert(_max_delta(image.get_region(erased_rect), BG) <= 1.1 / 255.0)
-					var protected: Dictionary = E6_SAMPLES.get(id, E5_SAMPLES.get(id, E4_SAMPLES.get(id, E3_SAMPLES.get(id, SAMPLE_UV.get(id, {})))))
+					var protected: Dictionary = protected_regions.get(id, {})
 					var baseline := image.get_region(Rect2i(Vector2i(reference.position), Vector2i(WIDTH, WIDTH)))
 					var pose := image.get_region(Rect2i(Vector2i(active.position), Vector2i(WIDTH, WIDTH)))
 					for part in protected:
@@ -191,22 +215,16 @@ func _run() -> void:
 							failures += 1
 							push_error("%s: only %d changed idle wing pixels at phone portrait size" % [id, changed])
 						print("V4_IDLE_WING ", id, " flip=", flip, " pixels=", changed)
-					elif E3_SAMPLES.has(id) or E4_SAMPLES.has(id) or E5_SAMPLES.has(id) or E6_SAMPLES.has(id):
+					else:
 						var changed := _count_visible_motion(baseline, pose)
 						motion_pixels[id] = maxi(changed, motion_pixels.get(id, 0))
-	for id in E3_SAMPLES.keys() + E4_SAMPLES.keys() + E5_SAMPLES.keys() + E6_SAMPLES.keys():
-		var count := int(motion_pixels.get(id, 0))
-		if count < (32 if E3_SAMPLES.has(id) else 20):
-			failures += 1
-			push_error("%s: only %d changed pixels at phone portrait size" % [id, count])
-		var batch := "E3"
-		if E4_SAMPLES.has(id):
-			batch = "E4"
-		elif E5_SAMPLES.has(id):
-			batch = "E5"
-		elif E6_SAMPLES.has(id):
-			batch = "E6"
-		print(batch, "_BODY_MOTION ", id, " pixels=", count)
+	for batch_name in rollout_samples:
+		for id in rollout_samples[batch_name]:
+			var count := int(motion_pixels.get(id, 0))
+			if count < (32 if batch_name == "E3" else 20):
+				failures += 1
+				push_error("%s: only %d changed pixels at phone portrait size" % [id, count])
+			print(batch_name, "_BODY_MOTION ", id, " pixels=", count)
 	if failures > 0:
 		get_tree().quit(1)
 		return

@@ -17,7 +17,7 @@
 - [x] E4. 개별 보정 13종: `emberbean`, `blazebean`, `sunbean`, `wispimp`, `dewdrop`, `tidesprite`, `jellykid`, `pebble`, `budling`, `mudlump`, `toadstool`, `thundercloud`, `flamemoth`
 - [x] E5. 개별 보정 13종: `skyfiremoth`, `icefairy`, `dragonfly`, `stormdragonfly`, `lavanewt`, `boulder`, `mossturtle`, `oaktortoise`, `rockling`, `rockshell`, `torchimp`, `soulking`, `matchkid`
 - [x] E6. 개별 보정 12종: `infernomage`, `gardenqueen`, `ginsengsage`, `stormdjinn`, `windflower`, `frogknight`, `leafwarrior`, `mantisblade`, `mistwhale`, `streamserpent`, `cloudegg`, `typhoonmouse`
-- [ ] E7. 복합 조정 후보 10종: `guardian_fire`, `guardian_water`, `guardian_grass`, `guardian_wind`, `companion_grass`, `companion_wind`, `heavenfox`, `volcadrake`, `oceanwhale`, `worldtortoise`
+- [x] E7. 복합 조정 10종: `guardian_fire`, `guardian_water`, `guardian_grass`, `guardian_wind`, `companion_grass`, `companion_wind`, `heavenfox`, `volcadrake`, `oceanwhale`, `worldtortoise`
 - [ ] E8. 복합 조정 후보 11종: `rockfort`, `lanternfairy`, `tsunamisprite`, `venomjelly`, `mudgiant`, `babygator`, `lightdragon`, `breezebird`, `whitecrane`, `cloudpegasus`, `galeblade`
 - [ ] E9. 전체 94종 통합 회귀, 최종 영상·문서, 사용자 검토 및 병합 승인 대기.
 
@@ -44,3 +44,4 @@
 - 2026-12-03. E4 13종에 기존 프리셋과 부위별 보정을 적용했다. Godot 4.3·4.7.2에서 각각 시전 1,500건, GL 시전 92건, 실제 전투 186건, 팝업 정지 및 0.5초 대치·스킵을 검증했다. 모바일 실기 FPS는 미측정이다. 사용자 영상 검토 뒤 다음 배치는 E5다. [검증 및 재현](HANDOFF.md#gemini-v4-확장--e4-개별-모션-13종) · [13종 명중·회피 비교 MP4](media/spirit-v4-e4-comparison.mp4)
 - 2026-12-03. E5 13종에 부위별 보정을 적용했다. Godot 4.3·4.7.2에서 각각 전체 시전 1,908건, GL 시전 104건, 실제 전투 238건을 통과했다. 4.7.2 GL에서 양쪽 대기 정지와 0.5초 대치, 배속, 탭 스킵을 검증했다. 모바일 실기 FPS는 미측정이다. 사용자 영상 검토 뒤 다음 배치는 E6다. [검증 및 재현](HANDOFF.md#gemini-v4-확장--e5-개별-모션-13종) · [13종 명중·회피 비교 MP4](media/spirit-v4-e5-comparison.mp4)
 - 2026-12-03. E6 12종에 부위별 보정을 적용했다. Godot 4.3·4.7.2에서 각각 전체 시전 2,316건, GL 시전 96건, 실제 전투 286건을 통과했다. 4.7.2 GL에서 양쪽 대기 정지와 0.5초 대치, 배속, 탭 스킵을 확인했다. 모바일 실기 FPS는 미측정이다. 사용자 영상 검토 뒤 다음 배치는 E7이다. [검증 및 재현](HANDOFF.md#gemini-v4-확장--e6-개별-모션-12종) · [12종 명중·회피 비교 MP4](media/spirit-v4-e6-comparison.mp4)
+- 2026-12-03. E7 10종의 모션을 보정했다. 수호 정령 4종의 준비와 발사 궤도, 반동과 히트스톱을 구분했다. Godot 4.3·4.7.2에서 각각 시전 2,676건, GL 시전 80건, 실제 1-3 전투 326건과 1-6 수호·동반자 전투를 통과했다. 4.7.2 GL에서 0.5초 대치, 팝업 정지, 배속과 스킵을 확인했다. 모바일 실기 FPS는 미측정이다. 다음 배치는 영상 검토 후 E8이다. [검증·재현 및 개선 후보](HANDOFF.md#gemini-v4-확장--e7-개별-모션-10종) · [10종 명중·회피 비교 MP4](media/spirit-v4-e7-comparison.mp4)

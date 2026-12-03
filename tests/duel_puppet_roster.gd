@@ -60,8 +60,16 @@ const E6_SKILLS := {
 	"leafwarrior": "leaf_cut", "mantisblade": "mantis_rush", "mistwhale": "splash",
 	"streamserpent": "stream_whip", "cloudegg": "egg_roll", "typhoonmouse": "typhoon_tail",
 }
+const E7_SKILLS := {
+	"guardian_fire": "inferno", "guardian_water": "tidal_crash",
+	"guardian_grass": "quake", "guardian_wind": "tempest",
+	"companion_grass": "thorn_bind", "companion_wind": "gale_volley",
+	"heavenfox": "nine_tail_fire", "volcadrake": "lava_breath",
+	"oceanwhale": "ocean_song", "worldtortoise": "worldtree_shell",
+}
 const ROLLOUT_SKILLS := {
-	"e1": E1_SKILLS, "e2": E2_SKILLS, "e3": E3_SKILLS, "e4": E4_SKILLS, "e5": E5_SKILLS, "e6": E6_SKILLS,
+	"e1": E1_SKILLS, "e2": E2_SKILLS, "e3": E3_SKILLS, "e4": E4_SKILLS,
+	"e5": E5_SKILLS, "e6": E6_SKILLS, "e7": E7_SKILLS,
 }
 const LEVEL := 25
 const Pose = DuelPuppet.PoseState
@@ -120,11 +128,11 @@ func _run() -> void:
 	Engine.time_scale = 1.0
 	await _verify_fallback()
 	await _verify_mixed()
-	var expected_casts := 2316
+	var expected_casts := 2676
 	if not render_batch.is_empty():
 		expected_casts = 8 * render_batch.size() - 4 * render_batch.values().count("")
 	elif render_smoke:
-		expected_casts = 48 if render_wings else 572
+		expected_casts = 56 if render_wings else 652
 	assert(_cases == expected_casts)
 	print("T5_ROSTER_PASS ", _cases, " casts")
 	get_tree().quit()
@@ -170,6 +178,9 @@ func _verify_cast(id: String, skill_id: String, side: int, hit: bool) -> void:
 	assert(evidence.has(Pose.WINDUP) and evidence.has(Pose.ATTACK) and evidence.has(Pose.RECOIL))
 	var vfx := Profiles.resolve(attacker, action)
 	assert(bool(evidence.get("frozen", false)) == (hit and float(vfx["hitstop"]) > 0.0))
+	if id.begins_with("guardian_"):
+		assert(float(evidence["windup_seconds"]) >= (0.38 if skill_id.is_empty() else 0.46))
+		_verify_guardian_launch(id, evidence["launch"])
 	if id == "stormhawk":
 		assert(bool(evidence.get("swoop", false)) == (skill_id != "tempest"))
 	assert(defender.hp == before and label.text == hp_text)
@@ -197,6 +208,18 @@ func _verify_cast(id: String, skill_id: String, side: int, hit: bool) -> void:
 	_cases += 1
 
 
+func _verify_guardian_launch(id: String, launch: Vector2) -> void:
+	match id:
+		"guardian_fire":
+			assert(launch.x > 18.0 and launch.y > -5.0)
+		"guardian_water":
+			assert(launch.x > 12.0 and launch.y < -7.0 and launch.y > -18.0)
+		"guardian_grass":
+			assert(launch.x > 26.0 and launch.y > -6.0)
+		"guardian_wind":
+			assert(launch.y < -19.0)
+
+
 func _watch_impact(duel: DuelView, side: int, hit: bool, label: Label,
 		hp_before: String, evidence: Dictionary) -> void:
 	var actor := duel._puppets[side]
@@ -214,6 +237,8 @@ func _watch_impact(duel: DuelView, side: int, hit: bool, label: Label,
 		evidence[actor.state] = true
 		assert(actor.travel.is_finite() and actor.pose.is_finite() and target.travel.is_finite())
 		if actor.state == Pose.ATTACK:
+			if not evidence.has("launch"):
+				evidence["launch"] = actor.travel_goal
 			risen = risen or actor.travel.y < -5.0
 			if risen and actor.travel_goal.y > 0.0 and actor.velocity.y > 0.0:
 				evidence["swoop"] = true
@@ -226,6 +251,7 @@ func _watch_impact(duel: DuelView, side: int, hit: bool, label: Label,
 			var effect := layer.get_child(0) as Sequence
 			if effect == null or effect.progress < effect.impact_time:
 				continue
+			evidence["windup_seconds"] = effect.seconds * effect.release_start
 			var start: Vector2 = duel._home[side] + duel._sprites[side].pivot_offset
 			assert(effect.origin == start)
 			var sheet := str(duel._prof[side]["sheet"])

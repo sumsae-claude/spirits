@@ -18,6 +18,10 @@ func _run() -> void:
 	var placeholder := Node.new()
 	get_tree().root.add_child(placeholder)
 	get_tree().current_scene = placeholder
+	if "--guardian-lifecycle" in OS.get_cmdline_user_args():
+		await _verify_guardian_lifecycle()
+		get_tree().quit()
+		return
 	GameState.new_game("하린", "fire")
 	GameState.flags["battle_anim"] = true
 	GameState.cleared_stages = ["1-1", "1-2"]
@@ -245,3 +249,72 @@ func _check_popup_windup(duel: DuelView, board: Node, mover: BattleUnit, initial
 	assert(board._summoner_walk_phase(mover) == phase)
 	_assert_map_idle_held(board, phases)
 	assert(duel._idle_paused[1] and duel._puppets[1].elapsed == other_phase)
+
+## 1-6은 실제 수호 정령으로 생성한다. 풀·바람의 동반자도 정규 진입 경로를 쓴다.
+func _verify_guardian_lifecycle() -> void:
+	var stage: Dictionary = GameData.find_node("1-6")["node"]
+	var basic := {"type": "attack"}
+	var companion_count := 0
+	for element in ["fire", "water", "grass", "wind"]:
+		GameState.new_game("하린", element)
+		GameState.flags["battle_anim"] = true
+		GameState.flags["response_mode"] = "defend"
+		GameState.cleared_stages = ["1-6"]
+		GameState.start_stage(stage)
+		for frame in 24:
+			await get_tree().process_frame
+		var board := get_tree().current_scene
+		board.tut_queue.clear()
+		board._show_next_tutorial()
+		assert(board._duel_enabled())
+		var guardian: BattleUnit = board.guardian_unit
+		var player: BattleUnit = board.summoner_unit
+		assert(guardian.is_guardian and guardian.spirit.species_id == GameState.GUARDIANS[element])
+		assert(guardian.is_active() and not guardian.revealed)
+		var before := player.spirit.hp
+		board.rng.seed = _seed_below(board._hit_chance(guardian, player, basic, true) / 100.0)
+		await board._perform(guardian, basic, player)
+		assert(player.spirit.hp < before)
+
+		var companion: BattleUnit = board.companion_unit
+		var attacker := player
+		if element in ["grass", "wind"]:
+			assert(companion.is_companion and companion.spirit.species_id == "companion_" + element)
+			assert(companion.is_active())
+			attacker = companion
+		else:
+			assert(companion == null)
+
+		guardian.spirit.hp = 1
+		var response: String = await board._choose_response(attacker, guardian, basic)
+		board.rng.seed = _seed_below(board._hit_chance(attacker, guardian, basic, response == "defend") / 100.0)
+		await board._perform(attacker, basic, guardian)
+		assert(guardian.spirit.hp == 1 and guardian.revealed and guardian.is_active())
+
+		if companion != null:
+			companion.spirit.hp = 1
+			board.rng.seed = _seed_below(board._hit_chance(guardian, companion, basic, true) / 100.0)
+			await board._perform(guardian, basic, companion)
+			assert(not companion.is_active() and companion.vanishing)
+			companion_count += 1
+
+		board.rng.seed = _seed_below(board._dispel_chance(player, guardian))
+		await board._perform(player, {"type": "dispel", "skill_id": "dispel"}, guardian)
+		assert(guardian.captured and guardian.vanishing and not guardian.is_active())
+		await get_tree().create_timer(0.75).timeout
+		assert(is_zero_approx(guardian.fade))
+		if companion != null:
+			assert(is_zero_approx(companion.fade))
+		print("E7_GUARDIAN_LIFECYCLE ", element)
+	assert(companion_count == 2)
+	print("E7_LIFECYCLE_PASS 4 guardians, 2 companions")
+
+
+func _seed_below(probability: float) -> int:
+	var probe := RandomNumberGenerator.new()
+	for candidate in range(1, 256):
+		probe.seed = candidate
+		if probe.randf() < probability:
+			return candidate
+	assert(false, "No seed produced the requested result.")
+	return 0

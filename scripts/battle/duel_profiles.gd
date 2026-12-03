@@ -92,7 +92,8 @@ static func resolve(caster: Spirit, action: Dictionary) -> Dictionary:
 	var out := DEFAULT.duplicate()
 	var sid := "" if caster == null or caster is Summoner else caster.species_id
 	var fx_name := ""
-	match str(action.get("type", "")):
+	var kind := str(action.get("type", ""))
+	match kind:
 		"attack":
 			fx_name = str(SPECIES.get(sid, {}).get("fx", ""))
 		"skill":
@@ -101,6 +102,9 @@ static func resolve(caster: Spirit, action: Dictionary) -> Dictionary:
 				fx_name = str(BY_SKILL[skid])
 			elif SPECIES.has(sid) and GameData.skills.has(skid) and str(GameData.skills[skid].get("element", "")) == caster.element():
 				fx_name = str(SPECIES[sid].get("fx", ""))   # 자기 속성 기술 (홍련여우의 화염폭발·업화 등)
+	if kind == "attack" or kind == "skill":
+		var rig: Dictionary = V4_RIGS.get(sid, {})
+		out.merge(rig.get("presentation", {}), true)
 	var effect: Dictionary = FX.get(fx_name, {})
 	if not effect.is_empty():
 		# 빌려 쓰는 값은 V3 타격 연출에만 쓰인다. 신체 설정은 puppet_for에서 실제 정령만 읽는다.
@@ -341,6 +345,59 @@ const V4_RIGS := {
 	"typhoonmouse": {"preset": "beast_agile", "portrait_faces_left": true,
 		"deform_region": Vector4(0.57, 0.145, 0.42, 0.14),
 		"pose_scale": Vector3(0.72, 0.59, 0.0), "travel_scale": Vector2(1.06, 1.20), "hover_px": 3.0},
+	# E7: 수호 정령의 준비와 타격은 기존 시퀀스·스프링 설정으로 구분한다.
+	"guardian_fire": {"preset": "beast_heavy",
+		"deform_region": Vector4(0.14, 0.51, 0.135, 0.29),
+		"tail_root": Vector2(0.26, 0.74), "tail_tip": Vector2(0.16, 0.40), "tail_radius": 0.18,
+		"pose_scale": Vector3(0.59, 0.58, 0.76), "travel_scale": Vector2(0.72, 0.63),
+		"spring_stiffness": 156.0, "recoil_delay": 0.38,
+		"action_motions": {"spiral": "thrust", "fall": "thrust", "arc": "thrust"},
+		"presentation": {"windup_extra": 0.23, "hitstop": 0.10, "shake": 14.0, "shake_time": 0.42, "field_flash": 0.27}},
+	"guardian_water": {"preset": "aquatic", "portrait_faces_left": true,
+		"deform_region": Vector4(0.81, 0.42, 0.185, 0.23),
+		"tail_root": Vector2(0.65, 0.53), "tail_tip": Vector2(0.90, 0.33), "tail_radius": 0.25,
+		"pose_scale": Vector3(0.54, 0.62, 0.71), "travel_scale": Vector2(0.94, 1.29),
+		"spring_stiffness": 123.0, "spring_damping": 17.0,
+		"action_motions": {"surge": "spiral", "thrust": "spiral"},
+		"presentation": {"windup_extra": 0.29, "hitstop": 0.08, "shake": 11.0, "shake_time": 0.53, "field_flash": 0.18}},
+	"guardian_grass": {"preset": "beast_agile", "portrait_faces_left": true,
+		"deform_region": Vector4(0.72, 0.48, 0.15, 0.14),
+		"tail_root": Vector2(0.63, 0.57), "tail_tip": Vector2(0.80, 0.42), "tail_radius": 0.19,
+		"pose_scale": Vector3(0.59, 0.61, 0.80), "travel_scale": Vector2(0.98, 0.78),
+		"spring_stiffness": 179.0, "spring_damping": 19.0, "recoil_delay": 0.32,
+		"action_motions": {"tether": "thrust", "spiral": "thrust"},
+		"presentation": {"windup_extra": 0.18, "hitstop": 0.095, "shake": 12.0, "shake_time": 0.40, "field_flash": 0.16}},
+	"guardian_wind": {"preset": "flyer", "portrait_faces_left": true,
+		"deform_region": Vector4(0.54, 0.79, 0.35, 0.20), "protect_region": Vector4(0.37, 0.40, 0.46, 0.41),
+		"wing_left": Vector4(0.28, 0.55, 0.06, 0.24), "wing_right": Vector4(0.48, 0.56, 0.91, 0.20),
+		"wing_width": Vector2(0.17, 0.23), "wing_amplitude": 0.37, "wing_frequency": 1.35,
+		"pose_scale": Vector3(0.55, 0.58, 0.0), "travel_scale": Vector2(0.84, 1.30),
+		"spring_stiffness": 193.0, "spring_damping": 17.0,
+		"action_motions": {"fall": "dive", "sweep": "dive", "spiral": "dive"},
+		"presentation": {"windup_extra": 0.25, "hitstop": 0.085, "shake": 12.0, "shake_time": 0.36, "field_flash": 0.21}},
+	"companion_grass": {"preset": "caster",
+		"deform_region": Vector4(0.64, 0.812, 0.22, 0.125),
+		"pose_scale": Vector3(0.57, 0.61, 0.0), "travel_scale": Vector2(0.45, 0.63)},
+	"companion_wind": {"preset": "warrior",
+		"deform_region": Vector4(0.18, 0.245, 0.135, 0.14),
+		"pose_scale": Vector3(0.67, 0.52, 0.0), "travel_scale": Vector2(0.57, 0.66),
+		"action_motions": {"volley": "thrust"}},
+	"heavenfox": {"preset": "beast_agile", "portrait_faces_left": true, "use_skill_motion": false,
+		"deform_region": Vector4(0.77, 0.35, 0.25, 0.34),
+		"tail_root": Vector2(0.53, 0.55), "tail_tip": Vector2(0.91, 0.24), "tail_radius": 0.30,
+		"pose_scale": Vector3(0.58, 0.62, 0.78), "tail_wave_amp": 0.09},
+	"volcadrake": {"preset": "beast_heavy", "portrait_faces_left": true,
+		"deform_region": Vector4(0.855, 0.44, 0.135, 0.15),
+		"tail_root": Vector2(0.77, 0.65), "tail_tip": Vector2(0.91, 0.37), "tail_radius": 0.15,
+		"pose_scale": Vector3(0.52, 0.52, 0.60), "travel_scale": Vector2(0.66, 0.47)},
+	"oceanwhale": {"preset": "aquatic", "portrait_faces_left": true,
+		"deform_region": Vector4(0.79, 0.27, 0.21, 0.23),
+		"tail_root": Vector2(0.73, 0.47), "tail_tip": Vector2(0.86, 0.15), "tail_radius": 0.25,
+		"pose_scale": Vector3(0.52, 0.55, 0.80), "travel_scale": Vector2(0.78, 1.03), "spring_damping": 17.0},
+	"worldtortoise": {"preset": "beast_heavy", "portrait_faces_left": true,
+		"deform_region": Vector4(0.57, 0.145, 0.37, 0.13),
+		"pose_scale": Vector3(0.53, 0.64, 0.0), "travel_scale": Vector2(0.39, 0.32),
+		"spring_stiffness": 126.0, "spring_damping": 20.0},
 }
 
 

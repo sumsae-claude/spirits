@@ -123,6 +123,37 @@
 
 5. (완료) **거점 상세 공간 정리**: 위쪽 [초상화 | 이름·설명·HP/MP·능력치], 그 아래 공격 카드. '꾹 누르면 내용' 문구 뺌. **진화 조건은 상세에서 안 알려 줌**(도감에서만 "Lv.N에 ○○로 진화"), 진화할 수 있게 되면 그때 비교·진화 버튼만
 
+## Gemini V4 확장 · E7 복합 체형 10종
+
+`e6fca8f` 기준으로 기존 스프링, 변형 영역, 꼬리 축, 날개, 시전 시퀀스를 사용했다. [10종 명중·회피 비교 MP4](media/spirit-v4-e7-comparison.mp4)
+
+| 정령 | 모션 보정 |
+| --- | --- |
+| 화련 · 수련 | 화련은 갈기 옆 불꽃을 움직이며 낮게 밀어붙이고 타격 순간 잠깐 멈춘다. 수련은 천천히 떠올라 전진하고 꼬리지느러미가 따라온다. 각각 관·얼굴·목 장식을 보호했다. |
+| 녹엽 · 실피아 | 녹엽은 뿔과 네 발의 실루엣을 유지하며 길게 내딛고 꼬리 잎을 흔든다. 실피아는 날개 끝을 움직이며 상승한 뒤 급강하한다. |
+| 여울 · 하늘 | 여울의 바구니와 손은 고정하고 치맛자락을 움직인다. 하늘은 활·활시위와 손을 유지하며 스카프 끝을 흔든다. |
+| 천화여우 · 화산룡 | 천화여우의 바깥 꼬리는 원화에 맞춘 자체 축에서 휜다. 화산룡은 바위 등판과 발을 유지하며 꼬리 불꽃 끝을 흔든다. |
+| 창해고래 · 세계수거북 | 창해고래의 배·이마 장식을 보호하며 꼬리지느러미를 휜다. 세계수거북의 몸체는 낮고 느리게 움직이며 수관 위쪽 잎이 흔들린다. |
+
+- 수호 정령의 첫 공격 전 준비는 기본 공격 기준 화련 0.43초, 수련 0.49초, 녹엽 0.38초, 실피아 0.45초다. 별도의 0.5초 대치 뒤부터 재는 시간이다. 명중 시 시퀀스의 히트스톱과 화면 흔들림으로 무게를 표현한다.
+- Godot 4.3·4.7.2에서 전체 83종의 헤드리스 시전 2,676건과 1-3 전투 326건을 각각 검증했다. E1~E7 명중 판정·HP·MP·상태·경험치 302건은 `e6fca8f`와 일치했다. 그중 E7의 기본 공격과 대표 기술 명중·회피는 40건이다.
+- 두 버전의 GL Compatibility에서 E7 신규 시전 80건씩과 보호 영역 2,701,128px을 확인했다. 보호 영역의 최대 채널 차이는 2/255였으며, 56px에서 10종 모두 부위 움직임이 보였다.
+- 두 버전에서 1-6 수호 정령 4종과 동반자 2종의 실제 출전을 확인했다. 수호 정령이 공격한 뒤 HP 1에서 실이 드러나고 디스펠과 페이드로 퇴장하는 경로를 실행했다. 풀·바람 동반자는 공격과 쓰러진 뒤 퇴장까지 실행했다.
+- Godot 4.7.2 GL에서 1·2·3배속 대치 시간 0.500초·0.250초·0.167초, 팝업 정지 20건, 대치 중 탭 스킵을 검증했다.
+- 천화여우의 겹친 꼬리는 한 축으로 움직인다. 꼬리마다 시차를 줄 때는 파츠 분리와 여러 축을 검토할 수 있다. 녹엽의 발 디딤, 하늘의 활시위 당김, 실피아 날개의 여러 관절은 원화 한 장에서 분리하기 어렵다. 발·활·날개 뿌리의 형태를 유지하며 뼈대나 별도 파츠를 개선 후보로 남겼다. 화산룡의 연기는 원화에 붙어 있어 꼬리 불꽃만 변형했고 독립 연기는 별도 이펙트 후보다.
+- H.264 비교 영상은 720×1280, 30fps, 41.8초다. 10종의 공격부터 피격·회피까지 화면을 확인했다. 위에 명중, 아래에 빗나감과 회피를 배치했다. 모바일 실기 FPS는 미측정이다.
+
+```sh
+godot --headless --fixed-fps 60 res://tests/duel_puppet_roster.tscn
+godot --headless --fixed-fps 60 res://tests/duel_puppet_battle_review.tscn
+godot --headless --fixed-fps 60 res://tests/duel_puppet_battle_review.tscn -- --guardian-lifecycle
+godot --headless --fixed-fps 60 res://tests/duel_puppet_battle_review.tscn -- --guardian-lifecycle
+godot --rendering-method gl_compatibility --resolution 180x320 --fixed-fps 60 res://tests/duel_puppet_roster.tscn -- --render-e7
+godot --rendering-method gl_compatibility --resolution 720x1280 --fixed-fps 60 res://tests/duel_puppet_portrait_review.tscn
+godot --rendering-method gl_compatibility --resolution 720x1280 --fixed-fps 60 res://tests/duel_idle_trace.tscn
+godot --rendering-method gl_compatibility --resolution 720x1280 --fixed-fps 30 --write-movie /tmp/e7-comparison.avi res://tests/duel_puppet_comparison.tscn -- --e7
+```
+
 ## Gemini V4 확장 · E6 개별 모션 12종
 
 `528c916` 기준으로 기존 프리셋 `caster`, `warrior`, `aquatic`, `anchored`, `beast_agile`에 12종을 등록했다. [12종 명중·회피 비교 MP4](media/spirit-v4-e6-comparison.mp4)

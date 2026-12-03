@@ -11,7 +11,7 @@ func _ready() -> void:
 func _run() -> void:
 	var fox := Spirit.create("crimsonfox", 15)
 	var borrower := Spirit.create("ashfox", 5)
-	var normal := Spirit.create("dewdrop", 15)
+	var normal := Spirit.create("rockling", 5)
 	assert(fox.species_id == "crimsonfox" and borrower.species_id == "ashfox")
 	var ash_fox := Profiles.puppet_for(borrower)
 	assert(ash_fox["preset"] == "beast_agile" and not ash_fox["tail_enabled"])

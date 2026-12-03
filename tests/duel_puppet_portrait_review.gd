@@ -65,6 +65,22 @@ const E3_SAMPLES := {
 		"wing_roots": Rect2(0.41, 0.42, 0.19, 0.24)},
 }
 
+const E4_SAMPLES := {
+	"emberbean": {"face_and_shell": Rect2(0.27, 0.48, 0.41, 0.34)},
+	"blazebean": {"eyes_and_fists": Rect2(0.22, 0.53, 0.62, 0.29)},
+	"sunbean": {"face": Rect2(0.33, 0.40, 0.40, 0.22), "beads": Rect2(0.36, 0.64, 0.34, 0.16)},
+	"wispimp": {"face": Rect2(0.32, 0.55, 0.32, 0.18)},
+	"dewdrop": {"eyes": Rect2(0.30, 0.48, 0.19, 0.10), "shell": Rect2(0.50, 0.49, 0.32, 0.34)},
+	"tidesprite": {"face": Rect2(0.53, 0.35, 0.26, 0.23), "hands": Rect2(0.32, 0.39, 0.50, 0.15)},
+	"jellykid": {"cap_and_face": Rect2(0.29, 0.09, 0.49, 0.45)},
+	"pebble": {"face_and_feet": Rect2(0.32, 0.48, 0.47, 0.36)},
+	"budling": {"face_and_bud": Rect2(0.36, 0.09, 0.41, 0.48)},
+	"mudlump": {"face": Rect2(0.29, 0.30, 0.30, 0.32), "ground": Rect2(0.12, 0.85, 0.76, 0.08)},
+	"toadstool": {"face_and_cap": Rect2(0.23, 0.13, 0.69, 0.49), "feet": Rect2(0.25, 0.85, 0.48, 0.13)},
+	"thundercloud": {"face_and_bolt": Rect2(0.22, 0.21, 0.37, 0.42)},
+	"flamemoth": {"face_and_chest": Rect2(0.23, 0.37, 0.24, 0.23)},
+}
+
 var _root: Node2D
 
 
@@ -116,7 +132,7 @@ func _run() -> void:
 					var erased := pairs[id][2].get_parent() as TextureRect
 					var erased_rect := Rect2i(Vector2i(erased.position), Vector2i(WIDTH, WIDTH)).grow(PADDING)
 					assert(_max_delta(image.get_region(erased_rect), BG) <= 1.1 / 255.0)
-					var protected: Dictionary = E3_SAMPLES.get(id, SAMPLE_UV.get(id, {}))
+					var protected: Dictionary = E4_SAMPLES.get(id, E3_SAMPLES.get(id, SAMPLE_UV.get(id, {})))
 					var baseline := image.get_region(Rect2i(Vector2i(reference.position), Vector2i(WIDTH, WIDTH)))
 					var pose := image.get_region(Rect2i(Vector2i(active.position), Vector2i(WIDTH, WIDTH)))
 					for part in protected:
@@ -136,15 +152,15 @@ func _run() -> void:
 							failures += 1
 							push_error("%s: only %d changed idle wing pixels at phone portrait size" % [id, changed])
 						print("V4_IDLE_WING ", id, " flip=", flip, " pixels=", changed)
-					elif E3_SAMPLES.has(id):
+					elif E3_SAMPLES.has(id) or E4_SAMPLES.has(id):
 						var changed := _count_visible_motion(baseline, pose)
 						motion_pixels[id] = maxi(changed, motion_pixels.get(id, 0))
-	for id in E3_SAMPLES:
+	for id in E3_SAMPLES.keys() + E4_SAMPLES.keys():
 		var count := int(motion_pixels.get(id, 0))
-		if count < 32:
+		if count < (20 if E4_SAMPLES.has(id) else 32):
 			failures += 1
 			push_error("%s: only %d changed pixels at phone portrait size" % [id, count])
-		print("E3_BODY_MOTION ", id, " pixels=", count)
+		print("E4_BODY_MOTION " if E4_SAMPLES.has(id) else "E3_BODY_MOTION ", id, " pixels=", count)
 	if failures > 0:
 		get_tree().quit(1)
 		return

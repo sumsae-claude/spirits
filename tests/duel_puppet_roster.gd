@@ -41,7 +41,14 @@ const E3_SKILLS := {
 	"shadowbat": "shadow_dive",
 	"kingdragonfly": "wing_buzz",
 }
-const ROLLOUT_SKILLS := {"e1": E1_SKILLS, "e2": E2_SKILLS, "e3": E3_SKILLS}
+# An empty skill is a basic-only species at this evolution stage.
+const E4_SKILLS := {
+	"emberbean": "", "blazebean": "inferno", "sunbean": "solar_flare",
+	"wispimp": "ghost_fire", "dewdrop": "", "tidesprite": "tidal_crash",
+	"jellykid": "jelly_bump", "pebble": "", "budling": "seed_missile",
+	"mudlump": "mud_hug", "toadstool": "spore_puff", "thundercloud": "zap_kick", "flamemoth": "wing_flare",
+}
+const ROLLOUT_SKILLS := {"e1": E1_SKILLS, "e2": E2_SKILLS, "e3": E3_SKILLS, "e4": E4_SKILLS}
 const LEVEL := 25
 const Pose = DuelPuppet.PoseState
 
@@ -66,17 +73,24 @@ func _run() -> void:
 		await _verify_mixed()
 		get_tree().quit()
 		return
+	var render_e4 := "--render-e4" in options
 	var render_wings := "--render-wings" in options
-	var render_smoke := render_wings or "--render-smoke" in options
+	var render_smoke := render_e4 or render_wings or "--render-smoke" in options
 	for speed in ([1] if render_smoke else [1, 2, 3]):
 		Engine.time_scale = speed
 		for id in samples:
 			if render_wings and not Profiles.V4_RIGS[id].has("wing_amplitude"):
 				continue
+			if render_e4 and not E4_SKILLS.has(id):
+				continue
 			var sample: String = samples[id]
 			var known: Array = GameData.species[id]["skills"].map(func(entry): return entry["id"])
-			assert(sample in known)
-			var skills: Array = ["", sample] if render_smoke else ([""] + known)
+			assert(sample.is_empty() or sample in known)
+			var skills: Array = [""]
+			if not render_smoke:
+				skills.append_array(known)
+			elif not sample.is_empty():
+				skills.append(sample)
 			for skill in skills:
 				for side in 2:
 					await _verify_cast(id, skill, side, true)
@@ -88,7 +102,11 @@ func _run() -> void:
 	Engine.time_scale = 1.0
 	await _verify_fallback()
 	await _verify_mixed()
-	var expected_casts := 24 if render_wings else (280 if render_smoke else 1128)
+	var expected_casts := 1500
+	if render_e4:
+		expected_casts = 92
+	elif render_smoke:
+		expected_casts = 32 if render_wings else 372
 	assert(_cases == expected_casts)
 	print("T5_ROSTER_PASS ", _cases, " casts")
 	get_tree().quit()
@@ -117,10 +135,11 @@ func _verify_cast(id: String, skill_id: String, side: int, hit: bool) -> void:
 	assert(actor.facing == (1.0 if side == 0 else -1.0))
 	var faces_left := bool(Profiles.V4_RIGS[id].get("portrait_faces_left", false))
 	assert(duel._sprites[side].flip_h == ((side == 1) != faces_left))
-	# Floating spirits visibly move before they take an action.
+	# Both sprites hold their resting pose until the first action.
 	await get_tree().create_timer(0.13).timeout
-	if float(Profiles.puppet_for(attacker)["hover_px"]) > 0.0:
-		assert(absf(actor.mat.get_shader_parameter("travel_px").y) > 0.5)
+	assert(actor.elapsed == 0.0 and target.elapsed == 0.0)
+	for puppet in duel._puppets:
+		assert(puppet.mat.get_shader_parameter("travel_px") == Vector2.ZERO)
 	var before := defender.hp
 	var label: Label = duel._hp_labels[1 - side]
 	var hp_text := label.text
@@ -209,7 +228,8 @@ func _verify_skip(id: String, skill_id: String, side: int) -> void:
 	var right := review_spirit(id)
 	var duel := DuelView.open(self, left, right, BACKGROUND, Color.WHITE, Color.WHITE)
 	_skip_during_release(duel, side)
-	await duel.attack(side, {"type": "skill", "skill_id": skill_id}, Color.WHITE)
+	var action := {"type": "attack"} if skill_id.is_empty() else {"type": "skill", "skill_id": skill_id}
+	await duel.attack(side, action, Color.WHITE)
 	assert(duel.skip)
 	for puppet in duel._puppets:
 		assert(puppet.travel == Vector2.ZERO and puppet.pose == Vector3.ZERO and puppet.flash == 0.0)
@@ -235,7 +255,8 @@ func _verify_removal(id: String, skill_id: String) -> void:
 	var left := review_spirit(id)
 	var right := review_spirit(id)
 	var duel := DuelView.open(self, left, right, BACKGROUND, Color.WHITE, Color.WHITE)
-	await duel.attack(0, {"type": "skill", "skill_id": skill_id}, Color.WHITE)
+	var action := {"type": "attack"} if skill_id.is_empty() else {"type": "skill", "skill_id": skill_id}
+	await duel.attack(0, action, Color.WHITE)
 	var sprite: TextureRect = duel._sprites[1]
 	await duel.show_hit(1, right.hp, 0)
 	assert(sprite.modulate.a > 0.0 and sprite.modulate.a < 1.0)
@@ -247,11 +268,11 @@ func _verify_removal(id: String, skill_id: String) -> void:
 
 
 func _verify_fallback() -> void:
-	for left_id in ["dewdrop", "jellyking"]:
+	for left_id in ["rockling", "jellyking"]:
 		var left := Spirit.create(left_id, 5)
-		var right := Spirit.create("pebble", 5)
+		var right := Spirit.create("rockling", 5)
 		var duel := DuelView.open(self, left, right, null, Color.WHITE, Color.WHITE)
-		assert((duel._puppets[0] == null) == (left_id == "dewdrop") and duel._puppets[1] == null)
+		assert((duel._puppets[0] == null) == (left_id == "rockling") and duel._puppets[1] == null)
 		await duel.attack(0, {"type": "attack"}, Color.WHITE, "", "", false)
 		assert(duel._reacted[1] == "")
 		await duel.show_miss(1)
@@ -265,7 +286,7 @@ func _verify_mixed() -> void:
 		for hit in [true, false]:
 			await _verify_mixed_cast(mage, mermaid, {"type": "sskill", "skill_id": "fire_bolt"}, side, hit)
 	var borrower := review_spirit("ashfox")
-	var legacy_borrower := Spirit.create("dewdrop", 5)
+	var legacy_borrower := Spirit.create("rockling", 5)
 	for hit in [true, false]:
 		for side in 2:
 			await _verify_mixed_cast(borrower, mermaid, {"type": "skill", "skill_id": "foxfire_dance"}, side, hit)

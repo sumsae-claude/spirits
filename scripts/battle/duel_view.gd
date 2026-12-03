@@ -178,7 +178,10 @@ const INTRO_SEC := 0.5
 
 
 func intro() -> void:
-	await _wait(INTRO_SEC)
+	var elapsed := 0.0
+	while elapsed + 0.00001 < INTRO_SEC and not skip and is_inside_tree():
+		await get_tree().process_frame
+		elapsed += get_process_delta_time()
 
 
 func _hold_idle(side: int, hold: bool) -> void:

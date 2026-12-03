@@ -70,8 +70,41 @@ func _run() -> void:
 			await _scenario_ask(opponent, speed)
 			await _scenario_duel(opponent, speed, false)
 		await _scenario_duel(opponent, 1, true)
+	await _verify_intro()
 	print("IDLE_TRACE_PASS" if failures == 0 else "IDLE_TRACE_FAIL %d" % failures)
 	get_tree().quit()
+
+
+func _verify_intro() -> void:
+	for speed in [1, 2, 3]:
+		var duel := _intro_fixture()
+		Engine.time_scale = float(speed)
+		await get_tree().process_frame
+		var frames_before := Engine.get_process_frames()
+		var tick := get_process_delta_time()
+		await duel.intro()
+		var waited := (Engine.get_process_frames() - frames_before) * tick
+		assert(absf(waited - 0.5) < tick + 0.001)
+		assert(duel._idle_paused == [true, true])
+		print("DUEL_INTRO_PASS x%d seconds=%.3f" % [speed, waited / speed])
+		duel.queue_free()
+		await get_tree().process_frame
+	Engine.time_scale = 1.0
+	var duel := _intro_fixture()
+	var frames_before := Engine.get_process_frames()
+	get_tree().create_timer(0.1).timeout.connect(func():
+		var tap := InputEventScreenTouch.new()
+		tap.pressed = true
+		duel._input(tap))
+	await duel.intro()
+	assert(duel.skip and (Engine.get_process_frames() - frames_before) * get_process_delta_time() < 0.2)
+	await duel.finish()
+	print("DUEL_INTRO_SKIP_PASS")
+
+
+func _intro_fixture() -> DuelView:
+	var pair := _setup("summoner")
+	return DuelView.open(board.ui_root, pair[0].spirit, pair[1].spirit, null, Color.WHITE, Color.WHITE)
 
 
 ## 리안(아군 정령사)과 상대(이안 정령사 또는 홍련여우)를 나란히 세운다

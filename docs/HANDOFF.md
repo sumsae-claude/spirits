@@ -123,7 +123,33 @@
 
 5. (완료) **거점 상세 공간 정리**: 위쪽 [초상화 | 이름·설명·HP/MP·능력치], 그 아래 공격 카드. '꾹 누르면 내용' 문구 뺌. **진화 조건은 상세에서 안 알려 줌**(도감에서만 "Lv.N에 ○○로 진화"), 진화할 수 있게 되면 그때 비교·진화 버튼만
 
-## 전투 연출 전 대치 시간 0.5초 (최신)
+## Gemini V4 확장 · E4 개별 모션 13종
+
+`7ac5eb9`의 대치 0.5초와 양쪽 대기 정지를 기준으로 검증했다. 기존 `blob`과 `flyer` 프리셋에 13종을 등록했다. [13종 명중·회피 비교 MP4](media/spirit-v4-e4-comparison.mp4)
+
+| 정령 | 움직이는 부위와 보정 |
+| --- | --- |
+| 불씨콩 · 화염콩 · 태양콩 · 귀화깨비 | 각각 불꽃 꼭대기, 양 주먹 바깥 불꽃, 구슬 바깥 불꽃, 얼굴 밖의 보라 불꽃을 움직인다. 태양콩과 귀화깨비는 공중에서 더 높게 피한다. |
+| 물방울이 · 파도정령 · 해파리꼬마 | 각각 물방울 끝, 하체 물결, 촉수를 움직인다. 나선 껍질, 얼굴과 손, 해파리 갓은 형태를 유지한다. |
+| 새싹이 · 꽃봉오리 · 진흙덩이 · 웃음버섯 | 각각 머리 위 잎, 몸 아래 줄기, 흙 외곽, 망토 끝을 움직인다. 진흙덩이는 높이 변화가 작고 반동이 느리다. |
+| 번개구름 · 불꽃나비 | 구름 아래쪽을 흔들고, 나비는 양쪽 날개 끝을 접는다. 번개 문양과 나비의 얼굴·가슴을 보호한다. |
+
+- Godot 4.3과 4.7.2에서 각각 헤드리스 시전 1,500건, GL 시전 92건, 팝업 대기 정지 20건과 대치·스킵 4건을 통과했다. 양쪽 방향의 보호 부위·알파 픽셀 표본 1,535,476개에서 최대 채널 차이는 2/255였다. 56px 초상화에서 이동을 제거한 뒤에도 E4 13종 모두 부위 움직임이 보였다.
+- 1-3 전투는 두 Godot 버전에서 각각 186건을 검증했다. E1~E4의 시드 고정 판정·HP·MP·상태·경험치 162건은 `7ac5eb9` 실행 결과와 일치했다. 전투 맵과 정보창의 정령사 4명 이동, 공격·반격·스킵 뒤 모션 복귀도 확인했다.
+- H.264 비교 영상은 720×1280, 30fps, 42.4초다. 13종의 시전과 타격 시점을 직접 확인했다. 위에 명중, 아래에 빗나감과 회피를 배치했다. 기술이 없는 불씨콩·물방울이·새싹이는 기본 공격으로 검증했다.
+- 대치 시간은 1·2·3배속에서 각각 0.500초, 0.250초, 약 0.167초다. 대치 도중 탭에 반응하도록 프레임마다 스킵 입력을 확인한다.
+- 코드 변경은 `scripts/battle/duel_profiles.gd`의 E4 보정과 `duel_view.gd`의 대치 스킵 처리다. 재현 테스트는 기존 씬을 쓴다. 모바일 실기 성능은 미측정이다.
+
+```sh
+godot --headless --fixed-fps 60 res://tests/duel_puppet_roster.tscn
+godot --headless --fixed-fps 60 res://tests/duel_puppet_battle_review.tscn
+godot --rendering-method gl_compatibility --resolution 180x320 --fixed-fps 60 res://tests/duel_puppet_roster.tscn -- --render-e4
+godot --rendering-method gl_compatibility --resolution 720x1280 --fixed-fps 60 res://tests/duel_puppet_portrait_review.tscn
+godot --rendering-method gl_compatibility --resolution 720x1280 --fixed-fps 60 res://tests/duel_idle_trace.tscn
+godot --rendering-method gl_compatibility --resolution 720x1280 --fixed-fps 30 --write-movie /tmp/e4-comparison.avi res://tests/duel_puppet_comparison.tscn -- --e4
+```
+
+## 전투 연출 전 대치 시간 0.5초 (이전 기록)
 
 - 사용자 결정에 따라 `DuelView.INTRO_SEC`만 1.0 → 0.5로 변경했다. 1배속 0.5초, 2배속 0.25초, 3배속 약 0.167초이며 탭 스킵은 기존대로 적용된다. 양측 대기 정지·공격·피격·회피·판정은 변경하지 않았다.
 - 기존 1초 비교 영상과 20건 테스트 기록은 아래에 역사적 검증 자료로 유지한다. 이번 상수 변경은 ChatGPT 정적 검토만 수행했으며 Godot 실행 및 모바일 실기는 미검증이다.

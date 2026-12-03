@@ -14,7 +14,7 @@
 - [x] E1. 공통 프리셋 우선 10종: `ashfox`, `cindernewt`, `glowfairy`, `emberbear`, `firesnake`, `goldlion`, `abysswhale`, `tadpole`, `froggeneral`, `gatoregg`
 - [x] E2. 공통 프리셋 우선 10종: `swampgator`, `minnow`, `pearlclam`, `frostwolf`, `flowerfairy`, `mudball`, `leafkid`, `thornknight`, `stonegate`, `whirlmouse`
 - [x] E3. 공통 프리셋 우선 9종: `galemouse`, `thundereagle`, `fluffball`, `cloudfluff`, `skyfluff`, `batling`, `nightbat`, `shadowbat`, `kingdragonfly`
-- [ ] E4. 개별 보정 후보 13종: `emberbean`, `blazebean`, `sunbean`, `wispimp`, `dewdrop`, `tidesprite`, `jellykid`, `pebble`, `budling`, `mudlump`, `toadstool`, `thundercloud`, `flamemoth`
+- [x] E4. 개별 보정 13종: `emberbean`, `blazebean`, `sunbean`, `wispimp`, `dewdrop`, `tidesprite`, `jellykid`, `pebble`, `budling`, `mudlump`, `toadstool`, `thundercloud`, `flamemoth`
 - [ ] E5. 개별 보정 후보 13종: `skyfiremoth`, `icefairy`, `dragonfly`, `stormdragonfly`, `lavanewt`, `boulder`, `mossturtle`, `oaktortoise`, `rockling`, `rockshell`, `torchimp`, `soulking`, `matchkid`
 - [ ] E6. 개별 보정 후보 12종: `infernomage`, `gardenqueen`, `ginsengsage`, `stormdjinn`, `windflower`, `frogknight`, `leafwarrior`, `mantisblade`, `mistwhale`, `streamserpent`, `cloudegg`, `typhoonmouse`
 - [ ] E7. 복합 조정 후보 10종: `guardian_fire`, `guardian_water`, `guardian_grass`, `guardian_wind`, `companion_grass`, `companion_wind`, `heavenfox`, `volcadrake`, `oceanwhale`, `worldtortoise`
@@ -41,3 +41,4 @@
 - 2026-12-02: E3 9종을 기존 공통 프리셋 3개에 등록했다. 얼굴·장식·날개 뿌리를 보호하면서, 56px 초상화에서 전체 이동을 제거한 상태로 부위 움직임을 검증했다. Godot 4.3·4.7.2에서 각각 헤드리스 1,128건과 GL Compatibility 280건을 통과했다. 실제 1-3 전투 신규 36건의 판정·HP·MP·상태가 기준과 일치했다. 모바일 실기 FPS는 미측정이다. 다음은 E4다. [변경 파일·테스트 재현](HANDOFF.md#gemini-v4-확장--e3-공통-프리셋-9종) · [9종 명중·회피 비교 MP4](media/spirit-v4-e3-comparison.mp4)
 - 2026-12-02: 사용자 의견을 반영해 E3 뇌우독수리·그림자박쥐·아기박쥐의 대기와 공격 날갯짓을 보정했다. Godot 4.3·4.7.2에서 각각 헤드리스 1,128건, 세 정령 GL 24건, 모바일 크기 날개 움직임과 보호 영역을 검증했다. [재현·테스트 결과](HANDOFF.md#gemini-v4-확장--e3-날갯짓-보정) · [전후 비교 MP4](media/spirit-v4-wing-comparison.mp4)
 - 2026-12-02: 공격하는 유닛의 대기 주기만 잠시 멈추고 전투 맵·정보창의 제자리 모션을 유지하도록 반영했다. 정령사 4명의 맵 걷기에 128px 프레임과 축소 필터를 적용했다. 다음 배치는 E4다. [동작 및 재현 절차](HANDOFF.md#공격-중-대기-모션과-전투-맵-화질)
+- 2026-12-03. E4 13종에 기존 프리셋과 부위별 보정을 적용했다. Godot 4.3·4.7.2에서 각각 시전 1,500건, GL 시전 92건, 실제 전투 186건, 팝업 정지 및 0.5초 대치·스킵을 검증했다. 모바일 실기 FPS는 미측정이다. 사용자 영상 검토 뒤 다음 배치는 E5다. [검증 및 재현](HANDOFF.md#gemini-v4-확장--e4-개별-모션-13종) · [13종 명중·회피 비교 MP4](media/spirit-v4-e4-comparison.mp4)

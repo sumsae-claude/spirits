@@ -74,7 +74,7 @@ func _verify_rollout_actions(board: Node, batch: String) -> void:
 	var samples: Dictionary = Roster.ROLLOUT_SKILLS[batch]
 	for id in samples:
 		var skill: String = samples[id]
-		for basic in [true, false]:
+		for basic in ([true] if skill.is_empty() else [true, false]):
 			var action := {"type": "attack"} if basic else {"type": "skill", "skill_id": skill}
 			for hit in [true, false]:
 				actor.spirit = Roster.review_spirit(id)
@@ -83,7 +83,7 @@ func _verify_rollout_actions(board: Node, batch: String) -> void:
 				target.status = ""
 				actor.status_turns = 0
 				target.status_turns = 0
-				assert(skill in actor.spirit.known_skills())
+				assert(basic or skill in actor.spirit.known_skills())
 				var response: String = await board._choose_response(actor, target, action)
 				var chance: float = board._hit_chance(actor, target, action, response == "defend")
 				var seed_value := 0
@@ -102,7 +102,7 @@ func _verify_rollout_actions(board: Node, batch: String) -> void:
 				print(batch.to_upper(), "_BOARD_STATE ", [id, action, hit, chance, seed_value, before_hp, target.spirit.hp,
 					before_mp, actor.spirit.mp, target.status, target.status_turns, actor.spirit.xp])
 				cases += 1
-	assert(cases == 4 * samples.size())
+	assert(cases == 4 * samples.size() - 2 * samples.values().count(""))
 	print(batch.to_upper(), "_BOARD_PASS ", cases, " seeded actions")
 
 
@@ -191,7 +191,7 @@ func _verify_attack_pause(board: Node, mover: BattleUnit) -> void:
 		assert(board._summoner_walk_phase(mover) == start and mover.anim_offset != Vector2.ZERO)
 		await get_tree().create_timer(0.60).timeout
 		assert(board._summoner_walk_phase(mover) > start and mover.anim_offset == Vector2.ZERO)
-	for spirit in [mover.spirit, target.spirit, Spirit.create("dewdrop", 5)]:
+	for spirit in [mover.spirit, target.spirit, Spirit.create("rockling", 5)]:
 		var slot: Control = board._battle_info_icon(spirit, 60)
 		add_child(slot)
 		var icon := slot.get_child(0) as TextureRect

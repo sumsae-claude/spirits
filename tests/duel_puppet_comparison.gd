@@ -42,6 +42,19 @@ const ROLLOUT_NOTES := {
 	"nightbat": "바깥 날개가 휘고 앞으로 파고듭니다",
 	"shadowbat": "큰 날개 끝을 휘며 급강하합니다",
 	"kingdragonfly": "바깥 날개가 휘며 빠르게 방향을 바꿉니다",
+	"emberbean": "껍질은 유지하고 불꽃 끝이 휘어집니다",
+	"blazebean": "두 주먹을 유지한 채 바깥 불꽃이 흔들립니다",
+	"sunbean": "얼굴과 구슬을 유지하며 몸이 떠오릅니다",
+	"wispimp": "불꽃이 일렁이며 위로 떠서 피합니다",
+	"dewdrop": "나선 껍질은 고정되고 머리 끝이 휘어집니다",
+	"tidesprite": "팔과 얼굴을 유지한 채 하체 물결이 흐릅니다",
+	"jellykid": "갓과 얼굴 아래에서 촉수가 휘어집니다",
+	"pebble": "바닥을 디디고 머리 위 두 잎을 흔듭니다",
+	"budling": "봉오리 아래 가느다란 줄기가 따라옵니다",
+	"mudlump": "바닥 가까이에서 느리게 몸을 밀어냅니다",
+	"toadstool": "얼굴과 버섯 갓을 유지하며 망토 끝을 흔듭니다",
+	"thundercloud": "번개 무늬를 유지하고 아래 구름을 흔듭니다",
+	"flamemoth": "가슴과 얼굴을 유지하며 바깥 날개를 접습니다",
 }
 
 const WING_REVIEW := ["thundereagle", "shadowbat", "batling"]
@@ -87,7 +100,7 @@ func _record() -> void:
 	for i in species.size():
 		var id: String = species[i]
 		var skill_id: String = Roster.SAMPLE_SKILLS[i] if rollout.is_empty() else rollout[id]
-		var skill: Dictionary = GameData.skills[skill_id]
+		var skill: Dictionary = GameData.skills.get(skill_id, {})
 		var test_level := 16
 		for entry in GameData.species[id]["skills"]:
 			if entry["id"] == skill_id:
@@ -96,15 +109,16 @@ func _record() -> void:
 			test_level = Roster.review_spirit(id).level
 		print(tag, "_VIDEO_CHAPTER ", id, " frame=", Engine.get_process_frames())
 		_heading.text = GameData.species[id]["name"]
-		_subtitle.text = str(skill["name"])
+		_subtitle.text = str(skill.get("name", "기본 공격"))
 		_note.text = NOTES[i] if rollout.is_empty() else ROLLOUT_NOTES[id]
 		var landed := _make_duel(id, test_level, 270.0)
 		var avoided := _make_duel(id, test_level, 744.0)
-		await get_tree().create_timer(1.34 if wing_review else 0.56).timeout
+		if batch != "e4":
+			await get_tree().create_timer(1.34 if wing_review else 0.56).timeout
 		_pending = 2
 		var side := 0 if rollout.is_empty() else i % 2
-		_cast(landed, skill_id, side, true)
-		_cast(avoided, skill_id, 1 if id == "crimsonfox" else side, false)
+		_cast(landed, skill_id, side, true, batch == "e4")
+		_cast(avoided, skill_id, 1 if id == "crimsonfox" else side, false, batch == "e4")
 		while _pending > 0 or landed._tails > 0 or avoided._tails > 0:
 			await get_tree().process_frame
 		await get_tree().create_timer(0.46).timeout
@@ -128,19 +142,22 @@ func _make_duel(id: String, test_level: int, top: float) -> DuelView:
 	return duel
 
 
-func _cast(duel: DuelView, id: String, side: int, hit: bool) -> void:
-	var skill: Dictionary = GameData.skills[id]
-	var action := {"type": "skill", "skill_id": id}
-	var element: String = skill["element"]
+func _cast(duel: DuelView, id: String, side: int, hit: bool, show_intro: bool) -> void:
+	var skill: Dictionary = GameData.skills.get(id, {})
+	var action := {"type": "attack"} if id.is_empty() else {"type": "skill", "skill_id": id}
 	var caster := duel._fighters[side]
+	var element: String = skill.get("element", caster.element())
 	var target := duel._fighters[1 - side]
 	var before_mp := caster.mp
-	caster.mp -= int(skill["mp"])
+	caster.mp -= int(skill.get("mp", 0))
 	assert(caster.mp >= 0)
-	await duel.spend_mp(side, before_mp, caster.mp)
-	await duel.attack(side, action, GameData.element_color(element), str(skill.get("fx", "")), skill["name"], hit)
+	if before_mp > caster.mp:
+		await duel.spend_mp(side, before_mp, caster.mp)
+	if show_intro:
+		await duel.intro()
+	await duel.attack(side, action, GameData.element_color(element), str(skill.get("fx", "")), str(skill.get("name", "")), hit)
 	if hit:
-		var damage := mini(BattleLogic.calc_damage(caster, target, skill["power"], element), target.hp)
+		var damage := mini(BattleLogic.calc_damage(caster, target, int(skill.get("power", BattleLogic.BASIC_ATTACK_POWER)), element), target.hp)
 		target.hp -= damage
 		await duel.show_hit(1 - side, damage, target.hp)
 	else:

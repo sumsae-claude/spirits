@@ -22,6 +22,15 @@ func _run() -> void:
 	assert(not borrowed.has("puppet") and not borrowed.has("tail_root"))
 	assert(Profiles.resolve(normal, {"type": "attack"}) == Profiles.DEFAULT)
 
+	# A saved fox derives its skills from its species and level on load.
+	var heaven := Spirit.from_dict(Spirit.create("heavenfox", 25).to_dict())
+	assert(heaven.known_skills() == ["inferno", "heaven_descent"])
+	assert(Spirit.create("heavenfox", 24).known_skills() == ["inferno"])
+	assert(GameData.skills["heaven_descent"]["name"] == "천화강림")
+	var heavenly_fire := Profiles.resolve(heaven, {"type": "skill", "skill_id": "heaven_descent"})
+	assert(heavenly_fire["puppet_action"] == "heaven_descent" and heavenly_fire["tails"] == 0 and heavenly_fire["sync_hit"])
+	assert(Profiles.resolve(heaven, {"type": "skill", "skill_id": "inferno"})["name"] == "fox_flame")
+
 	# No artwork coordinates are required to get movement, recoil or a dodge.
 	var signatures := {}
 	for preset in Profiles.MOTION_TYPES:

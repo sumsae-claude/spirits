@@ -3,6 +3,7 @@ extends Control
 
 const MOVES = preload("res://scripts/battle/duel_moves.gd")
 const ATLAS = preload("res://assets/battle/duel_motifs.svg")
+const HEAVEN_GATE_OFFSET := Vector2(78.0, -19.0)
 const GLYPHS := ["ember", "drop", "leaf", "feather", "fang", "stone", "snow", "bolt", "petal", "blade", "crescent", "note",
 	"pearl", "thorn", "star", "bubble", "seed", "rune", "wave", "wing", "claw", "eye", "cloud", "spear",
 	"hammer", "trident", "sickle", "arrow", "fox", "flower"]
@@ -132,6 +133,10 @@ func _draw() -> void:
 
 
 func _windup(q: float) -> void:
+	if motion == "heaven_descent":
+		var gate := origin + HEAVEN_GATE_OFFSET * Vector2(facing, 1.0)
+		_heaven_gate(gate, smoothstep(0.0, 0.75, q), smoothstep(0.0, 0.28, q))
+		return
 	var alpha := sin(q * PI)
 	var open := smoothstep(0.0, 0.6, q)
 	if sheet != null:
@@ -186,6 +191,9 @@ func _path(u: float, i: int) -> Vector2:
 
 
 func _release(q: float) -> void:
+	if motion == "heaven_descent":
+		_heaven_flame(q)
+		return
 	if sheet != null:
 		_sheet(0, 3.0, origin + Vector2(0, 44), 190.0 + 30.0 * q, 1.0 - smoothstep(0.0, 0.45, q))
 		_rising_sparks(1.0 + q, 1.0 - smoothstep(0.0, 0.5, q))
@@ -226,6 +234,26 @@ func _release(q: float) -> void:
 		for j in 3:
 			var dust := points[4 + j * 4] + Vector2(0, sin(i * 3 + j + u * TAU) * 9)
 			_stamp("star", dust, 6 + 4 * j, u + j, alpha * 0.7)
+
+
+func _heaven_gate(gate: Vector2, open: float, alpha: float) -> void:
+	_glow(gate, 41.0 * open, ink, alpha)
+	_ellipse(gate, 13.0 * open, 39.0 * open, 0.0, alpha)
+	_ellipse(gate, 9.0 * open, 33.0 * open, 0.0, alpha * 0.58)
+
+
+func _heaven_flame(q: float) -> void:
+	var gate := origin + HEAVEN_GATE_OFFSET * Vector2(facing, 1.0)
+	_heaven_gate(gate, 1.0 + 0.24 * smoothstep(0.0, 0.2, q), 1.0 - smoothstep(0.12, 0.5, q))
+	var landing := _sheet_landing()
+	var at := gate.lerp(landing, q)
+	var tail := gate.lerp(landing, maxf(0.0, q - 0.27))
+	var direction := (landing - gate).angle()
+	var alpha := smoothstep(0.0, 0.12, q) * (1.0 - smoothstep(0.91, 1.0, q))
+	_stroke(PackedVector2Array([tail, at]), ink, 15.0, alpha)
+	_glow(at, 39.0, ink, alpha)
+	_sheet(1, 3.0 * smoothstep(0.0, 0.55, q), at, 130.0, alpha,
+		direction if facing > 0.0 else direction - PI, facing < 0.0)
 
 
 func _finale(q: float) -> void:
@@ -485,13 +513,14 @@ func _sheet_volley(q: float) -> void:
 			_sheet(1, 3.0 * smoothstep(0.0, 0.6, uk), p, w, alpha * (1.0 - k * 0.3), ang, facing < 0)
 
 
+func _sheet_landing() -> Vector2:
+	return target + (Vector2(0.0, 6.0) if hit else Vector2(facing * 44.0, 46.0))
+
+
 ## 마무리: 폭발(시트 2줄)이 터졌다가 연기·잔불(시트 3줄)로 흩어진다. 빗나감이면 대상 뒤쪽 땅에서 작게.
 func _sheet_finale(q: float) -> void:
-	var at := target + Vector2(0, 6)
-	var scale_k := 1.0
-	if not hit:
-		at = target + Vector2(facing * 44.0, 46.0)   # 대상 바로 뒤쪽 발밑 (창 밖으로 잘리지 않게)
-		scale_k = 0.6
+	var at := _sheet_landing()
+	var scale_k := 1.0 if hit else 0.6
 	var boom := 1.0 - smoothstep(0.34, 0.55, q)
 	_glow(at, 120.0 * scale_k * smoothstep(0.0, 0.08, q), Color("#ffb050"), boom * 0.8)
 	_sheet(2, 3.0 * smoothstep(0.0, 0.24, q), at + Vector2(0, -24) * scale_k, lerpf(170.0, 250.0, smoothstep(0.0, 0.3, q)) * scale_k, boom)

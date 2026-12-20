@@ -302,12 +302,13 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 	var behavior: Dictionary = {}
 	var recoil_at := 0.0
 	if puppet != null:
-		if puppet.use_skill_motion:
-			var motion: String = puppet.action_motions.get(fx.motion, fx.motion)
-			behavior = Profiles.PUPPET_ACTIONS.get(motion, {})
+		var motion := str(prof.get("puppet_action", ""))
+		if motion.is_empty() and puppet.use_skill_motion:
+			motion = puppet.action_motions.get(fx.motion, fx.motion)
+		behavior = Profiles.PUPPET_ACTIONS.get(motion, {})
 		var delay := float(behavior.get("recoil_delay", puppet.recoil_delay))
 		recoil_at = fx.release_start * fx.seconds + minf(delay, (fx.impact_time - fx.release_start) * fx.seconds)
-		puppet.play_windup()
+		puppet.play_windup(behavior)
 	while elapsed < fx.seconds and not skip:
 		var t := elapsed / fx.seconds
 		fx.advance(t)

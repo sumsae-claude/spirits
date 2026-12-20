@@ -45,7 +45,7 @@ fam("cindernewt", "fire", ("ember_spit", "불씨뱉기", 1, 2, "", "작은 불�
 fam("torchimp", "fire", ("wisp_light", "도깨비 불빛", 1, 3, "confusion", "홀리는 불빛을 띄운다."), ("ghost_fire", "귀화", 2, 3, "", "푸른 귀화를 날린다."), ("soul_blaze", "혼불 폭발", 2, 4, "sleep", "혼불을 터뜨려 넋을 잃게 한다."), ("torch_swing", "횃불 휘두르기", 1, 2, "confusion", "횃불을 빙빙 돌려 정신을 빼놓는다."))
 fam("glowfairy", "fire", ("glow_dust", "반딧불 가루", 1, 3, "confusion", "반짝이는 가루를 뿌린다."), ("wing_flare", "불꽃 날갯짓", 2, 3, "", "날갯짓으로 불꽃을 흩뿌린다."), ("sky_flare", "염천 섬광", 2, 4, "confusion", "하늘을 물들이는 불꽃 섬광."), ("moth_dance", "나비 불춤", 1, 3, "sleep", "나풀거리는 춤으로 졸음을 부른다."))
 fam("matchkid", "fire", ("match_flick", "성냥 튕기기", 2, 3, "", "불붙은 성냥을 튕겨 던진다."), ("fire_ring", "불꽃 고리", 2, 4, "", "불꽃 고리를 던진다."), ("hellfire", "업화의 마법", 2, 4, "", "모든 것을 태우는 대마법."), ("magic_trick", "불꽃 마술", 1, 3, "confusion", "펑! 하고 터지는 불꽃 마술."))
-fam("ashfox3", "fire", None, None, ("nine_tail_fire", "구미호불", 1, 3, "confusion", "아홉 꼬리에서 불꽃이 쏟아진다."), None)
+fam("ashfox3", "fire", None, None, ("heaven_descent", "천화강림", 1, 3, "confusion", "금빛 고리를 열어 하늘불을 쏘아 보낸다."), None)
 fam("emberbean3", "fire", None, None, ("solar_flare", "태양 불꽃", 1, 3, "", "작은 태양처럼 눈부신 불꽃."), None)
 # 물
 fam("jellykid", "water", ("jelly_bump", "말랑 박치기", 1, 3, "", "말랑한 몸으로 통 튕긴다."), ("venom_sting", "독침 쏘기", 2, 4, "poison", "독침을 멀리 쏜다."), ("jelly_storm", "해파리 폭풍", 2, 4, "poison", "독 촉수를 휘몰아친다."), ("jelly_glow", "해파리 불빛", 1, 3, "sleep", "흔들리는 불빛으로 잠을 부른다."))

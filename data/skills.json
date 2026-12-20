@@ -322,15 +322,15 @@
 		"range_max": 3,
 		"desc": "작은 태양처럼 눈부신 불꽃."
 	},
-	"nine_tail_fire": {
-		"name": "구미호불",
+	"heaven_descent": {
+		"name": "천화강림",
 		"element": "fire",
 		"power": 115,
 		"mp": 10,
 		"hit": 65,
 		"range_min": 1,
 		"range_max": 3,
-		"desc": "아홉 꼬리에서 불꽃이 쏟아진다.",
+		"desc": "금빛 고리를 열어 하늘불을 쏘아 보낸다.",
 		"status": {
 			"type": "confusion",
 			"chance": 30,

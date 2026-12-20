@@ -64,7 +64,7 @@ const E7_SKILLS := {
 	"guardian_fire": "inferno", "guardian_water": "tidal_crash",
 	"guardian_grass": "quake", "guardian_wind": "tempest",
 	"companion_grass": "thorn_bind", "companion_wind": "gale_volley",
-	"heavenfox": "nine_tail_fire", "volcadrake": "lava_breath",
+	"heavenfox": "heaven_descent", "volcadrake": "lava_breath",
 	"oceanwhale": "ocean_song", "worldtortoise": "worldtree_shell",
 }
 const E8_SKILLS := {

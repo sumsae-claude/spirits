@@ -28,7 +28,7 @@ const SKILLS := {
 	"wind_arrow": ["thrust", "arrow", "cross", 1],
 	"gale_volley": ["volley", "arrow", "cyclone", 6],
 	"solar_flare": ["beam", "star", "sun", 5],
-	"nine_tail_fire": ["spiral", "fox", "tails", 9],
+	"heaven_descent": ["heaven_descent", "star", "sun", 1],
 	"ember_spit": ["arc", "ember", "flare", 2],
 	"magma_tail": ["tether", "ember", "fracture", 3],
 	"lava_breath": ["surge", "ember", "nova", 5],

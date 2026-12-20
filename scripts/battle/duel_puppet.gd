@@ -73,11 +73,12 @@ func attach(sprite: TextureRect, profile: Dictionary) -> void:
 	reset_immediate()
 
 
-func play_windup() -> void:
+func play_windup(behavior: Dictionary = {}) -> void:
 	state = PoseState.WINDUP
 	settle_after = 0.0
-	travel_goal = Vector2(-14, 8) * _travel_scale
-	pose_goal = Vector3(-0.14, -0.14, -0.27)
+	var windup_travel: Vector2 = behavior.get("windup_travel", Vector2(-14, 8))
+	travel_goal = windup_travel * _travel_scale
+	pose_goal = behavior.get("windup_pose", Vector3(-0.14, -0.14, -0.27))
 	pose_velocity += Vector3(0, -1.1, -1.8)
 	rim_goal = 0.85
 

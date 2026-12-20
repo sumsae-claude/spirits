@@ -81,10 +81,14 @@ const FX := {
 		"tails": 9, "core": true, "after_bursts": 2, "embers": 18,
 		"sheet": "res://assets/battle/vfx/fire_v3_sheet.png", "windup_extra": 0.6, "tail_extra": 1.0,
 		"sync_hit": true, "field_flash": 0.6},
+	"heaven_descent": {"species": "heavenfox",
+		"puppet_action": "heaven_descent", "dash": 0.0, "recoil": 12.0, "afterimage": 0, "embers": 18,
+		"sheet": "res://assets/battle/vfx/fire_v3_sheet.png", "windup_extra": 0.46, "tail_extra": 0.65,
+		"sync_hit": true, "field_flash": 0.6, "glow_col": Color(1.7, 1.15, 0.45)},
 }
 
 ## 누가 쓰든 이 이펙트를 쓰는 기술 (잿불여우의 숨은 기술 여우불 춤 등)
-const BY_SKILL := {"foxfire_dance": "fox_flame", "nine_tail_fire": "fox_flame"}
+const BY_SKILL := {"foxfire_dance": "fox_flame", "heaven_descent": "heaven_descent"}
 
 
 ## 이 시전에 쓸 프로파일 (DEFAULT 위에 덮어쓴 사전)
@@ -461,6 +465,9 @@ const PUPPET_DEFAULT := {
 
 # 기술 궤적이 요구하는 짧은 몸 동작은 체형의 위치·속도에 겹쳐 적용한다.
 const PUPPET_ACTIONS := {
+	"heaven_descent": {"windup_travel": Vector2(-4.0, -11.0), "windup_pose": Vector3(-0.10, 0.08, 0.36),
+		"attack_scale": Vector2(0.52, 0.8), "attack_lift": -12.0, "attack_drop": 12.0,
+		"drop_after": 0.15, "recoil_delay": 0.34},
 	"dive": {"attack_scale": Vector2(1.08, 1.2), "attack_lift": -14.0, "attack_drop": 11.0,
 		"drop_after": 0.12, "recoil_delay": 0.32},
 	"thrust": {"attack_scale": Vector2(1.18, 0.75)},

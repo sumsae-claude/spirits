@@ -31,6 +31,8 @@ var profile: Dictionary = {}   # 모션 프로파일 (duel_profiles.gd): 꼬리 
 var sheet: Texture2D = null    # 프로파일의 4×4 VFX 시트 (줄: 0 마법진 / 1 화염구 / 2 폭발 / 3 연기·잔불)
 var hit := true                # 명중이면 대상에서 폭발, 빗나감이면 대상 뒤쪽 땅에서 작게
 var puppet_impact := false
+var sample_atlas: Texture2D
+var sample: Dictionary = {}
 
 
 func configure(caster: Spirit, action: Dictionary, start: Vector2, end: Vector2, element_color: Color, custom_release: String = "", prof: Dictionary = {}) -> void:
@@ -60,7 +62,14 @@ func configure(caster: Spirit, action: Dictionary, start: Vector2, end: Vector2,
 	seconds = windup + travel + recovery
 	release_start = windup / seconds
 	impact_time = (windup + travel) / seconds
-	if custom_release != "":
+	sample = prof.get("cast_preview", {})
+	if not sample.is_empty():
+		sample_atlas = load(str(sample["path"]))
+		if sample_atlas != null:
+			seconds = 3.1
+			release_start = float(sample["release"])
+			impact_time = float(sample["impact"])
+	if custom_release != "" and sample_atlas == null:
 		release_effect = DuelFx.new()
 		release_effect.kind = custom_release
 		release_effect.from = origin
@@ -121,6 +130,9 @@ func _ellipse(at: Vector2, radius: float, height: float, angle: float, opacity: 
 
 func _draw() -> void:
 	var t := progress
+	if sample_atlas != null:
+		_draw_sample(t)
+		return
 	var veil := smoothstep(0, 0.14, t) * (1.0 - smoothstep(0.82, 1.0, t))
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.075, 0.055, 0.15, veil * 0.16))
 	if t < release_start:
@@ -130,6 +142,17 @@ func _draw() -> void:
 			_release(inverse_lerp(release_start, impact_time, t))
 	else:
 		_finale(inverse_lerp(impact_time, 1.0, t))
+
+
+func _draw_sample(t: float) -> void:
+	var count := int(sample["frames"])
+	var frame := mini(count - 1, floori(t * count))
+	var dimensions := Vector2(float(sample["frame_width"]), float(sample["frame_height"]))
+	var source := Vector2(frame % 5, floori(frame / 5.0)) * dimensions
+	draw_set_transform(origin, 0, Vector2(facing, 1.0))
+	var offset := Vector2(float(sample["offset_x"]), float(sample["offset_y"]))
+	draw_texture_rect_region(sample_atlas, Rect2(offset, dimensions), Rect2(source, dimensions))
+	draw_set_transform(Vector2.ZERO)
 
 
 func _windup(q: float) -> void:

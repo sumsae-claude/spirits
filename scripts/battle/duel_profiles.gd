@@ -124,6 +124,11 @@ static func resolve(caster: Spirit, action: Dictionary) -> Dictionary:
 			if key != "species":
 				out[key] = effect[key]
 		out["name"] = fx_name
+	var preview := GameData.spirit_preview_cast(caster, action)
+	if not preview.is_empty():
+		# 스프라이트 프레임에 이미 동작과 불꽃이 들어 있다.
+		out["cast_preview"] = preview
+		out["afterimage"] = 0
 	return out
 
 
@@ -482,7 +487,12 @@ static func puppet_for(caster: Spirit) -> Dictionary:
 		return {}
 	var entry: Dictionary = V4_RIGS[caster.species_id]
 	var species: Dictionary = SPECIES.get(caster.species_id, {})
-	return puppet_profile(entry, str(species.get("type", "")))
+	var profile := puppet_profile(entry, str(species.get("type", "")))
+	if GameData.has_spirit_preview(caster):
+		# 새 원화에는 기존 UV 좌표를 적용하지 않는다. 공통 반동·회피는 유지한다.
+		profile["portrait_faces_left"] = false
+		profile["deform_strength"] = 0.0
+	return profile
 
 
 static func puppet_profile(entry: Dictionary, species_type: String = "") -> Dictionary:

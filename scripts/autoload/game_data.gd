@@ -37,12 +37,18 @@ var chapters: Array = []
 var ui_font: Font
 var _sprite_cache: Dictionary = {}
 var _walk_stills: Dictionary = {}   # AnimatedTexture → 별도 프레임 텍스처 목록 (summoner_still)
+const SPIRIT_PREVIEW_DIR := "res://assets/spirit_previews"
+const SPIRIT_WALK_FRAMES := 8
+const SPIRIT_WALK_FPS := 10.0
+var _spirit_previews: Dictionary = {}
+var _spirit_walk_frames: Dictionary = {}
 var theme: Theme
 
 
 func _ready() -> void:
 	species = _load_json("res://data/spirits.json")
 	skills = _load_json("res://data/skills.json")
+	_spirit_previews = _load_json("res://data/spirit_previews.json")
 	items = _load_json("res://data/items.json")
 	for iid in items:
 		if str(items[iid].get("kind", "")) == "equip":
@@ -274,7 +280,57 @@ func battle_sprite_for(s: Spirit) -> Texture2D:
 		var walk := summoner_walk(s.element())
 		if walk != null:
 			return walk
+	if has_spirit_preview(s):
+		var preview := spirit_preview_texture(s, "portrait")
+		if preview != null:
+			return preview
 	return sprite_for(s)
+
+
+func has_spirit_preview(s: Spirit) -> bool:
+	return not s is Summoner and _spirit_previews.has(s.species_id)
+
+
+func spirit_preview_texture(s: Spirit, image_name: String) -> Texture2D:
+	if not has_spirit_preview(s):
+		return null
+	var path := "%s/%s/%s.webp" % [SPIRIT_PREVIEW_DIR, s.species_id, image_name]
+	if not _sprite_cache.has(path):
+		_sprite_cache[path] = load(path) if ResourceLoader.exists(path) else null
+	return _sprite_cache[path]
+
+
+func spirit_preview_walk_frame(s: Spirit, frame: int) -> Texture2D:
+	var id := s.species_id
+	if not _spirit_walk_frames.has(id):
+		var atlas := spirit_preview_texture(s, "walk")
+		if atlas == null:
+			return spirit_preview_texture(s, "portrait")
+		var cell := atlas.get_height()
+		var frames: Array[AtlasTexture] = []
+		for i in SPIRIT_WALK_FRAMES:
+			var texture := AtlasTexture.new()
+			texture.atlas = atlas
+			texture.region = Rect2(i * cell, 0, cell, cell)
+			texture.filter_clip = true
+			frames.append(texture)
+		_spirit_walk_frames[id] = frames
+	return _spirit_walk_frames[id][posmod(frame, SPIRIT_WALK_FRAMES)]
+
+
+func spirit_preview_cast(s: Spirit, action: Dictionary) -> Dictionary:
+	if s == null or not has_spirit_preview(s) or action.get("type") != "skill":
+		return {}
+	var skill := str(action.get("skill_id", ""))
+	var entry: Dictionary = _spirit_previews[s.species_id]["casts"].get(skill, {})
+	if entry.is_empty():
+		return {}
+	var path := "%s/%s/%s.webp" % [SPIRIT_PREVIEW_DIR, s.species_id, skill]
+	if not ResourceLoader.exists(path):
+		return {}
+	var clip := entry.duplicate()
+	clip["path"] = path
+	return clip
 
 
 ## 맵의 다른 도트 그림에는 최근접 필터를 유지한다. 정령사 프레임만 축소 필터를 적용한다.
@@ -290,6 +346,10 @@ func summoner_map_frame(sheet: AnimatedTexture, frame: int) -> Texture2D:
 
 ## 초상화: assets/portraits/<종족>.png(2D 일러스트)가 있으면 그것, 없으면 도트 스프라이트
 func portrait_for(s: Spirit) -> Texture2D:
+	if has_spirit_preview(s):
+		var preview := spirit_preview_texture(s, "portrait")
+		if preview != null:
+			return preview
 	var path := _portrait_path(s)
 	if ResourceLoader.exists(path):
 		return load(path)
@@ -339,7 +399,7 @@ func battle_tex(name: String) -> Texture2D:
 
 
 func has_illustration(s: Spirit) -> bool:
-	return ResourceLoader.exists(_portrait_path(s))
+	return has_spirit_preview(s) or ResourceLoader.exists(_portrait_path(s))
 
 
 func _portrait_path(s: Spirit) -> String:

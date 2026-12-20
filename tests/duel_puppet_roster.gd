@@ -167,7 +167,7 @@ func _verify_cast(id: String, skill_id: String, side: int, hit: bool) -> void:
 	assert(actor != null and target != null)
 	assert(actor.mat != target.mat)
 	assert(actor.facing == (1.0 if side == 0 else -1.0))
-	var faces_left := bool(Profiles.V4_RIGS[id].get("portrait_faces_left", false))
+	var faces_left := bool(Profiles.puppet_for(attacker).get("portrait_faces_left", false))
 	assert(duel._sprites[side].flip_h == ((side == 1) != faces_left))
 	# Both sprites hold their resting pose until the first action.
 	await get_tree().create_timer(0.13).timeout
@@ -371,7 +371,8 @@ func _verify_mixed_cast(caster: Spirit, defender: Spirit, action: Dictionary, si
 	await duel.attack(side, action, Color.WHITE, "", "", hit)
 	if registered:
 		await get_tree().process_frame
-		assert(evidence.has("impact") and evidence.has("ghost"))
+		assert(evidence.has("impact"))
+		assert(evidence.has("ghost") == (int(duel._prof[side]["afterimage"]) > 0))
 		assert(bool(evidence.get("frozen", false)) == hit)
 	assert(duel._reacted[receiver] == ("hit" if hit else "miss"), "Reaction must begin at impact.")
 	assert(puppet.state == (Pose.HIT if hit else Pose.DODGE))

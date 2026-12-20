@@ -7,6 +7,7 @@ const ZOOM := 2.5
 var _spirit: Spirit
 var _sprite: Texture2D
 var _sheet: AnimatedTexture
+var _sampled_walk := false
 var _grass: Texture2D
 var _moving := true
 var _direction := 1.0
@@ -20,14 +21,17 @@ func setup(spirit: Spirit) -> void:
 	_spirit = spirit
 	_sprite = GameData.battle_sprite_for(spirit)
 	_sheet = _sprite as AnimatedTexture if spirit is Summoner else null
+	_sampled_walk = GameData.has_spirit_preview(spirit)
 	_grass = GameData.battle_tex("bg_grass")
 	custom_minimum_size = Vector2(0, 318)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if _sampled_walk else CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 func resource_label() -> String:
+	if _sampled_walk:
+		return "%d프레임 · 대기 %.0f FPS · 이동은 맵 걸음과 동기화" % [GameData.SPIRIT_WALK_FRAMES, GameData.SPIRIT_WALK_FPS]
 	if _sheet != null:
 		return "%d프레임 · 대기 %.0f FPS · 이동은 맵 걸음과 동기화" % [_sheet.frames, GameData.WALK_FPS]
 	if _sprite != null:
@@ -48,14 +52,14 @@ func _process(delta: float) -> void:
 	_time += delta
 	if _moving:
 		var advance := delta / Motion.STEP_SEC
-		_phase += advance * Motion.SUMMONER_FRAMES_PER_TILE
+		_phase += advance * (Motion.SPIRIT_FRAMES_PER_TILE if _sampled_walk else Motion.SUMMONER_FRAMES_PER_TILE)
 		_steps += advance
 		var wrapped := fposmod(_position + advance * _direction, TILES * 2.0)
 		_position = float(TILES) - absf(wrapped - TILES)
 		if wrapped > TILES:
 			_direction *= -1.0
 	else:
-		_phase += delta * GameData.WALK_FPS
+		_phase += delta * (GameData.SPIRIT_WALK_FPS if _sampled_walk else GameData.WALK_FPS)
 	queue_redraw()
 
 
@@ -75,6 +79,8 @@ func _draw() -> void:
 	var tex := _sprite
 	if _sheet != null:
 		tex = GameData.summoner_map_frame(_sheet, posmod(floori(_phase), _sheet.frames))
+	elif _sampled_walk:
+		tex = GameData.spirit_preview_walk_frame(_spirit, floori(_phase))
 	if tex == null:
 		draw_circle(foot - Vector2(0, 38), 38.0, col.darkened(0.22), true, -1, true)
 		draw_string(get_theme_default_font(), foot + Vector2(-13, -30), _spirit.display_name().left(1),
@@ -82,13 +88,13 @@ func _draw() -> void:
 		return
 	var side := 60.0 * ZOOM
 	var pose := Vector3(sin(_time * 3.0) * 1.5, 0.0, 0.0)
-	if _sheet != null:
+	if _sheet != null or _sampled_walk:
 		pose = Vector3.ZERO
 	elif _moving:
 		pose = Motion.step_pose(_steps)
 	draw_set_transform(foot, pose.y, Vector2(1.0 + pose.z, 1.0 - pose.z))
 	var sprite_rect := Rect2(Vector2(-side * 0.5, -side + pose.x * ZOOM), Vector2(side, side))
-	if _sheet != null and _direction < 0.0:
+	if (_sheet != null or _sampled_walk) and _direction < 0.0:
 		sprite_rect.size.x *= -1.0
 	draw_texture_rect(tex, sprite_rect, false)
 	draw_set_transform(Vector2.ZERO)

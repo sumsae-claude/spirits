@@ -32,6 +32,9 @@ var _shake_tw: Tween = null
 var _reacted := ["", ""]         # 폭발 순간에 이미 보여 준 피격 반응 ("hit" / "miss") → show_hit·show_miss가 겹쳐 하지 않게
 var _tails := 0                  # 뒤에서 아직 재생 중인 폭발·연기 여운 수 (finish가 기다림)
 var _shake_base := Vector2.ZERO
+var _sample_layers: Array[Control] = [null, null]
+var _hit_textures: Array[Texture2D] = [null, null]
+var _hit_tweens: Array[Tween] = [null, null]
 
 
 static func open(parent: Control, left: Spirit, right: Spirit, bg: Texture2D, left_col: Color, right_col: Color,
@@ -239,6 +242,8 @@ func _input(event: InputEvent) -> void:
 
 func _reset_puppets() -> void:
 	for side in 2:
+		_close_sample(side)
+		_restore_hit_texture(side)
 		_hold_idle(side, false)
 	for puppet in _puppets:
 		if puppet != null:
@@ -258,6 +263,9 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 	_prof[side] = prof
 	if skip:
 		return
+	for sample_side in 2:
+		_close_sample(sample_side)
+	_restore_hit_texture(side)
 	# 공격 시작부터 반격·피격·회피·여운까지 양쪽의 대기 위상만 정지한다.
 	# 스프링과 이펙트는 계속 처리하며 finish/skip에서 정지를 해제한다.
 	for idle_side in 2:
@@ -288,8 +296,11 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 	layer.clip_contents = true
 	_field.add_child(layer)
 	layer.add_child(fx)
+	if fx.sample_atlas != null:
+		_sample_layers[side] = layer
+		sprite.hide()
 	# 시트 연출: 기를 모으는 동안(마법진·꼬리 불꽃)은 캐릭터 아래에 그리고, 발사하면 위로 올린다
-	var under := fx.sheet != null
+	var under := fx.sheet != null and fx.sample_atlas == null
 	if under:
 		_field.move_child(layer, _sprites[0].get_index())
 	if title != "":
@@ -364,6 +375,8 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 	sprite.modulate = Color.WHITE
 	if skip:
 		_stop_shake()
+	if _sample_layers[side] == layer:
+		_close_sample(side)
 	layer.hide()
 	layer.queue_free()
 
@@ -469,7 +482,7 @@ func _play_tail(fx: Sequence, layer: Control, sprite: TextureRect, side: int, el
 		back.parallel().tween_property(sprite, "rotation", 0.0, 0.16)
 		back.parallel().tween_property(sprite, "scale", Vector2.ONE, 0.16)
 		back.parallel().tween_property(sprite, "modulate", Color.WHITE, 0.16)
-	while elapsed < fx.seconds and not skip and is_inside_tree():
+	while elapsed < fx.seconds and not skip and is_inside_tree() and layer.visible:
 		fx.advance(elapsed / fx.seconds)
 		await get_tree().process_frame
 		elapsed += get_process_delta_time()
@@ -482,8 +495,28 @@ func _play_tail(fx: Sequence, layer: Control, sprite: TextureRect, side: int, el
 		sprite.modulate = Color.WHITE
 		_stop_shake()
 	if is_instance_valid(layer):
+		if _sample_layers[side] == layer:
+			_close_sample(side)
 		layer.queue_free()
 	_tails -= 1
+
+
+func _close_sample(side: int) -> void:
+	var layer := _sample_layers[side]
+	if not is_instance_valid(layer):
+		return
+	layer.hide()
+	_sample_layers[side] = null
+	_sprites[side].show()
+
+
+func _restore_hit_texture(side: int) -> void:
+	if _hit_tweens[side] != null:
+		_hit_tweens[side].kill()
+		_hit_tweens[side] = null
+	if _hit_textures[side] != null:
+		_sprites[side].texture = _hit_textures[side]
+		_hit_textures[side] = null
 
 
 ## 명중 순간 창 전체가 하얗게 번쩍
@@ -503,6 +536,16 @@ func _field_flash(strength: float) -> void:
 ## 폭발 순간의 피격 반응 (프로파일의 밀림·플래시). show_hit은 숫자·HP만 보여 준다.
 func _react_hit(side: int, prof: Dictionary) -> void:
 	_reacted[side] = "hit"
+	_close_sample(side)
+	var hit_texture := GameData.spirit_preview_texture(_fighters[side], "hit")
+	if hit_texture != null:
+		_restore_hit_texture(side)
+		_hit_textures[side] = _sprites[side].texture
+		_sprites[side].texture = hit_texture
+		var recovery := create_tween()
+		_hit_tweens[side] = recovery
+		recovery.tween_interval(0.24)
+		recovery.tween_callback(_restore_hit_texture.bind(side))
 	if _puppets[side] != null:
 		_puppets[side].play_hit(clampf(float(prof.get("knock", 16.0)) / 24.0, 0.65, 1.15))
 		return

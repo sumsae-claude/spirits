@@ -293,6 +293,8 @@ func _show_skill(body: VBoxContainer, action: Dictionary) -> void:
 		_play_skill.bind(action, true), false, 70))
 	if not support:
 		controls.add_child(UIKit.button("실패 연출" if dispel else "빗나감 연출", _play_skill.bind(action, false), false, 70))
+	if GameData.spirit_preview_texture(_spirit, "hit") != null:
+		controls.add_child(UIKit.button("피격 연출", _play_skill.bind({"type": "attack"}, true, true), false, 70))
 
 
 func _action_name(action: Dictionary) -> String:
@@ -313,25 +315,27 @@ func _is_support(action: Dictionary, skill: Dictionary) -> bool:
 	return action["type"] == "sskill" and skill.get("type") != "attack"
 
 
-func _play_skill(action: Dictionary, hit: bool) -> void:
+func _play_skill(action: Dictionary, hit: bool, receiving: bool = false) -> void:
 	if is_instance_valid(_duel):
 		return
 	var skill := _action_data(action)
 	var title := _action_name(action)
-	var element := str(skill.get("element", _spirit.element()))
+	var test_spirit := _make_character("dewdrop", {}, _spirit.level)
+	var caster := test_spirit if receiving else _spirit
+	var target := _spirit if receiving else test_spirit
+	var element := str(skill.get("element", caster.element()))
 	var color := GameData.element_color(element)
-	var target := _make_character("dewdrop", {}, _spirit.level)
 	var backdrop := ColorRect.new()
 	backdrop.color = Color(0.025, 0.03, 0.05, 0.76)
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(backdrop)
-	var duel := DuelView.open(backdrop, _spirit, target, GameData.battle_tex("bg_grass"), color, Color.WHITE,
+	var duel := DuelView.open(backdrop, caster, target, GameData.battle_tex("bg_grass"), color, Color.WHITE,
 		"화면을 누르면 미리보기를 닫습니다.")
 	_duel = duel
 	duel.tree_exited.connect(func():
 		_duel = null
 		backdrop.queue_free())
-	duel.set_header(_spirit.display_name(), target.display_name())
+	duel.set_header(caster.display_name(), target.display_name())
 	if action["type"] == "dispel":
 		await duel.attack(0, action, UIKit.GOLD, "", title)
 		await duel.thread(0)
@@ -343,17 +347,17 @@ func _play_skill(action: Dictionary, hit: bool) -> void:
 		var support := _is_support(action, skill)
 		var mp := int(skill.get("mp", 0))
 		if mp > 0:
-			await duel.spend_mp(0, _spirit.mp, maxi(0, _spirit.mp - mp))
+			await duel.spend_mp(0, caster.mp, maxi(0, caster.mp - mp))
 		await duel.attack(0, action, color, str(skill.get("fx", "")), title, hit)
 		if support:
 			var recipient := 1 if skill["type"] == "debuff" else 0
 			await duel.show_text(recipient, SUPPORT_RESULTS[skill["type"]], color)
 		elif hit:
 			var power := int(skill.get("power", BattleLogic.BASIC_ATTACK_POWER))
-			if _spirit is Summoner:
-				var summoner := _spirit as Summoner
+			if caster is Summoner:
+				var summoner := caster as Summoner
 				power = summoner.attack_power() if action["type"] == "attack" else roundi(power * summoner.power_mult())
-			var damage := mini(target.hp, BattleLogic.calc_damage(_spirit, target, power, element))
+			var damage := mini(target.hp, BattleLogic.calc_damage(caster, target, power, element))
 			await duel.show_hit(1, damage, target.hp - damage)
 		else:
 			await duel.show_miss(1)

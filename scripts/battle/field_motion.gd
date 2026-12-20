@@ -3,6 +3,7 @@ extends RefCounted
 
 const STEP_SEC := 0.13
 const SUMMONER_FRAMES_PER_TILE := 2.0
+const SPIRIT_FRAMES_PER_TILE := GameData.SPIRIT_WALK_FPS * STEP_SEC
 
 
 ## X = vertical offset, Y = rotation, Z = compression at footfall.

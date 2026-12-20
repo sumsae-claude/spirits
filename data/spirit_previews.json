@@ -1,0 +1,140 @@
+{
+	"ashfox": {
+		"hit": false,
+		"casts": {
+			"spark": {
+				"frame_width": 213,
+				"frame_height": 98,
+				"frames": 40,
+				"offset_x": -61,
+				"offset_y": -49,
+				"release": 0.43,
+				"impact": 0.62
+			},
+			"foxfire_dance": {
+				"frame_width": 218,
+				"frame_height": 115,
+				"frames": 40,
+				"offset_x": -66,
+				"offset_y": -67,
+				"release": 0.46,
+				"impact": 0.7
+			}
+		}
+	},
+	"crimsonfox": {
+		"hit": false,
+		"casts": {
+			"flame_burst": {
+				"frame_width": 161,
+				"frame_height": 83,
+				"frames": 40,
+				"offset_x": -65,
+				"offset_y": -27,
+				"release": 0.29,
+				"impact": 0.58
+			},
+			"inferno": {
+				"frame_width": 153,
+				"frame_height": 96,
+				"frames": 40,
+				"offset_x": -67,
+				"offset_y": -39,
+				"release": 0.32,
+				"impact": 0.53
+			}
+		}
+	},
+	"heavenfox": {
+		"hit": false,
+		"casts": {
+			"inferno": {
+				"frame_width": 174,
+				"frame_height": 114,
+				"frames": 40,
+				"offset_x": -60,
+				"offset_y": -52,
+				"release": 0.34,
+				"impact": 0.52
+			},
+			"heaven_descent": {
+				"frame_width": 174,
+				"frame_height": 100,
+				"frames": 40,
+				"offset_x": -60,
+				"offset_y": -39,
+				"release": 0.35,
+				"impact": 0.58
+			}
+		}
+	},
+	"torchimp": {
+		"hit": true,
+		"casts": {
+			"wisp_light": {
+				"frame_width": 137,
+				"frame_height": 101,
+				"frames": 40,
+				"offset_x": -38,
+				"offset_y": -53,
+				"release": 0.52,
+				"impact": 0.67
+			},
+			"torch_swing": {
+				"frame_width": 171,
+				"frame_height": 129,
+				"frames": 40,
+				"offset_x": -78,
+				"offset_y": -64,
+				"release": 0.3,
+				"impact": 0.45
+			}
+		}
+	},
+	"wispimp": {
+		"hit": true,
+		"casts": {
+			"wisp_light": {
+				"frame_width": 145,
+				"frame_height": 97,
+				"frames": 40,
+				"offset_x": -44,
+				"offset_y": -48,
+				"release": 0.51,
+				"impact": 0.68
+			},
+			"ghost_fire": {
+				"frame_width": 154,
+				"frame_height": 102,
+				"frames": 40,
+				"offset_x": -53,
+				"offset_y": -53,
+				"release": 0.39,
+				"impact": 0.57
+			}
+		}
+	},
+	"soulking": {
+		"hit": true,
+		"casts": {
+			"ghost_fire": {
+				"frame_width": 151,
+				"frame_height": 91,
+				"frames": 40,
+				"offset_x": -44,
+				"offset_y": -42,
+				"release": 0.38,
+				"impact": 0.55
+			},
+			"soul_blaze": {
+				"frame_width": 159,
+				"frame_height": 122,
+				"frames": 40,
+				"offset_x": -52,
+				"offset_y": -57,
+				"release": 0.4,
+				"impact": 0.61
+			}
+		}
+	}
+}

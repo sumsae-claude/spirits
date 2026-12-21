@@ -56,6 +56,14 @@ def soften(img,mask):
     img.putalpha(Image.fromarray(np.uint8(np.clip(mask*a,0,255))))
     return img
 
+def solid_water_body(image):
+    pixels=np.asarray(image,dtype=np.int16)
+    mask=(pixels[:,:,3]>120)&(pixels[:,:,2]-pixels[:,:,0]>32)&(pixels[:,:,1]>105)&(pixels[:,:,2]>133)
+    ys,xs=np.nonzero(mask)
+    if not len(ys):
+        raise ValueError('No painted water spirit in the size reference')
+    return int(xs.min()),int(ys.min()),int(xs.max()+1),int(ys.max()+1)
+
 def aligned_impact(impact,first,last,origin):
     width,height=376,248
     rect=(round(origin[0]-width/2),round(origin[1]-height/2),
@@ -91,6 +99,14 @@ def pack(c):
     assert rect
     rest=frames[0].crop(rect)
     rest.save(dest/'rest.png')
+    # The paired approval shot and the solo shot use the same normalized raster.
+    # Only the left caster is measured because the paired reference includes a fish.
+    original=read(source/'family/water-lance-revised-with-minnow.mp4')[0]
+    original_body=solid_water_body(keyed(original).crop((30,54,220,235)))
+    body=solid_water_body(rest)
+    reference_height=original_body[3]-original_body[1]
+    body_height=body[3]-body[1]
+    foot=[x0+rect[0]+(body[0]+body[2])*0.5,y0+rect[1]+body[3]]
     fly=[]
     wf,hf=152,64
     anchor=(140,32)
@@ -113,7 +129,9 @@ def pack(c):
        rest_origin=[x0+rect[0],y0+rect[1]], flight_size=fly[0].size,flight_count=len(fly),
        flight_anchor=anchor,impact_size=pops[0].size,impact_count=len(pops),
        impact_anchor=origin,impact_scale=c.get('impact_scale',0.66),
-       launch=c['launch_xy'],release=c['release'])
+       launch=c['launch_xy'],release=c['release'],cast_foot=foot,
+       cast_body_height=body_height,reference_body_height=reference_height,
+       reference_view_scale=c["reference_view_scale"])
     (dest/'meta.json').write_text(json.dumps(info))
     print(info)
 

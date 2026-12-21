@@ -2,8 +2,7 @@ extends RefCounted
 ## Stage-independent painted cast, projectile and impact in the app review fixture.
 
 const ROOT := "res://tests/water_lance_handoff/frames/"
-const CAST_ORIGIN := Vector2(35, -8)
-const CAST_SCALE := 1.15
+const CAST_FLOOR := Vector2(191.5, 199.0)
 const DURATION := 2.45
 const SPEED := 485.0
 const COLUMNS := 6
@@ -24,6 +23,14 @@ static func _vec(values: Array) -> Vector2:
 	return Vector2(values[0], values[1])
 
 
+static func _cast_scale(data: Dictionary) -> float:
+	return float(data.reference_body_height) * float(data.reference_view_scale) / float(data.cast_body_height)
+
+
+static func _cast_point(data: Dictionary, values: Array, scale: float) -> Vector2:
+	return CAST_FLOOR + (_vec(values) - _vec(data.cast_foot)) * scale
+
+
 static func prepare(duel: Control) -> void:
 	if not enabled() or duel._fighters[0].species_id != "tidesprite":
 		return
@@ -34,8 +41,9 @@ static func prepare(duel: Control) -> void:
 		duel._puppets[0] = null
 	caster.material = null
 	caster.texture = load(ROOT + "rest.png")
-	caster.size = caster.texture.get_size() * CAST_SCALE
-	caster.position = CAST_ORIGIN + _vec(data["rest_origin"]) * CAST_SCALE
+	var scale := _cast_scale(data)
+	caster.size = caster.texture.get_size() * scale
+	caster.position = _cast_point(data, data.rest_origin, scale)
 	caster.flip_h = false
 	caster.pivot_offset = caster.size * 0.5
 	duel._home[0] = caster.position
@@ -93,7 +101,8 @@ static func play(duel: Control, title: String, tint: Color, hit: bool, prof: Dic
 	var p_sheet := _sheet("flight", projectile_dim)
 	var c_sheet := _sheet("cast", caster_dim)
 	var s_sheet := _sheet("impact", splash_dim)
-	var caster := _layer(duel, c_sheet, caster_dim * CAST_SCALE, 1)
+	var scale := _cast_scale(data)
+	var caster := _layer(duel, c_sheet, caster_dim * scale, 1)
 	var projectile := _layer(duel, p_sheet, projectile_dim * 0.88, 2)
 	var splash := _layer(duel, s_sheet, splash_dim * float(data.impact_scale), 2)
 	var tip := _vec(data.flight_anchor) * 0.88
@@ -102,8 +111,8 @@ static func play(duel: Control, title: String, tint: Color, hit: bool, prof: Dic
 	splash.pivot_offset = splash_pivot
 	projectile.hide()
 	splash.hide()
-	caster.position = CAST_ORIGIN + _vec(data.cast_origin) * CAST_SCALE
-	var start := CAST_ORIGIN + _vec(data.launch) * CAST_SCALE
+	caster.position = _cast_point(data, data.cast_origin, scale)
+	var start := _cast_point(data, data.launch, scale)
 	var target: TextureRect = duel._sprites[1]
 	var aim := _aim_at(target)
 	var delta := aim - start

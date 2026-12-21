@@ -1,144 +1,126 @@
 from pathlib import Path
-from PIL import Image,ImageDraw
-from scipy.ndimage import label,sobel
-import argparse,json,subprocess,math
+import argparse
+import json
+import subprocess
+
 import numpy as np
+from PIL import Image, ImageDraw
 
-root=Path(__file__).parent
-source=root/'source'
-dest=root/'frames'
-W,H=500,282
+root = Path(__file__).parent
+assets = root / "frames"
+width, height = 500, 240
+columns = 6
+impact_box = (290, 57, 484, 240)
 
-def read(path):
-    r=subprocess.run(['ffmpeg','-v','error','-threads','1','-i',str(path),
-       '-vf',f'fps=24,scale={W}:{H}', '-filter_threads','1','-pix_fmt','rgb24','-threads:v','1',
-       '-c:v','rawvideo','-f','rawvideo','pipe:1'],capture_output=True,check=True)
-    return np.frombuffer(r.stdout,dtype=np.uint8).reshape(-1,H,W,3)
 
-def smooth(a,b,v):
-    w=np.clip((v-a)/(b-a),0,1)
-    return w*w*(3-2*w)
+def decode(video, fps):
+    result = subprocess.run(
+        ["ffmpeg", "-v", "error", "-i", str(video), "-vf",
+         f"fps={fps},scale={width}:282,crop={width}:{height}:0:0", "-filter_threads", "1",
+         "-c:v", "rawvideo", "-threads:v", "1", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"],
+        check=True, capture_output=True,
+    )
+    return np.frombuffer(result.stdout, np.uint8).reshape(-1, height, width, 3)
+
+
+def smooth(low, high, value):
+    t = np.clip((value - low) / (high - low), 0.0, 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
 
 def keyed(frame):
-    a=frame.astype(np.float32)
-    ends=np.concatenate((a[:18,:22].reshape(-1,3),a[:18,-22:].reshape(-1,3),
-       a[-18:,:22].reshape(-1,3),a[-18:,-22:].reshape(-1,3)))
-    bg=np.median(ends,axis=0)
-    dist=np.linalg.norm(a-bg,axis=2)
-    alpha=smooth(30,79,dist)
-    rgb=np.clip((a-bg*(1-alpha[:,:,None]))/np.maximum(alpha[:,:,None],0.055),0,255)
-    rgb[alpha<0.008]=0
-    return Image.fromarray(np.dstack((rgb,alpha*255)).astype(np.uint8),'RGBA')
+    rgb = frame.astype(np.float32)
+    tl = np.median(rgb[:12, :20], axis=(0, 1))
+    tr = np.median(rgb[:12, -20:], axis=(0, 1))
+    bl = np.median(rgb[-12:, :20], axis=(0, 1))
+    br = np.median(rgb[-12:, -20:], axis=(0, 1))
+    x = np.linspace(0, 1, width, dtype=np.float32)[None, :, None]
+    y = np.linspace(0, 1, height, dtype=np.float32)[:, None, None]
+    matte = (tl * (1 - x) + tr * x) * (1 - y) + (bl * (1 - x) + br * x) * y
+    distance = np.linalg.norm(rgb - matte, axis=2)
+    alpha = smooth(20, 52, distance)
+    color = np.clip((rgb - matte * (1 - alpha[:, :, None])) /
+                    np.maximum(alpha[:, :, None], 0.05), 0, 255)
+    color[alpha < 0.01] = 0
+    return Image.fromarray(np.dstack((color, 255 * alpha)).astype(np.uint8), "RGBA")
 
-def draw_contacts():
-    for name in ('cast','splash'):
-        path=source/f'{name}.mp4'
-        if not path.exists():continue
-        frames=read(path)
-        out=Image.new('RGB',(4*250,4*164),'#1e2535')
-        for i,k in enumerate(np.linspace(0,len(frames)-2,16).astype(int)):
-            im=Image.fromarray(frames[k]); im.thumbnail((250,141))
-            offset=(i%4*250,i//4*164)
-            out.paste(im,offset)
-            ImageDraw.Draw(out).text((offset[0]+5,offset[1]+143),f'#{k}  {k/24:.2f}s',fill='white')
-        out.save(root/f'{name}-contact.jpg',quality=95)
 
-def sheet(frames,filename):
-    w,h=frames[0].size
-    n=len(frames)
-    out=Image.new('RGBA',(w*6,h*((n+5)//6)))
-    for i,f in enumerate(frames):
-        out.paste(f,(i%6*w,i//6*h))
-    out.save(dest/(filename+'.png'),compress_level=2)
+def apply_alpha(image, mask):
+    alpha = np.asarray(image.getchannel("A"), dtype=np.float32)
+    result = image.copy()
+    result.putalpha(Image.fromarray((alpha * mask).astype(np.uint8)))
+    return result
 
-def soften(img,mask):
-    a=np.asarray(img.getchannel('A'),dtype=float)
-    img.putalpha(Image.fromarray(np.uint8(np.clip(mask*a,0,255))))
-    return img
 
-def solid_water_body(image):
-    pixels=np.asarray(image,dtype=np.int16)
-    mask=(pixels[:,:,3]>120)&(pixels[:,:,2]-pixels[:,:,0]>32)&(pixels[:,:,1]>105)&(pixels[:,:,2]>133)
-    ys,xs=np.nonzero(mask)
-    if not len(ys):
-        raise ValueError('No painted water spirit in the size reference')
-    return int(xs.min()),int(ys.min()),int(xs.max()+1),int(ys.max()+1)
+def sheet(images, name):
+    w, h = images[0].size
+    rows = (len(images) + columns - 1) // columns
+    atlas = Image.new("RGBA", (w * columns, h * rows))
+    for i, image in enumerate(images):
+        atlas.paste(image, (i % columns * w, i // columns * h))
+    atlas.save(assets / f"{name}.png", compress_level=2)
 
-def aligned_impact(impact,first,last,origin):
-    width,height=376,248
-    rect=(round(origin[0]-width/2),round(origin[1]-height/2),
-          round(origin[0]+width/2),round(origin[1]+height/2))
-    left,top,_,_=rect
-    yy,xx=np.ogrid[:height,:width]
-    edge=smooth(0,13,xx)*(1-smooth(width-15,width-1,xx))*smooth(0,14,yy)*(1-smooth(height-15,height-1,yy))
-    chosen=np.interp(np.linspace(0,1,28),[0,.25,.44,1],[first,14,43,last]).astype(int)
-    frames=[soften(keyed(impact[i]).crop(rect),edge) for i in chosen]
-    return frames, [origin[0]-left,origin[1]-top]
 
-def pack(c):
-    dest.mkdir(exist_ok=True,parents=True)
-    cast=read(source/'cast.mp4')
-    impact=read(source/'splash.mp4')
-    region=tuple(c['cast_region'])
-    x0,y0,x1,y1=region
-    cx=np.arange(x0,x1)[None,:]
-    cy=np.arange(y0,y1)[:,None]
-    edge=smooth(x0,x0+12,cx)*(1-smooth(x1-12,x1-1,cx))*smooth(y0,y0+13,cy)*(1-smooth(y1-14,y1-1,cy))
-    chosen=np.interp(np.linspace(0,2.45,96),[0.0,.36,.70,.77,1.03,1.40,1.84,2.22,2.45],[0,26,51,55,65,76,88,95,95]).astype(int)
-    frames=[]
-    for src in chosen:
-        im=keyed(cast[src]).crop(region)
-        strength=smooth(c['split_start']-1,c['split_start']+3,src)
-        wipe=1-smooth(c['hand_cut']-7,c['hand_cut']+11,cx)
-        original=cast[src,y0:y1,x0:x1].astype(float)
-        purple_floor=(1-smooth(6,27,original[:,:,1]-original[:,:,0]))*smooth(183,207,cy)
-        frames.append(soften(im,edge*(1-strength*(1-wipe))*(1-purple_floor)))
-    sheet(frames,'cast')
-    alpha=frames[0].getchannel('A')
-    rect=alpha.point(lambda v:255 if v>34 else 0).getbbox()
-    assert rect
-    rest=frames[0].crop(rect)
-    rest.save(dest/'rest.png')
-    # The paired approval shot and the solo shot use the same normalized raster.
-    # Only the left caster is measured because the paired reference includes a fish.
-    original=read(source/'family/water-lance-revised-with-minnow.mp4')[0]
-    original_body=solid_water_body(keyed(original).crop((30,54,220,235)))
-    body=solid_water_body(rest)
-    reference_height=original_body[3]-original_body[1]
-    body_height=body[3]-body[1]
-    foot=[x0+rect[0]+(body[0]+body[2])*0.5,y0+rect[1]+body[3]]
-    fly=[]
-    wf,hf=152,64
-    anchor=(140,32)
-    iy,ix=np.ogrid[:hf,:wf]
-    falloff=smooth(0,27,ix)*(1-smooth(wf-6,wf-1,ix))*smooth(0,7,iy)*(1-smooth(hf-8,hf-1,iy))
-    for i,tip_x,tip_y in c['flight']:
-        src=keyed(cast[i])
-        theta=math.atan2(tip_y-c['launch_xy'][1],tip_x-c['launch_xy'][0])
-        cc,ss=math.cos(theta),math.sin(theta)
-        affine_x0=tip_x-cc*anchor[0]+ss*anchor[1]
-        affine_y0=tip_y-ss*anchor[0]-cc*anchor[1]
-        f=src.transform((wf,hf),Image.Transform.AFFINE,(cc,-ss,affine_x0,ss,cc,affine_y0),Image.Resampling.BICUBIC)
-        fx=cc*ix-ss*iy+affine_x0
-        fly.append(soften(f,falloff*smooth(c['hand_cut']+3,c['hand_cut']+25,fx)))
-    assert len(fly)>=3
-    sheet(fly,'flight')
-    pops,origin=aligned_impact(impact,*c['impact_span'],c['impact_origin'])
-    sheet(pops,'impact')
-    info=dict(cast_size=frames[0].size,cast_count=len(frames),cast_origin=[x0,y0],
-       rest_origin=[x0+rect[0],y0+rect[1]], flight_size=fly[0].size,flight_count=len(fly),
-       flight_anchor=anchor,impact_size=pops[0].size,impact_count=len(pops),
-       impact_anchor=origin,impact_scale=c.get('impact_scale',0.66),
-       launch=c['launch_xy'],release=c['release'],cast_foot=foot,
-       cast_body_height=body_height,reference_body_height=reference_height,
-       reference_view_scale=c["reference_view_scale"])
-    (dest/'meta.json').write_text(json.dumps(info))
-    print(info)
+def play_layers(frames, start):
+    y, x = np.ogrid[:height, :width]
+    # Keep the painted caster and traveling lance in the same original frames.
+    # Leave the right-hand fish to the game engine and taper the recovered water.
+    travel_mask = (1 - smooth(350, 365, x)) * (1 - smooth(228, 239, y))
+    shaft = 1 - smooth(10, 23, np.abs(y - 182))
+    splash_guard = smooth(313, 344, x) * (1 - shaft)
+    cast = [apply_alpha(frame, travel_mask * (1 - smooth(start - 1, start + 3, i) * splash_guard))
+            for i, frame in enumerate(frames)]
 
-if __name__=='__main__':
-    p=argparse.ArgumentParser()
-    p.add_argument('--contacts',action='store_true')
-    p.add_argument('--config',type=Path,default=root/'config.json')
-    args=p.parse_args()
-    if args.contacts:draw_contacts()
-    else:pack(json.loads(args.config.read_text()))
+    left, top, right, bottom = impact_box
+    iy, ix = np.ogrid[top:bottom, left:right]
+    edge = smooth(left, 325, ix) * (1 - smooth(458, right - 1, ix)) \
+        * smooth(top, 83, iy) * (1 - smooth(220, bottom - 1, iy))
+    impacts = []
+    for i, frame in enumerate(frames[start:], start=start):
+        cy = 182.0 + smooth(62, 69, i) * 9.0
+        fish = np.sqrt(((ix - 409.0) / 73.0) ** 2 + ((iy - cy) / 39.0) ** 2)
+        fish_mask = smooth(0.73, 1.14, fish) * edge
+        # The shaft is already present in the cast layer before this region.
+        blend = np.where(iy < 161, 1.0, smooth(344, 363, ix))
+        impacts.append(apply_alpha(frame.crop(impact_box), fish_mask *
+                                   (blend + (1 - blend) * smooth(start + 9, start + 19, i))))
+    return cast, impacts
+
+
+def run(config_path, contacts):
+    settings = json.loads(config_path.read_text())
+    video = root / "source" / settings["source"]
+    frames = decode(video, settings["source_fps"])[:settings["frame_count"]]
+    assert len(frames) == settings["frame_count"]
+    if contacts:
+        preview = Image.new("RGB", (750, 294))
+        for j, index in enumerate((0, 26, 35, 47, 60, 83)):
+            frame = Image.fromarray(frames[index])
+            frame.thumbnail((250, 120))
+            x, y = j % 3 * 250, j // 3 * 147
+            preview.paste(frame, (x, y))
+            ImageDraw.Draw(preview).text((x + 5, y + 123), str(index), fill="white")
+        preview.save(root / "source-contact.jpg")
+        return
+
+    assets.mkdir(exist_ok=True)
+    cast, impact = play_layers([keyed(frame) for frame in frames], settings["impact_frame"])
+    sheet(cast, "cast")
+    sheet(impact, "impact")
+    rest_full = cast[0].crop((0, 0, 244, height))
+    box = rest_full.getchannel("A").point(lambda p: 255 if p > 54 else 0).getbbox()
+    assert box
+    rest_full.crop(box).save(assets / "rest.png")
+    metadata = dict(settings, cast_size=cast[0].size, rest_origin=box[:2],
+                    impact_size=impact[0].size, impact_origin=impact_box[:2],
+                    impact_count=len(impact))
+    (assets / "meta.json").write_text(json.dumps(metadata) + "\n")
+    print(metadata)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--contacts", action="store_true")
+    parser.add_argument("--config", type=Path, default=root / "config.json")
+    args = parser.parse_args()
+    run(args.config, args.contacts)

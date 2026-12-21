@@ -9,6 +9,7 @@ const W := 680.0
 const FIELD_H := 278.0
 const Sequence = preload("res://scripts/battle/duel_sequence.gd")
 const Profiles = preload("res://scripts/battle/duel_profiles.gd")
+const WaterLanceReview = preload("res://tests/water_lance_handoff/playback.gd")
 
 var skip := false
 var _fighters: Array[Spirit] = []
@@ -161,6 +162,8 @@ func _build(left: Spirit, right: Spirit, bg: Texture2D, left_col: Color, right_c
 	# 창이 뜨는 순간부터 닫힐 때까지 양쪽 대기 모션(제자리 걷기·퍼펫 대기)을 멈춘다 (MP 표시·연출 전 대기·공격·반격·여운 모두)
 	for side in 2:
 		_hold_idle(side, true)
+	if WaterLanceReview.enabled():
+		WaterLanceReview.prepare(self)
 
 
 func _process(delta: float) -> void:
@@ -270,6 +273,9 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 	# 스프링과 이펙트는 계속 처리하며 finish/skip에서 정지를 해제한다.
 	for idle_side in 2:
 		_hold_idle(idle_side, true)
+	if WaterLanceReview.matches(self, side, action):
+		await WaterLanceReview.play(self, title, col, hit, prof)
+		return
 	var sprite: TextureRect = _sprites[side]
 	var fx := Sequence.new()
 	# HP·MP 줄 위 영역만 사용한다.

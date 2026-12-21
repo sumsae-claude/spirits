@@ -32,6 +32,7 @@ var sheet: Texture2D = null    # 프로파일의 4×4 VFX 시트 (줄: 0 마법�
 var hit := true                # 명중이면 대상에서 폭발, 빗나감이면 대상 뒤쪽 땅에서 작게
 var puppet_impact := false
 var sample_atlas: Texture2D
+var sample_effect: Texture2D
 var sample: Dictionary = {}
 
 
@@ -66,7 +67,10 @@ func configure(caster: Spirit, action: Dictionary, start: Vector2, end: Vector2,
 	if not sample.is_empty():
 		sample_atlas = load(str(sample["path"]))
 		if sample_atlas != null:
-			seconds = 3.1
+			seconds = float(sample.get("seconds", 3.1))
+			var effect_path := str(sample.get("effect_path", ""))
+			if not effect_path.is_empty() and ResourceLoader.exists(effect_path):
+				sample_effect = load(effect_path)
 			release_start = float(sample["release"])
 			impact_time = float(sample["impact"])
 	if custom_release != "" and sample_atlas == null:
@@ -151,8 +155,24 @@ func _draw_sample(t: float) -> void:
 	var source := Vector2(frame % 5, floori(frame / 5.0)) * dimensions
 	draw_set_transform(origin, 0, Vector2(facing, 1.0))
 	var offset := Vector2(float(sample["offset_x"]), float(sample["offset_y"]))
-	draw_texture_rect_region(sample_atlas, Rect2(offset, dimensions), Rect2(source, dimensions))
+	if sample_effect != null:
+		_draw_sample_effect(frame)
+	draw_texture_rect_region(sample_atlas, Rect2(offset, dimensions), Rect2(source, dimensions), Color.WHITE, false, true)
 	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_sample_effect(frame: int) -> void:
+	var effect: Dictionary = sample["effect"]
+	var release := int(effect["start_frame"])
+	var effect_frame := frame - release
+	var impact := int(effect["impact_frame"])
+	if effect_frame < 0 or effect_frame >= int(effect["frames"]) or (not hit and effect_frame >= impact):
+		return
+	var dimensions := Vector2(float(effect["frame_width"]), float(effect["frame_height"]))
+	var source := Vector2(effect_frame % 5, floori(effect_frame / 5.0)) * dimensions
+	var offset := Vector2(float(effect["offset_x"]), float(effect["offset_y"]))
+	var opacity := 1.0 if hit else 1.0 - smoothstep(float(impact - 4), float(impact), float(effect_frame))
+	draw_texture_rect_region(sample_effect, Rect2(offset, dimensions), Rect2(source, dimensions), Color(1, 1, 1, opacity), false, true)
 
 
 func _windup(q: float) -> void:

@@ -136,5 +136,225 @@
 				"impact": 0.61
 			}
 		}
+	},
+	"mistwhale": {
+		"hit": false,
+		"casts": {
+			"splash": {
+				"frame_width": 227,
+				"frame_height": 159,
+				"frames": 34,
+				"offset_x": -87.0,
+				"offset_y": -61.0,
+				"seconds": 2.833333,
+				"release": 0.294118,
+				"impact": 0.647059,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 364,
+					"frame_height": 152,
+					"frames": 21,
+					"offset_x": 9.0,
+					"offset_y": -61.0,
+					"start_frame": 10,
+					"impact_frame": 12
+				}
+			}
+		},
+		"duel_idle": {
+			"offset_x": -51.0,
+			"offset_y": -34.0
+		},
+		"duel_only": true
+	},
+	"abysswhale": {
+		"hit": false,
+		"casts": {
+			"tidal_crash": {
+				"frame_width": 257,
+				"frame_height": 159,
+				"frames": 35,
+				"offset_x": -92.0,
+				"offset_y": -66.0,
+				"seconds": 2.916667,
+				"release": 0.314286,
+				"impact": 0.685714,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 500,
+					"frame_height": 117,
+					"frames": 23,
+					"offset_x": -107.0,
+					"offset_y": -44.60000000000001,
+					"start_frame": 11,
+					"impact_frame": 13
+				}
+			}
+		},
+		"duel_idle": {
+			"offset_x": -64.0,
+			"offset_y": -33.0
+		},
+		"duel_only": true
+	},
+	"oceanwhale": {
+		"hit": false,
+		"casts": {
+			"tidal_crash": {
+				"frame_width": 246,
+				"frame_height": 208,
+				"frames": 38,
+				"offset_x": -108.0,
+				"offset_y": -68.0,
+				"seconds": 3.166667,
+				"release": 0.315789,
+				"impact": 0.657895,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 590,
+					"frame_height": 187,
+					"frames": 23,
+					"offset_x": -255.0,
+					"offset_y": -105.28999999999999,
+					"start_frame": 12,
+					"impact_frame": 13
+				}
+			}
+		},
+		"duel_idle": {
+			"offset_x": -70.0,
+			"offset_y": -41.0
+		},
+		"duel_only": true
+	},
+	"tidesprite": {
+		"hit": false,
+		"casts": {
+			"water_lance": {
+				"frame_width": 168,
+				"frame_height": 153,
+				"frames": 48,
+				"offset_x": -50.0,
+				"offset_y": -76.0,
+				"seconds": 4.0,
+				"release": 0.270833,
+				"impact": 0.5,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 360,
+					"frame_height": 182,
+					"frames": 48,
+					"offset_x": 42.0,
+					"offset_y": -101.0,
+					"start_frame": 0,
+					"impact_frame": 24
+				}
+			},
+			"tidal_crash": {
+				"frame_width": 167,
+				"frame_height": 178,
+				"frames": 53,
+				"offset_x": -61.0,
+				"offset_y": -89.0,
+				"seconds": 3.533333,
+				"release": 0.226415,
+				"impact": 0.584906,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 425,
+					"frame_height": 218,
+					"frames": 53,
+					"offset_x": -16.0,
+					"offset_y": -129.0,
+					"start_frame": 0,
+					"impact_frame": 31
+				}
+			}
+		},
+		"duel_idle": {
+			"offset_x": -33.0,
+			"offset_y": -46.0
+		},
+		"duel_only": true
+	},
+	"dewdrop": {
+		"hit": false,
+		"casts": {
+			"drop_fall": {
+				"frame_width": 153,
+				"frame_height": 178,
+				"frames": 53,
+				"offset_x": -61.0,
+				"offset_y": -89.0,
+				"seconds": 3.533333,
+				"release": 0.264151,
+				"impact": 0.811321,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 425,
+					"frame_height": 218,
+					"frames": 53,
+					"offset_x": -16.0,
+					"offset_y": -129.0,
+					"start_frame": 0,
+					"impact_frame": 43
+				}
+			}
+		},
+		"duel_idle": {
+			"offset_x": -29.0,
+			"offset_y": -35.0
+		},
+		"duel_only": true
+	},
+	"tsunamisprite": {
+		"hit": false,
+		"casts": {
+			"tidal_crash": {
+				"frame_width": 175,
+				"frame_height": 178,
+				"frames": 53,
+				"offset_x": -61.0,
+				"offset_y": -89.0,
+				"seconds": 3.533333,
+				"release": 0.226415,
+				"impact": 0.584906,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 425,
+					"frame_height": 218,
+					"frames": 53,
+					"offset_x": -16.0,
+					"offset_y": -129.0,
+					"start_frame": 0,
+					"impact_frame": 31
+				}
+			},
+			"great_tsunami": {
+				"frame_width": 182,
+				"frame_height": 178,
+				"frames": 53,
+				"offset_x": -61.0,
+				"offset_y": -89.0,
+				"seconds": 3.533333,
+				"release": 0.207547,
+				"impact": 0.54717,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 425,
+					"frame_height": 218,
+					"frames": 53,
+					"offset_x": -16.0,
+					"offset_y": -129.0,
+					"start_frame": 0,
+					"impact_frame": 29
+				}
+			}
+		},
+		"duel_idle": {
+			"offset_x": -42.0,
+			"offset_y": -53.0
+		},
+		"duel_only": true
 	}
 }

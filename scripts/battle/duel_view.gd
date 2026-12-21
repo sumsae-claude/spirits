@@ -115,7 +115,23 @@ func _build(left: Spirit, right: Spirit, bg: Texture2D, left_col: Color, right_c
 		tr.flip_h = (i == 1) != bool(rig.get("portrait_faces_left", false))
 		var home := Vector2(110.0 if i == 0 else W - 20.0 - 110.0 - 112.0, 65.0)
 		tr.position = home
-		_home[i] = home
+		var stage_idle := GameData.spirit_preview_duel_idle(s)
+		if not stage_idle.is_empty():
+			var idle_texture := GameData.spirit_preview_texture(s, "duel_idle")
+			if idle_texture != null:
+				var anchor := home + tr.pivot_offset
+				var offset := Vector2(float(stage_idle["offset_x"]), float(stage_idle["offset_y"]))
+				tr.texture = idle_texture
+				tr.flip_h = i == 1
+				tr.size = idle_texture.get_size()
+				if tr.flip_h:
+					offset.x = -offset.x - tr.size.x
+				tr.position = anchor + offset
+				tr.pivot_offset = -offset
+				if not rig.is_empty():
+					rig["deform_strength"] = 0.0
+					rig["portrait_faces_left"] = false
+		_home[i] = tr.position
 		_field.add_child(tr)
 		_sprites[i] = tr
 		if not rig.is_empty():
@@ -286,9 +302,10 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 		kind == "sskill" and GameData.summoner_skills[action["skill_id"]]["type"] == "attack")
 	var puppet_sync := (basic or damaging_skill) and (
 		(puppet != null and puppet.sync_impact) or (defender != null and defender.sync_impact))
-	var sync := sheet_sync or puppet_sync
-	var damaging := damaging_skill or (basic and (puppet_sync or (sheet_sync and puppet != null)))
-	if puppet_sync and not sheet_sync:
+	var sample_sync := fx.sample_atlas != null and bool(fx.sample.get("sync_hit", false))
+	var sync := sheet_sync or puppet_sync or sample_sync
+	var damaging := damaging_skill or (basic and (sample_sync or puppet_sync or (sheet_sync and puppet != null)))
+	if puppet_sync and not sheet_sync and not sample_sync:
 		fx.sync_puppet_impact()
 	var layer := Control.new()
 	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -333,6 +350,9 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 				puppet.play_attack(basic, behavior)
 			if puppet.state == DuelPuppet.PoseState.ATTACK and elapsed >= recoil_at:
 				puppet.play_recoil()
+		if sample_sync and not hit and not impact_shown and t >= fx.impact_time - 0.16 / fx.seconds:
+			if _reacted[1 - side] != "miss":
+				_react_miss(1 - side)
 		if damaging and not impact_shown and t >= fx.impact_time:
 			impact_shown = true
 			if not sync:
@@ -343,12 +363,12 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 				_field_flash(float(prof["field_flash"]))
 				_shake_field(float(prof["shake"]), float(prof["shake_time"]))
 				hold = float(prof["hitstop"])
-				if sheet_sync or defender != null:
+				if sample_sync or sheet_sync or defender != null:
 					_react_hit(1 - side, prof)
 			else:
 				# 빗나감: 뒤쪽 땅에서 작은 폭발, 약한 흔들림, 히트스톱 없음, 대상은 피한다
 				_shake_field(Profiles.SHAKE_NORMAL * 0.6, 0.2)
-				if sheet_sync or defender != null:
+				if (sample_sync or sheet_sync or defender != null) and _reacted[1 - side] != "miss":
 					_react_miss(1 - side)
 		if puppet != null:
 			puppet.frozen = hold > 0.0

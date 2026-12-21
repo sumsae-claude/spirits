@@ -1,0 +1,129 @@
+extends Control
+## Runs seeded casts in the same 1-3 stage UI and real combat flow as the capture.
+
+const Arena = preload("res://assets/battle/bg_water.png")
+
+const CASES := [
+	["dewdrop", "drop_fall", 15],
+	["tidesprite", "water_lance", 17],
+	["tidesprite", "tidal_crash", 17],
+	["tsunamisprite", "tidal_crash", 27],
+	["tsunamisprite", "great_tsunami", 27],
+	["mistwhale", "splash", 8],
+	["abysswhale", "tidal_crash", 17],
+	["oceanwhale", "tidal_crash", 27],
+]
+
+
+func _ready() -> void:
+	call_deferred("_record")
+
+
+func _record() -> void:
+	var placeholder := Node.new()
+	get_tree().root.add_child(placeholder)
+	get_tree().current_scene = placeholder
+	GameState.new_game("하린", "fire")
+	GameState.flags["battle_anim"] = true
+	GameState.cleared_stages = ["1-1", "1-2"]
+	GameState.start_stage(GameData.find_node("1-3")["node"])
+	for frame in 24:
+		await get_tree().process_frame
+
+	var board := get_tree().current_scene
+	board.tut_queue.clear()
+	board._show_next_tutorial()
+	assert(board._duel_enabled())
+	var actor: BattleUnit = board.vanguard_unit
+	var target: BattleUnit = board.stage_enemy_units[0]
+	assert(actor != null and target != null and target != board.enemy_summoner_unit)
+	_place_target(board, actor, target)
+	var run_misses := "--check-miss" in OS.get_cmdline_user_args()
+	for data in CASES:
+		for should_hit in ([true, false] if run_misses else [true]):
+			await _review_attack(board, actor, target, data, should_hit)
+	print("WATER_ANIMATION_PASS ", CASES.size() * (2 if run_misses else 1))
+	if "--check-popups" in OS.get_cmdline_user_args():
+		await _check_popups()
+	get_tree().quit()
+
+
+func _place_target(board: Node, actor: BattleUnit, target: BattleUnit) -> void:
+	for y in range(board.grid.rows):
+		for x in range(board.grid.cols):
+			var cell := Vector2i(x, y)
+			if board.grid.distance(actor.cell, cell) == 2 and board.grid.is_walkable(cell) and not board._occupied(actor).has(cell):
+				target.cell = cell
+				target.draw_pos = board.grid.to_pixel(cell)
+				return
+	assert(false, "Missing empty tile at distance two")
+
+
+func _review_attack(board: Node, actor: BattleUnit, target: BattleUnit, data: Array, should_hit: bool) -> void:
+	var species: String = data[0]
+	var skill: String = data[1]
+	actor.spirit = Spirit.create(species, 1)
+	actor.spirit.level = int(data[2])
+	actor.spirit.full_heal()
+	var opponent := "glowfairy" if "--air-target" in OS.get_cmdline_user_args() else "torchimp"
+	target.spirit = Spirit.create(opponent, 1)
+	target.spirit.level = 47
+	target.spirit.full_heal()
+	target.spirit.mp = 0
+	for unit in [actor, target]:
+		unit.alive = true
+		unit.status = ""
+		unit.status_turns = 0
+	board._select_unit(actor)
+	assert(skill in actor.spirit.known_skills())
+	var action := {"type": "skill", "skill_id": skill}
+	var clip := GameData.spirit_preview_cast(actor.spirit, action)
+	assert(not clip.is_empty() and ResourceLoader.exists(clip["effect_path"]))
+	var response: String = await board._choose_response(actor, target, action)
+	var chance: float = board._hit_chance(actor, target, action, response == "defend")
+	var probe := RandomNumberGenerator.new()
+	var seed_value := 0
+	for candidate in range(1, 256):
+		probe.seed = candidate
+		if (probe.randf() * 100.0 < chance) == should_hit:
+			seed_value = candidate
+			break
+	assert(seed_value > 0)
+	board.rng.seed = seed_value
+	print("WATER_ANIMATION_CHAPTER ", species, "/", skill, " hit=", should_hit, " frame=", Engine.get_process_frames())
+	await get_tree().create_timer(0.28).timeout
+	var before := target.spirit.hp
+	var mp_before := actor.spirit.mp
+	await board._perform(actor, action, target)
+	assert((target.spirit.hp < before) == should_hit)
+	assert(actor.spirit.mp == mp_before - int(GameData.skills[skill]["mp"]))
+	print("WATER_ANIMATION_CASE ", species, "/", skill, " hit=", should_hit,
+		" hp=", before, "→", target.spirit.hp, " mp=", mp_before, "→", actor.spirit.mp)
+	await get_tree().create_timer(0.18).timeout
+
+
+func _check_popups() -> void:
+	Engine.time_scale = 3.0
+	for data in CASES:
+		var caster := Spirit.create(data[0], 1)
+		caster.level = int(data[2])
+		caster.full_heal()
+		var opponent := Spirit.create("glowfairy", 1)
+		var action := {"type": "skill", "skill_id": data[1]}
+		var duel := DuelView.open(self, opponent, caster, Arena, Color.WHITE, Color.WHITE)
+		assert(duel._sprites[1].flip_h)
+		await duel.attack(1, action, Color.WHITE, "", "", false)
+		assert(duel._reacted[0] == "miss")
+		await duel.show_miss(0)
+		await duel.finish()
+		duel = DuelView.open(self, opponent, caster, Arena, Color.WHITE, Color.WHITE)
+		duel.attack(1, action, Color.WHITE)
+		assert(is_instance_valid(duel._sample_layers[1]))
+		var press := InputEventScreenTouch.new()
+		press.pressed = true
+		get_viewport().push_input(press)
+		await get_tree().process_frame
+		assert(duel.skip and duel._sprites[1].visible and duel._sample_layers[1] == null)
+		await duel.finish()
+	Engine.time_scale = 1.0
+	print("WATER_ANIMATION_POPUP_PASS ", CASES.size() * 2)

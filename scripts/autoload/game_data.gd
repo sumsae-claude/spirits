@@ -288,11 +288,13 @@ func battle_sprite_for(s: Spirit) -> Texture2D:
 
 
 func has_spirit_preview(s: Spirit) -> bool:
-	return not s is Summoner and _spirit_previews.has(s.species_id)
+	return not s is Summoner and _spirit_previews.has(s.species_id) and not bool(_spirit_previews[s.species_id].get("duel_only", false))
 
 
 func spirit_preview_texture(s: Spirit, image_name: String) -> Texture2D:
-	if not has_spirit_preview(s):
+	if s is Summoner or not _spirit_previews.has(s.species_id):
+		return null
+	if image_name != "duel_idle" and not has_spirit_preview(s):
 		return null
 	var path := "%s/%s/%s.webp" % [SPIRIT_PREVIEW_DIR, s.species_id, image_name]
 	if not _sprite_cache.has(path):
@@ -318,10 +320,16 @@ func spirit_preview_walk_frame(s: Spirit, frame: int) -> Texture2D:
 	return _spirit_walk_frames[id][posmod(frame, SPIRIT_WALK_FRAMES)]
 
 
-func spirit_preview_cast(s: Spirit, action: Dictionary) -> Dictionary:
-	if s == null or not has_spirit_preview(s) or action.get("type") != "skill":
+func spirit_preview_duel_idle(s: Spirit) -> Dictionary:
+	if s is Summoner or not _spirit_previews.has(s.species_id):
 		return {}
-	var skill := str(action.get("skill_id", ""))
+	return _spirit_previews[s.species_id].get("duel_idle", {})
+
+
+func spirit_preview_cast(s: Spirit, action: Dictionary) -> Dictionary:
+	if s == null or s is Summoner or not _spirit_previews.has(s.species_id) or action.get("type") not in ["attack", "skill"]:
+		return {}
+	var skill := "basic" if action["type"] == "attack" else str(action.get("skill_id", ""))
 	var entry: Dictionary = _spirit_previews[s.species_id]["casts"].get(skill, {})
 	if entry.is_empty():
 		return {}
@@ -330,6 +338,8 @@ func spirit_preview_cast(s: Spirit, action: Dictionary) -> Dictionary:
 		return {}
 	var clip := entry.duplicate()
 	clip["path"] = path
+	if clip.has("effect"):
+		clip["effect_path"] = "%s/%s/%s_vfx.webp" % [SPIRIT_PREVIEW_DIR, s.species_id, skill]
 	return clip
 
 

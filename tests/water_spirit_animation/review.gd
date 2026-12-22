@@ -4,6 +4,15 @@ extends Control
 const Arena = preload("res://assets/battle/bg_water.png")
 
 const CASES := [
+	["minnow", "basic", 15],
+	["minnow", "bubble_shot", 15],
+	["minnow", "scale_flash", 15],
+	["streamserpent", "basic", 17],
+	["streamserpent", "bubble_shot", 17],
+	["streamserpent", "stream_whip", 17],
+	["lightdragon", "basic", 27],
+	["lightdragon", "stream_whip", 27],
+	["lightdragon", "aqua_beam", 27],
 	["tadpole", "basic", 15],
 	["tadpole", "tail_flick", 15],
 	["tadpole", "headbutt", 15],
@@ -69,6 +78,8 @@ func _record() -> void:
 	var runs := 0
 	for data in CASES:
 		if "--frog-only" in OS.get_cmdline_user_args() and data[0] not in ["tadpole", "frogknight", "froggeneral"]:
+			continue
+		if "--fish-only" in OS.get_cmdline_user_args() and data[0] not in ["minnow", "streamserpent", "lightdragon"]:
 			continue
 		if "--jelly-only" in OS.get_cmdline_user_args() and data[0] not in ["jellykid", "venomjelly", "jellyking"]:
 			continue

@@ -5,6 +5,9 @@ const Arena = preload("res://assets/battle/bg_water.png")
 
 const CASES := [
 	["dewdrop", "basic", 15],
+	["mistwhale", "basic", 8],
+	["abysswhale", "basic", 17],
+	["oceanwhale", "basic", 27],
 	["dewdrop", "drop_fall", 15],
 	["tidesprite", "water_lance", 17],
 	["tidesprite", "tidal_crash", 17],

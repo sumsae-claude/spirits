@@ -159,6 +159,17 @@
 					"start_frame": 10,
 					"impact_frame": 12
 				}
+			},
+			"basic": {
+				"frame_width": 550,
+				"frame_height": 260,
+				"frames": 35,
+				"offset_x": -160,
+				"offset_y": -130,
+				"seconds": 1.45,
+				"release": 0.26,
+				"impact": 0.47,
+				"sync_hit": true
 			}
 		},
 		"duel_idle": {
@@ -189,6 +200,17 @@
 					"start_frame": 11,
 					"impact_frame": 13
 				}
+			},
+			"basic": {
+				"frame_width": 550,
+				"frame_height": 260,
+				"frames": 35,
+				"offset_x": -160,
+				"offset_y": -130,
+				"seconds": 1.55,
+				"release": 0.26,
+				"impact": 0.47,
+				"sync_hit": true
 			}
 		},
 		"duel_idle": {
@@ -219,6 +241,17 @@
 					"start_frame": 12,
 					"impact_frame": 13
 				}
+			},
+			"basic": {
+				"frame_width": 550,
+				"frame_height": 260,
+				"frames": 35,
+				"offset_x": -160,
+				"offset_y": -130,
+				"seconds": 1.85,
+				"release": 0.26,
+				"impact": 0.47,
+				"sync_hit": true
 			}
 		},
 		"duel_idle": {

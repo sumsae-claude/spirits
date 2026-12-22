@@ -4,6 +4,15 @@ extends Control
 const Arena = preload("res://assets/battle/bg_water.png")
 
 const CASES := [
+	["tadpole", "basic", 15],
+	["tadpole", "tail_flick", 15],
+	["tadpole", "tongue_lash", 15],
+	["frogknight", "basic", 17],
+	["frogknight", "tail_flick", 17],
+	["frogknight", "frog_slash", 17],
+	["froggeneral", "basic", 27],
+	["froggeneral", "frog_slash", 27],
+	["froggeneral", "lance_charge", 27],
 	["jellykid", "basic", 15],
 	["jellykid", "jelly_bump", 15],
 	["jellykid", "jelly_glow", 15],
@@ -59,6 +68,8 @@ func _record() -> void:
 	var run_misses := "--check-miss" in OS.get_cmdline_user_args()
 	var runs := 0
 	for data in CASES:
+		if "--frog-only" in OS.get_cmdline_user_args() and data[0] not in ["tadpole", "frogknight", "froggeneral"]:
+			continue
 		if "--jelly-only" in OS.get_cmdline_user_args() and data[0] not in ["jellykid", "venomjelly", "jellyking"]:
 			continue
 		if "--whale-skills" in OS.get_cmdline_user_args() and (not data[0].ends_with("whale") or data[1] not in ["mist_breath", "water_lance", "ocean_song"]):
@@ -67,7 +78,7 @@ func _record() -> void:
 			continue
 		if "--basic-only" in OS.get_cmdline_user_args() and data[1] != "basic":
 			continue
-		_place_target(board, actor, target, 1 if data[1] == "basic" else 2)
+		_place_target(board, actor, target, 1 if data[1] in ["basic", "tail_flick"] else 2)
 		for should_hit in ([true, false] if run_misses else [true]):
 			runs += 1
 			await _review_attack(board, actor, target, data, should_hit)

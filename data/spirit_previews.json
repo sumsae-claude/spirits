@@ -1094,18 +1094,18 @@
 				"frames": 40,
 				"offset_x": -200,
 				"offset_y": -120,
-				"seconds": 1.26,
-				"release": 0.25,
-				"impact": 0.45,
+				"seconds": 1.32,
+				"release": 0.3,
+				"impact": 0.575,
 				"sync_hit": true,
 				"effect": {
 					"frame_width": 640,
 					"frame_height": 240,
 					"frames": 40,
 					"offset_x": -200,
-					"offset_y": -120,
+					"offset_y": -125,
 					"start_frame": 0,
-					"impact_frame": 18
+					"impact_frame": 23
 				}
 			},
 			"current_slash": {

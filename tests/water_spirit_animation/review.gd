@@ -4,6 +4,7 @@ extends Control
 const Arena = preload("res://assets/battle/bg_water.png")
 
 const CASES := [
+	["dewdrop", "basic", 15],
 	["dewdrop", "drop_fall", 15],
 	["tidesprite", "water_lance", 17],
 	["tidesprite", "tidal_crash", 17],
@@ -37,26 +38,31 @@ func _record() -> void:
 	var actor: BattleUnit = board.vanguard_unit
 	var target: BattleUnit = board.stage_enemy_units[0]
 	assert(actor != null and target != null and target != board.enemy_summoner_unit)
-	_place_target(board, actor, target)
+
 	var run_misses := "--check-miss" in OS.get_cmdline_user_args()
+	var runs := 0
 	for data in CASES:
+		if "--basic-only" in OS.get_cmdline_user_args() and data[1] != "basic":
+			continue
+		_place_target(board, actor, target, 1 if data[1] == "basic" else 2)
 		for should_hit in ([true, false] if run_misses else [true]):
+			runs += 1
 			await _review_attack(board, actor, target, data, should_hit)
-	print("WATER_ANIMATION_PASS ", CASES.size() * (2 if run_misses else 1))
+	print("WATER_ANIMATION_PASS ", runs)
 	if "--check-popups" in OS.get_cmdline_user_args():
 		await _check_popups()
 	get_tree().quit()
 
 
-func _place_target(board: Node, actor: BattleUnit, target: BattleUnit) -> void:
+func _place_target(board: Node, actor: BattleUnit, target: BattleUnit, distance: int) -> void:
 	for y in range(board.grid.rows):
 		for x in range(board.grid.cols):
 			var cell := Vector2i(x, y)
-			if board.grid.distance(actor.cell, cell) == 2 and board.grid.is_walkable(cell) and not board._occupied(actor).has(cell):
+			if board.grid.distance(actor.cell, cell) == distance and board.grid.is_walkable(cell) and not board._occupied(actor).has(cell):
 				target.cell = cell
 				target.draw_pos = board.grid.to_pixel(cell)
 				return
-	assert(false, "Missing empty tile at distance two")
+	assert(false, "Missing empty tile at requested distance")
 
 
 func _review_attack(board: Node, actor: BattleUnit, target: BattleUnit, data: Array, should_hit: bool) -> void:
@@ -75,10 +81,10 @@ func _review_attack(board: Node, actor: BattleUnit, target: BattleUnit, data: Ar
 		unit.status = ""
 		unit.status_turns = 0
 	board._select_unit(actor)
-	assert(skill in actor.spirit.known_skills())
-	var action := {"type": "skill", "skill_id": skill}
+	assert(skill == "basic" or skill in actor.spirit.known_skills())
+	var action := {"type": "attack"} if data[1] == "basic" else {"type": "skill", "skill_id": skill}
 	var clip := GameData.spirit_preview_cast(actor.spirit, action)
-	assert(not clip.is_empty() and ResourceLoader.exists(clip["effect_path"]))
+	assert(not clip.is_empty() and (not clip.has("effect") or ResourceLoader.exists(clip["effect_path"])))
 	var response: String = await board._choose_response(actor, target, action)
 	var chance: float = board._hit_chance(actor, target, action, response == "defend")
 	var probe := RandomNumberGenerator.new()
@@ -96,7 +102,7 @@ func _review_attack(board: Node, actor: BattleUnit, target: BattleUnit, data: Ar
 	var mp_before := actor.spirit.mp
 	await board._perform(actor, action, target)
 	assert((target.spirit.hp < before) == should_hit)
-	assert(actor.spirit.mp == mp_before - int(GameData.skills[skill]["mp"]))
+	assert(actor.spirit.mp == mp_before - (0 if skill == "basic" else int(GameData.skills[skill]["mp"])))
 	print("WATER_ANIMATION_CASE ", species, "/", skill, " hit=", should_hit,
 		" hp=", before, "→", target.spirit.hp, " mp=", mp_before, "→", actor.spirit.mp)
 	await get_tree().create_timer(0.18).timeout
@@ -109,7 +115,7 @@ func _check_popups() -> void:
 		caster.level = int(data[2])
 		caster.full_heal()
 		var opponent := Spirit.create("glowfairy", 1)
-		var action := {"type": "skill", "skill_id": data[1]}
+		var action := {"type": "attack"} if data[1] == "basic" else {"type": "skill", "skill_id": data[1]}
 		var duel := DuelView.open(self, opponent, caster, Arena, Color.WHITE, Color.WHITE)
 		assert(duel._sprites[1].flip_h)
 		await duel.attack(1, action, Color.WHITE, "", "", false)

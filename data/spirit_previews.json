@@ -299,6 +299,17 @@
 					"start_frame": 0,
 					"impact_frame": 43
 				}
+			},
+			"basic": {
+				"frame_width": 420,
+				"frame_height": 204,
+				"frames": 49,
+				"offset_x": -50,
+				"offset_y": -91,
+				"seconds": 1.85,
+				"release": 0.34,
+				"impact": 0.48,
+				"sync_hit": true
 			}
 		},
 		"duel_idle": {

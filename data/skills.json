@@ -773,6 +773,16 @@
 		"range_max": 1,
 		"desc": "알껍질째 들이받는다."
 	},
+	"current_slash": {
+		"name": "수류 격참",
+		"element": "water",
+		"power": 55,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 1,
+		"desc": "꼬리로 물살을 일으켜 대각선으로 베어 올린다."
+	},
 	"death_roll": {
 		"name": "회전 물기",
 		"element": "water",

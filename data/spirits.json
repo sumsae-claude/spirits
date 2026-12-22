@@ -1788,7 +1788,7 @@
 		"cost": 2,
 		"skills": [
 			{
-				"id": "shell_bump",
+				"id": "current_slash",
 				"level": 1
 			},
 			{

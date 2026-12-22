@@ -1013,5 +1013,170 @@
 			"offset_x": -113,
 			"offset_y": -66
 		}
+	},
+	"gatoregg": {
+		"duel_only": true,
+		"hit": false,
+		"casts": {
+			"basic": {
+				"frame_width": 640,
+				"frame_height": 240,
+				"frames": 40,
+				"offset_x": -200,
+				"offset_y": -120,
+				"seconds": 1.62,
+				"release": 0.325,
+				"impact": 0.475,
+				"sync_hit": true
+			},
+			"shell_bump": {
+				"frame_width": 640,
+				"frame_height": 240,
+				"frames": 40,
+				"offset_x": -200,
+				"offset_y": -120,
+				"seconds": 1.88,
+				"release": 0.325,
+				"impact": 0.475,
+				"sync_hit": true
+			},
+			"death_roll": {
+				"frame_width": 640,
+				"frame_height": 240,
+				"frames": 40,
+				"offset_x": -200,
+				"offset_y": -120,
+				"seconds": 1.88,
+				"release": 0.325,
+				"impact": 0.475,
+				"sync_hit": true
+			}
+		},
+		"duel_idle": {
+			"offset_x": -53,
+			"offset_y": -22
+		}
+	},
+	"babygator": {
+		"duel_only": true,
+		"hit": false,
+		"casts": {
+			"basic": {
+				"frame_width": 640,
+				"frame_height": 240,
+				"frames": 40,
+				"offset_x": -200,
+				"offset_y": -120,
+				"seconds": 1.62,
+				"release": 0.325,
+				"impact": 0.475,
+				"sync_hit": true
+			},
+			"current_slash": {
+				"frame_width": 640,
+				"frame_height": 240,
+				"frames": 40,
+				"offset_x": -200,
+				"offset_y": -120,
+				"seconds": 2.15,
+				"release": 0.325,
+				"impact": 0.6,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 500,
+					"frame_height": 240,
+					"frames": 40,
+					"offset_x": -40,
+					"offset_y": -120,
+					"start_frame": 0,
+					"impact_frame": 24
+				}
+			},
+			"jaw_bite": {
+				"frame_width": 640,
+				"frame_height": 240,
+				"frames": 40,
+				"offset_x": -200,
+				"offset_y": -120,
+				"seconds": 1.88,
+				"release": 0.325,
+				"impact": 0.475,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 500,
+					"frame_height": 240,
+					"frames": 40,
+					"offset_x": -40,
+					"offset_y": -120,
+					"start_frame": 0,
+					"impact_frame": 19
+				}
+			}
+		},
+		"duel_idle": {
+			"offset_x": -135,
+			"offset_y": -41
+		}
+	},
+	"swampgator": {
+		"duel_only": true,
+		"hit": false,
+		"casts": {
+			"basic": {
+				"frame_width": 640,
+				"frame_height": 240,
+				"frames": 40,
+				"offset_x": -200,
+				"offset_y": -120,
+				"seconds": 1.62,
+				"release": 0.325,
+				"impact": 0.475,
+				"sync_hit": true
+			},
+			"jaw_bite": {
+				"frame_width": 640,
+				"frame_height": 240,
+				"frames": 40,
+				"offset_x": -200,
+				"offset_y": -120,
+				"seconds": 1.88,
+				"release": 0.325,
+				"impact": 0.475,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 500,
+					"frame_height": 240,
+					"frames": 40,
+					"offset_x": -40,
+					"offset_y": -120,
+					"start_frame": 0,
+					"impact_frame": 19
+				}
+			},
+			"swamp_crush": {
+				"frame_width": 640,
+				"frame_height": 240,
+				"frames": 40,
+				"offset_x": -200,
+				"offset_y": -120,
+				"seconds": 2.15,
+				"release": 0.325,
+				"impact": 0.6,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 500,
+					"frame_height": 240,
+					"frames": 40,
+					"offset_x": -40,
+					"offset_y": -120,
+					"start_frame": 0,
+					"impact_frame": 24
+				}
+			}
+		},
+		"duel_idle": {
+			"offset_x": -78,
+			"offset_y": -66
+		}
 	}
 }

@@ -4,6 +4,15 @@ extends Control
 const Arena = preload("res://assets/battle/bg_water.png")
 
 const CASES := [
+	["gatoregg", "basic", 15],
+	["gatoregg", "shell_bump", 15],
+	["gatoregg", "death_roll", 15],
+	["babygator", "basic", 17],
+	["babygator", "current_slash", 17],
+	["babygator", "jaw_bite", 17],
+	["swampgator", "basic", 27],
+	["swampgator", "jaw_bite", 27],
+	["swampgator", "swamp_crush", 27],
 	["minnow", "basic", 15],
 	["minnow", "bubble_shot", 15],
 	["minnow", "scale_flash", 15],
@@ -79,6 +88,8 @@ func _record() -> void:
 	for data in CASES:
 		if "--frog-only" in OS.get_cmdline_user_args() and data[0] not in ["tadpole", "frogknight", "froggeneral"]:
 			continue
+		if "--gator-only" in OS.get_cmdline_user_args() and data[0] not in ["gatoregg", "babygator", "swampgator"]:
+			continue
 		if "--fish-only" in OS.get_cmdline_user_args() and data[0] not in ["minnow", "streamserpent", "lightdragon"]:
 			continue
 		if "--jelly-only" in OS.get_cmdline_user_args() and data[0] not in ["jellykid", "venomjelly", "jellyking"]:
@@ -89,7 +100,7 @@ func _record() -> void:
 			continue
 		if "--basic-only" in OS.get_cmdline_user_args() and data[1] != "basic":
 			continue
-		_place_target(board, actor, target, 1 if data[1] in ["basic", "tail_flick", "tongue_lash"] else 2)
+		_place_target(board, actor, target, 1 if data[1] in ["basic", "tail_flick", "tongue_lash", "shell_bump", "death_roll", "current_slash", "jaw_bite"] else 2)
 		for should_hit in ([true, false] if run_misses else [true]):
 			runs += 1
 			await _review_attack(board, actor, target, data, should_hit)

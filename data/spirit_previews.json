@@ -527,7 +527,7 @@
 				"sync_hit": true
 			},
 			"jelly_glow": {
-				"frame_width": 250,
+				"frame_width": 390,
 				"frame_height": 228,
 				"frames": 40,
 				"offset_x": -130,
@@ -579,7 +579,7 @@
 				"sync_hit": true
 			},
 			"venom_sting": {
-				"frame_width": 250,
+				"frame_width": 390,
 				"frame_height": 228,
 				"frames": 40,
 				"offset_x": -130,
@@ -620,7 +620,7 @@
 				"sync_hit": true
 			},
 			"venom_sting": {
-				"frame_width": 250,
+				"frame_width": 390,
 				"frame_height": 228,
 				"frames": 40,
 				"offset_x": -130,
@@ -640,7 +640,7 @@
 				}
 			},
 			"jelly_storm": {
-				"frame_width": 250,
+				"frame_width": 390,
 				"frame_height": 228,
 				"frames": 40,
 				"offset_x": -130,

@@ -4,6 +4,15 @@ extends Control
 const Arena = preload("res://assets/battle/bg_water.png")
 
 const CASES := [
+	["jellykid", "basic", 15],
+	["jellykid", "jelly_bump", 15],
+	["jellykid", "jelly_glow", 15],
+	["venomjelly", "basic", 17],
+	["venomjelly", "jelly_bump", 17],
+	["venomjelly", "venom_sting", 17],
+	["jellyking", "basic", 27],
+	["jellyking", "venom_sting", 27],
+	["jellyking", "jelly_storm", 27],
 	["tidesprite", "basic", 17],
 	["tsunamisprite", "basic", 27],
 	["mistwhale", "mist_breath", 15],
@@ -50,6 +59,8 @@ func _record() -> void:
 	var run_misses := "--check-miss" in OS.get_cmdline_user_args()
 	var runs := 0
 	for data in CASES:
+		if "--jelly-only" in OS.get_cmdline_user_args() and data[0] not in ["jellykid", "venomjelly", "jellyking"]:
+			continue
 		if "--whale-skills" in OS.get_cmdline_user_args() and (not data[0].ends_with("whale") or data[1] not in ["mist_breath", "water_lance", "ocean_song"]):
 			continue
 		if "--wave-basics" in OS.get_cmdline_user_args() and (data[0] not in ["tidesprite", "tsunamisprite"] or data[1] != "basic"):

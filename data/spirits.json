@@ -1648,7 +1648,7 @@
 		],
 		"evolves_to": "frogknight",
 		"evolve_level": 10,
-		"hidden_skill": "tongue_lash",
+		"hidden_skill": "headbutt",
 		"summon_mp": 6
 	},
 	"frogknight": {
@@ -1677,7 +1677,7 @@
 		"cost": 2,
 		"skills": [
 			{
-				"id": "tail_flick",
+				"id": "tongue_lash",
 				"level": 1
 			},
 			{

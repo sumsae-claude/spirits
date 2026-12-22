@@ -60,6 +60,7 @@ const SKILLS := {
 	"jelly_storm": ["spiral", "bubble", "cyclone", 7],
 	"tail_flick": ["tether", "drop", "ripple", 2],
 	"tongue_lash": ["tether", "petal", "cross", 1],
+	"headbutt": ["roll", "bubble", "ripple", 2],
 	"frog_slash": ["sweep", "blade", "ripple", 3],
 	"lance_charge": ["dive", "spear", "crest", 4],
 	"shell_bump": ["roll", "pearl", "fracture", 2],

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bvxoh60hkord5"
-path="res://.godot/imported/tongue_lash.webp-0efdb78d49711d1e5d02b7f98532381f.ctex"
+uid="uid://cl0sks1g34ivi"
+path="res://.godot/imported/lance_charge_vfx.webp-6ff8383ef4a918475d8fcbb394bc6dc4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/spirit_previews/tadpole/tongue_lash.webp"
-dest_files=["res://.godot/imported/tongue_lash.webp-0efdb78d49711d1e5d02b7f98532381f.ctex"]
+source_file="res://assets/spirit_previews/froggeneral/lance_charge_vfx.webp"
+dest_files=["res://.godot/imported/lance_charge_vfx.webp-6ff8383ef4a918475d8fcbb394bc6dc4.ctex"]
 
 [params]
 

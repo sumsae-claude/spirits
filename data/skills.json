@@ -720,12 +720,22 @@
 	"tongue_lash": {
 		"name": "혀 채찍",
 		"element": "water",
+		"power": 55,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 1,
+		"desc": "긴 혀를 채찍처럼 뻗어 상대를 때린다."
+	},
+	"headbutt": {
+		"name": "박치기",
+		"element": "water",
 		"power": 100,
 		"mp": 8,
 		"hit": 75,
 		"range_min": 1,
 		"range_max": 2,
-		"desc": "긴 혀로 휘감아 느리게 한다.",
+		"desc": "이마로 강하게 들이받아 상대를 느리게 한다.",
 		"status": {
 			"type": "slow",
 			"chance": 40,

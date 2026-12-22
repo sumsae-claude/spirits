@@ -6,9 +6,9 @@ const Arena = preload("res://assets/battle/bg_water.png")
 const CASES := [
 	["tadpole", "basic", 15],
 	["tadpole", "tail_flick", 15],
-	["tadpole", "tongue_lash", 15],
+	["tadpole", "headbutt", 15],
 	["frogknight", "basic", 17],
-	["frogknight", "tail_flick", 17],
+	["frogknight", "tongue_lash", 17],
 	["frogknight", "frog_slash", 17],
 	["froggeneral", "basic", 27],
 	["froggeneral", "frog_slash", 27],
@@ -78,7 +78,7 @@ func _record() -> void:
 			continue
 		if "--basic-only" in OS.get_cmdline_user_args() and data[1] != "basic":
 			continue
-		_place_target(board, actor, target, 1 if data[1] in ["basic", "tail_flick"] else 2)
+		_place_target(board, actor, target, 1 if data[1] in ["basic", "tail_flick", "tongue_lash"] else 2)
 		for should_hit in ([true, false] if run_misses else [true]):
 			runs += 1
 			await _review_attack(board, actor, target, data, should_hit)
@@ -116,6 +116,10 @@ func _review_attack(board: Node, actor: BattleUnit, target: BattleUnit, data: Ar
 		unit.status_turns = 0
 	board._select_unit(actor)
 	assert(skill == "basic" or skill in actor.spirit.known_skills())
+	if species == "tadpole" and skill == "headbutt":
+		assert(GameData.skills[skill]["name"] == "박치기")
+	if species == "frogknight" and skill == "tongue_lash":
+		assert(GameData.skills[skill]["name"] == "혀 채찍")
 	var action := {"type": "attack"} if data[1] == "basic" else {"type": "skill", "skill_id": skill}
 	var clip := GameData.spirit_preview_cast(actor.spirit, action)
 	assert(not clip.is_empty() and (not clip.has("effect") or ResourceLoader.exists(clip["effect_path"])))

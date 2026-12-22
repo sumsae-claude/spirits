@@ -701,7 +701,7 @@
 					"impact_frame": 24
 				}
 			},
-			"tongue_lash": {
+			"headbutt": {
 				"frame_width": 640,
 				"frame_height": 240,
 				"frames": 40,
@@ -733,7 +733,7 @@
 				"impact": 0.475,
 				"sync_hit": true
 			},
-			"tail_flick": {
+			"tongue_lash": {
 				"frame_width": 640,
 				"frame_height": 240,
 				"frames": 40,
@@ -780,8 +780,8 @@
 				"frames": 40,
 				"offset_x": -200,
 				"offset_y": -120,
-				"seconds": 1.62,
-				"release": 0.325,
+				"seconds": 1.65,
+				"release": 0.3,
 				"impact": 0.475,
 				"sync_hit": true
 			},
@@ -791,15 +791,15 @@
 				"frames": 40,
 				"offset_x": -200,
 				"offset_y": -120,
-				"seconds": 2.15,
-				"release": 0.325,
+				"seconds": 2.25,
+				"release": 0.3,
 				"impact": 0.6,
 				"sync_hit": true,
 				"effect": {
-					"frame_width": 500,
+					"frame_width": 660,
 					"frame_height": 240,
 					"frames": 40,
-					"offset_x": -40,
+					"offset_x": -160,
 					"offset_y": -120,
 					"start_frame": 0,
 					"impact_frame": 24
@@ -811,10 +811,19 @@
 				"frames": 40,
 				"offset_x": -200,
 				"offset_y": -120,
-				"seconds": 1.88,
-				"release": 0.325,
-				"impact": 0.475,
-				"sync_hit": true
+				"seconds": 2.15,
+				"release": 0.3,
+				"impact": 0.525,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 660,
+					"frame_height": 240,
+					"frames": 40,
+					"offset_x": -160,
+					"offset_y": -120,
+					"start_frame": 0,
+					"impact_frame": 21
+				}
 			}
 		},
 		"duel_idle": {

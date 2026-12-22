@@ -170,6 +170,26 @@
 				"release": 0.26,
 				"impact": 0.47,
 				"sync_hit": true
+			},
+			"mist_breath": {
+				"frame_width": 267,
+				"frame_height": 199,
+				"frames": 40,
+				"offset_x": -107.0,
+				"offset_y": -81.0,
+				"seconds": 2.4,
+				"release": 0.25,
+				"impact": 0.6,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 500,
+					"frame_height": 260,
+					"frames": 40,
+					"offset_x": -40,
+					"offset_y": -130,
+					"start_frame": 0,
+					"impact_frame": 24
+				}
 			}
 		},
 		"duel_idle": {
@@ -211,6 +231,26 @@
 				"release": 0.26,
 				"impact": 0.47,
 				"sync_hit": true
+			},
+			"water_lance": {
+				"frame_width": 297,
+				"frame_height": 199,
+				"frames": 40,
+				"offset_x": -112.0,
+				"offset_y": -86.0,
+				"seconds": 2.4,
+				"release": 0.25,
+				"impact": 0.6,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 500,
+					"frame_height": 260,
+					"frames": 40,
+					"offset_x": -40,
+					"offset_y": -130,
+					"start_frame": 0,
+					"impact_frame": 24
+				}
 			}
 		},
 		"duel_idle": {
@@ -252,6 +292,26 @@
 				"release": 0.26,
 				"impact": 0.47,
 				"sync_hit": true
+			},
+			"ocean_song": {
+				"frame_width": 286,
+				"frame_height": 248,
+				"frames": 40,
+				"offset_x": -128.0,
+				"offset_y": -88.0,
+				"seconds": 2.4,
+				"release": 0.25,
+				"impact": 0.6,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 500,
+					"frame_height": 260,
+					"frames": 40,
+					"offset_x": -40,
+					"offset_y": -130,
+					"start_frame": 0,
+					"impact_frame": 24
+				}
 			}
 		},
 		"duel_idle": {
@@ -301,6 +361,26 @@
 					"offset_y": -129.0,
 					"start_frame": 0,
 					"impact_frame": 31
+				}
+			},
+			"basic": {
+				"frame_width": 260,
+				"frame_height": 220,
+				"frames": 30,
+				"offset_x": -94,
+				"offset_y": -88,
+				"seconds": 1.55,
+				"release": 0.36666666666666664,
+				"impact": 0.6666666666666666,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 500,
+					"frame_height": 260,
+					"frames": 30,
+					"offset_x": -40,
+					"offset_y": -130,
+					"start_frame": 0,
+					"impact_frame": 20
 				}
 			}
 		},
@@ -392,6 +472,26 @@
 					"offset_y": -129.0,
 					"start_frame": 0,
 					"impact_frame": 29
+				}
+			},
+			"basic": {
+				"frame_width": 260,
+				"frame_height": 220,
+				"frames": 30,
+				"offset_x": -94,
+				"offset_y": -88,
+				"seconds": 1.8,
+				"release": 0.4666666666666667,
+				"impact": 0.6666666666666666,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 500,
+					"frame_height": 260,
+					"frames": 30,
+					"offset_x": -40,
+					"offset_y": -130,
+					"start_frame": 0,
+					"impact_frame": 20
 				}
 			}
 		},

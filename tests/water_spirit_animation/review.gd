@@ -4,6 +4,11 @@ extends Control
 const Arena = preload("res://assets/battle/bg_water.png")
 
 const CASES := [
+	["tidesprite", "basic", 17],
+	["tsunamisprite", "basic", 27],
+	["mistwhale", "mist_breath", 15],
+	["abysswhale", "water_lance", 17],
+	["oceanwhale", "ocean_song", 27],
 	["dewdrop", "basic", 15],
 	["mistwhale", "basic", 8],
 	["abysswhale", "basic", 17],
@@ -45,6 +50,10 @@ func _record() -> void:
 	var run_misses := "--check-miss" in OS.get_cmdline_user_args()
 	var runs := 0
 	for data in CASES:
+		if "--whale-skills" in OS.get_cmdline_user_args() and (not data[0].ends_with("whale") or data[1] not in ["mist_breath", "water_lance", "ocean_song"]):
+			continue
+		if "--wave-basics" in OS.get_cmdline_user_args() and (data[0] not in ["tidesprite", "tsunamisprite"] or data[1] != "basic"):
+			continue
 		if "--basic-only" in OS.get_cmdline_user_args() and data[1] != "basic":
 			continue
 		_place_target(board, actor, target, 1 if data[1] == "basic" else 2)

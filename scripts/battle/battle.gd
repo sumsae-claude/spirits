@@ -3446,8 +3446,7 @@ func _animate_move(u: BattleUnit, c: Vector2i) -> void:
 	if route.is_empty():
 		return
 	var native_walk := u.is_summoner or GameData.has_spirit_preview(u.spirit)
-	if native_walk:
-		u.walk_cycle_phase = _map_walk_phase(u)
+	u.walk_cycle_phase = _map_walk_phase(u)
 	u.walk = 0.0
 	var tw := create_tween()
 	var prev := grid.to_pixel(from)
@@ -3459,9 +3458,8 @@ func _animate_move(u: BattleUnit, c: Vector2i) -> void:
 		tw.parallel().tween_property(u, "walk", float(i + 1), FieldMotion.STEP_SEC)
 		prev = point
 	await tw.finished
-	if native_walk:
-		u.walk_cycle_phase = _map_walk_phase(u)
-		u.walk_idle_since = u.idle_time(time)
+	u.walk_cycle_phase = _map_walk_phase(u)
+	u.walk_idle_since = u.idle_time(time)
 	u.walk = -1.0
 
 
@@ -3469,16 +3467,9 @@ func _face_walk(unit: BattleUnit, moving_left: bool) -> void:
 	unit.walk_left = moving_left
 
 
-func _summoner_walk_phase(unit: BattleUnit) -> float:
-	# 대기와 이동은 같은 위상에서 이어진다. 맵 배속은 두 동작에 같이 적용된다.
-	var advance := unit.walk * FieldMotion.SUMMONER_FRAMES_PER_TILE if unit.walk >= 0.0 else (unit.idle_time(time) - unit.walk_idle_since) * GameData.WALK_FPS
-	return unit.walk_cycle_phase + advance
-
-
 func _map_walk_phase(unit: BattleUnit) -> float:
-	if unit.is_summoner:
-		return _summoner_walk_phase(unit)
-	var advance := unit.walk * FieldMotion.SPIRIT_FRAMES_PER_TILE if unit.walk >= 0.0 else (unit.idle_time(time) - unit.walk_idle_since) * GameData.SPIRIT_WALK_FPS
+	# 대기와 이동은 같은 위상에서 이어진다. 맵 배속은 두 동작에 같이 적용된다.
+	var advance := unit.walk * FieldMotion.FRAMES_PER_TILE if unit.walk >= 0.0 else (unit.idle_time(time) - unit.walk_idle_since) * GameData.WALK_FPS
 	return unit.walk_cycle_phase + advance
 
 
@@ -4048,11 +4039,12 @@ func _draw_unit(u: BattleUnit) -> void:
 	var p := u.draw_pos + u.anim_offset
 	var el_color := GameData.element_color(u.spirit.element())
 	var sampled_walk := GameData.has_spirit_preview(u.spirit)
-	var tex := GameData.spirit_preview_walk_frame(u.spirit, floori(_map_walk_phase(u))) if sampled_walk else GameData.battle_sprite_for(u.spirit)
+	var walk_frame := floori(_map_walk_phase(u))
+	var tex := GameData.spirit_preview_walk_frame(u.spirit, walk_frame) if sampled_walk else GameData.battle_sprite_for(u.spirit)
 	var summoner_walk := tex as AnimatedTexture if u.is_summoner else null
 	var native_walk := sampled_walk or summoner_walk != null
 	if summoner_walk != null:
-		tex = GameData.summoner_map_frame(summoner_walk, posmod(floori(_summoner_walk_phase(u)), summoner_walk.frames))
+		tex = GameData.summoner_map_frame(summoner_walk, posmod(walk_frame, summoner_walk.frames))
 	if u.vanishing:
 		# 사라지는 중: 스프라이트만 옅어지며 그린다
 		var vs := (70.0 if u.is_guardian else 60.0) * u.pop
@@ -4094,17 +4086,10 @@ func _draw_unit(u: BattleUnit) -> void:
 
 	if tex != null:
 		var size := (70.0 if u.is_guardian else 60.0) * u.pop
-		var bob := sin(u.idle_time(time) * 3.0 + float(u.get_instance_id() % 7)) * 1.5
-		var tilt := 0.0
-		var squash := Vector2.ONE
-		if u.walk >= 0.0 and not native_walk:
-			# 걷기: 걸음마다 통통 (발 디딜 때 살짝 눌림), 걸음마다 좌우로 기울기
-			var pose := FieldMotion.step_pose(u.walk)
-			bob = pose.x
-			tilt = pose.y
-			squash = Vector2(1.0 + pose.z, 1.0 - pose.z)
-		if native_walk:
-			bob = 0.0
+		var pose := Vector3.ZERO if native_walk else FieldMotion.sprite_pose(walk_frame, u.walk >= 0.0)
+		var bob := pose.x
+		var tilt := pose.y
+		var squash := Vector2(1.0 + pose.z, 1.0 - pose.z)
 		var rect := Rect2(p + Vector2(-size * 0.5, -size * 0.5 - 6.0 + bob), Vector2(size, size))
 		if native_walk and u.walk_left:
 			rect.size.x *= -1.0
@@ -4295,7 +4280,7 @@ func _draw_preview_ghost() -> void:
 	var tex := GameData.battle_sprite_for(active.spirit)
 	var rect := Rect2(p + Vector2(-30, -36), Vector2(60, 60))
 	if tex is AnimatedTexture:
-		tex = GameData.summoner_map_frame(tex, posmod(floori(_summoner_walk_phase(active)), tex.frames))
+		tex = GameData.summoner_map_frame(tex, posmod(floori(_map_walk_phase(active)), tex.frames))
 	elif GameData.has_spirit_preview(active.spirit):
 		tex = GameData.spirit_preview_walk_frame(active.spirit, floori(_map_walk_phase(active)))
 		if active.walk_left:

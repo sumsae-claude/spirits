@@ -38,8 +38,8 @@ var ui_font: Font
 var _sprite_cache: Dictionary = {}
 var _walk_stills: Dictionary = {}   # AnimatedTexture → 별도 프레임 텍스처 목록 (summoner_still)
 const SPIRIT_PREVIEW_DIR := "res://assets/spirit_previews"
-const SPIRIT_WALK_FRAMES := 8
-const SPIRIT_WALK_FPS := 10.0
+const WALK_FRAMES := 8
+const WALK_FPS := 5.0
 var _spirit_previews: Dictionary = {}
 var _spirit_walk_frames: Dictionary = {}
 var theme: Theme
@@ -232,9 +232,6 @@ func sprite_for(s: Spirit) -> Texture2D:
 
 ## 정령사 제자리 걷기 (천천히: 5fps): assets/sprites/summoner_walk/<속성>.png = 정사각 칸을 가로로 이은 띠 (칸 수 = 너비 ÷ 높이, 보통 8).
 ## AnimatedTexture라 그림을 쓰는 곳(전투 맵·전투 창·지도 말·마당·목록 아이콘·캐릭터 창)에서 저절로 움직인다.
-const WALK_FPS := 5.0
-
-
 ## small = 64px 띠 (지도 말·아이콘처럼 작게, 최근접 필터로 그리는 곳), 아니면 128px (캐릭터 창·마당·전투 창)
 func summoner_walk(element: String, small: bool = false) -> Texture2D:
 	var path := "res://assets/sprites/summoner_walk/%s%s.png" % [element, "_64" if small else ""]
@@ -310,14 +307,14 @@ func spirit_preview_walk_frame(s: Spirit, frame: int) -> Texture2D:
 			return spirit_preview_texture(s, "portrait")
 		var cell := atlas.get_height()
 		var frames: Array[AtlasTexture] = []
-		for i in SPIRIT_WALK_FRAMES:
+		for i in WALK_FRAMES:
 			var texture := AtlasTexture.new()
 			texture.atlas = atlas
 			texture.region = Rect2(i * cell, 0, cell, cell)
 			texture.filter_clip = true
 			frames.append(texture)
 		_spirit_walk_frames[id] = frames
-	return _spirit_walk_frames[id][posmod(frame, SPIRIT_WALK_FRAMES)]
+	return _spirit_walk_frames[id][posmod(frame, WALK_FRAMES)]
 
 
 func spirit_preview_duel_idle(s: Spirit) -> Dictionary:

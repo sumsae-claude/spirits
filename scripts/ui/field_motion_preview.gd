@@ -12,9 +12,7 @@ var _grass: Texture2D
 var _moving := true
 var _direction := 1.0
 var _position := 0.0
-var _steps := 0.0
 var _phase := 0.0
-var _time := 0.0
 
 
 func setup(spirit: Spirit) -> void:
@@ -31,11 +29,11 @@ func setup(spirit: Spirit) -> void:
 
 func resource_label() -> String:
 	if _sampled_walk:
-		return "%d프레임 · 대기 %.0f FPS · 이동은 맵 걸음과 동기화" % [GameData.SPIRIT_WALK_FRAMES, GameData.SPIRIT_WALK_FPS]
+		return "%d프레임 · 대기 %.0f FPS · 이동은 맵 걸음과 동기화" % [GameData.WALK_FRAMES, GameData.WALK_FPS]
 	if _sheet != null:
 		return "%d프레임 · 대기 %.0f FPS · 이동은 맵 걸음과 동기화" % [_sheet.frames, GameData.WALK_FPS]
 	if _sprite != null:
-		return "맵 스프라이트 · 공용 걷기 모션"
+		return "공용 %d단계 · 대기 %.0f FPS · 이동은 맵 걸음과 동기화" % [GameData.WALK_FRAMES, GameData.WALK_FPS]
 	return "전용 맵 스프라이트 없음 · 기본 원형 표식"
 
 
@@ -49,17 +47,15 @@ func reverse() -> void:
 
 
 func _process(delta: float) -> void:
-	_time += delta
 	if _moving:
 		var advance := delta / Motion.STEP_SEC
-		_phase += advance * (Motion.SPIRIT_FRAMES_PER_TILE if _sampled_walk else Motion.SUMMONER_FRAMES_PER_TILE)
-		_steps += advance
+		_phase += advance * Motion.FRAMES_PER_TILE
 		var wrapped := fposmod(_position + advance * _direction, TILES * 2.0)
 		_position = float(TILES) - absf(wrapped - TILES)
 		if wrapped > TILES:
 			_direction *= -1.0
 	else:
-		_phase += delta * (GameData.SPIRIT_WALK_FPS if _sampled_walk else GameData.WALK_FPS)
+		_phase += delta * GameData.WALK_FPS
 	queue_redraw()
 
 
@@ -87,11 +83,9 @@ func _draw() -> void:
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)
 		return
 	var side := 60.0 * ZOOM
-	var pose := Vector3(sin(_time * 3.0) * 1.5, 0.0, 0.0)
-	if _sheet != null or _sampled_walk:
-		pose = Vector3.ZERO
-	elif _moving:
-		pose = Motion.step_pose(_steps)
+	var pose := Vector3.ZERO
+	if _sheet == null and not _sampled_walk:
+		pose = Motion.sprite_pose(floori(_phase), _moving)
 	draw_set_transform(foot, pose.y, Vector2(1.0 + pose.z, 1.0 - pose.z))
 	var sprite_rect := Rect2(Vector2(-side * 0.5, -side + pose.x * ZOOM), Vector2(side, side))
 	if (_sheet != null or _sampled_walk) and _direction < 0.0:

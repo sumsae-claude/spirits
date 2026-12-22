@@ -135,12 +135,36 @@ func _verify_walk(board: Node) -> void:
 		await _verify_idle(board, mover, sheet.frames)
 		for cell in [destination, origin]:
 			var route: Array[Vector2i] = board.grid.path(mover.cell, cell, board._occupied(mover), board._move_cost_fn(mover))
-			var before: float = board._summoner_walk_phase(mover)
+			var before: float = board._map_walk_phase(mover)
 			await board._animate_move(mover, cell)
 			assert(mover.cell == cell and mover.walk < 0.0)
-			assert(is_equal_approx(board._summoner_walk_phase(mover), before + 2.0 * route.size()))
+			assert(is_equal_approx(board._map_walk_phase(mover), before + 2.0 * route.size()))
 		await _verify_idle(board, mover, sheet.frames)
+	await _verify_spirit_walk(board)
 	print("T5_MAP_WALK_PASS 4 summoners")
+
+
+func _verify_spirit_walk(board: Node) -> void:
+	var unit: BattleUnit = board.vanguard_unit
+	var origin := unit.cell
+	for id in ["ashfox", "babygator"]:
+		unit.spirit = Spirit.create(id, 5)
+		assert(GameData.has_spirit_preview(unit.spirit) == (id == "ashfox"))
+		var start: float = board.time
+		var initial: float = board._map_walk_phase(unit)
+		await _verify_idle(board, unit, 8)
+		assert(is_equal_approx(board._map_walk_phase(unit) - initial, (board.time - start) * 5.0))
+		var destination := origin
+		for cell in board._reachable_for(unit):
+			if board.grid.distance(origin, cell) == 1:
+				destination = cell
+				break
+		assert(destination != origin)
+		for cell in [destination, origin]:
+			var before: float = board._map_walk_phase(unit)
+			await board._animate_move(unit, cell)
+			assert(is_equal_approx(board._map_walk_phase(unit), before + 2.0))
+	print("MAP_SPIRIT_WALK_PASS sheet and single sprite")
 
 
 func _verify_idle(board: Node, mover: BattleUnit, frame_count: int) -> void:
@@ -149,7 +173,7 @@ func _verify_idle(board: Node, mover: BattleUnit, frame_count: int) -> void:
 	var frames := {}
 	while board.time < start + 1.65:
 		assert(mover.walk < 0.0 and mover.draw_pos.is_equal_approx(position))
-		frames[posmod(floori(board._summoner_walk_phase(mover)), frame_count)] = true
+		frames[posmod(floori(board._map_walk_phase(mover)), frame_count)] = true
 		await get_tree().process_frame
 	assert(frames.size() == frame_count)
 
@@ -160,7 +184,7 @@ func _verify_attack_pause(board: Node, mover: BattleUnit) -> void:
 	for entry in board.units:
 		var u: BattleUnit = entry
 		phases[u] = u.idle_time(board.time)
-	var phase: float = board._summoner_walk_phase(mover)
+	var phase: float = board._map_walk_phase(mover)
 	var duel: DuelView = board._open_duel(mover, target, Color.WHITE, Color.WHITE)
 	await get_tree().create_timer(0.25).timeout
 	_assert_map_idle_held(board, phases)
@@ -172,7 +196,7 @@ func _verify_attack_pause(board: Node, mover: BattleUnit) -> void:
 	while duel._tails > 0 or duel._puppets[1].state != DuelPuppet.PoseState.IDLE:
 		await get_tree().process_frame
 	assert(duel._idle_paused[0] and duel._idle_paused[1])
-	assert(duel._sprites[0].texture == initial and board._summoner_walk_phase(mover) == phase)
+	assert(duel._sprites[0].texture == initial and board._map_walk_phase(mover) == phase)
 	_assert_map_idle_held(board, phases)
 	await duel.attack(1, {"type": "attack"}, Color.WHITE)
 	assert(duel._idle_paused[0] and duel._idle_paused[1])
@@ -184,18 +208,18 @@ func _verify_attack_pause(board: Node, mover: BattleUnit) -> void:
 	for entry in phases:
 		var u: BattleUnit = entry
 		assert(u.idle_time(board.time) > phases[u])
-	assert(board._summoner_walk_phase(mover) > phase)
+	assert(board._map_walk_phase(mover) > phase)
 	await _verify_popup_skip(board, mover, target)
 	for melee in [true, false]:
-		var start: float = board._summoner_walk_phase(mover)
+		var start: float = board._map_walk_phase(mover)
 		if melee:
 			board._anim_melee(mover, target, "fire")
 		else:
 			board._anim_cast(mover, target, "fire")
 		await get_tree().create_timer(0.10).timeout
-		assert(board._summoner_walk_phase(mover) == start and mover.anim_offset != Vector2.ZERO)
+		assert(board._map_walk_phase(mover) == start and mover.anim_offset != Vector2.ZERO)
 		await get_tree().create_timer(0.60).timeout
-		assert(board._summoner_walk_phase(mover) > start and mover.anim_offset == Vector2.ZERO)
+		assert(board._map_walk_phase(mover) > start and mover.anim_offset == Vector2.ZERO)
 	for spirit in [mover.spirit, target.spirit, LegacySpirit.new()]:
 		var slot: Control = board._battle_info_icon(spirit, 60)
 		add_child(slot)
@@ -247,7 +271,7 @@ func _check_popup_windup(duel: DuelView, board: Node, mover: BattleUnit, initial
 		phase: float, other_phase: float, phases: Dictionary) -> void:
 	await get_tree().create_timer(0.3).timeout
 	assert(duel._sprites[0].texture == initial and duel._idle_paused[0])
-	assert(board._summoner_walk_phase(mover) == phase)
+	assert(board._map_walk_phase(mover) == phase)
 	_assert_map_idle_held(board, phases)
 	assert(duel._idle_paused[1] and duel._puppets[1].elapsed == other_phase)
 

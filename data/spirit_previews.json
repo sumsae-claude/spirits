@@ -1024,8 +1024,8 @@
 				"frames": 40,
 				"offset_x": -200,
 				"offset_y": -120,
-				"seconds": 1.29,
-				"release": 0.25,
+				"seconds": 1.24,
+				"release": 0.375,
 				"impact": 0.475,
 				"sync_hit": true,
 				"effect": {
@@ -1095,17 +1095,17 @@
 				"offset_x": -200,
 				"offset_y": -120,
 				"seconds": 1.32,
-				"release": 0.3,
-				"impact": 0.575,
+				"release": 0.4,
+				"impact": 0.5,
 				"sync_hit": true,
 				"effect": {
 					"frame_width": 640,
 					"frame_height": 240,
 					"frames": 40,
 					"offset_x": -200,
-					"offset_y": -125,
+					"offset_y": -120,
 					"start_frame": 0,
-					"impact_frame": 23
+					"impact_frame": 20
 				}
 			},
 			"current_slash": {
@@ -1164,9 +1164,9 @@
 				"frames": 40,
 				"offset_x": -200,
 				"offset_y": -120,
-				"seconds": 1.54,
-				"release": 0.25,
-				"impact": 0.475,
+				"seconds": 1.48,
+				"release": 0.4,
+				"impact": 0.5,
 				"sync_hit": true,
 				"effect": {
 					"frame_width": 640,
@@ -1175,7 +1175,7 @@
 					"offset_x": -200,
 					"offset_y": -120,
 					"start_frame": 0,
-					"impact_frame": 19
+					"impact_frame": 20
 				}
 			},
 			"jaw_bite": {

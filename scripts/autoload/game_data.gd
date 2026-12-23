@@ -288,10 +288,16 @@ func has_spirit_preview(s: Spirit) -> bool:
 	return not s is Summoner and _spirit_previews.has(s.species_id) and not bool(_spirit_previews[s.species_id].get("duel_only", false))
 
 
+# 전투 전용 초상화 설정과 필드 걷기 시트 유무를 독립적으로 판별한다.
+func has_spirit_walk(s: Spirit) -> bool:
+	var sheet := spirit_preview_texture(s, "walk")
+	return sheet != null and sheet.get_width() == WALK_FRAMES * sheet.get_height()
+
+
 func spirit_preview_texture(s: Spirit, image_name: String) -> Texture2D:
 	if s is Summoner or not _spirit_previews.has(s.species_id):
 		return null
-	if image_name != "duel_idle" and not has_spirit_preview(s):
+	if image_name != "duel_idle" and image_name != "walk" and not has_spirit_preview(s):
 		return null
 	var path := "%s/%s/%s.webp" % [SPIRIT_PREVIEW_DIR, s.species_id, image_name]
 	if not _sprite_cache.has(path):

@@ -3445,7 +3445,7 @@ func _animate_move(u: BattleUnit, c: Vector2i) -> void:
 	u.cell = c
 	if route.is_empty():
 		return
-	var native_walk := u.is_summoner or GameData.has_spirit_preview(u.spirit)
+	var native_walk := u.is_summoner or GameData.has_spirit_walk(u.spirit)
 	u.walk_cycle_phase = _map_walk_phase(u)
 	u.walk = 0.0
 	var tw := create_tween()
@@ -4038,7 +4038,7 @@ func _load_battle_art() -> void:
 func _draw_unit(u: BattleUnit) -> void:
 	var p := u.draw_pos + u.anim_offset
 	var el_color := GameData.element_color(u.spirit.element())
-	var sampled_walk := GameData.has_spirit_preview(u.spirit)
+	var sampled_walk := GameData.has_spirit_walk(u.spirit)
 	var walk_frame := floori(_map_walk_phase(u))
 	var tex := GameData.spirit_preview_walk_frame(u.spirit, walk_frame) if sampled_walk else GameData.battle_sprite_for(u.spirit)
 	var summoner_walk := tex as AnimatedTexture if u.is_summoner else null
@@ -4281,7 +4281,7 @@ func _draw_preview_ghost() -> void:
 	var rect := Rect2(p + Vector2(-30, -36), Vector2(60, 60))
 	if tex is AnimatedTexture:
 		tex = GameData.summoner_map_frame(tex, posmod(floori(_map_walk_phase(active)), tex.frames))
-	elif GameData.has_spirit_preview(active.spirit):
+	elif GameData.has_spirit_walk(active.spirit):
 		tex = GameData.spirit_preview_walk_frame(active.spirit, floori(_map_walk_phase(active)))
 		if active.walk_left:
 			rect.size.x *= -1.0

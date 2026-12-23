@@ -145,3 +145,10 @@ godot --headless --path . --fixed-fps 30 --quit-after 24000 \
 ```
 
 실제 1-3 전투에서 명중·회피 및 HP·MP를 확인한다. `--check-popups`는 우측 시전자와 3배속 도중 탭 건너뛰기를 검사한다. 화면 녹화는 GL Compatibility에서 같은 씬을 30FPS 영화 모드로 실행한다. 영상은 전투창만 남기고 지도를 제거해 MP4로 제공한다. 픽스처에서 `SCRIPT ERROR`가 한 줄이라도 발생한 실행은 실패로 처리한다.
+
+## 물 정령 필드 이동 24종
+- 등록 18종은 `assets/spirit_previews/<species_id>/walk.webp` 사용. 기존 필드 대기 10 FPS, 이동 거리 동기화, 좌우 반전 및 미리보기 경로를 공유한다. 전투·초상화의 duel_only 판정은 유지한다.
+- 거북·펭귄 6종은 `art/water_walk/<시안 ID>/walk.webp`에 보관한다. 등록 후 실제 게임 ID 폴더로 복사하고 spirit_previews.json 등록을 확인한다. 시안 worldtortoise와 기존 풀 정령 ID 충돌에 주의한다.
+- 악어 시안 gatoregg / swampgator / gatorlord 순으로 게임 gatoregg / babygator / swampgator에 대응한다.
+- 기존 이동 영상 21종(새싹 꼬마거북 포함)에서 루프를 추출했다. 물방울이·파도정령·해일령은 걷기 원화에서 다리를 분리해 만든 임시 모션으로 보폭과 발 겹침 검토가 필요하다.
+- 24장 모두 896×112 무손실 WebP, 서로 다른 8프레임 및 외곽 투명 확인. Godot 4.7.2 헤드리스에서 물 18종과 기존 불 6종의 시트 로드, 프레임 순환, 미리보기 이동·반전·대기 호출과 기존 worldtortoise 대체 경로 확인. 모바일 실기 미검증.

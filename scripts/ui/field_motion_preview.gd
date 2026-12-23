@@ -19,7 +19,7 @@ func setup(spirit: Spirit) -> void:
 	_spirit = spirit
 	_sprite = GameData.battle_sprite_for(spirit)
 	_sheet = _sprite as AnimatedTexture if spirit is Summoner else null
-	_sampled_walk = GameData.has_spirit_preview(spirit)
+	_sampled_walk = GameData.has_spirit_walk(spirit)
 	_grass = GameData.battle_tex("bg_grass")
 	custom_minimum_size = Vector2(0, 318)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE

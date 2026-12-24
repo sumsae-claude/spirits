@@ -1,5 +1,7 @@
 # 정령계약자 애니메이션 1차 검수
 
+> **2차 수정**: 아래 QA-02·03·05~08은 원본 재추출로 고쳤다. 추가로 찾은 결함과 도구, 남은 문제는 [HANDOFF의 2차 검수](HANDOFF.md#물불-정령-애니메이션-2차-검수와-수정)에 있다.
+
 **출시 판정 보류.** 기준은 `review/water-spirit-animation`의 `c25130f57b5e67073a93725689f88516355d5d58`. 통합 작업은 [review/animation-quality-pass](https://github.com/sumsae-claude/spirits/tree/review/animation-quality-pass)에서만 진행했다.
 
 ## 대상과 검증 깊이

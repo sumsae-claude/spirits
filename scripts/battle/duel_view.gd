@@ -315,6 +315,8 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 	var layer := Control.new()
 	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.size = fx.size
+	if fx.sheet != null and fx.sample_atlas == null:
+		layer.size.y = FIELD_H   # 발밑 마법진이 HP 줄 높이에서 직선으로 잘리지 않게 한다
 	layer.clip_contents = true
 	_field.add_child(layer)
 	layer.add_child(fx)

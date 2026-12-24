@@ -138,7 +138,7 @@ func _draw() -> void:
 		_draw_sample(t)
 		return
 	var veil := smoothstep(0, 0.14, t) * (1.0 - smoothstep(0.82, 1.0, t))
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.075, 0.055, 0.15, veil * 0.16))
+	draw_rect(Rect2(Vector2.ZERO, (get_parent() as Control).size), Color(0.075, 0.055, 0.15, veil * 0.16))
 	if t < release_start:
 		_windup(t / release_start)
 	elif t < impact_time:
@@ -156,15 +156,17 @@ func _draw_sample(t: float) -> void:
 	draw_set_transform(origin, 0, Vector2(facing, 1.0))
 	var offset := Vector2(float(sample["offset_x"]), float(sample["offset_y"]))
 	if sample_effect != null:
-		_draw_sample_effect(frame)
+		_draw_sample_effect(t * count)
 	draw_texture_rect_region(sample_atlas, Rect2(offset, dimensions), Rect2(source, dimensions), Color.WHITE, false, true)
 	draw_set_transform(Vector2.ZERO)
 
 
-func _draw_sample_effect(frame: int) -> void:
+## clock: 시전 칸 단위 시각. effect.rate는 시전 한 칸에 넘어가는 이펙트 칸 수(기본 1)이며
+## impact_frame은 이펙트 칸 기준이다.
+func _draw_sample_effect(clock: float) -> void:
 	var effect: Dictionary = sample["effect"]
-	var release := int(effect["start_frame"])
-	var effect_frame := frame - release
+	var rate := float(effect.get("rate", 1))
+	var effect_frame := floori(minf(clock, float(sample["frames"]) - 0.001) * rate) - int(float(effect["start_frame"]) * rate)
 	var impact := int(effect["impact_frame"])
 	if effect_frame < 0 or effect_frame >= int(effect["frames"]) or (not hit and effect_frame >= impact):
 		return
@@ -184,7 +186,7 @@ func _windup(q: float) -> void:
 	var open := smoothstep(0.0, 0.6, q)
 	if sheet != null:
 		# 마법진: 발밑에서 프레임 0→3으로 피어나며 커진다 + 금빛 입자가 솟는다
-		_sheet(0, 3.0 * smoothstep(0.0, 0.85, q), origin + Vector2(0, 44), lerpf(110.0, 190.0, smoothstep(0.0, 0.7, q)), smoothstep(0.0, 0.12, q))
+		_sheet(0, 3.0 * smoothstep(0.0, 0.85, q), origin + Vector2(0, 44), lerpf(110.0, 190.0, smoothstep(0.0, 0.7, q)), smoothstep(0.0, 0.12, q) * (1.0 - smoothstep(0.8, 1.0, q)))   # 발사 뒤엔 층이 캐릭터 위로 올라가므로 그 전에 사라진다
 		_rising_sparks(q, 1.0)
 	if int(profile.get("tails", 0)) > 0:
 		_flame_tails(open, alpha, q)
@@ -238,7 +240,6 @@ func _release(q: float) -> void:
 		_heaven_flame(q)
 		return
 	if sheet != null:
-		_sheet(0, 3.0, origin + Vector2(0, 44), 190.0 + 30.0 * q, 1.0 - smoothstep(0.0, 0.45, q))
 		_rising_sparks(1.0 + q, 1.0 - smoothstep(0.0, 0.5, q))
 		_sheet_volley(q)
 		return

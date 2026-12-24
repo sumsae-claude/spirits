@@ -24,15 +24,18 @@ CELL = 112
 # pick: 원본이 뚝뚝 끊기는 영상일 때 번지지 않은 프레임만 직접 고른 목록
 # gap: 몸에 둘러싸인 틈을 배경으로 볼 거리(0이면 틈이 없는 몸이라 모두 채운다)
 SPIRITS = {
-    "abysswhale": dict(start=25, period=37, scale=0.19, low=10, high=34, gap=0),
-    "oceanwhale": dict(start=37, period=41, scale=0.1925, low=10, high=34, gap=16),
-    "lightdragon": dict(start=33, period=40, scale=0.16, low=17, high=38, gap=22),
-    "frogknight": dict(pick=[36, 38, 40, 43, 47, 50, 52, 55], start=36, period=20, scale=0.3225, low=17, high=38, gap=22),
-    "venomjelly": dict(start=43, period=48, scale=0.2675, low=10, high=34, gap=16),
-    "soulking": dict(start=34, period=32, scale=0.155, low=10, high=34, gap=16),
-    "heavenfox": dict(start=24, period=22, scale=0.16, low=10, high=34, gap=16),
-    "ashfox": dict(start=31, period=28, scale=0.2175, low=10, high=34, gap=16),
-    "wispimp": dict(start=39, period=21, scale=0.16, low=10, high=34, gap=16),
+    "abysswhale": dict(start=25, period=37, scale=0.19, floor=107, low=10, high=34, gap=0),
+    "oceanwhale": dict(start=37, period=41, scale=0.1925, floor=108, low=10, high=34, gap=16),
+    "lightdragon": dict(start=33, period=40, scale=0.16, floor=106, low=17, high=38, gap=22),
+    "frogknight": dict(pick=[36, 38, 40, 43, 47, 50, 52, 55], start=36, period=20, scale=0.3225, floor=103, low=17, high=38, gap=22),
+    "venomjelly": dict(start=43, period=48, scale=0.2675, floor=105, low=10, high=34, gap=16),
+    "soulking": dict(start=34, period=32, scale=0.155, floor=104, low=10, high=34, gap=16),
+    "heavenfox": dict(start=24, period=22, scale=0.16, floor=104, low=10, high=34, gap=16),
+    "ashfox": dict(start=31, period=28, scale=0.2175, floor=105, low=10, high=34, gap=16),
+    "wispimp": dict(start=39, period=21, scale=0.16, floor=105, low=10, high=34, gap=16),
+    "torchimp": dict(start=44, period=18, scale=0.162, floor=105, low=10, high=34, gap=16),
+    "crimsonfox": dict(start=38, period=28, scale=0.1441, floor=105, low=10, high=34, gap=16),
+    "jellyking": dict(start=1, period=81, scale=0.2994, floor=105, low=10, high=34, gap=16),
 }
 
 
@@ -117,7 +120,7 @@ def build(name):
         pre[..., :3] *= pre[..., 3:] / 255
         # 4배로 놓은 뒤 줄여 칸 사이 미세한 떨림을 막는다
         m = np.float32([[scale * 4, 0, CELL * 2 - (left + right) / 2 * scale * 4 - d * scale * 4],
-                        [0, scale * 4, (CELL - 2) * 4 - floor * scale * 4]])
+                        [0, scale * 4, (opt["floor"] + 1) * 4 - floor * scale * 4]])
         big = cv2.warpAffine(pre, m, (CELL * 4, CELL * 4), flags=cv2.INTER_AREA if scale * 4 < 1 else cv2.INTER_CUBIC)
         small = np.clip(cv2.resize(big, (CELL, CELL), interpolation=cv2.INTER_AREA), 0, 255)
         a = small[..., 3:]

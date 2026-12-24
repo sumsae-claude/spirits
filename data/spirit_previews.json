@@ -8,8 +8,19 @@
 				"frames": 40,
 				"offset_x": -61,
 				"offset_y": -49,
-				"release": 0.43,
-				"impact": 0.62
+				"release": 0.55,
+				"impact": 0.675,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 379,
+					"frame_height": 144,
+					"frames": 36,
+					"offset_x": 32,
+					"offset_y": -57,
+					"start_frame": 22,
+					"impact_frame": 10,
+					"rate": 2
+				}
 			},
 			"foxfire_dance": {
 				"frame_width": 218,
@@ -17,8 +28,19 @@
 				"frames": 40,
 				"offset_x": -66,
 				"offset_y": -67,
-				"release": 0.46,
-				"impact": 0.7
+				"release": 0.625,
+				"impact": 0.7625,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 405,
+					"frame_height": 147,
+					"frames": 30,
+					"offset_x": 0,
+					"offset_y": -70,
+					"start_frame": 25,
+					"impact_frame": 11,
+					"rate": 2
+				}
 			}
 		}
 	},
@@ -31,8 +53,19 @@
 				"frames": 40,
 				"offset_x": -65,
 				"offset_y": -27,
-				"release": 0.29,
-				"impact": 0.58
+				"release": 0.375,
+				"impact": 0.525,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 426,
+					"frame_height": 198,
+					"frames": 50,
+					"offset_x": 1,
+					"offset_y": -115,
+					"start_frame": 15,
+					"impact_frame": 12,
+					"rate": 2
+				}
 			},
 			"inferno": {
 				"frame_width": 153,
@@ -40,8 +73,19 @@
 				"frames": 40,
 				"offset_x": -67,
 				"offset_y": -39,
-				"release": 0.32,
-				"impact": 0.53
+				"release": 0.45,
+				"impact": 0.55,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 290,
+					"frame_height": 178,
+					"frames": 44,
+					"offset_x": 93,
+					"offset_y": -121,
+					"start_frame": 18,
+					"impact_frame": 8,
+					"rate": 2
+				}
 			}
 		}
 	},
@@ -54,8 +98,19 @@
 				"frames": 40,
 				"offset_x": -60,
 				"offset_y": -52,
-				"release": 0.34,
-				"impact": 0.52
+				"release": 0.325,
+				"impact": 0.45,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 387,
+					"frame_height": 189,
+					"frames": 54,
+					"offset_x": 6,
+					"offset_y": -121,
+					"start_frame": 13,
+					"impact_frame": 10,
+					"rate": 2
+				}
 			},
 			"heaven_descent": {
 				"frame_width": 174,
@@ -63,8 +118,19 @@
 				"frames": 40,
 				"offset_x": -60,
 				"offset_y": -39,
-				"release": 0.35,
-				"impact": 0.58
+				"release": 0.375,
+				"impact": 0.475,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 450,
+					"frame_height": 208,
+					"frames": 50,
+					"offset_x": 41,
+					"offset_y": -121,
+					"start_frame": 15,
+					"impact_frame": 8,
+					"rate": 2
+				}
 			}
 		}
 	},
@@ -77,8 +143,19 @@
 				"frames": 40,
 				"offset_x": -38,
 				"offset_y": -53,
-				"release": 0.52,
-				"impact": 0.67
+				"release": 0.65,
+				"impact": 0.775,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 372,
+					"frame_height": 140,
+					"frames": 28,
+					"offset_x": 36,
+					"offset_y": -54,
+					"start_frame": 26,
+					"impact_frame": 10,
+					"rate": 2
+				}
 			},
 			"torch_swing": {
 				"frame_width": 171,
@@ -86,8 +163,19 @@
 				"frames": 40,
 				"offset_x": -78,
 				"offset_y": -64,
-				"release": 0.3,
-				"impact": 0.45
+				"release": 0.45,
+				"impact": 0.575,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 398,
+					"frame_height": 150,
+					"frames": 44,
+					"offset_x": 22,
+					"offset_y": -63,
+					"start_frame": 18,
+					"impact_frame": 10,
+					"rate": 2
+				}
 			}
 		}
 	},
@@ -100,8 +188,19 @@
 				"frames": 40,
 				"offset_x": -44,
 				"offset_y": -48,
-				"release": 0.51,
-				"impact": 0.68
+				"release": 0.675,
+				"impact": 0.7875,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 410,
+					"frame_height": 174,
+					"frames": 26,
+					"offset_x": 2,
+					"offset_y": -92,
+					"start_frame": 27,
+					"impact_frame": 9,
+					"rate": 2
+				}
 			},
 			"ghost_fire": {
 				"frame_width": 154,
@@ -109,8 +208,19 @@
 				"frames": 40,
 				"offset_x": -53,
 				"offset_y": -53,
-				"release": 0.39,
-				"impact": 0.57
+				"release": 0.45,
+				"impact": 0.6,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 413,
+					"frame_height": 197,
+					"frames": 44,
+					"offset_x": 14,
+					"offset_y": -110,
+					"start_frame": 18,
+					"impact_frame": 12,
+					"rate": 2
+				}
 			}
 		}
 	},
@@ -123,8 +233,19 @@
 				"frames": 40,
 				"offset_x": -44,
 				"offset_y": -42,
-				"release": 0.38,
-				"impact": 0.55
+				"release": 0.4,
+				"impact": 0.525,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 430,
+					"frame_height": 203,
+					"frames": 48,
+					"offset_x": 0,
+					"offset_y": -117,
+					"start_frame": 16,
+					"impact_frame": 10,
+					"rate": 2
+				}
 			},
 			"soul_blaze": {
 				"frame_width": 159,
@@ -132,8 +253,19 @@
 				"frames": 40,
 				"offset_x": -52,
 				"offset_y": -57,
-				"release": 0.4,
-				"impact": 0.61
+				"release": 0.525,
+				"impact": 0.6375,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 426,
+					"frame_height": 191,
+					"frames": 38,
+					"offset_x": 10,
+					"offset_y": -112,
+					"start_frame": 21,
+					"impact_frame": 9,
+					"rate": 2
+				}
 			}
 		}
 	},

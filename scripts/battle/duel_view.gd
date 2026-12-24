@@ -273,6 +273,11 @@ func _wait(sec: float) -> void:
 	await get_tree().create_timer(sec).timeout
 
 
+func _anchor(side: int) -> Vector2:
+	# 전용 대기 이미지의 여백은 캐릭터별로 다르므로 각자 자신의 피벗으로 복원한다.
+	return _home[side] + _sprites[side].pivot_offset
+
+
 ## hit: 이 공격이 명중하는가 (전투가 연출 전에 판정한 값). 프로파일 sync_hit이면 폭발 순간에 피격 반응을 맞춘다.
 func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", title: String = "", hit: bool = true) -> void:
 	var prof := Profiles.resolve(_fighters[side], action)
@@ -290,8 +295,8 @@ func attack(side: int, action: Dictionary, col: Color, element_fx: String = "", 
 	var fx := Sequence.new()
 	# HP·MP 줄 위 영역만 사용한다.
 	fx.size = Vector2(W - 20, FIELD_H - 70)
-	fx.configure(_fighters[side], action, _home[side] + sprite.pivot_offset,
-		_home[1 - side] + sprite.pivot_offset, col, element_fx, prof)
+	fx.configure(_fighters[side], action, _anchor(side),
+		_anchor(1 - side), col, element_fx, prof)
 	fx.hit = hit
 	var puppet := _puppets[side]
 	var defender := _puppets[1 - side]
@@ -416,7 +421,7 @@ func _pose(sprite: TextureRect, side: int, fx: Sequence, t: float, prof: Diction
 		"dive", "roll", "sweep", "scissor", "thrust":
 			# 원거리 창·화살은 발사하고, 기본 근접·돌진은 몸도 따라간다.
 			if fx.motion != "thrust" or fx.glyph not in ["spear", "thorn", "feather", "arrow"]:
-				lunge = (_home[1 - side] - _home[side]) * 0.76
+				lunge = (_anchor(1 - side) - _anchor(side)) * 0.76
 		"chant", "spiral": lunge = Vector2(0, -26)
 	var lift := -sin(release * PI) * (38 if fx.motion == "dive" else 12)
 	if str(prof.get("name", "")) == "":
@@ -432,7 +437,7 @@ func _pose(sprite: TextureRect, side: int, fx: Sequence, t: float, prof: Diction
 	var dash := _dash_amount(fx, t)
 	var span := fx.impact_time - fx.release_start
 	var rec := sin(PI * clampf((t - (fx.release_start + span * 0.16)) / (span * 0.3), 0.0, 1.0))
-	var toward: Vector2 = (_home[1 - side] - _home[side]) * maxf(0.0, float(prof["dash"]))
+	var toward: Vector2 = (_anchor(1 - side) - _anchor(side)) * maxf(0.0, float(prof["dash"]))
 	var pos: Vector2 = _home[side] + Vector2(-14 * fx.facing * charge, charge * float(prof["crouch_drop"]))
 	pos += toward * dash + Vector2(-fx.facing * float(prof["recoil"]) * rec, lift * 0.6 - 10.0 * dash)
 	sprite.position = pos

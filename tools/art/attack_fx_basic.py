@@ -141,19 +141,8 @@ def v_streamserpent(c, t):
     crown(c, t, (330, 14), 18.6, 132)
 
 
-def v_lightdragon(c, t):
-    surge(c, t, (326, 12), 19, 140)
-
-
 def v_jellyking(c, t):
     violet(c, t, (326, -6), 18.6, 165, 13)
-
-
-def v_swampgator(c, t):
-    if 19 <= t < 25:
-        q = (t - 19) / 6
-        blade(c, (306 + 34 * q, -16), 96, -0.15, 1 - smooth(0.45, 1, q))
-    surge(c, t, (330, 14), 20, 135)
 
 
 def path(*steps):
@@ -194,9 +183,7 @@ MOVES = {
     "tidesprite": (v_tidesprite, 12, 20, None, None),
     "tsunamisprite": (v_tsunamisprite, 14, 20, None, None),
     "streamserpent": (v_streamserpent, 18, 19, None, None),
-    "lightdragon": (v_lightdragon, 18, 19, None, "blade"),
     "jellyking": (v_jellyking, 18, 19, None, None),
-    "swampgator": (v_swampgator, 19, 20, None, None),
 }
 
 
@@ -236,36 +223,12 @@ def caster(plan):
     return [c[y0:y1, x0:x1] for c in cells], X + x0, Y + y0
 
 
-def dragon():
-    """광룡 시트에 구워진 네온 궤적과 보라색 테두리를 걷어 낸다. 물보라는 이펙트 층이 맡는다."""
-    cells = []
-    for f in range(FRAMES):
-        c, _ = cell("lightdragon/basic", 14 if 15 <= f <= 18 else f)
-        if 19 <= f <= 23:
-            r, g, b, a = [c[..., i] for i in range(4)]
-            lab, n = nd.label((a > 200) & (b > 215) & (g > 200) & (r < 235))
-            size = nd.sum(lab > 0, lab, np.arange(1, n + 1)) if n else np.zeros(1)
-            if size.max() > 700:
-                core = lab == 1 + int(np.argmax(size))
-                xs = np.nonzero(core)[1]
-                c[nd.binary_dilation(core, iterations=6)] = 0
-                c[nd.binary_dilation(core, iterations=26) & (r * 1.05 > g) & (b > g)] = 0
-                c[:, xs.max() - 8:] = 0
-                keep = largest(c, 3, 2)
-                top = np.arange(c.shape[0])[:, None] < np.nonzero(largest(c, 0, 5)[..., 3].any(1))[0][0] - 4
-                c[:] = np.where(top[..., None], 0, keep)
-        cells.append(c)
-    return cells
-
-
 def build(name):
     paint, start, impact, seconds, plan = MOVES[name]
     old = DATA[name]["casts"].get("basic")
     info = dict(old) if old else {}
     here = OUT / "assets/spirit_previews" / name
-    if plan == "blade":
-        save(dragon(), here / "basic.webp")
-    elif plan:
+    if plan:
         cells, ox, oy = caster(plan)
         save(cells, here / "basic.webp")
         info = {"frame_width": cells[0].shape[1], "frame_height": cells[0].shape[0], "frames": FRAMES, "offset_x": int(ox), "offset_y": int(oy),

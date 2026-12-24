@@ -967,13 +967,14 @@
 				"impact": 0.6,
 				"sync_hit": true,
 				"effect": {
-					"frame_width": 500,
-					"frame_height": 240,
-					"frames": 40,
-					"offset_x": -40,
-					"offset_y": -120,
-					"start_frame": 0,
-					"impact_frame": 24
+					"frame_width": 204,
+					"frame_height": 81,
+					"frames": 44,
+					"offset_x": 171,
+					"offset_y": -45,
+					"start_frame": 14,
+					"impact_frame": 20,
+					"rate": 2
 				}
 			},
 			"headbutt": {
@@ -1030,13 +1031,14 @@
 				"impact": 0.6,
 				"sync_hit": true,
 				"effect": {
-					"frame_width": 500,
-					"frame_height": 240,
-					"frames": 40,
-					"offset_x": -40,
-					"offset_y": -120,
-					"start_frame": 0,
-					"impact_frame": 24
+					"frame_width": 383,
+					"frame_height": 199,
+					"frames": 51,
+					"offset_x": 21,
+					"offset_y": -112,
+					"start_frame": 13,
+					"impact_frame": 22,
+					"rate": 2
 				}
 			}
 		},
@@ -1225,13 +1227,14 @@
 				"impact": 0.6,
 				"sync_hit": true,
 				"effect": {
-					"frame_width": 500,
-					"frame_height": 240,
-					"frames": 40,
-					"offset_x": -40,
-					"offset_y": -120,
-					"start_frame": 0,
-					"impact_frame": 24
+					"frame_width": 293,
+					"frame_height": 173,
+					"frames": 54,
+					"offset_x": 116,
+					"offset_y": -95,
+					"start_frame": 13,
+					"impact_frame": 22,
+					"rate": 2
 				}
 			}
 		},
@@ -1261,18 +1264,19 @@
 				"frames": 40,
 				"offset_x": -200,
 				"offset_y": -120,
-				"seconds": 2.15,
+				"seconds": 2.6,
 				"release": 0.325,
 				"impact": 0.6,
 				"sync_hit": true,
 				"effect": {
-					"frame_width": 500,
-					"frame_height": 240,
-					"frames": 40,
-					"offset_x": -40,
-					"offset_y": -120,
-					"start_frame": 0,
-					"impact_frame": 24
+					"frame_width": 303,
+					"frame_height": 204,
+					"frames": 54,
+					"offset_x": 120,
+					"offset_y": -121,
+					"start_frame": 13,
+					"impact_frame": 22,
+					"rate": 2
 				}
 			},
 			"aqua_beam": {
@@ -1281,18 +1285,19 @@
 				"frames": 40,
 				"offset_x": -200,
 				"offset_y": -120,
-				"seconds": 2.15,
+				"seconds": 2.5,
 				"release": 0.325,
 				"impact": 0.6,
 				"sync_hit": true,
 				"effect": {
-					"frame_width": 500,
-					"frame_height": 240,
-					"frames": 40,
-					"offset_x": -40,
-					"offset_y": -120,
-					"start_frame": 0,
-					"impact_frame": 24
+					"frame_width": 297,
+					"frame_height": 208,
+					"frames": 54,
+					"offset_x": 114,
+					"offset_y": -121,
+					"start_frame": 13,
+					"impact_frame": 22,
+					"rate": 2
 				}
 			}
 		},

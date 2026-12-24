@@ -2,8 +2,7 @@
 
     python3 tools/art/attack_fx_stream.py jellyking/jelly_storm
 
-광선·고리·회오리는 해일령 대해일의 물대포와 물고리를 그대로 쓰고,
-채찍은 그 물대포의 결을 편 띠(STRIP)를 곡선에 입혀 흐르게 한다.
+회오리와 물고리는 해일령 대해일의 물대포 결을 편 띠(STRIP)를 곡선에 입혀 흐르게 한다.
 시전 시트는 두 자세가 겹친 칸만 선명한 칸으로 바꾼다. 결과 위치는 SPIRITS_OUT으로 바꿀 수 있다.
 """
 import fcntl
@@ -189,20 +188,6 @@ def jelly_storm(c, t):
     burst(c, t, (328, -12), HIT, 208, 13, "violet")
 
 
-def tail_flick(c, t):
-    if 14 <= t < HIT:
-        q = (t - 14) / 10
-        blade(c, (196 + 128 * q, -10 + 6 * q), 52 + 12 * q, -0.1, smooth(-0.1, 0.1, q))
-    crown(c, t, (328, 16), HIT, 125, 13)
-
-
-def frog_slash(c, t):
-    if 14 <= t < HIT:
-        q = (t - 14) / 10
-        blade(c, (178 + 146 * q, -6), 88 + 16 * q, 0, smooth(-0.1, 0.1, q))
-    crown(c, t, (328, 16), HIT, 155, 13)
-
-
 def minnow_bubble(c, t):
     for i, (y, size) in enumerate(((-6, 30), (10, 20))):
         bubble(c, t, (84, -2), (322, y), 15.5 + i * 1.6, HIT + i * 0.9, size, 12 - 18 * i)
@@ -213,53 +198,6 @@ def serpent_bubble(c, t):
     for i, (y, size) in enumerate(((-4, 48), (18, 28), (-24, 32))):
         bubble(c, t, (122, 0), (320, y), 14 + i * 1.1, HIT + i * 0.7, size, 14 - 14 * i)
     crown(c, t, (328, 16), HIT, 150, 13)
-
-
-def wave_path(x0, x1, y0, y1, amp, k, phase):
-    x = np.linspace(x0, x1, 160)
-    v = (x - x0) / max(1, x1 - x0)
-    span = (x - x0) / 200
-    return np.stack([x, y0 + (y1 - y0) * v + amp * smooth(0, 0.25, span) * np.sin(span * k - phase)], 1)
-
-
-def head_foam(c, t, path, size):
-    """물줄기 앞머리에서 부서지는 물날."""
-    d = path[-1] - path[-14]
-    blade(c, (path[-1][0] - 6, path[-1][1]), size * smooth(13.5, 17, t), math.atan2(d[1], d[0]) * 0.6)
-
-
-def serpent_whip(c, t):
-    if 14 <= t < 30:
-        head = 128 + 206 * smooth(14, 23.5, t)
-        back = 128 + 150 * smooth(24, 30, t)
-        stream(c, wave_path(back, max(head, back + 8), 0, -4, 22, 6.5, t * 0.75), 25 * (1 - 0.5 * smooth(24, 30, t)), t * 18,
-               1 - smooth(26, 30, t), taper=(60, 14))
-        if t < HIT:
-            head_foam(c, t, wave_path(back, max(head, back + 8), 0, -4, 22, 6.5, t * 0.75), 46)
-    crown(c, t, (330, 16), HIT, 165, 14)
-
-
-def dragon_whip(c, t):
-    if 14 <= t < 31:
-        head = 118 + 216 * smooth(14, 23.5, t)
-        back = 118 + 140 * smooth(25, 31, t)
-        for side, w in ((-1, 25), (1, 30)):  # 두 물줄기가 서로 꼬인다
-            stream(c, wave_path(back, max(head, back + 8), -14, -8, 24 * side, 6.0, t * 0.7), w * (1 - 0.5 * smooth(25, 31, t)), t * 18 + side * 90,
-                   1 - smooth(27, 31, t), None if side > 0 else "deep", (50, 16))
-        if t < HIT:
-            for side in (-1, 1):
-                head_foam(c, t, wave_path(back, max(head, back + 8), -14, -8, 24 * side, 6.0, t * 0.7), 46)
-    surge(c, t, (328, 12), HIT, 165, 15)
-
-
-def aqua_beam(c, t):
-    if 14 <= t < 31:
-        grow = smooth(13.2, 21, t)
-        length = 60 + 196 * grow
-        fade = 1 - smooth(27, 31, t)
-        pulse = 1 + 0.07 * math.sin(t * 2.6)
-        put(c, JET, (112, -16), length, 0.02, fade, pivot=(0, 0.5), height=(40 + 58 * grow) * pulse * (0.45 + 0.55 * fade))
-    surge(c, t, (330, 14), 23.4, 215, 16)
 
 
 def ocean_song(c, t):
@@ -280,27 +218,23 @@ def ocean_song(c, t):
 
 
 SOFT = {1: 0, 2: 0, 3: 5, 4: 5, 36: 35, 37: 0, 38: 0, 39: 0}  # 두 자세가 겹친 앞뒤 칸
-MOVES = {  # tail_flick, frog_slash, stream_whip, aqua_beam은 반려된 시안이라 게임에 적용하지 않았다
+MOVES = {
     # 이펙트 함수, 시작 칸, 명중 칸, 바꿔 끼울 시전 칸
     "jellykid/jelly_glow": (jelly_glow, 12, 24, SOFT),
     "venomjelly/venom_sting": (venom_one, 14, 24, SOFT),
     "jellyking/venom_sting": (venom_three, 14, 24, SOFT),
     "jellyking/jelly_storm": (jelly_storm, 12, 24, SOFT),
-    "tadpole/tail_flick": (tail_flick, 14, 24, SOFT),
-    "frogknight/frog_slash": (frog_slash, 14, 24, SOFT),
     "minnow/bubble_shot": (minnow_bubble, 15, 24, {**SOFT, **{f: 25 for f in range(14, 25)}}),
     "streamserpent/bubble_shot": (serpent_bubble, 14, 24, SOFT),
-    "streamserpent/stream_whip": (serpent_whip, 14, 24, SOFT),
-    "lightdragon/stream_whip": (dragon_whip, 14, 24, {**SOFT, 12: 11, 13: 11, **{f: ("lightdragon/aqua_beam", f) for f in range(14, 25)}}),
-    "lightdragon/aqua_beam": (aqua_beam, 14, 24, SOFT),
     "oceanwhale/ocean_song": (ocean_song, 11, 24, {}),
 }
 
 
-def build(key):
-    paint, start, impact, swap = MOVES[key]
+def build(key, moves=MOVES):
+    paint, start, impact, swap, *more = moves[key]
     name, cast = key.split("/")
     info = dict(DATA[name]["casts"][cast])
+    info.update(*more)
     here = OUT / "assets/spirit_previews" / name
     if swap:
         cells = []

@@ -1,6 +1,5 @@
 """선으로 그어 만든 물 정령 공격을 그려진 물 그림으로 바꾼다.
 
-    python3 tools/art/attack_fx_stream.py                        # 전부
     python3 tools/art/attack_fx_stream.py jellyking/jelly_storm
 
 광선·고리·회오리는 해일령 대해일의 물대포와 물고리를 그대로 쓰고,
@@ -210,14 +209,6 @@ def minnow_bubble(c, t):
     crown(c, t, (328, 14), HIT, 108, 12)
 
 
-def scale_flash(c, t):
-    # 몸을 뒤집으며 흩뿌린 물방울 비늘
-    for i in range(7):
-        y0, y1 = (-26, 18, -4, 30, -34, 6, -14)[i], (-20, 14, -2, 22, -30, 4, -12)[i]
-        bubble(c, t, (74, y0 * 0.5), (320 + (i % 3) * 8, y1), 14 + i * 0.55, HIT + (i % 4) * 0.5, (20, 13, 17, 12, 14, 19, 11)[i], 8 - 5 * (i % 3))
-    burst(c, t, (328, -4), HIT, 145, 11, "sky")
-
-
 def serpent_bubble(c, t):
     for i, (y, size) in enumerate(((-4, 48), (18, 28), (-24, 32))):
         bubble(c, t, (122, 0), (320, y), 14 + i * 1.1, HIT + i * 0.7, size, 14 - 14 * i)
@@ -271,20 +262,6 @@ def aqua_beam(c, t):
     surge(c, t, (330, 14), 23.4, 215, 16)
 
 
-LANCE = trim(largest(piece("tidesprite/water_lance", 21, (0, 0, 494, 208)), 3))
-
-
-def deep_lance(c, t):
-    if 12 <= t < HIT:
-        q = ((t - 12) / 12) ** 1.5
-        for lag, op in ((0.12, 0.3), (0.06, 0.5), (0, 1)):  # 지나간 자리에 물결이 남는다
-            v = q - lag
-            if v >= 0:
-                put(c, tint(LANCE, "deep"), (112 + 226 * v, -10), 150 * (0.6 + 0.4 * smooth(0, 0.25, v)), opacity=op * smooth(-0.05, 0.05, v), pivot=(0.98, 0.5),
-                    height=34 * (0.6 + 0.4 * smooth(0, 0.25, v)))
-    surge(c, t, (328, 12), HIT, 150, 14)
-
-
 def ocean_song(c, t):
     # 노래가 굵은 물고리가 되어 퍼져 나간다
     for i, t0 in enumerate((11, 15)):
@@ -302,19 +279,8 @@ def ocean_song(c, t):
     surge(c, t, (328, 12), HIT, 185, 15)
 
 
-def egg_basic(c, t):
-    crown(c, t, (326, 14), 19, 100, 11)
-
-
-def gator_basic(c, t):
-    if 20 <= t < 25:
-        q = (t - 20) / 5
-        blade(c, (316 + 26 * q, -12), 76, -0.15, 1 - smooth(0.45, 1, q))
-    crown(c, t, (328, 16), 20.4, 128, 12)
-
-
 SOFT = {1: 0, 2: 0, 3: 5, 4: 5, 36: 35, 37: 0, 38: 0, 39: 0}  # 두 자세가 겹친 앞뒤 칸
-MOVES = {
+MOVES = {  # tail_flick, frog_slash, stream_whip, aqua_beam은 반려된 시안이라 게임에 적용하지 않았다
     # 이펙트 함수, 시작 칸, 명중 칸, 바꿔 끼울 시전 칸
     "jellykid/jelly_glow": (jelly_glow, 12, 24, SOFT),
     "venomjelly/venom_sting": (venom_one, 14, 24, SOFT),
@@ -323,15 +289,11 @@ MOVES = {
     "tadpole/tail_flick": (tail_flick, 14, 24, SOFT),
     "frogknight/frog_slash": (frog_slash, 14, 24, SOFT),
     "minnow/bubble_shot": (minnow_bubble, 15, 24, {**SOFT, **{f: 25 for f in range(14, 25)}}),
-    "minnow/scale_flash": (scale_flash, 14, 24, {}),
     "streamserpent/bubble_shot": (serpent_bubble, 14, 24, SOFT),
     "streamserpent/stream_whip": (serpent_whip, 14, 24, SOFT),
     "lightdragon/stream_whip": (dragon_whip, 14, 24, {**SOFT, 12: 11, 13: 11, **{f: ("lightdragon/aqua_beam", f) for f in range(14, 25)}}),
     "lightdragon/aqua_beam": (aqua_beam, 14, 24, SOFT),
-    "abysswhale/water_lance": (deep_lance, 12, 24, {}),
     "oceanwhale/ocean_song": (ocean_song, 11, 24, {}),
-    "gatoregg/basic": (egg_basic, 18, 19, {}),
-    "babygator/basic": (gator_basic, 19, 20, {}),
 }
 
 
@@ -369,5 +331,5 @@ def build(key):
 
 
 if __name__ == "__main__":
-    for key in sys.argv[1:] or MOVES:
+    for key in sys.argv[1:]:
         build(key)

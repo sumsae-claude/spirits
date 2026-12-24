@@ -126,6 +126,13 @@ func _setup(opponent: String) -> Array:
 	return [actor, target]
 
 
+# 창의 실제 캡처 해상도와 논리 UI 좌표가 다를 때도 같은 아이콘만 비교한다.
+func _pixel_rect(item: Control, shot: Image) -> Rect2i:
+	var transform := item.get_viewport().get_final_transform() * item.get_global_transform_with_canvas()
+	var rect := Rect2i(transform * Rect2(Vector2.ZERO, item.size))
+	return rect.intersection(Rect2i(Vector2i.ZERO, shot.get_size()))
+
+
 ## 팝업 안 그림들의 대기 모션 상태 (걷기 프레임·텍스처, 퍼펫 대기 시계, 위치)
 func _snapshot(root: Node) -> Array:
 	var out := []
@@ -141,7 +148,7 @@ func _snapshot(root: Node) -> Array:
 		for ch in t.get_children():
 			if ch is DuelPuppet:
 				puppet_t = (ch as DuelPuppet).elapsed
-		var r := Rect2i(Vector2i(t.global_position), Vector2i(t.size)).intersection(Rect2i(Vector2i.ZERO, shot.get_size()))
+		var r := _pixel_rect(t, shot)
 		var pix := hash(shot.get_region(r).get_data()) if r.has_area() else 0
 		out.append([t.get_instance_id(), t.texture.get_rid().get_id(), frame, puppet_t, t.position, pix])
 	return out
@@ -269,7 +276,11 @@ func _process(_d: float) -> void:
 		var shot := get_viewport().get_texture().get_image()
 		for side in 2:
 			var spr: TextureRect = _duel._sprites[side]
-			var r := Rect2i(Vector2i(spr.global_position), Vector2i(spr.size)).intersection(Rect2i(Vector2i.ZERO, shot.get_size()))
+			var r := _pixel_rect(spr, shot)
+			if not r.has_area():
+				push_error("Empty duel capture region")
+				failures += 1
+				continue
 			var h := hash(shot.get_region(r).get_data())
 			if _duel_pix[side] != 0 and h != _duel_pix[side]:
 				_duel_changes += 1

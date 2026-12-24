@@ -1,9 +1,9 @@
-extends Control
+extends "res://tests/water_spirit_animation/review.gd"
 ## Run after tools/animation_inventory.py. -- --focus, --walk, or full popup matrix.
-const Arena = preload("res://assets/battle/bg_water.png")
 const Preview = preload("res://scripts/ui/field_motion_preview.gd")
 const Opponents = ["dewdrop", "swampgator", "glowfairy", "torchimp", "lightdragon", "guardian_fire", "summoner_water"]
 var failures := 0
+var running := 0
 var caption := Label.new()
 
 func unit(id: String) -> Spirit:
@@ -31,13 +31,32 @@ func _run() -> void:
 	add_child(caption)
 	caption.position = Vector2(24, 190)
 	caption.add_theme_font_size_override("font_size", 26)
-	if "--walk" in args:
+	if "--field" in args or "--play" in args:
+		await field(roster, "--play" in args)
+	elif "--walk" in args:
 		await walks(roster)
+	elif "--grid" in args:
+		for first in range(0, actions.size(), 4):
+			print("GRID ", first, " frame=", Engine.get_process_frames())
+			for i in mini(4, actions.size()-first):
+				var row: PackedStringArray = actions[first+i]
+				for side in 2:
+					var holder := Control.new()
+					holder.size = Vector2(720,1280)
+					holder.scale = Vector2(0.5,0.5)
+					holder.position = Vector2(side*360, i*312-65)
+					add_child(holder)
+					running += 1
+					popup(row, Opponents[(first+i)%7], side==0, holder)
+			while running:
+				await get_tree().process_frame
+		print("GRID_DONE errors=", failures)
 	else:
 		if "--focus" in args:
 			actions = [actions[0]]
 		var n := 0
 		for row in actions:
+			if "--matrix" in args: print("MATRIX ", n)
 			var ids := Opponents if "--matrix" in args else [Opponents[n % Opponents.size()]]
 			if "--focus" in args:
 				ids = ["dewdrop","swampgator"]
@@ -48,16 +67,25 @@ func _run() -> void:
 		print("QA_POPUPS ", n, " errors=", failures)
 	get_tree().quit(1 if failures else 0)
 
-func popup(row: PackedStringArray, id: String, hit: bool) -> void:
+func popup(row: PackedStringArray, id: String, hit: bool, holder: Control = null) -> void:
 	var actor := unit(row[0])
 	var defender := unit(id)
 	var action := {"type":"attack"} if row[12] == "basic" else {"type":"sskill" if actor is Summoner else "skill", "skill_id":row[12]}
-	caption.text = "%s · %s\n%s · %s" % [row[1],row[13],defender.display_name(),"명중" if hit else "회피"]
-	var duel := DuelView.open(self, actor, defender, Arena, Color.WHITE, Color.WHITE)
+	var title := caption
+	if holder != null:
+		title = Label.new()
+		holder.add_child(title)
+		title.position = Vector2(22,176)
+		title.add_theme_font_size_override("font_size", 37)
+	title.text = "%s · %s\n%s · %s" % [row[1],row[13],defender.display_name(),"명중" if hit else "회피"]
+	var duel := DuelView.open(self if holder == null else holder, actor, defender, Arena, Color.WHITE, Color.WHITE)
 	await get_tree().process_frame
 	inspect.call_deferred(duel, hit)
 	await duel.attack(0, action, GameData.element_color(actor.element()), "", row[13], hit)
 	await duel.finish()
+	if holder != null:
+		holder.queue_free()
+		running -= 1
 	await get_tree().process_frame
 
 func inspect(duel: DuelView, hit: bool) -> void:
@@ -101,3 +129,60 @@ func walks(roster: Array) -> void:
 		await get_tree().create_timer(5.3).timeout
 		page.queue_free()
 	print("QA_WALK ",roster.size())
+
+func field(roster: Array, play: bool) -> void:
+	var placeholder := Node.new()
+	get_tree().root.add_child(placeholder)
+	get_tree().current_scene = placeholder
+	GameState.new_game("하린", "fire")
+	GameState.flags["battle_anim"] = true
+	GameState.cleared_stages = ["1-1", "1-2"]
+	GameState.start_stage(GameData.find_node("1-3")["node"])
+	for frame in 24:
+		await get_tree().process_frame
+
+	var board := get_tree().current_scene
+	board.tut_queue.clear()
+	board._show_next_tutorial()
+	assert(board._duel_enabled())
+	var actor: BattleUnit = board.vanguard_unit
+	var target: BattleUnit = board.stage_enemy_units[0]
+	assert(actor != null and target != null and target != board.enemy_summoner_unit)
+
+
+	var origin := actor.cell
+	var dest := origin
+	for y in board.grid.rows:
+		for x in board.grid.cols:
+			var cell := Vector2i(x,y)
+			if board.grid.distance(origin,cell) != 2 or not board.grid.is_walkable(cell):
+				continue
+			var path: Array = board.grid.path(origin,cell,board._occupied(actor),board._move_cost_fn(actor))
+			if path.size() == 2 and board.grid.to_pixel(cell).x != actor.draw_pos.x:
+				dest = cell
+				break
+	assert(dest != origin)
+	board._cam_focus(actor.draw_pos,true)
+	var checked := 0
+	for row in roster:
+		if play and row[0] != "dewdrop":
+			continue
+		actor.spirit = unit(row[0])
+		actor.is_summoner = actor.spirit is Summoner
+		if play:
+			await get_tree().create_timer(1.7).timeout
+		for cycle in (2 if play else 10):
+			for cell in [dest,origin]:
+				var phase: float = board._map_walk_phase(actor)
+				await board._animate_move(actor,cell)
+				var change: float = board._map_walk_phase(actor) - phase
+				if change < 3.99 or not actor.draw_pos.is_equal_approx(board.grid.to_pixel(cell)):
+					print("FIELD_FAIL ",row[0]," ",change)
+					failures += 1
+		checked += 1
+	print("FIELD_CHECK ",checked," errors=",failures)
+	if play:
+		await get_tree().create_timer(0.6).timeout
+		_place_target(board,actor,target,1)
+		await _review_attack(board,actor,target,["dewdrop","basic",15],true)
+		await get_tree().create_timer(1.0).timeout

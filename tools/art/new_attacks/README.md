@@ -41,6 +41,6 @@ python3 tools/art/new_attacks/fire_casts.py art/spirit_sheets/fire_motion <출�
 결과 `casts.json`을 `data/spirit_previews.json`에 병합하고 시트와 `duel_idle.webp`, 초상화·걷기(`walk_v2.webp`를 `walk.webp`로)·피격 그림을 `assets/spirit_previews/<id>/`에 넣으면 적용된다. 용암 꼬리치기만 원본에서 몸이 서 있어 전체 그림을 앞뒤로 조금 움직이고, 염천 섬광은 가는 빛 화살 칸을 뺐다. 기본 공격은 전용 동작이 없다.
 
 원본에서 바꾼 기술 셋(사용자 요청):
-- 태양 불꽃: 긴 빛 창을 빼고, 손에 햇빛을 모아 터뜨리는 다른 원본(`art/walk_sources/sunbean_flare.mp4`)을 쓴다. `python3 tools/art/new_attacks/sun_flare.py art/walk_sources/sunbean_flare.mp4 art/spirit_sheets/fire_motion`이 `sunbean/solar_flare_v2.webp`를 만들고 `fire_casts.py`가 이것을 먼저 쓴다.
+- 태양 불꽃: 긴 빛 창을 빼고, 손에 햇빛을 모으는 다른 원본(`art/walk_sources/sunbean_flare.mp4`)에 이글거리는 태양(붉은 타격 효과를 금빛으로 물들여 만듦)이 떠올라 터지는 효과를 얹는다. `python3 tools/art/new_attacks/sun_flare.py art/walk_sources/sunbean_flare.mp4 art/spirit_sheets/fire_motion`이 `sunbean/solar_flare_v2.webp`를 만들고 `fire_casts.py`가 이것을 먼저 쓴다.
 - 화산룡 용암 숨결: 용암뇽보다 커 보이도록 입에서 멀어질수록 1.5배까지 키운다.
-- 업화대마법사 불꽃 고리: 고리 세 개가 차례로 뻗어 나간다.
+- 업화대마법사 불꽃 고리: 고리 세 개가 좁은 간격으로 차례로 나오고 세 번째가 두 정령의 중간쯤에 선다.

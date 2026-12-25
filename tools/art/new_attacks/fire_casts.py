@@ -13,7 +13,7 @@ X0, Y0, W, H, D, FPS = -150, -121, 644, 208, 328, 18
 # (종족, 기술): 효과가 시작되는 x(색 보정 경계, None은 몸과 겹침), 효과가 몸을 떠나는 칸, 명중 칸, 타격 효과 배율
 J = {
  ('emberbean','bean_firework'): (87,21,27,2.7), ('blazebean','flame_burst'): (109,23,27,1.5), ('blazebean','inferno'): (74,15,22,1.4),
- ('sunbean','inferno'): (104,16,21,1.6), ('sunbean','solar_flare'): (None,0,20,2.3), ('cindernewt','ember_spit'): (122,19,24,2.6),
+ ('sunbean','inferno'): (104,16,21,1.6), ('sunbean','solar_flare'): (None,0,24,2.3), ('cindernewt','ember_spit'): (122,19,24,2.6),
  ('cindernewt','magma_tail'): (None,0,23,1.4), ('lavanewt','ember_spit'): (127,18,23,2.7), ('lavanewt','lava_breath'): (107,0,16,1.6),
  ('volcadrake','lava_breath'): (107,0,19,2.0), ('volcadrake','volcano_roar'): (None,0,17,1.7), ('glowfairy','glow_dust'): (92,15,21,1.8),
  ('glowfairy','moth_dance'): (84,18,24,1.4), ('flamemoth','glow_dust'): (103,14,20,1.6), ('flamemoth','wing_flare'): (None,0,21,1.4),
@@ -85,14 +85,14 @@ def rings(F):
             if t <= 0: continue
             z = (1 + .1 * n * t) * np.interp(f, (25 + n, 27 + n, 30 + n, 34 + n), (1, .85, .45, 0)); al = min(1, t * 2) * np.interp(f, (28 + n, 33 + n), (1, 0))
             if z < .06: continue
-            px = cx + 56 * (n - 1 + t * (2 - t)); s = cv2.warpAffine(ring, np.float32([[z, 0, px - 47 * z], [0, z, 20 + cy - cy * z]]), (W_, H_), flags=cv2.INTER_LINEAR) * al
+            px = cx + 25 * (n - 1 + t * (2 - t)); s = cv2.warpAffine(ring, np.float32([[z, 0, px - 47 * z], [0, z, 20 + cy - cy * z]]), (W_, H_), flags=cv2.INTER_LINEAR) * al
             c = s + c * (1 - s[..., 3:] / 255)
         out.append(c)
     return out
 def build(key):
     i, k = key; cut, a, b, burst = J[key]; c = M[i]['casts'][k]
     v2 = os.path.exists(f'{R}{i}/{k}_v2.webp'); s = np.asarray(Image.open(f"{R}{i}/{k}{'_v2' if v2 else ''}.webp").convert('RGBA')); w, h = c['frame_width'], c['frame_height']; ox, oy = c['offset_x'], c['offset_y']
-    if v2: w, h, ox = 240, 208, -90          # sun_flare.py가 만든 시트
+    if v2: w, h, ox = 360, 208, -90          # sun_flare.py가 만든 시트
     f0 = s[:h, :w, 3] > 200; feet = int(np.nonzero(f0.sum(1) > 2)[0][-1]) + 1; gx = np.arange(w)[None, :, None]
     def frame(f):
         y = s[f // 5 * h:f // 5 * h + h, f % 5 * w:f % 5 * w + w]
@@ -102,12 +102,12 @@ def build(key):
         m = np.clip((gx - cut) / 12 + .5, 0, 1).astype(np.float32)          # 위치는 그대로 두고 효과 쪽 색만 맑게 한다
         fx = gold(x) if key in GOLD or (k == 'bean_firework' and f >= 25) else warm(x)
         return body * (1 - m) + fx * m
-    F = [premul(s[f // 5 * h:f // 5 * h + h, f % 5 * w:f % 5 * w + w]) if v2 else frame(f) for f in range(35 if v2 else 40)]
+    F = [premul(s[f // 5 * h:f // 5 * h + h, f % 5 * w:f % 5 * w + w]) if v2 else frame(f) for f in range(39 if v2 else 40)]
     # 대기 그림(256px 초상화를 112px로 표시)과 몸 크기·발 높이를 맞춘다
     def box(im): q = np.nonzero((im[..., 3] > 128).sum(1) > 2)[0]; return q[0], q[-1] + 1
     pt = box(np.asarray(Image.open(f'{R}{i}/portrait.webp').convert('RGBA'))); bt = box(F[0])
     Z = float(np.clip((pt[1] - pt[0]) * .4375 / (bt[1] - bt[0]), .95, 1.75)); ox *= Z; oy = pt[1] * .4375 - 56 - bt[1] * Z
-    tl = list(range(35)) if v2 else list(range(1, 39))
+    tl = list(range(39)) if v2 else list(range(1, 39))
     if key == ('volcadrake', 'lava_breath'): F = [breath(x, 103, 61, 1.5) for x in F]; oy -= 50 * Z
     if key == ('infernomage', 'fire_ring'): F = rings(F); oy -= 20 * Z
     if k == 'sky_flare': tl = [min(f, 12) if f < 15 else f for f in tl if not 15 <= f <= 22]          # 가는 빛 화살은 뺀다

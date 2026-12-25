@@ -4,15 +4,18 @@ S=__import__('os').environ['WALK_TMP']+'/';M=json.load(open(S+'mapping.json'))
 L={'grass_bean':[(27,24),(55,24),(26,24)],'wind_hawk':[(24,35),(10,19),(45,19)],
 'grass_oak':[(46,34),(15,25),(15,25)],'grass_bellflower':[(11,24),(46,27),(48,30)],'grass_dandelion':[(35,24),(39,24),(30,24)],'grass_deer':[(44,24),(44,27),(59,28)],
 'wind_glider':[(43,24),(69,24),(27,25)],'wind_bunny':[(37,16),(36,16),(13,16)],'wind_cloudsheep':[(67,23),(68,24),(18,22)],'wind_bat':[(67,21),(67,21),(67,22)],
-'wind_cat':[(64,23),(20,24),(49,25)],'wind_griffin':[(65,13),(9,13),(65,13)],'grass_hedgehog':[(35,17),(59,16),(51,36)]}
-CUT={k:json.load(open(S+f'walkin/{k}.cuts.json')) for k in L};CUT['wind_hawk']=[0,434,824,1280]
+'wind_cat':[(64,23),(20,24),(49,25)],'wind_griffin':[(65,13),(9,13),(65,13)],'grass_hedgehog':[(34,16),(59,16),(22,16)]}
+# 느린 동작으로 다시 만든 영상: (영상, 칸, 시작, 길이)
+REDO={('grass_hedgehog',0):('redo_pair',0,32,39),('grass_deer',0):('redo_pair',1,34,42),('wind_griffin',0):('redo_griffin',0,5,28),('wind_griffin',1):('redo_griffin',1,5,28),('wind_griffin',2):('redo_griffin',2,5,28)}
+CUT={k:json.load(open(S+f'walkin/{k}.cuts.json')) for k in [*L,'redo_pair','redo_griffin']};CUT['wind_hawk']=[0,434,824,1280]
 def largest(a,solo=False):
     n,l,s,_=cv2.connectedComponentsWithStats((a>(150 if solo else 40)).astype(np.uint8))
     keep=np.isin(l,[i for i in range(1,n) if s[i,4]>(.9 if solo else .02)*s[1:,4].max()])
     return np.where(cv2.dilate(keep.astype(np.uint8),np.ones((5,5) if solo else (3,3)))>0,a,0)
 def build(nm,r,start,p,cell=112):
     solo=nm in('wind_griffin','grass_bellflower','grass_hedgehog','wind_glider')
-    K=np.load(S+f'walkin/{nm}.npy',mmap_mode='r');c=CUT[nm];fr=[np.array(K[start+round(p*i/8)][:,c[r]:c[r+1]]).astype(np.float32) for i in range(8)]
+    src,q0,start,p=REDO.get((nm,r),(nm,r,start,p))
+    K=np.load(S+f'walkin/{src}.npy',mmap_mode='r');c=CUT[src];fr=[np.array(K[53 if (src,q0,i)==('redo_griffin',2,0) else start+round(p*i/8)][:,c[q0]:c[q0+1]]).astype(np.float32) for i in range(8)]
     for f in fr:f[...,3]=largest(f[...,3],solo)
     if r==2 and nm=='wind_hawk':
         # 화면 끝에서 잘린 날개를 깃털 모양으로 마무리한다

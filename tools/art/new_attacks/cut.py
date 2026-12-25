@@ -14,7 +14,8 @@ def cut(name,r,x0=740,x1=1330):
     d=lab-b
     # 종이·그림자: 색조가 종이와 비슷하고 진하지 않은 곳
     chroma=np.hypot(d[...,1],d[...,2]);ink=(L<b[0]-float(TH))|(chroma>TC)
-    if name in MANUAL and r in MANUAL[name]:pass
+    if (name,r) in FORCE:
+        fm=np.zeros(ink.shape,np.uint8);cv2.fillPoly(fm,[np.int32(FORCE[(name,r)])-np.int32([int(x0*k),int(y[r]*k)+6])],1);ink=ink|(fm>0)
     # 발밑 그림자: 아래쪽에서는 더 진해야 외곽선으로 본다
     def solve(ink):
         ink=cv2.morphologyEx(ink.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((3,3),np.uint8))
@@ -49,6 +50,7 @@ def cut(name,r,x0=740,x1=1330):
             disc=np.clip((rr-np.hypot(xx2-cx,yy2-cy))/(rr*.4),0,1);a=np.maximum(a,disc*.9)
     ys,xs=np.nonzero(a>.1);x,yy=xs.min(),ys.min();ww,hh=xs.max()-x+1,ys.max()-yy+1;OFF[(name,r)]=(max(x-3,0),max(yy-3,0));o=np.dstack([c[...,::-1],(a*255)]).astype(np.uint8)[max(yy-3,0):yy+hh+3,max(x-3,0):x+ww+3]
     return Image.fromarray(o)
+FORCE={}  # 원본 좌표 다각형: 반드시 몸으로 볼 곳
 DAND={0:((325,190),(82,80)),1:((325,105),(86,72)),2:((335,130),(40,40))}
 GLOW={0:[(395,82,88)],1:[(495,118,56)],2:[(335,92,108),(493,73,34)]}
 HOLE={('grass_deer',2),('grass_deer',1),('grass_deer',0),('grass_bean',2),('grass_bellflower',1),('grass_bellflower',2),('grass_oak',1),('grass_oak',2),('grass_hedgehog',1),('grass_hedgehog',2),('wind_glider',2),('wind_glider',0),('wind_glider',1),('wind_cloudsheep',2),('wind_griffin',2),('wind_griffin',1),('wind_bunny',1),('wind_bunny',0),('wind_hawk',1),('wind_hawk',2)}

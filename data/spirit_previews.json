@@ -1518,15 +1518,98 @@
 	},
 	"pebble": {
 		"duel_only": true,
-		"casts": {}
+		"casts": {
+			"sprout_spin": {
+				"frame_width": 114,
+				"frame_height": 114,
+				"frames": 54,
+				"offset_x": -58,
+				"offset_y": -54,
+				"seconds": 2.7,
+				"release": 0.198,
+				"impact": 0.3343,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 461,
+					"frame_height": 142,
+					"frames": 37,
+					"offset_x": -62,
+					"offset_y": -64,
+					"start_frame": 3,
+					"impact_frame": 15
+				}
+			}
+		},
+		"duel_idle": {
+			"offset_x": -38,
+			"offset_y": -45
+		},
+		"hit": false
 	},
 	"boulder": {
 		"duel_only": true,
-		"casts": {}
+		"casts": {
+			"rock_slam": {
+				"frame_width": 145,
+				"frame_height": 116,
+				"frames": 51,
+				"offset_x": -74,
+				"offset_y": -56,
+				"seconds": 2.55,
+				"release": 0.209,
+				"impact": 0.452,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 514,
+					"frame_height": 208,
+					"frames": 37,
+					"offset_x": -105,
+					"offset_y": -121,
+					"start_frame": 3,
+					"impact_frame": 20
+				}
+			}
+		},
+		"duel_idle": {
+			"offset_x": -45,
+			"offset_y": -51
+		},
+		"hit": false
 	},
 	"earthgiant": {
 		"duel_only": true,
-		"casts": {}
+		"casts": {
+			"earth_rumble": {
+				"frame_width": 164,
+				"frame_height": 130,
+				"frames": 50,
+				"offset_x": -86,
+				"offset_y": -71,
+				"seconds": 2.5,
+				"release": 0.213,
+				"impact": 0.421,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 493,
+					"frame_height": 178,
+					"frames": 34,
+					"offset_x": -62,
+					"offset_y": -91,
+					"start_frame": 3,
+					"impact_frame": 18
+				},
+				"presentation": {
+					"field_flash": 0.25,
+					"shake": 9.0,
+					"shake_time": 0.35
+				}
+			}
+		},
+		"duel_idle": {
+			"offset_x": -63,
+			"offset_y": -60
+		},
+		"hit": false
 	},
 	"mossturtle": {
 		"duel_only": true,
@@ -1590,15 +1673,128 @@
 	},
 	"breezebird": {
 		"duel_only": true,
-		"casts": {}
+		"casts": {
+			"feather_whirl": {
+				"frame_width": 103,
+				"frame_height": 106,
+				"frames": 47,
+				"offset_x": -51,
+				"offset_y": -51,
+				"seconds": 2.35,
+				"release": 0.227,
+				"impact": 0.5116,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 375,
+					"frame_height": 94,
+					"frames": 28,
+					"offset_x": 3,
+					"offset_y": -31,
+					"start_frame": 11,
+					"impact_frame": 13
+				}
+			}
+		},
+		"duel_idle": {
+			"offset_x": -35,
+			"offset_y": -34
+		},
+		"hit": false
 	},
 	"stormhawk": {
 		"duel_only": true,
-		"casts": {}
+		"casts": {
+			"gale_rend": {
+				"frame_width": 588,
+				"frame_height": 179,
+				"frames": 75,
+				"offset_x": -94,
+				"offset_y": -121,
+				"seconds": 3.75,
+				"release": 0.142,
+				"impact": 0.5077,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 639,
+					"frame_height": 198,
+					"frames": 66,
+					"offset_x": -145,
+					"offset_y": -111,
+					"start_frame": 7,
+					"impact_frame": 31
+				},
+				"presentation": {
+					"field_flash": 1.0,
+					"shake": 12.0,
+					"shake_time": 0.4
+				}
+			}
+		},
+		"duel_idle": {
+			"offset_x": -81,
+			"offset_y": -53
+		},
+		"hit": false
 	},
 	"thundereagle": {
 		"duel_only": true,
-		"casts": {}
+		"casts": {
+			"thunder_dive": {
+				"frame_width": 259,
+				"frame_height": 137,
+				"frames": 54,
+				"offset_x": -136,
+				"offset_y": -88,
+				"seconds": 2.7,
+				"release": 0.198,
+				"impact": 0.3899,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 518,
+					"frame_height": 195,
+					"frames": 49,
+					"offset_x": -62,
+					"offset_y": -108,
+					"start_frame": 3,
+					"impact_frame": 18
+				},
+				"presentation": {
+					"field_flash": 0.35,
+					"shake": 11.0,
+					"shake_time": 0.45
+				}
+			},
+			"gale_rend": {
+				"frame_width": 618,
+				"frame_height": 188,
+				"frames": 75,
+				"offset_x": -124,
+				"offset_y": -121,
+				"seconds": 3.75,
+				"release": 0.142,
+				"impact": 0.5077,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 639,
+					"frame_height": 198,
+					"frames": 66,
+					"offset_x": -145,
+					"offset_y": -111,
+					"start_frame": 7,
+					"impact_frame": 31
+				},
+				"presentation": {
+					"field_flash": 1.0,
+					"shake": 12.0,
+					"shake_time": 0.4
+				}
+			}
+		},
+		"duel_idle": {
+			"offset_x": -110,
+			"offset_y": -64
+		},
+		"hit": false
 	},
 	"whirlmouse": {
 		"duel_only": true,

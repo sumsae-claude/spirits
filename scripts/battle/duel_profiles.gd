@@ -129,6 +129,7 @@ static func resolve(caster: Spirit, action: Dictionary) -> Dictionary:
 		# 스프라이트 프레임에 이미 동작과 불꽃이 들어 있다.
 		out["cast_preview"] = preview
 		out["afterimage"] = 0
+		out.merge(preview.get("presentation", {}), true)   # 기술별 섬광·흔들림
 	return out
 
 

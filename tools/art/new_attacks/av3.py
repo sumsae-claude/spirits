@@ -4,11 +4,16 @@ from PIL import Image,ImageDraw
 from av2 import *
 import av2
 N3=118;UP0,LEAN,DASH,HIT,RET,LAND=14,46,55,61,84,100
-B=P[4]['body'];I=P[4]['idle'];Z4=P[4]['z'];AX,AY=205,190
+def use(k):
+    global B,I,Z4,AX,AY,FL,BK
+    B,I,Z4=P[k]['body'],P[k]['idle'],P[k]['z'];AX,AY=((205,190),(265,190))[k-4]
+    # 어깨 위치와 날개 범위: 왼쪽(x, 폭, 아래 한계), 오른쪽(x, 폭, 아래 한계) / 부리 위치
+    FL=((165,165,205,250,160,230),(240,240,215,350,150,195))[k-4];BK=((30,-40),(48,-34))[k-4]
+use(4)
 def flap(v):
     """어깨에서 멀수록 크게 움직여 날개를 퍼덕인다. v>0이면 날개를 내린다"""
     v=float(v);h,w=B.shape[:2];pad=70;b=cv2.copyMakeBorder(B,pad,pad,pad,pad,cv2.BORDER_CONSTANT);yy,xx=np.mgrid[:h+2*pad,:w+2*pad].astype(np.float32);x,y=xx-pad,yy-pad
-    dl=np.clip((165-x)/165,0,1.3)**1.35*np.clip((205-y)/40,0,1);dr=np.clip((x-250)/160,0,1.3)**1.35*np.clip((230-y)/25,0,1)
+    dl=np.clip((FL[0]-x)/FL[1],0,1.3)**1.35*np.clip((FL[2]-y)/40,0,1);dr=np.clip((x-FL[3])/FL[4],0,1.3)**1.35*np.clip((FL[5]-y)/25,0,1)
     return cv2.remap(b,xx+(dl*10+dr*-10)*abs(v),yy-(dl*88+dr*74)*v,cv2.INTER_LINEAR),pad
 def shell(c,x,y,s,al,f):
     """몸을 감싸는 음속 충격파: 앞이 둥글고 뒤로 갈라져 흐르는 불꽃 모양"""
@@ -35,19 +40,19 @@ def fr3(f):
     # 그림자
     kn=sh=0
     if k>=0:kn=52*(ease(k/5) if k<5 else 1-sm((k-24)/22));sh=np.sin(k*2.2)*8*max(0,1-k/16)
-    for x,r in ([] if out else [(X,72*(1-min(lift,300)/480))])+[(FX+kn,72)]:
+    for x,r in [] if LY['on'] else ([] if out else [(X,72*(1-min(lift,300)/480))])+[(FX+kn,72)]:
         e=np.zeros((H,W),np.float32);cv2.ellipse(e,(int(x),G),(int(r),int(r*.18)),0,0,360,.35,-1);c*=1-cv2.GaussianBlur(e,(0,0),4)[...,None]
     if UP0<=f<LEAN and int(f)%8<8:  # 날갯짓 바람이 바닥에 인다
         puff(c,((f-UP0)%8)/8,PX,int((f-UP0)//8),5)
     if f>=LAND:puff(c,(f-LAND)/14,PX,31,8)
     # 섬광: 배경만 하얗게, 정령은 그대로 남는다
-    if k>=-1:c+=(1-c)*float(np.interp(k,[-1,1,6,13],[.25,1,1,0]))
+    if k>=-1 and not LY['on']:c+=(1-c)*float(np.interp(k,[-1,1,6,13],[.25,1,1,0]))
     fo=foe[:,::-1];fi=fo
     if 0<=k<7:w=.55*(1-k/7);fi=fo.copy();fi[...,:3]=fi[...,:3]*(1-w)+fi[...,3:]*np.float32([.75,.95,1])*w
-    D(c,fi,FX+kn+sh,G-(26*np.sin(np.pi*cl(k/9)) if k>0 else 0),fo.shape[1]/2,fo.shape[0],s=175/foe.shape[0],rot=kn*.42)
+    if not LY['on']:D(c,fi,FX+kn+sh,G-(26*np.sin(np.pi*cl(k/9)) if k>0 else 0),fo.shape[1]/2,fo.shape[0],s=175/foe.shape[0],rot=kn*.42)
     def hawk(x,a=1):
-        if pose=='idle':D(c,I,x,G,I.shape[1]/2,I.shape[0],s=Z4,sx=sx,sy=sy,rot=rot,al=a)
-        else:im,p=flap(v);D(c,im,x,G-lift-68,AX+p,AY+p,s=Z4,sx=sx,sy=sy,rot=rot,al=a)
+        if pose=='idle':D(BD(c),I,x,G,I.shape[1]/2,I.shape[0],s=Z4,sx=sx,sy=sy,rot=rot,al=a)
+        else:im,p=flap(v);D(BD(c),im,x,G-lift-68,AX+p,AY+p,s=Z4,sx=sx,sy=sy,rot=rot,al=a)
     cy=G-lift-68
     if not out:
         if DASH<=f<RET:
@@ -59,7 +64,7 @@ def fr3(f):
         if DASH<=f<RET:shell(c,X+142+4*np.sin(f*2),cy-4,112,cl((f-DASH+1)/3)*.96,f)
         hawk(X)
         if LEAN<=f<DASH:
-            u=(f-LEAN)/(DASH-LEAN);bx,by=X+30+16*u,cy-40+14*u;o=np.zeros((H,W),np.float32);cv2.circle(o,(int(bx),int(by)),int(4+13*u),1,-1,cv2.LINE_AA);c+=cv2.GaussianBlur(o,(0,0),9)[...,None]*np.float32([.35,.8,1])*1.8*u+cv2.GaussianBlur(o,(0,0),2.5)[...,None]*u
+            u=(f-LEAN)/(DASH-LEAN);bx,by=X+BK[0]+16*u,cy+BK[1]+14*u;o=np.zeros((H,W),np.float32);cv2.circle(o,(int(bx),int(by)),int(4+13*u),1,-1,cv2.LINE_AA);c+=cv2.GaussianBlur(o,(0,0),9)[...,None]*np.float32([.35,.8,1])*1.8*u+cv2.GaussianBlur(o,(0,0),2.5)[...,None]*u
             for j in range(7):  # 바람이 부리로 빨려든다
                 q=(u*1.5+j/7)%1;an=j*.9+2.2;r0=120*(1-q);t=np.linspace(0,.32,10);r=r0+70*t;band(c,np.stack([bx+np.cos(an+t*1.6)*r,by+np.sin(an+t*1.6)*r*.8],1),3*np.sin(np.pi*(t/.32*.96+.02))+.1,.8*u*np.sin(np.pi*q),[.88,.99,1],[.40,.72,.92])
         if f>=DASH:
@@ -71,6 +76,7 @@ def fr3(f):
             if 0<kk<1:crescent(c,FX+70,G-88,128,1-kk,26*(1-kk)+1.5,tl,(.90,.99,1),66)
         burst(c,k/18,feat,6,12,190,.95)
     ring(c,(k-6)/14,BL);puff(c,(k-7)/20,FX,4,11)
+    if LY['on']:return c
     if 0<=k<9:c=np.roll(c,int([10,-9,8,-6,5,-4,3,-2,0][k]),0)
     im=Image.fromarray((np.clip(c,0,1)*255).astype(np.uint8));d=ImageDraw.Draw(im);d.text((18,12),'질풍매 · 질풍 가르기',font=Ft,fill='#fff3c0',stroke_width=3,stroke_fill='#10251a');return np.array(im)
 if __name__=='__main__':

@@ -2,7 +2,7 @@
 import cv2,numpy as np,subprocess,sys
 from PIL import Image,ImageDraw
 import av
-from av import L,D,trim,comp,W,H,G,PX,FX,cl,sm,ease,Ft,S,burst,ring,bg,foe
+from av import LY,BD,L,D,trim,comp,W,H,G,PX,FX,cl,sm,ease,Ft,S,burst,ring,bg,foe
 P=av.P;leaf=av.leaf;feat=av.feat;N=90
 T=['새싹콩 · 새싹 발사','덩굴콩 · 덩굴채찍','삐약호크 · 바람 날갯짓','질풍매 · 질풍 가르기 (가안)','질풍매 · 질풍 가르기 (나안)','폭풍수호매 · 폭풍 강습']
 SRC=[0,1,3,4,4,5];HITS=[[31,36,41,46],[39],[40],[33,38,43],[36],[36]]
@@ -63,6 +63,7 @@ def crescent(c,x,y,R,al,wd=15,tilt=0,col=(.72,.93,1),half=62):
 def swirl(c,x,y,R,ph,al,wd=3.2,turns=1.5):
     t=np.linspace(0,1,46);an=ph+t*turns*6.283;r=R*(.15+.85*t);p=np.stack([x+np.cos(an)*r,y+np.sin(an)*r*.8],1);band(c,p,wd*np.sin(np.pi*np.clip(t*.93+.05,0,1))+.3,al,[.80,.95,1],[.36,.62,.78])
 def puff(c,k,x,seed,n=7):
+    seed=int(seed)
     if not 0<=k<=1:return
     g=np.random.RandomState(seed);o=np.zeros((H,W),np.float32)
     for _ in range(n):
@@ -119,17 +120,17 @@ def frame(m,f):
         elif u<30:hide=1
         elif f<back:q=ease((u-30)/11);X=-90+(PX+90)*q;Y=G-14-40*(1-q);sx=1+.15*(1-q)
         elif 0:pass
-    for x in([X] if not hide else [])+[FX]:
+    for x in [] if LY['on'] else ([X] if not hide else [])+[FX]:
         e=np.zeros((H,W),np.float32);cv2.ellipse(e,(int(x),G),(int(72 if x!=FX else 72-lift*.35),13),0,0,360,.35,-1);c*=1-cv2.GaussianBlur(e,(0,0),4)[...,None]
     fi=fo
     if last is not None and last<6:
         w=.75*(1-last/6)*min(1,weak+.05)*(.6 if m==0 else 1);fi=fo.copy();fi[...,:3]=fi[...,:3]*(1-w)+fi[...,3:]*w
-    def enemy(al=1):D(c,fi,FX+kn+sh,G-85-lift,fo.shape[1]/2,fo.shape[0]/2+85/fz-fo.shape[0]/2+(fo.shape[0]/2-85/fz),s=fz,rot=kn*.25+spin+10*np.sin(f*.5)*(lift>5),al=al)
+    def enemy(al=1):LY['on'] or D(c,fi,FX+kn+sh,G-85-lift,fo.shape[1]/2,fo.shape[0]/2+85/fz-fo.shape[0]/2+(fo.shape[0]/2-85/fz),s=fz,rot=kn*.25+spin+10*np.sin(f*.5)*(lift>5),al=al)
     im=p['body'] if pose=='body' else p['idle'];ax0={0:115,1:165,2:130,3:190,4:190,5:255}[m] if pose=='body' else im.shape[1]/2
     zz=z
     if m==2:
         # 걷기 원화의 날개 자세로 퍼덕인다: 위 → 가운데 → 아래
-        im=wing[0] if f<4 else [UP,UP,MID,DN,DN,MID][(f//2)%6];ax0=168;zz=z*.80
+        im=wing[0] if f<4 else [UP,UP,MID,DN,DN,MID][int(f//2)%6];ax0=168;zz=z*.80
         if f>=back+4:im=wing[0]
         if a0<=f<back:dy=-12-9*np.sin((f%12)/12*6.283);Y=G+dy;sx=sy=1;dx=0;X=PX;rot=-3
         base=318
@@ -139,7 +140,7 @@ def frame(m,f):
     if a0<=f<a1+4 and m!=2:
         v=(f-a0)/(a1+4-a0);o=np.zeros((H,W),np.float32);cv2.ellipse(o,(int(PX),G),(int(105*(1-v*.5)),int(24*(1-v*.5))),0,0,360,1,3,cv2.LINE_AA);c+=cv2.GaussianBlur(o,(0,0),2)[...,None]*col*np.sin(np.pi*cl(v))*.9
     def cast(al=1):
-        if not hide:D(c,im,X,Y,ax0,base,s=zz,sx=sx,sy=sy,rot=rot,al=al)
+        if not hide:D(BD(c),im,X,Y,ax0,base,s=zz,sx=sx,sy=sy,rot=rot,al=al)
     if m!=5:enemy()
     if m==0:
         cast()
@@ -233,7 +234,8 @@ def frame(m,f):
             for j in range(3):puff(c,((f+j*5)%15)/15,ex-30,30+j+(f+j*5)//15,5)
         cast()
         k=(f-h-26)/20;burst(c,k,feat,9,16,195,1);ring(c,(f-h)/14,BL);ring(c,(f-h-26)/14,BL);puff(c,(f-h-27)/18,FX,8,11)
-        if 0<=f-h<20:c[:]=np.roll(c,int(4*np.sin(f*2.6)),0)
+        if 0<=f-h<20 and not LY['on']:c[:]=np.roll(c,int(4*np.sin(f*2.6)),0)
+    if LY['on']:return c
     if m in(1,4) and 0<=f-h<5:c=np.roll(c,int([8,-6,4,-3,0][f-h]),0)
     if m in(1,4) and 0<=f-h<3:c=c+.07*(1-(f-h)/3)
     im=Image.fromarray((np.clip(c,0,1)*255).astype(np.uint8));d=ImageDraw.Draw(im);d.text((18,12),T[m],font=Ft,fill='#fff3c0',stroke_width=3,stroke_fill='#10251a');d.rectangle((0,H-3,W,H),fill='#c9a85a');return np.array(im)

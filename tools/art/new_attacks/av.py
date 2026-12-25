@@ -1,6 +1,9 @@
 import cv2,numpy as np,subprocess,sys
 from PIL import Image,ImageDraw,ImageFont
-S=__import__('os').environ['WALK_TMP']+'/';A='/home/user/spirits/assets/';W,H=1000,420;G=330;PX,FX=215,790
+S=__import__('os').environ['WALK_TMP']+'/';A='/home/user/spirits/assets/';W,H=(1158,420) if __import__('os').environ.get('SHEET') else (1000,420);G=330;PX,FX=(291,866) if W>1000 else (215,790)
+
+LY={'on':False,'body':None}   # 시트로 뽑을 때: 몸은 LY['body']에 따로 그리고 상대·그림자·글자는 뺀다
+def BD(c):return LY['body'] if LY['on'] else c
 def L(p):
     a=np.array(Image.open(p).convert('RGBA')).astype(np.float32)/255;a[...,:3]*=a[...,3:];return a
 bg=cv2.resize(np.array(Image.open(A+'battle/bg_grass.png').convert('RGB')),(W,W))[200:200+H].astype(np.float32)/255*.8
@@ -43,7 +46,7 @@ def caster_x(m,f):
 def frame(m,f):
     p=P[m];c=bg.copy();h=HIT[m];z=p['z'];n,r=p['n'],p['r'];bird=n=='wind_hawk'
     SHX=caster_x(m,f);
-    for x in(int(SHX),FX):
+    for x in(() if LY['on'] else (int(SHX),FX)):
         e=np.zeros((H,W),np.float32);cv2.ellipse(e,(x,G),(72,13),0,0,360,.35,-1);c*=1-cv2.GaussianBlur(e,(0,0),4)[...,None]
     # 맞는 쪽
     k=f-h;kn=0
@@ -51,7 +54,7 @@ def frame(m,f):
     fo=foe[:,::-1];fz=175/foe.shape[0];sh=np.sin(k*2.4)*7*max(0,1-k/14) if k>=0 else 0
     fi=fo.copy()
     if 0<=k<7:w=.75*(1-k/7);fi[...,:3]=fi[...,:3]*(1-w)+fi[...,3:]*w
-    D(c,fi,FX+kn+sh,G,fo.shape[1]/2,fo.shape[0],s=fz,rot=kn*.25,sy=1+.012*np.sin(f*.2))
+    if not LY['on']:D(c,fi,FX+kn+sh,G,fo.shape[1]/2,fo.shape[0],s=fz,rot=kn*.25,sy=1+.012*np.sin(f*.2))
     # 시전자: 숨쉬기 → 웅크림 → 발사 자세 → 복귀
     a0,a1,a2=8,20,23;back=62 if m!=1 else 54
     dx=dy=rot=0;sx=sy=1;pose='idle'
@@ -76,7 +79,7 @@ def frame(m,f):
         rot+=(1-rv)*-6
     if f>=a0 and f<a1+4 and m in(2,5,4,3,0,1):  # 기 모으기: 빛 고리
         u=(f-a0)/(a1+4-a0);o=np.zeros((H,W),np.float32);cv2.ellipse(o,(int(X),G),(int(105*(1-u*.5)),int(24*(1-u*.5))),0,0,360,1,3,cv2.LINE_AA);c+=cv2.GaussianBlur(o,(0,0),2)[...,None]*np.float32([.6,1,1] if bird else [.7,1,.5])*np.sin(np.pi*cl(u))*.9
-    D(c,im,X,Y,AX,im.shape[0],s=z,sx=sx,sy=sy,rot=rot)
+    D(BD(c),im,X,Y,AX,im.shape[0],s=z,sx=sx,sy=sy,rot=rot)
     u=f-a1;fx=p['fx'];T=(170,255,120) if not bird else (150,235,255);col=np.float32(T)/255
     if m==0:
         sp=p['parts'][:2]
@@ -126,6 +129,7 @@ def frame(m,f):
         yy,xx=np.mgrid[:hh,:w].astype(np.float32);sw=4*(xx/w);t=cv2.remap(fx,xx+3*np.sin(yy*.09+f*1.3)*xx/w,yy+sw*np.sin(xx*.06-f*1.1),cv2.INTER_LINEAR)
         ln=(FX+55-bx)*q;D(c,t,bx,by,8,205-hh*.12,s=1,sx=max(.05,ln/w),sy=(.3+.62*q)*(1+.05*np.sin(f*1.4)),rot=9,al=al*cl(u/3))
         burst(c,(f-h)/26,[l for l in P[3]['parts'][1:]]+feat,9,14,180,.95);ring(c,(f-h)/14,col);ring(c,(f-h-5)/14,col)
+    if LY['on']:return c
     if 0<=f-h<5 and m in(2,5):c=np.roll(c,int([9,-7,5,-3,0][f-h]),0)
     if 0<=f-h<3:c=c+.07*(1-(f-h)/3)
     im=Image.fromarray((np.clip(c,0,1)*255).astype(np.uint8));d=ImageDraw.Draw(im);d.text((18,12),p['t'],font=Ft,fill='#fff3c0',stroke_width=3,stroke_fill='#10251a');d.rectangle((0,H-3,W,H),fill='#c9a85a');return np.array(im)

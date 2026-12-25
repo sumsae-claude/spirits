@@ -32,10 +32,10 @@
 
 ## 불 12종 기술 23개 (시안, 게임 미적용)
 
-`art/spirit_sheets/fire_motion`의 기술 시트는 효과가 몸 바로 앞에서 끝나고, `reach` 설정을 읽는 코드가 지금 게임에 없다. `fire_reach.py`가 몸과 효과를 나눠 상대까지 닿는 현재 규격(`casts` + `_vfx`)으로 바꾼다.
+`art/spirit_sheets/fire_motion`의 기술 시트는 효과가 몸 바로 앞에서 끝나고, `reach` 설정을 읽는 코드가 지금 게임에 없다. `fire_casts.py`가 원본 동작을 자르거나 옮기지 않고 그대로 두고, 상대 쪽 타격 효과만 `_vfx`로 따로 넣어 현재 규격(`casts`)으로 바꾼다. 효과를 몸에서 잘라 상대까지 날리던 방식은 부자연스러워 사용자가 뺐다.
 
 ```
-python3 tools/art/new_attacks/fire_reach.py art/spirit_sheets/fire_motion <출력 폴더>
+python3 tools/art/new_attacks/fire_casts.py art/spirit_sheets/fire_motion <출력 폴더>
 ```
 
-결과 `casts.json`을 `data/spirit_previews.json`에 병합하고 시트와 `duel_idle.webp`, 초상화·걷기(`walk_v2.webp`를 `walk.webp`로)·피격 그림을 `assets/spirit_previews/<id>/`에 넣으면 적용된다. 태양 불꽃은 원본의 긴 창 대신 빛 구슬과 연꽃 폭발로 바꿨다. 기본 공격은 전용 동작이 없다.
+결과 `casts.json`을 `data/spirit_previews.json`에 병합하고 시트와 `duel_idle.webp`, 초상화·걷기(`walk_v2.webp`를 `walk.webp`로)·피격 그림을 `assets/spirit_previews/<id>/`에 넣으면 적용된다. 용암 꼬리치기만 원본에서 몸이 서 있어 전체 그림을 앞뒤로 조금 움직이고, 염천 섬광은 가는 빛 화살 칸을 뺐다. 기본 공격은 전용 동작이 없다.

@@ -11,7 +11,7 @@ def run(i):
     T=(a*w[None,:,None,None]).reshape(n,-1);G=T@T.T;q=np.diag(G);M=np.sqrt(np.maximum(q[:,None]+q[None]-2*G,0));best=None
     for p in range(18,31):
         for s in range(2,n-p):
-            if i=='flamemoth' and any(66<=s+round(p*j/8)<=80 for j in range(8)):continue   # 눈 감는 칸
+            if i=='flamemoth' and not(s<=9 and 24<=p<=28):continue   # 이후 구간은 걸음이 멈칫하고 눈을 감는다
             k=[s+round(p*j/8) for j in range(9)];st=np.array([M[k[j],k[j+1]] for j in range(7)]+[M[k[7],s]]);half=np.mean([M[k[j],k[j+4]] for j in range(4)])
             # 이음매가 다른 칸 사이보다 크지 않고, 칸 간격이 고르고, 두 걸음이 서로 다른 구간
             e=st.std()/st.mean()+.6*max(0,st[7]/np.median(st)-1)+.5*M[s,s+p]/half

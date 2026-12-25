@@ -11,4 +11,4 @@
 
 ## 불 12종(콩·도롱뇽·나비·마법사)
 
-`WALK_TMP=<작업 폴더>`를 정한 뒤 `fire_walk_key.py key` → `fire_walk_build.py` 순서로 실행하면 `<작업 폴더>/fw/out/<id>.webp`(896×112, 8칸)가 나온다. 원본 영상은 `art/walk_sources/<id>.mp4`(기존 생성분, 추가 비용 없음). 몸통을 고정해 좌우로 밀리지 않고, 8칸이 한 주기가 되도록 고른 결과는 `art/spirit_sheets/fire_motion/<id>/walk_v2.webp`에 있다(게임 미적용).
+`WALK_TMP=<작업 폴더>`를 정한 뒤 `fire_walk_key.py key` → `fire_walk_build.py` 순서로 실행하면 `<작업 폴더>/fw/out/<id>.webp`(896×112, 8칸)가 나온다. 원본 영상은 `art/walk_sources/<id>.mp4`(기존 생성분, 추가 비용 없음). 몸통을 고정해 좌우로 밀리지 않고, 8칸이 한 주기가 되도록 고른 결과는 `art/spirit_sheets/fire_motion/<id>/walk_v2.webp`에 있다(게임 적용 완료).

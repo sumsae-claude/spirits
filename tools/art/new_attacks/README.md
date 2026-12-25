@@ -29,3 +29,13 @@
 ## 꽃사슴·꼬마날다람 계열 시안 (av4.py, 게임 미적용)
 
 꽃잎 날리기, 덩굴 찌르기, 신록의 파동 / 회오리 슝슝, 칼바람 활공, 천공의 대폭풍. 크레딧 미사용. 사용자 확인 후 export.py로 적용한다.
+
+## 불 12종 기술 23개 (시안, 게임 미적용)
+
+`art/spirit_sheets/fire_motion`의 기술 시트는 효과가 몸 바로 앞에서 끝나고, `reach` 설정을 읽는 코드가 지금 게임에 없다. `fire_reach.py`가 몸과 효과를 나눠 상대까지 닿는 현재 규격(`casts` + `_vfx`)으로 바꾼다.
+
+```
+python3 tools/art/new_attacks/fire_reach.py art/spirit_sheets/fire_motion <출력 폴더>
+```
+
+결과 `casts.json`을 `data/spirit_previews.json`에 병합하고 시트와 초상화·걷기·피격 그림을 `assets/spirit_previews/<id>/`에 넣으면 적용된다. 태양 불꽃은 원본의 긴 창 대신 빛 구슬과 연꽃 폭발로 바꿨다. 기본 공격은 전용 동작이 없다.

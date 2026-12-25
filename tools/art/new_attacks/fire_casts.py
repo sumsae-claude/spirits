@@ -3,6 +3,7 @@
 python3 fire_casts.py <fire_motion 폴더> <출력 폴더>  → <출력>/<id>/<기술>.webp, _vfx.webp, duel_idle.webp, casts.json
 좌표 원점은 시전 정령 중심, 상대 중심은 (328, 0)."""
 import json, os, sys
+import cv2
 import numpy as np
 from multiprocessing import Pool
 from PIL import Image
@@ -12,13 +13,13 @@ X0, Y0, W, H, D, FPS = -150, -121, 644, 208, 328, 18
 # (종족, 기술): 효과가 시작되는 x(색 보정 경계, None은 몸과 겹침), 효과가 몸을 떠나는 칸, 명중 칸, 타격 효과 배율
 J = {
  ('emberbean','bean_firework'): (87,21,27,2.7), ('blazebean','flame_burst'): (109,23,27,1.5), ('blazebean','inferno'): (74,15,22,1.4),
- ('sunbean','inferno'): (104,16,21,1.6), ('sunbean','solar_flare'): (108,11,24,1.9), ('cindernewt','ember_spit'): (122,19,24,2.6),
+ ('sunbean','inferno'): (104,16,21,1.6), ('sunbean','solar_flare'): (None,0,20,2.3), ('cindernewt','ember_spit'): (122,19,24,2.6),
  ('cindernewt','magma_tail'): (None,0,23,1.4), ('lavanewt','ember_spit'): (127,18,23,2.7), ('lavanewt','lava_breath'): (107,0,16,1.6),
- ('volcadrake','lava_breath'): (107,0,19,1.6), ('volcadrake','volcano_roar'): (None,0,17,1.7), ('glowfairy','glow_dust'): (92,15,21,1.8),
+ ('volcadrake','lava_breath'): (107,0,19,2.0), ('volcadrake','volcano_roar'): (None,0,17,1.7), ('glowfairy','glow_dust'): (92,15,21,1.8),
  ('glowfairy','moth_dance'): (84,18,24,1.4), ('flamemoth','glow_dust'): (103,14,20,1.6), ('flamemoth','wing_flare'): (None,0,21,1.4),
  ('skyfiremoth','wing_flare'): (None,0,16,1.4), ('skyfiremoth','sky_flare'): (82,0,23,1.7), ('matchkid','match_flick'): (114,14,21,2.6),
  ('matchkid','magic_trick'): (72,24,27,2.7), ('flamemage','match_flick'): (122,17,24,2.7), ('flamemage','fire_ring'): (109,16,25,1.5),
- ('infernomage','fire_ring'): (133,16,25,1.5), ('infernomage','hellfire'): (125,14,19,1.5),
+ ('infernomage','fire_ring'): (133,16,24,1.7), ('infernomage','hellfire'): (125,14,19,1.5),
 }
 
 def premul(a):
@@ -41,7 +42,7 @@ def warm(a, soft=False):
     al = np.maximum(a[..., 3:], 1) / 255; c = a[..., :3] / al; hi, lo = c.max(-1), c.min(-1); st = lambda x, p, q: np.clip((x - p) / (q - p), 0, 1)
     cool = st(c[..., 2] - c[..., 1], -18, 14)                         # 파랑이 초록보다 세면 보랏빛
     if soft: k = 1 - cool * (1 - st(hi, 225, 250))
-    else: k = np.maximum(st((c[..., 0] - c[..., 2]) / np.maximum(hi, 1), .22, .5) * (1 - cool), st(lo, 165, 215))
+    else: k = np.maximum(st((c[..., 0] - c[..., 2]) / np.maximum(hi, 1), .22, .5) * (1 - cool), np.maximum(st(lo, 165, 215), st(np.minimum(c[..., 0], c[..., 1]), 180, 215)))
     return a * k[..., None]
 def gold(a):
     """색이 옅은 빛가루·빛고리를 밝기에 따라 주황→금빛→흰빛으로 다시 물들인다."""
@@ -67,9 +68,31 @@ def sheet(fr, path):
     Image.fromarray(np.clip(o + .5, 0, 255).astype(np.uint8)).save(path, quality=90, method=4)
     return dict(frame_width=int(w), frame_height=int(h), frames=len(fr), offset_x=int(x0) + X0, offset_y=int(y0) + Y0)
 
+def breath(a, mx, my, S, pad=50):
+    """입(mx,my)에서 멀어질수록 숨결을 S배까지 키운다. 몸은 그대로고 이음매가 없다."""
+    h, w = a.shape[:2]; X, Y = np.meshgrid(np.arange(w + 130, dtype=np.float32), np.arange(h + 2 * pad, dtype=np.float32) - pad)
+    u = np.arange(w + 130, dtype=np.float32) - mx; g = 1 + (S - 1) * np.clip(u / 45, 0, 1)
+    dx = np.where(u > 0, np.cumsum(np.where(u > 0, 1 / g, 0)), u)          # 1배에서 S배로 서서히
+    return np.maximum(cv2.remap(a, np.broadcast_to((mx + dx).astype(np.float32), X.shape).copy(), (my + (Y - my) / g).astype(np.float32), cv2.INTER_LINEAR), 0)
+def rings(F):
+    """업화대마법사: 불꽃 고리가 하나로 끝나지 않고 두 개 더 차례로 뻗어 나간다."""
+    cx, cy = 168, 70; src = np.pad(F[21], ((0, 0), (0, 60), (0, 0))); q = src[:, cx:cx + 48]; yy, xx = np.mgrid[0:q.shape[0], 0:48]
+    e = np.hypot(xx / 37, (yy - cy) / 57); q = q * ((e > .55) & (yy < 126))[..., None]; ring = np.concatenate([q[:, :0:-1], q], 1).astype(np.float32); out = []        # 지팡이가 겹치지 않은 오른쪽 절반을 뒤집어 온전한 고리를 만든다
+    for f, a in enumerate(F):
+        c = np.pad(a, ((20, 30), (0, 190), (0, 0))); H_, W_ = c.shape[:2]
+        for n in (1, 2):
+            t = np.clip((f - 14 - 2.5 * n) / 4, 0, 1)
+            if t <= 0: continue
+            z = (1 + .1 * n * t) * np.interp(f, (25 + n, 27 + n, 30 + n, 34 + n), (1, .85, .45, 0)); al = min(1, t * 2) * np.interp(f, (28 + n, 33 + n), (1, 0))
+            if z < .06: continue
+            px = cx + 56 * (n - 1 + t * (2 - t)); s = cv2.warpAffine(ring, np.float32([[z, 0, px - 47 * z], [0, z, 20 + cy - cy * z]]), (W_, H_), flags=cv2.INTER_LINEAR) * al
+            c = s + c * (1 - s[..., 3:] / 255)
+        out.append(c)
+    return out
 def build(key):
     i, k = key; cut, a, b, burst = J[key]; c = M[i]['casts'][k]
-    s = np.asarray(Image.open(f'{R}{i}/{k}.webp').convert('RGBA')); w, h = c['frame_width'], c['frame_height']; ox, oy = c['offset_x'], c['offset_y']
+    v2 = os.path.exists(f'{R}{i}/{k}_v2.webp'); s = np.asarray(Image.open(f"{R}{i}/{k}{'_v2' if v2 else ''}.webp").convert('RGBA')); w, h = c['frame_width'], c['frame_height']; ox, oy = c['offset_x'], c['offset_y']
+    if v2: w, h, ox = 240, 208, -90          # sun_flare.py가 만든 시트
     f0 = s[:h, :w, 3] > 200; feet = int(np.nonzero(f0.sum(1) > 2)[0][-1]) + 1; gx = np.arange(w)[None, :, None]
     def frame(f):
         y = s[f // 5 * h:f // 5 * h + h, f % 5 * w:f % 5 * w + w]
@@ -79,12 +102,14 @@ def build(key):
         m = np.clip((gx - cut) / 12 + .5, 0, 1).astype(np.float32)          # 위치는 그대로 두고 효과 쪽 색만 맑게 한다
         fx = gold(x) if key in GOLD or (k == 'bean_firework' and f >= 25) else warm(x)
         return body * (1 - m) + fx * m
-    F = [frame(f) for f in range(40)]
+    F = [premul(s[f // 5 * h:f // 5 * h + h, f % 5 * w:f % 5 * w + w]) if v2 else frame(f) for f in range(35 if v2 else 40)]
     # 대기 그림(256px 초상화를 112px로 표시)과 몸 크기·발 높이를 맞춘다
     def box(im): q = np.nonzero((im[..., 3] > 128).sum(1) > 2)[0]; return q[0], q[-1] + 1
     pt = box(np.asarray(Image.open(f'{R}{i}/portrait.webp').convert('RGBA'))); bt = box(F[0])
     Z = float(np.clip((pt[1] - pt[0]) * .4375 / (bt[1] - bt[0]), .95, 1.75)); ox *= Z; oy = pt[1] * .4375 - 56 - bt[1] * Z
-    tl = list(range(1, 39))
+    tl = list(range(35)) if v2 else list(range(1, 39))
+    if key == ('volcadrake', 'lava_breath'): F = [breath(x, 103, 61, 1.5) for x in F]; oy -= 50 * Z
+    if key == ('infernomage', 'fire_ring'): F = rings(F); oy -= 20 * Z
     if k == 'sky_flare': tl = [min(f, 12) if f < 15 else f for f in tl if not 15 <= f <= 22]          # 가는 빛 화살은 뺀다
     hitn, N = tl.index(b), len(tl); imp = np.asarray(Image.open(f"{R}impacts/{c['reach']['impact_style']}_impact.png").convert('RGBA')); B, E = [], []
     for n, f in enumerate(tl):

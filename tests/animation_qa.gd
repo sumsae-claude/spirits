@@ -27,7 +27,7 @@ func _run() -> void:
 		if row[12] == "basic":
 			roster.append(row)
 		actions.append(row)
-	assert(roster.size() == 98 and actions.size() == 286)
+	assert(roster.size() == 101 and actions.size() == 295)
 	add_child(caption)
 	caption.position = Vector2(24, 190)
 	caption.add_theme_font_size_override("font_size", 26)

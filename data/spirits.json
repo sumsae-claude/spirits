@@ -282,11 +282,11 @@
 		"summon_mp": 10
 	},
 	"pebble": {
-		"name": "새싹이",
+		"name": "새싹콩",
 		"element": "grass",
 		"wild": true,
 		"catch": 1.0,
-		"desc": "머리에 큰 잎 두 장을 단 씨앗 정령. 햇볕을 쬐면 기운이 난다.",
+		"desc": "콩깍지에서 갓 나온 새싹 정령. 햇볕을 쬐면 기운이 난다.",
 		"base": {
 			"hp": 24,
 			"mp": 10,
@@ -312,11 +312,11 @@
 		"summon_mp": 6
 	},
 	"boulder": {
-		"name": "덩굴거인",
+		"name": "덩굴콩",
 		"element": "grass",
 		"wild": false,
 		"catch": 0.7,
-		"desc": "굵은 덩굴로 몸을 엮어 올린 거대한 풀의 정령.",
+		"desc": "덩굴을 팔처럼 다루는 콩 정령. 힘이 세고 튼튼하다.",
 		"base": {
 			"hp": 32,
 			"mp": 13,
@@ -350,11 +350,11 @@
 		"summon_mp": 10
 	},
 	"mossturtle": {
-		"name": "이끼거북",
+		"name": "도토링",
 		"element": "grass",
 		"wild": true,
 		"catch": 1.0,
-		"desc": "등에 이끼 정원을 키우는 느긋한 거북 정령.",
+		"desc": "도토리 모자를 쓴 느긋한 정령. 보기보다 단단하다.",
 		"base": {
 			"hp": 28,
 			"mp": 10,
@@ -385,11 +385,11 @@
 		"summon_mp": 6
 	},
 	"oaktortoise": {
-		"name": "고목거북",
+		"name": "참나령",
 		"element": "grass",
 		"wild": false,
 		"catch": 0.7,
-		"desc": "등껍질에서 고목이 자라난 오래된 정령.",
+		"desc": "참나무의 기운이 깃든 정령. 걸을 때마다 낙엽이 흩날린다.",
 		"base": {
 			"hp": 39,
 			"mp": 13,
@@ -414,7 +414,7 @@
 				"level": 1
 			},
 			{
-				"id": "quake",
+				"id": "leaf_gale",
 				"level": 15
 			}
 		],
@@ -423,11 +423,11 @@
 		"summon_mp": 10
 	},
 	"breezebird": {
-		"name": "산들새",
+		"name": "삐약호크",
 		"element": "wind",
 		"wild": true,
 		"catch": 1.0,
-		"desc": "머리깃이 돌돌 말린 청록 꼬마새. 산들바람을 타고 다닌다.",
+		"desc": "바람 타는 연습을 하는 아기 매 정령. 삐약거리며 날갯짓한다.",
 		"base": {
 			"hp": 20,
 			"mp": 12,
@@ -453,11 +453,11 @@
 		"summon_mp": 6
 	},
 	"stormhawk": {
-		"name": "폭풍매",
+		"name": "질풍매",
 		"element": "wind",
 		"wild": false,
 		"catch": 0.7,
-		"desc": "날갯짓 한 번에 돌풍을 일으키는 매 정령.",
+		"desc": "날갯짓 한 번에 질풍을 일으키는 매 정령.",
 		"base": {
 			"hp": 26,
 			"mp": 16,
@@ -482,7 +482,7 @@
 				"level": 1
 			},
 			{
-				"id": "tempest",
+				"id": "gale_rend",
 				"level": 12
 			}
 		],
@@ -491,11 +491,11 @@
 		"summon_mp": 10
 	},
 	"whirlmouse": {
-		"name": "회오리쥐",
+		"name": "꼬마날다람",
 		"element": "wind",
 		"wild": true,
 		"catch": 1.0,
-		"desc": "작은 회오리를 일으키며 뛰어다니는 쥐 정령.",
+		"desc": "작은 회오리를 타고 다니는 꼬마 날다람쥐 정령.",
 		"base": {
 			"hp": 17,
 			"mp": 11,
@@ -526,11 +526,11 @@
 		"summon_mp": 6
 	},
 	"galemouse": {
-		"name": "질풍쥐",
+		"name": "질풍날다람",
 		"element": "wind",
 		"wild": false,
 		"catch": 0.7,
-		"desc": "눈에 보이지 않을 만큼 빠른 쥐 정령.",
+		"desc": "바람을 가르며 활공하는 날다람쥐 정령.",
 		"base": {
 			"hp": 23,
 			"mp": 15,
@@ -555,7 +555,7 @@
 				"level": 1
 			},
 			{
-				"id": "tempest",
+				"id": "gale_glide",
 				"level": 15
 			}
 		],
@@ -2144,11 +2144,11 @@
 		"summon_mp": 15
 	},
 	"earthgiant": {
-		"name": "대지거인",
+		"name": "세계수콩",
 		"element": "grass",
 		"wild": false,
 		"catch": 0.45,
-		"desc": "숲을 업은 거인 모습의 정령. 튼튼해서 앞에 세우기 좋다.",
+		"desc": "세계수의 힘을 품은 콩의 수호자. 튼튼해서 앞에 세우기 좋다.",
 		"base": {
 			"hp": 46,
 			"mp": 20,
@@ -2182,11 +2182,11 @@
 		"summon_mp": 15
 	},
 	"budling": {
-		"name": "꽃봉오리",
+		"name": "방울링",
 		"element": "grass",
 		"wild": true,
 		"catch": 1.0,
-		"desc": "꽃봉오리 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"desc": "방울꽃을 머리에 쓴 꼬마 정령. 멀리서 공격하는 것이 특기다.",
 		"base": {
 			"hp": 18,
 			"mp": 16,
@@ -2217,11 +2217,11 @@
 		"summon_mp": 6
 	},
 	"flowerfairy": {
-		"name": "꽃요정",
+		"name": "초롱령",
 		"element": "grass",
 		"wild": false,
 		"catch": 0.7,
-		"desc": "꽃 요정 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"desc": "초롱꽃 불빛을 밝히는 정령. 멀리서 공격하는 것이 특기다.",
 		"base": {
 			"hp": 24,
 			"mp": 22,
@@ -2255,11 +2255,11 @@
 		"summon_mp": 10
 	},
 	"gardenqueen": {
-		"name": "화원여왕",
+		"name": "백화선령",
 		"element": "grass",
 		"wild": false,
 		"catch": 0.45,
-		"desc": "꽃밭 여왕 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"desc": "흰 꽃잎을 두른 고고한 꽃의 정령. 멀리서 공격하는 것이 특기다.",
 		"base": {
 			"hp": 31,
 			"mp": 27,
@@ -2293,11 +2293,11 @@
 		"summon_mp": 15
 	},
 	"rockling": {
-		"name": "바위돌이",
+		"name": "가시몽",
 		"element": "grass",
 		"wild": true,
 		"catch": 1.0,
-		"desc": "작은 바위 모습의 정령. 무엇보다 단단해서 쉽게 쓰러지지 않는다.",
+		"desc": "풀잎 가시를 두른 작은 고슴도치 정령. 무엇보다 단단해서 쉽게 쓰러지지 않는다.",
 		"base": {
 			"hp": 28,
 			"mp": 10,
@@ -2328,11 +2328,11 @@
 		"summon_mp": 6
 	},
 	"rockshell": {
-		"name": "바위등껍질",
+		"name": "덤불가시",
 		"element": "grass",
 		"wild": false,
 		"catch": 0.7,
-		"desc": "바위 등껍질 모습의 정령. 무엇보다 단단해서 쉽게 쓰러지지 않는다.",
+		"desc": "덤불 가시를 세우는 고슴도치 정령. 무엇보다 단단해서 쉽게 쓰러지지 않는다.",
 		"base": {
 			"hp": 38,
 			"mp": 14,
@@ -2366,11 +2366,11 @@
 		"summon_mp": 10
 	},
 	"rockfort": {
-		"name": "바위성채",
+		"name": "백갑수호치",
 		"element": "grass",
 		"wild": false,
 		"catch": 0.45,
-		"desc": "걸어 다니는 바위 성 모습의 정령. 무엇보다 단단해서 쉽게 쓰러지지 않는다.",
+		"desc": "흰 갑옷을 입은 고슴도치 수호자. 무엇보다 단단해서 쉽게 쓰러지지 않는다.",
 		"base": {
 			"hp": 48,
 			"mp": 17,
@@ -2404,11 +2404,11 @@
 		"summon_mp": 15
 	},
 	"mudball": {
-		"name": "흙방울",
+		"name": "홀씨몽",
 		"element": "grass",
 		"wild": true,
 		"catch": 1.0,
-		"desc": "흙 방울 모습의 정령. 상태이상으로 상대를 괴롭힌다.",
+		"desc": "민들레 홀씨를 머리에 인 꼬마 정령. 상태이상으로 상대를 괴롭힌다.",
 		"base": {
 			"hp": 20,
 			"mp": 16,
@@ -2439,11 +2439,11 @@
 		"summon_mp": 6
 	},
 	"mudlump": {
-		"name": "진흙덩이",
+		"name": "질풍홀씨",
 		"element": "grass",
 		"wild": false,
 		"catch": 0.7,
-		"desc": "진흙 덩이 모습의 정령. 상태이상으로 상대를 괴롭힌다.",
+		"desc": "질풍에 홀씨를 실어 보내는 정령. 상태이상으로 상대를 괴롭힌다.",
 		"base": {
 			"hp": 27,
 			"mp": 22,
@@ -2477,11 +2477,11 @@
 		"summon_mp": 10
 	},
 	"mudgiant": {
-		"name": "진흙거인",
+		"name": "풍황민들레",
 		"element": "grass",
 		"wild": false,
 		"catch": 0.45,
-		"desc": "진흙 거인 모습의 정령. 상태이상으로 상대를 괴롭힌다.",
+		"desc": "하늘 바람을 다스리는 민들레의 왕. 상태이상으로 상대를 괴롭힌다.",
 		"base": {
 			"hp": 34,
 			"mp": 27,
@@ -2515,11 +2515,11 @@
 		"summon_mp": 15
 	},
 	"leafkid": {
-		"name": "잎새꼬마",
+		"name": "꽃사슴",
 		"element": "grass",
 		"wild": true,
 		"catch": 1.0,
-		"desc": "잎사귀 꼬마 모습의 정령. 빠르게 파고들어 공격한다.",
+		"desc": "등에 꽃잎 무늬가 있는 아기 사슴 정령. 빠르게 파고들어 공격한다.",
 		"base": {
 			"hp": 18,
 			"mp": 12,
@@ -2550,11 +2550,11 @@
 		"summon_mp": 6
 	},
 	"leafwarrior": {
-		"name": "잎새전사",
+		"name": "숲사슴",
 		"element": "grass",
 		"wild": false,
 		"catch": 0.7,
-		"desc": "잎 방패 전사 모습의 정령. 빠르게 파고들어 공격한다.",
+		"desc": "숲길을 누비는 사슴 정령. 빠르게 파고들어 공격한다.",
 		"base": {
 			"hp": 24,
 			"mp": 16,
@@ -2588,11 +2588,11 @@
 		"summon_mp": 10
 	},
 	"thornknight": {
-		"name": "가시기사",
+		"name": "신록사슴",
 		"element": "grass",
 		"wild": false,
 		"catch": 0.45,
-		"desc": "가시 갑옷 기사 모습의 정령. 빠르게 파고들어 공격한다.",
+		"desc": "뿔에 꽃을 피운 신록의 사슴 정령. 빠르게 파고들어 공격한다.",
 		"base": {
 			"hp": 31,
 			"mp": 20,
@@ -2626,11 +2626,11 @@
 		"summon_mp": 15
 	},
 	"worldtortoise": {
-		"name": "세계수거북",
+		"name": "신록거목령",
 		"element": "grass",
 		"wild": false,
 		"catch": 0.45,
-		"desc": "나무를 품은 거북 모습의 정령. 튼튼해서 앞에 세우기 좋다.",
+		"desc": "숲을 지키는 거대한 나무 정령. 튼튼해서 앞에 세우기 좋다.",
 		"base": {
 			"hp": 46,
 			"mp": 20,
@@ -2651,7 +2651,7 @@
 		"cost": 3,
 		"skills": [
 			{
-				"id": "quake",
+				"id": "leaf_gale",
 				"level": 1
 			},
 			{
@@ -2820,11 +2820,11 @@
 		"summon_mp": 15
 	},
 	"thundereagle": {
-		"name": "뇌우독수리",
+		"name": "폭풍수호매",
 		"element": "wind",
 		"wild": false,
 		"catch": 0.45,
-		"desc": "번개 독수리 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"desc": "폭풍을 거느리는 수호매 정령. 멀리서 공격하는 것이 특기다.",
 		"base": {
 			"hp": 31,
 			"mp": 27,
@@ -2845,7 +2845,7 @@
 		"cost": 3,
 		"skills": [
 			{
-				"id": "tempest",
+				"id": "gale_rend",
 				"level": 1
 			},
 			{
@@ -2858,11 +2858,11 @@
 		"summon_mp": 15
 	},
 	"typhoonmouse": {
-		"name": "태풍쥐",
+		"name": "천공수호람",
 		"element": "wind",
 		"wild": false,
 		"catch": 0.45,
-		"desc": "태풍 쥐 모습의 정령. 빠르게 파고들어 공격한다.",
+		"desc": "하늘을 지키는 날다람쥐 정령. 빠르게 파고들어 공격한다.",
 		"base": {
 			"hp": 31,
 			"mp": 20,
@@ -2883,7 +2883,7 @@
 		"cost": 3,
 		"skills": [
 			{
-				"id": "tempest",
+				"id": "gale_glide",
 				"level": 1
 			},
 			{
@@ -2896,11 +2896,11 @@
 		"summon_mp": 15
 	},
 	"cloudegg": {
-		"name": "구름알",
+		"name": "꼬마바람토끼",
 		"element": "wind",
 		"wild": true,
 		"catch": 1.0,
-		"desc": "구름 껍질 알 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"desc": "큰 귀로 바람을 듣는 꼬마 토끼 정령. 멀리서 공격하는 것이 특기다.",
 		"base": {
 			"hp": 18,
 			"mp": 16,
@@ -2931,11 +2931,11 @@
 		"summon_mp": 6
 	},
 	"thundercloud": {
-		"name": "번개구름",
+		"name": "질풍토끼",
 		"element": "wind",
 		"wild": false,
 		"catch": 0.7,
-		"desc": "번개 구름 꼬마 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"desc": "회오리를 차며 뛰는 토끼 정령. 멀리서 공격하는 것이 특기다.",
 		"base": {
 			"hp": 24,
 			"mp": 22,
@@ -2969,11 +2969,11 @@
 		"summon_mp": 10
 	},
 	"stormdjinn": {
-		"name": "폭풍마인",
+		"name": "천공수호토끼",
 		"element": "wind",
 		"wild": false,
 		"catch": 0.45,
-		"desc": "구름 항아리 마인 모습의 정령. 멀리서 공격하는 것이 특기다.",
+		"desc": "하늘 바람을 귀로 부리는 수호 토끼 정령. 멀리서 공격하는 것이 특기다.",
 		"base": {
 			"hp": 31,
 			"mp": 27,
@@ -3007,11 +3007,11 @@
 		"summon_mp": 15
 	},
 	"fluffball": {
-		"name": "솜뭉치",
+		"name": "꼬마구름양",
 		"element": "wind",
 		"wild": true,
 		"catch": 1.0,
-		"desc": "솜털 뭉치 모습의 정령. 동료를 돕는 힘이 있다.",
+		"desc": "구름처럼 폭신한 아기 양 정령. 동료를 돕는 힘이 있다.",
 		"base": {
 			"hp": 21,
 			"mp": 18,
@@ -3042,11 +3042,11 @@
 		"summon_mp": 6
 	},
 	"cloudfluff": {
-		"name": "구름솜",
+		"name": "뭉게양",
 		"element": "wind",
 		"wild": false,
 		"catch": 0.7,
-		"desc": "구름 솜 모습의 정령. 동료를 돕는 힘이 있다.",
+		"desc": "뭉게구름 털을 두른 양 정령. 동료를 돕는 힘이 있다.",
 		"base": {
 			"hp": 28,
 			"mp": 24,
@@ -3080,11 +3080,11 @@
 		"summon_mp": 10
 	},
 	"skyfluff": {
-		"name": "하늘솜",
+		"name": "천공수호양",
 		"element": "wind",
 		"wild": false,
 		"catch": 0.45,
-		"desc": "날개 달린 하늘 솜 모습의 정령. 동료를 돕는 힘이 있다.",
+		"desc": "하늘 구름을 지키는 수호 양 정령. 동료를 돕는 힘이 있다.",
 		"base": {
 			"hp": 36,
 			"mp": 31,
@@ -3118,11 +3118,11 @@
 		"summon_mp": 15
 	},
 	"batling": {
-		"name": "아기박쥐",
+		"name": "꼬마박쥐",
 		"element": "wind",
 		"wild": true,
 		"catch": 1.0,
-		"desc": "아기 박쥐 모습의 정령. 빠르게 파고들어 공격한다.",
+		"desc": "겁 없이 달려드는 아기 박쥐 정령. 빠르게 파고들어 공격한다.",
 		"base": {
 			"hp": 18,
 			"mp": 12,
@@ -3153,11 +3153,11 @@
 		"summon_mp": 6
 	},
 	"nightbat": {
-		"name": "밤박쥐",
+		"name": "질풍박쥐",
 		"element": "wind",
 		"wild": false,
 		"catch": 0.7,
-		"desc": "밤 박쥐 모습의 정령. 빠르게 파고들어 공격한다.",
+		"desc": "질풍을 타고 밤하늘을 나는 박쥐 정령. 빠르게 파고들어 공격한다.",
 		"base": {
 			"hp": 24,
 			"mp": 16,
@@ -3191,11 +3191,11 @@
 		"summon_mp": 10
 	},
 	"shadowbat": {
-		"name": "그림자박쥐",
+		"name": "천공수호박",
 		"element": "wind",
 		"wild": false,
 		"catch": 0.45,
-		"desc": "그림자 박쥐 모습의 정령. 빠르게 파고들어 공격한다.",
+		"desc": "하늘의 번개를 부르는 수호 박쥐 정령. 빠르게 파고들어 공격한다.",
 		"base": {
 			"hp": 31,
 			"mp": 20,
@@ -3228,12 +3228,123 @@
 		"evolve_level": 0,
 		"summon_mp": 15
 	},
-	"dragonfly": {
-		"name": "잠자리",
+	"babygriffin": {
+		"name": "꼬마그리폰",
 		"element": "wind",
 		"wild": true,
 		"catch": 1.0,
-		"desc": "잠자리 모습의 정령. 빠르게 파고들어 공격한다.",
+		"desc": "날개가 갓 자란 아기 그리폰 정령. 빠르게 파고들어 공격한다.",
+		"base": {
+			"hp": 18,
+			"mp": 12,
+			"str": 12,
+			"def": 5,
+			"agi": 13,
+			"mov": 5,
+			"int": 8
+		},
+		"growth": {
+			"hp": 1.61,
+			"mp": 1.56,
+			"str": 2.38,
+			"def": 1.0,
+			"agi": 2.24,
+			"int": 1.09
+		},
+		"cost": 1,
+		"skills": [
+			{
+				"id": "griffin_scratch",
+				"level": 5
+			}
+		],
+		"evolves_to": "galegriffin",
+		"evolve_level": 10,
+		"hidden_skill": "griffin_cry",
+		"summon_mp": 6
+	},
+	"galegriffin": {
+		"name": "질풍그리폰",
+		"element": "wind",
+		"wild": false,
+		"catch": 0.7,
+		"desc": "질풍을 타고 내리꽂히는 그리폰 정령. 빠르게 파고들어 공격한다.",
+		"base": {
+			"hp": 24,
+			"mp": 16,
+			"str": 16,
+			"def": 7,
+			"agi": 18,
+			"mov": 5,
+			"int": 11
+		},
+		"growth": {
+			"hp": 1.93,
+			"mp": 1.87,
+			"str": 2.86,
+			"def": 1.2,
+			"agi": 2.69,
+			"int": 1.31
+		},
+		"cost": 2,
+		"skills": [
+			{
+				"id": "griffin_scratch",
+				"level": 1
+			},
+			{
+				"id": "griffin_swoop",
+				"level": 15
+			}
+		],
+		"evolves_to": "stormgriffin",
+		"evolve_level": 20,
+		"summon_mp": 10
+	},
+	"stormgriffin": {
+		"name": "폭풍수호그리폰",
+		"element": "wind",
+		"wild": false,
+		"catch": 0.45,
+		"desc": "폭풍을 두른 하늘의 수호 그리폰. 빠르게 파고들어 공격한다.",
+		"base": {
+			"hp": 31,
+			"mp": 20,
+			"str": 20,
+			"def": 8,
+			"agi": 22,
+			"mov": 6,
+			"int": 14
+		},
+		"growth": {
+			"hp": 2.25,
+			"mp": 2.18,
+			"str": 3.33,
+			"def": 1.4,
+			"agi": 3.14,
+			"int": 1.53
+		},
+		"cost": 3,
+		"skills": [
+			{
+				"id": "griffin_swoop",
+				"level": 1
+			},
+			{
+				"id": "griffin_talon",
+				"level": 25
+			}
+		],
+		"evolves_to": "",
+		"evolve_level": 0,
+		"summon_mp": 15
+	},
+	"dragonfly": {
+		"name": "꼬마풍묘",
+		"element": "wind",
+		"wild": true,
+		"catch": 1.0,
+		"desc": "솜방망이가 매운 아기 고양이 정령. 빠르게 파고들어 공격한다.",
 		"base": {
 			"hp": 18,
 			"mp": 12,
@@ -3264,11 +3375,11 @@
 		"summon_mp": 6
 	},
 	"kingdragonfly": {
-		"name": "왕잠자리",
+		"name": "질풍묘",
 		"element": "wind",
 		"wild": false,
 		"catch": 0.7,
-		"desc": "왕잠자리 모습의 정령. 빠르게 파고들어 공격한다.",
+		"desc": "선풍처럼 돌며 베는 고양이 정령. 빠르게 파고들어 공격한다.",
 		"base": {
 			"hp": 24,
 			"mp": 16,
@@ -3302,11 +3413,11 @@
 		"summon_mp": 10
 	},
 	"stormdragonfly": {
-		"name": "폭풍잠자리",
+		"name": "천공수호묘",
 		"element": "wind",
 		"wild": false,
 		"catch": 0.45,
-		"desc": "번개 날개 잠자리 모습의 정령. 빠르게 파고들어 공격한다.",
+		"desc": "바람 발톱을 지닌 하늘의 수호 고양이. 빠르게 파고들어 공격한다.",
 		"base": {
 			"hp": 31,
 			"mp": 20,

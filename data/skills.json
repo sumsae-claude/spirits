@@ -65,14 +65,14 @@
 		"desc": "거대한 파도로 덮친다."
 	},
 	"pebble_shot": {
-		"name": "씨앗탄",
+		"name": "도토리 던지기",
 		"element": "grass",
 		"power": 55,
 		"mp": 3,
 		"hit": 85,
 		"range_min": 1,
 		"range_max": 2,
-		"desc": "단단한 씨앗을 쏘아 보낸다."
+		"desc": "단단한 도토리를 던진다."
 	},
 	"rock_slam": {
 		"name": "덩굴채찍",
@@ -100,14 +100,14 @@
 		"desc": "날카로운 꽃잎을 휘몰아친다."
 	},
 	"gust": {
-		"name": "돌풍",
+		"name": "회오리 슝슝",
 		"element": "wind",
 		"power": 55,
 		"mp": 3,
 		"hit": 85,
 		"range_min": 1,
 		"range_max": 2,
-		"desc": "세찬 바람을 일으킨다."
+		"desc": "작은 회오리를 슝슝 날린다."
 	},
 	"air_blade": {
 		"name": "바람칼날",
@@ -199,7 +199,7 @@
 		"desc": "진화하지 않은 안개고래가 익히는 숨은 기술. 차가운 안개를 내뿜는다."
 	},
 	"sprout_spin": {
-		"name": "새싹 회오리",
+		"name": "새싹 발사",
 		"element": "grass",
 		"power": 95,
 		"mp": 7,
@@ -212,10 +212,10 @@
 			"chance": 50,
 			"turns": 3
 		},
-		"desc": "진화하지 않고 단련한 새싹이만의 기술. 새싹을 팽이처럼 돌려 부딪친다."
+		"desc": "진화하지 않고 단련한 새싹콩만의 기술. 새싹을 힘껏 쏘아 보낸다."
 	},
 	"moss_bash": {
-		"name": "이끼 박치기",
+		"name": "도토리 박치기",
 		"element": "grass",
 		"power": 115,
 		"mp": 8,
@@ -228,10 +228,10 @@
 			"chance": 20,
 			"turns": 3
 		},
-		"desc": "진화하지 않은 이끼거북이 익히는 숨은 기술. 이끼 껍질로 힘껏 들이받는다."
+		"desc": "진화하지 않은 도토링이 익히는 숨은 기술. 단단한 모자로 힘껏 들이받는다."
 	},
 	"feather_whirl": {
-		"name": "깃털 회오리",
+		"name": "바람 날갯짓",
 		"element": "wind",
 		"power": 95,
 		"mp": 7,
@@ -244,7 +244,7 @@
 			"chance": 30,
 			"turns": 3
 		},
-		"desc": "진화하지 않고 단련한 산들새만의 기술. 깃털을 회오리에 실어 날린다."
+		"desc": "진화하지 않고 단련한 삐약호크만의 기술. 힘껏 날갯짓해 바람을 일으킨다."
 	},
 	"tail_cyclone": {
 		"name": "꼬리 회오리",
@@ -260,7 +260,7 @@
 			"chance": 40,
 			"turns": 3
 		},
-		"desc": "진화하지 않은 회오리쥐가 익히는 숨은 기술. 꼬리로 작은 회오리를 일으킨다."
+		"desc": "진화하지 않은 꼬마날다람이 익히는 숨은 기술. 꼬리로 작은 회오리를 일으킨다."
 	},
 	"vine_lash": {
 		"name": "덩굴 채찍",
@@ -996,14 +996,14 @@
 		}
 	},
 	"earth_rumble": {
-		"name": "대지 울림",
+		"name": "세계수의 힘",
 		"element": "grass",
 		"power": 115,
 		"mp": 10,
 		"hit": 65,
 		"range_min": 1,
 		"range_max": 2,
-		"desc": "숲 전체가 흔들린다.",
+		"desc": "세계수의 힘으로 숲 전체를 흔든다.",
 		"status": {
 			"type": "slow",
 			"chance": 40,
@@ -1011,14 +1011,14 @@
 		}
 	},
 	"seed_missile": {
-		"name": "씨앗 미사일",
+		"name": "딸랑 울림",
 		"element": "grass",
 		"power": 50,
 		"mp": 3,
 		"hit": 85,
 		"range_min": 2,
 		"range_max": 4,
-		"desc": "씨앗을 멀리 쏘아 날린다."
+		"desc": "방울 소리를 멀리 울려 공격한다."
 	},
 	"pollen_cloud": {
 		"name": "꽃가루 구름",
@@ -1037,24 +1037,24 @@
 		"hidden": true
 	},
 	"petal_blade": {
-		"name": "꽃잎 칼날",
+		"name": "꽃바람 춤",
 		"element": "grass",
 		"power": 72,
 		"mp": 6,
 		"hit": 75,
 		"range_min": 2,
 		"range_max": 4,
-		"desc": "꽃잎을 칼날처럼 날린다."
+		"desc": "춤추듯 꽃바람을 날린다."
 	},
 	"garden_bloom": {
-		"name": "화원 개화",
+		"name": "백화 만발",
 		"element": "grass",
 		"power": 104,
 		"mp": 10,
 		"hit": 65,
 		"range_min": 2,
 		"range_max": 5,
-		"desc": "꽃이 활짝 피며 향기로 재운다.",
+		"desc": "온갖 꽃이 활짝 피며 향기로 재운다.",
 		"status": {
 			"type": "sleep",
 			"chance": 30,
@@ -1062,24 +1062,24 @@
 		}
 	},
 	"pebble_toss": {
-		"name": "조약돌 던지기",
+		"name": "바늘 콕콕",
 		"element": "grass",
 		"power": 55,
 		"mp": 3,
 		"hit": 85,
 		"range_min": 1,
 		"range_max": 2,
-		"desc": "조약돌을 던진다."
+		"desc": "작은 바늘로 콕콕 찌른다."
 	},
 	"stone_skin": {
-		"name": "돌 피부",
+		"name": "가시 웅크리기",
 		"element": "grass",
 		"power": 100,
 		"mp": 8,
 		"hit": 75,
 		"range_min": 1,
 		"range_max": 1,
-		"desc": "부딪힌 상대를 돌처럼 굳힌다.",
+		"desc": "몸을 말아 부딪쳐 상대를 굳힌다.",
 		"status": {
 			"type": "petrify",
 			"chance": 20,
@@ -1088,24 +1088,24 @@
 		"hidden": true
 	},
 	"shell_slam": {
-		"name": "등껍질 박치기",
+		"name": "가시 발사",
 		"element": "grass",
 		"power": 80,
 		"mp": 6,
 		"hit": 75,
 		"range_min": 1,
 		"range_max": 1,
-		"desc": "바위 등껍질로 들이받는다."
+		"desc": "가시를 바짝 세워 코앞에서 쏘아 댄다."
 	},
 	"fortress_quake": {
-		"name": "성채 진동",
+		"name": "백갑 가시 폭풍",
 		"element": "grass",
 		"power": 115,
 		"mp": 10,
 		"hit": 65,
 		"range_min": 1,
 		"range_max": 2,
-		"desc": "온몸으로 땅을 울린다.",
+		"desc": "흰 갑옷의 가시를 폭풍처럼 퍼붓는다.",
 		"status": {
 			"type": "slow",
 			"chance": 40,
@@ -1113,14 +1113,14 @@
 		}
 	},
 	"mud_splash": {
-		"name": "흙탕물 튀기기",
+		"name": "홀씨 세례",
 		"element": "grass",
 		"power": 55,
 		"mp": 3,
 		"hit": 85,
 		"range_min": 1,
 		"range_max": 2,
-		"desc": "흙탕물을 튀긴다.",
+		"desc": "홀씨를 흩뿌려 발을 묶는다.",
 		"status": {
 			"type": "slow",
 			"chance": 40,
@@ -1128,14 +1128,14 @@
 		}
 	},
 	"mud_shower": {
-		"name": "진흙비",
+		"name": "홀씨비",
 		"element": "grass",
 		"power": 100,
 		"mp": 8,
 		"hit": 75,
 		"range_min": 1,
 		"range_max": 3,
-		"desc": "더러운 진흙비를 뿌린다.",
+		"desc": "독한 홀씨를 비처럼 뿌린다.",
 		"status": {
 			"type": "poison",
 			"chance": 40,
@@ -1144,14 +1144,14 @@
 		"hidden": true
 	},
 	"mud_hug": {
-		"name": "진흙 껴안기",
+		"name": "질풍 격참",
 		"element": "grass",
 		"power": 80,
 		"mp": 6,
 		"hit": 75,
 		"range_min": 1,
 		"range_max": 1,
-		"desc": "끈적하게 껴안아 붙잡는다.",
+		"desc": "홀씨를 실은 질풍으로 가까이서 벤다.",
 		"status": {
 			"type": "slow",
 			"chance": 40,
@@ -1159,14 +1159,14 @@
 		}
 	},
 	"mudslide": {
-		"name": "진흙 사태",
+		"name": "천풍 대폭풍",
 		"element": "grass",
 		"power": 115,
 		"mp": 10,
 		"hit": 65,
 		"range_min": 1,
 		"range_max": 3,
-		"desc": "진흙이 쏟아져 내린다.",
+		"desc": "하늘 바람이 홀씨 폭풍으로 몰아친다.",
 		"status": {
 			"type": "slow",
 			"chance": 40,
@@ -1174,14 +1174,14 @@
 		}
 	},
 	"leaf_cut": {
-		"name": "잎새 베기",
+		"name": "꽃잎 날리기",
 		"element": "grass",
 		"power": 55,
 		"mp": 3,
 		"hit": 85,
 		"range_min": 1,
 		"range_max": 1,
-		"desc": "날카로운 잎으로 벤다."
+		"desc": "날카로운 꽃잎을 코앞에서 날린다."
 	},
 	"leaf_storm": {
 		"name": "잎새 폭풍",
@@ -1200,24 +1200,24 @@
 		"hidden": true
 	},
 	"leaf_shield": {
-		"name": "잎방패 치기",
+		"name": "덩굴 찌르기",
 		"element": "grass",
 		"power": 80,
 		"mp": 6,
 		"hit": 75,
 		"range_min": 1,
 		"range_max": 1,
-		"desc": "잎 방패로 밀쳐 낸다."
+		"desc": "뿔에 감긴 덩굴로 찌른다."
 	},
 	"thorn_lance": {
-		"name": "가시창",
+		"name": "신록의 파동",
 		"element": "grass",
 		"power": 115,
 		"mp": 10,
 		"hit": 65,
 		"range_min": 1,
 		"range_max": 2,
-		"desc": "독가시 창으로 찌른다.",
+		"desc": "신록의 기운을 물결처럼 내보낸다. 독이 스민다.",
 		"status": {
 			"type": "poison",
 			"chance": 40,
@@ -1225,14 +1225,14 @@
 		}
 	},
 	"worldtree_shell": {
-		"name": "세계수 등껍질",
+		"name": "대자연의 숨결",
 		"element": "grass",
 		"power": 115,
 		"mp": 10,
 		"hit": 65,
 		"range_min": 1,
 		"range_max": 2,
-		"desc": "세계수의 힘으로 내리찍는다.",
+		"desc": "대자연의 숨결을 내뿜어 상대를 굳힌다.",
 		"status": {
 			"type": "petrify",
 			"chance": 20,
@@ -1340,24 +1340,24 @@
 		}
 	},
 	"thunder_dive": {
-		"name": "뇌우 급강하",
+		"name": "폭풍 강습",
 		"element": "wind",
 		"power": 115,
 		"mp": 10,
 		"hit": 65,
 		"range_min": 1,
 		"range_max": 3,
-		"desc": "번개를 두르고 내리꽂힌다."
+		"desc": "폭풍을 두르고 내리꽂힌다."
 	},
 	"typhoon_tail": {
-		"name": "태풍 꼬리",
+		"name": "천공의 대폭풍",
 		"element": "wind",
 		"power": 115,
 		"mp": 10,
 		"hit": 65,
 		"range_min": 1,
 		"range_max": 2,
-		"desc": "태풍을 일으키는 꼬리.",
+		"desc": "하늘의 폭풍을 불러내 휩쓴다.",
 		"status": {
 			"type": "slow",
 			"chance": 40,
@@ -1365,24 +1365,24 @@
 		}
 	},
 	"egg_roll": {
-		"name": "알 굴리기",
+		"name": "귀 펄럭치기",
 		"element": "wind",
 		"power": 55,
 		"mp": 3,
 		"hit": 85,
 		"range_min": 1,
 		"range_max": 1,
-		"desc": "데굴데굴 굴러 부딪힌다."
+		"desc": "커다란 귀를 펄럭여 때린다."
 	},
 	"thunder_crack": {
-		"name": "벼락 금",
+		"name": "깡충 돌개바람",
 		"element": "wind",
 		"power": 100,
 		"mp": 8,
 		"hit": 75,
 		"range_min": 1,
 		"range_max": 3,
-		"desc": "알껍질 틈으로 벼락이 친다.",
+		"desc": "높이 뛰어올라 돌개바람을 떨어뜨린다.",
 		"status": {
 			"type": "confusion",
 			"chance": 30,
@@ -1391,24 +1391,24 @@
 		"hidden": true
 	},
 	"zap_kick": {
-		"name": "번개 발차기",
+		"name": "회오리 발차기",
 		"element": "wind",
 		"power": 80,
 		"mp": 6,
 		"hit": 75,
 		"range_min": 1,
 		"range_max": 2,
-		"desc": "찌릿한 발차기."
+		"desc": "회오리를 두른 발차기."
 	},
 	"storm_lamp": {
-		"name": "폭풍 항아리",
+		"name": "천공 귀바람",
 		"element": "wind",
 		"power": 104,
 		"mp": 10,
 		"hit": 65,
 		"range_min": 2,
 		"range_max": 4,
-		"desc": "항아리에서 폭풍이 쏟아진다.",
+		"desc": "귀를 크게 휘둘러 하늘 바람을 일으킨다.",
 		"status": {
 			"type": "confusion",
 			"chance": 30,
@@ -1416,14 +1416,14 @@
 		}
 	},
 	"fluff_puff": {
-		"name": "솜털 날리기",
+		"name": "솜뭉치 박치기",
 		"element": "wind",
 		"power": 55,
 		"mp": 3,
 		"hit": 85,
 		"range_min": 1,
 		"range_max": 3,
-		"desc": "솜털을 후 불어 날린다.",
+		"desc": "폭신한 솜뭉치째로 달려든다.",
 		"status": {
 			"type": "confusion",
 			"chance": 30,
@@ -1447,24 +1447,24 @@
 		"hidden": true
 	},
 	"cloud_bounce": {
-		"name": "구름 통통",
+		"name": "뭉게구름 구르기",
 		"element": "wind",
 		"power": 80,
 		"mp": 6,
 		"hit": 75,
 		"range_min": 1,
 		"range_max": 2,
-		"desc": "구름처럼 통통 튀어 부딪힌다."
+		"desc": "뭉게구름처럼 데굴데굴 굴러 부딪친다."
 	},
 	"sky_fluff_wind": {
-		"name": "하늘솜 바람",
+		"name": "구름쿠션 낙하",
 		"element": "wind",
 		"power": 104,
 		"mp": 10,
 		"hit": 65,
 		"range_min": 2,
 		"range_max": 4,
-		"desc": "포근한 바람으로 잠을 부른다.",
+		"desc": "포근한 구름을 떨어뜨려 재운다.",
 		"status": {
 			"type": "sleep",
 			"chance": 30,
@@ -1472,14 +1472,14 @@
 		}
 	},
 	"bat_bite": {
-		"name": "박쥐 물기",
+		"name": "꼬마 박치기",
 		"element": "wind",
 		"power": 55,
 		"mp": 3,
 		"hit": 85,
 		"range_min": 1,
 		"range_max": 1,
-		"desc": "작은 송곳니로 문다."
+		"desc": "작은 몸으로 힘껏 들이받는다."
 	},
 	"sonic_cry": {
 		"name": "초음파",
@@ -1498,14 +1498,14 @@
 		"hidden": true
 	},
 	"night_wing": {
-		"name": "밤날개 베기",
+		"name": "질풍 초음파",
 		"element": "wind",
 		"power": 80,
 		"mp": 6,
 		"hit": 75,
 		"range_min": 1,
 		"range_max": 2,
-		"desc": "어둠의 날개로 벤다.",
+		"desc": "질풍에 실은 초음파로 정신을 흐린다.",
 		"status": {
 			"type": "sleep",
 			"chance": 30,
@@ -1513,14 +1513,14 @@
 		}
 	},
 	"shadow_dive": {
-		"name": "그림자 급강하",
+		"name": "천공의 뇌전소환",
 		"element": "wind",
 		"power": 115,
 		"mp": 10,
 		"hit": 65,
 		"range_min": 1,
 		"range_max": 3,
-		"desc": "그림자 속에서 덮친다.",
+		"desc": "하늘의 번개를 불러 정신을 잃게 한다.",
 		"status": {
 			"type": "sleep",
 			"chance": 30,
@@ -1528,24 +1528,24 @@
 		}
 	},
 	"wing_buzz": {
-		"name": "날개 진동",
+		"name": "냥이 솜방망이",
 		"element": "wind",
 		"power": 55,
 		"mp": 3,
 		"hit": 85,
 		"range_min": 1,
 		"range_max": 1,
-		"desc": "윙윙 날개로 들이받는다."
+		"desc": "앞발로 톡톡 때린다."
 	},
 	"compound_eye": {
-		"name": "겹눈 응시",
+		"name": "고양이 눈빛",
 		"element": "wind",
 		"power": 100,
 		"mp": 8,
 		"hit": 75,
 		"range_min": 1,
 		"range_max": 3,
-		"desc": "수많은 눈으로 노려본다.",
+		"desc": "번뜩이는 눈으로 노려본다.",
 		"status": {
 			"type": "confusion",
 			"chance": 30,
@@ -1554,14 +1554,14 @@
 		"hidden": true
 	},
 	"needle_tail": {
-		"name": "바늘 꼬리",
+		"name": "질풍 선풍참",
 		"element": "wind",
 		"power": 80,
 		"mp": 6,
 		"hit": 75,
 		"range_min": 1,
 		"range_max": 2,
-		"desc": "독바늘 꼬리로 찌른다.",
+		"desc": "빙글 돌며 발톱으로 벤다. 독이 스민다.",
 		"status": {
 			"type": "poison",
 			"chance": 40,
@@ -1569,14 +1569,14 @@
 		}
 	},
 	"storm_wings": {
-		"name": "폭풍 날개",
+		"name": "천공의 바람발톱",
 		"element": "wind",
 		"power": 115,
 		"mp": 10,
 		"hit": 65,
 		"range_min": 1,
 		"range_max": 3,
-		"desc": "번개 날개로 휘몰아친다.",
+		"desc": "하늘 바람을 두른 발톱으로 할퀸다. 독이 스민다.",
 		"status": {
 			"type": "poison",
 			"chance": 40,
@@ -1667,5 +1667,106 @@
 		"range_min": 1,
 		"range_max": 3,
 		"desc": "하늘을 가르며 돌격한다."
+	},
+	"leaf_gale": {
+		"name": "낙엽 돌풍",
+		"element": "grass",
+		"power": 95,
+		"mp": 10,
+		"hit": 65,
+		"range_min": 1,
+		"range_max": 2,
+		"status": {
+			"type": "poison",
+			"chance": 40,
+			"turns": 3
+		},
+		"desc": "낙엽을 휘몰아 날린다. 독이 스민다."
+	},
+	"gale_rend": {
+		"name": "질풍 가르기",
+		"element": "wind",
+		"power": 95,
+		"mp": 10,
+		"hit": 65,
+		"range_min": 1,
+		"range_max": 3,
+		"status": {
+			"type": "confusion",
+			"chance": 25,
+			"turns": 3
+		},
+		"desc": "날개로 질풍을 갈라 날린다."
+	},
+	"gale_glide": {
+		"name": "칼바람 활공",
+		"element": "wind",
+		"power": 95,
+		"mp": 10,
+		"hit": 65,
+		"range_min": 1,
+		"range_max": 3,
+		"status": {
+			"type": "confusion",
+			"chance": 25,
+			"turns": 3
+		},
+		"desc": "칼바람을 두르고 활공한다."
+	},
+	"griffin_scratch": {
+		"name": "꼬마 할퀴기",
+		"element": "wind",
+		"power": 55,
+		"mp": 3,
+		"hit": 85,
+		"range_min": 1,
+		"range_max": 1,
+		"desc": "작은 발톱으로 할퀸다."
+	},
+	"griffin_swoop": {
+		"name": "질풍 급강하",
+		"element": "wind",
+		"power": 80,
+		"mp": 6,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 2,
+		"desc": "질풍을 타고 내리꽂힌다.",
+		"status": {
+			"type": "sleep",
+			"chance": 30,
+			"turns": 3
+		}
+	},
+	"griffin_talon": {
+		"name": "천공의 폭풍발톱",
+		"element": "wind",
+		"power": 115,
+		"mp": 10,
+		"hit": 65,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "폭풍을 두른 발톱으로 덮친다.",
+		"status": {
+			"type": "sleep",
+			"chance": 30,
+			"turns": 3
+		}
+	},
+	"griffin_cry": {
+		"name": "맹금의 외침",
+		"element": "wind",
+		"power": 100,
+		"mp": 8,
+		"hit": 75,
+		"range_min": 1,
+		"range_max": 3,
+		"desc": "날카로운 외침으로 정신을 흔든다.",
+		"status": {
+			"type": "confusion",
+			"chance": 30,
+			"turns": 3
+		},
+		"hidden": true
 	}
 }

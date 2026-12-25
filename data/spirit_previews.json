@@ -1515,5 +1515,161 @@
 			"offset_x": -87,
 			"offset_y": -81
 		}
+	},
+	"pebble": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"boulder": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"earthgiant": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"mossturtle": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"oaktortoise": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"worldtortoise": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"budling": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"flowerfairy": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"gardenqueen": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"rockling": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"rockshell": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"rockfort": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"mudball": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"mudlump": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"mudgiant": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"leafkid": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"leafwarrior": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"thornknight": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"breezebird": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"stormhawk": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"thundereagle": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"whirlmouse": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"galemouse": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"typhoonmouse": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"cloudegg": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"thundercloud": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"stormdjinn": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"fluffball": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"cloudfluff": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"skyfluff": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"batling": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"nightbat": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"shadowbat": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"dragonfly": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"kingdragonfly": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"stormdragonfly": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"babygriffin": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"galegriffin": {
+		"duel_only": true,
+		"casts": {}
+	},
+	"stormgriffin": {
+		"duel_only": true,
+		"casts": {}
 	}
 }

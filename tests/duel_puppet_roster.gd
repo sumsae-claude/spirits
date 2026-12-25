@@ -39,6 +39,7 @@ const E3_SKILLS := {
 	"batling": "bat_bite",
 	"nightbat": "night_wing",
 	"shadowbat": "shadow_dive",
+	"babygriffin": "griffin_scratch", "galegriffin": "griffin_swoop", "stormgriffin": "griffin_talon",
 	"kingdragonfly": "wing_buzz",
 }
 # An empty skill is a basic-only species at this evolution stage.

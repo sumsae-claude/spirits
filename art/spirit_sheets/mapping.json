@@ -1,0 +1,106 @@
+{
+ "grass_bean": [
+  "pebble",
+  "boulder",
+  "earthgiant",
+  "새싹콩",
+  "덩굴콩",
+  "세계수콩"
+ ],
+ "grass_oak": [
+  "mossturtle",
+  "oaktortoise",
+  "worldtortoise",
+  "도토링",
+  "참나령",
+  "신록거목령"
+ ],
+ "grass_bellflower": [
+  "budling",
+  "flowerfairy",
+  "gardenqueen",
+  "방울링",
+  "초롱령",
+  "백화선령"
+ ],
+ "grass_hedgehog": [
+  "rockling",
+  "rockshell",
+  "rockfort",
+  "가시몽",
+  "덤불가시",
+  "백갑수호치"
+ ],
+ "grass_dandelion": [
+  "mudball",
+  "mudlump",
+  "mudgiant",
+  "홀씨몽",
+  "질풍홀씨",
+  "풍황민들레"
+ ],
+ "grass_deer": [
+  "leafkid",
+  "leafwarrior",
+  "thornknight",
+  "꽃사슴",
+  "숲사슴",
+  "신록사슴"
+ ],
+ "wind_hawk": [
+  "breezebird",
+  "stormhawk",
+  "thundereagle",
+  "삐약호크",
+  "질풍매",
+  "폭풍수호매"
+ ],
+ "wind_glider": [
+  "whirlmouse",
+  "galemouse",
+  "typhoonmouse",
+  "꼬마날다람",
+  "질풍날다람",
+  "천공수호람"
+ ],
+ "wind_bunny": [
+  "cloudegg",
+  "thundercloud",
+  "stormdjinn",
+  "꼬마바람토끼",
+  "질풍토끼",
+  "천공수호토끼"
+ ],
+ "wind_cloudsheep": [
+  "fluffball",
+  "cloudfluff",
+  "skyfluff",
+  "꼬마구름양",
+  "뭉게양",
+  "천공수호양"
+ ],
+ "wind_bat": [
+  "batling",
+  "nightbat",
+  "shadowbat",
+  "꼬마박쥐",
+  "질풍박쥐",
+  "천공수호박"
+ ],
+ "wind_cat": [
+  "dragonfly",
+  "kingdragonfly",
+  "stormdragonfly",
+  "꼬마풍묘",
+  "질풍묘",
+  "천공수호묘"
+ ],
+ "wind_griffin": [
+  "babygriffin",
+  "galegriffin",
+  "stormgriffin",
+  "꼬마그리폰",
+  "질풍그리폰",
+  "폭풍수호그리폰"
+ ]
+}

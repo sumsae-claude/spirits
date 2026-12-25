@@ -38,4 +38,4 @@
 python3 tools/art/new_attacks/fire_reach.py art/spirit_sheets/fire_motion <출력 폴더>
 ```
 
-결과 `casts.json`을 `data/spirit_previews.json`에 병합하고 시트와 초상화·걷기·피격 그림을 `assets/spirit_previews/<id>/`에 넣으면 적용된다. 태양 불꽃은 원본의 긴 창 대신 빛 구슬과 연꽃 폭발로 바꿨다. 기본 공격은 전용 동작이 없다.
+결과 `casts.json`을 `data/spirit_previews.json`에 병합하고 시트와 `duel_idle.webp`, 초상화·걷기(`walk_v2.webp`를 `walk.webp`로)·피격 그림을 `assets/spirit_previews/<id>/`에 넣으면 적용된다. 태양 불꽃은 원본의 긴 창 대신 빛 구슬과 연꽃 폭발로 바꿨다. 기본 공격은 전용 동작이 없다.

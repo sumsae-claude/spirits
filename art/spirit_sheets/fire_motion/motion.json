@@ -1,0 +1,434 @@
+{
+  "emberbean": {
+    "hit": true,
+    "casts": {
+      "bean_firework": {
+        "frame_width": 164,
+        "frame_height": 147,
+        "frames": 40,
+        "offset_x": -40,
+        "offset_y": -91,
+        "release": 0.475,
+        "impact": 0.65,
+        "reach": {
+          "kind": "authored",
+          "frame": 19,
+          "impact_style": "ember",
+          "impact_width": 78
+        }
+      }
+    }
+  },
+  "blazebean": {
+    "hit": true,
+    "casts": {
+      "flame_burst": {
+        "frame_width": 259,
+        "frame_height": 136,
+        "frames": 40,
+        "offset_x": -68,
+        "offset_y": -71,
+        "release": 0.5,
+        "impact": 0.7,
+        "reach": {
+          "kind": "authored",
+          "frame": 20,
+          "impact_style": "scarlet",
+          "impact_width": 100
+        }
+      },
+      "inferno": {
+        "frame_width": 180,
+        "frame_height": 125,
+        "frames": 40,
+        "offset_x": -40,
+        "offset_y": -59,
+        "release": 0.375,
+        "impact": 0.6,
+        "reach": {
+          "kind": "authored",
+          "frame": 15,
+          "impact_style": "scarlet",
+          "impact_width": 108
+        }
+      }
+    }
+  },
+  "sunbean": {
+    "hit": true,
+    "casts": {
+      "inferno": {
+        "frame_width": 170,
+        "frame_height": 134,
+        "frames": 40,
+        "offset_x": -59,
+        "offset_y": -64,
+        "release": 0.375,
+        "impact": 0.6,
+        "reach": {
+          "kind": "authored",
+          "frame": 15,
+          "impact_style": "soul",
+          "impact_width": 99
+        }
+      },
+      "solar_flare": {
+        "frame_width": 233,
+        "frame_height": 109,
+        "frames": 40,
+        "offset_x": -62,
+        "offset_y": -47,
+        "release": 0.3,
+        "impact": 0.55,
+        "reach": {
+          "kind": "beam",
+          "frame": 13,
+          "impact_style": "lotus",
+          "impact_width": 124,
+          "cut": 100,
+          "top": 23,
+          "bottom": 83,
+          "tip": 212,
+          "height": -9,
+          "shadow_start": 92,
+          "shadow_x": 85,
+          "preserve_tip": true,
+          "clear_front": true
+        }
+      }
+    }
+  },
+  "cindernewt": {
+    "hit": true,
+    "casts": {
+      "ember_spit": {
+        "frame_width": 188,
+        "frame_height": 99,
+        "frames": 40,
+        "offset_x": -65,
+        "offset_y": -43,
+        "release": 0.4,
+        "impact": 0.6,
+        "reach": {
+          "kind": "authored",
+          "frame": 16,
+          "impact_style": "ember",
+          "impact_width": 65
+        }
+      },
+      "magma_tail": {
+        "frame_width": 148,
+        "frame_height": 104,
+        "frames": 40,
+        "offset_x": -60,
+        "offset_y": -30,
+        "release": 0.425,
+        "impact": 0.625,
+        "reach": {
+          "kind": "authored",
+          "frame": 17,
+          "impact_style": "scarlet",
+          "impact_width": 83
+        }
+      }
+    }
+  },
+  "lavanewt": {
+    "hit": true,
+    "casts": {
+      "ember_spit": {
+        "frame_width": 181,
+        "frame_height": 77,
+        "frames": 40,
+        "offset_x": -73,
+        "offset_y": -25,
+        "release": 0.425,
+        "impact": 0.6,
+        "reach": {
+          "kind": "authored",
+          "frame": 17,
+          "impact_style": "ember",
+          "impact_width": 76
+        }
+      },
+      "lava_breath": {
+        "frame_width": 253,
+        "frame_height": 139,
+        "frames": 40,
+        "offset_x": -67,
+        "offset_y": -73,
+        "release": 0.225,
+        "impact": 0.5,
+        "reach": {
+          "kind": "beam",
+          "frame": 10,
+          "impact_style": "scarlet",
+          "impact_width": 117,
+          "cut": 110,
+          "top": 5,
+          "bottom": 115,
+          "tip": 235,
+          "height": -25,
+          "shadow_start": 116,
+          "shadow_x": 96,
+          "preserve_tip": true,
+          "clear_front": true
+        }
+      }
+    }
+  },
+  "volcadrake": {
+    "hit": true,
+    "casts": {
+      "lava_breath": {
+        "frame_width": 231,
+        "frame_height": 122,
+        "frames": 40,
+        "offset_x": -59,
+        "offset_y": -61,
+        "release": 0.3,
+        "impact": 0.55,
+        "reach": {
+          "kind": "beam",
+          "frame": 14,
+          "impact_style": "scarlet",
+          "impact_width": 126,
+          "cut": 112,
+          "top": 24,
+          "bottom": 108,
+          "tip": 207,
+          "height": -9,
+          "shadow_start": 105,
+          "shadow_x": 90,
+          "preserve_tip": true,
+          "clear_front": true
+        }
+      },
+      "volcano_roar": {
+        "frame_width": 203,
+        "frame_height": 168,
+        "frames": 40,
+        "offset_x": -56,
+        "offset_y": -102,
+        "release": 0.375,
+        "impact": 0.575,
+        "reach": {
+          "kind": "authored",
+          "frame": 15,
+          "impact_style": "scarlet",
+          "impact_width": 130
+        }
+      }
+    }
+  },
+  "glowfairy": {
+    "hit": true,
+    "casts": {
+      "glow_dust": {
+        "frame_width": 212,
+        "frame_height": 126,
+        "frames": 40,
+        "offset_x": -50,
+        "offset_y": -59,
+        "release": 0.375,
+        "impact": 0.575,
+        "reach": {
+          "kind": "authored",
+          "frame": 15,
+          "impact_style": "lotus",
+          "impact_width": 75
+        }
+      },
+      "moth_dance": {
+        "frame_width": 198,
+        "frame_height": 130,
+        "frames": 40,
+        "offset_x": -43,
+        "offset_y": -56,
+        "release": 0.375,
+        "impact": 0.6,
+        "reach": {
+          "kind": "authored",
+          "frame": 15,
+          "impact_style": "lotus",
+          "impact_width": 76
+        }
+      }
+    }
+  },
+  "flamemoth": {
+    "hit": true,
+    "casts": {
+      "glow_dust": {
+        "frame_width": 233,
+        "frame_height": 132,
+        "frames": 40,
+        "offset_x": -61,
+        "offset_y": -72,
+        "release": 0.375,
+        "impact": 0.6,
+        "reach": {
+          "kind": "authored",
+          "frame": 15,
+          "impact_style": "lotus",
+          "impact_width": 85
+        }
+      },
+      "wing_flare": {
+        "frame_width": 168,
+        "frame_height": 113,
+        "frames": 40,
+        "offset_x": -77,
+        "offset_y": -39,
+        "release": 0.375,
+        "impact": 0.625,
+        "reach": {
+          "kind": "authored",
+          "frame": 15,
+          "impact_style": "scarlet",
+          "impact_width": 95
+        }
+      }
+    }
+  },
+  "skyfiremoth": {
+    "hit": true,
+    "casts": {
+      "wing_flare": {
+        "frame_width": 191,
+        "frame_height": 178,
+        "frames": 40,
+        "offset_x": -76,
+        "offset_y": -107,
+        "release": 0.35,
+        "impact": 0.55,
+        "reach": {
+          "kind": "authored",
+          "frame": 14,
+          "impact_style": "scarlet",
+          "impact_width": 109
+        }
+      },
+      "sky_flare": {
+        "frame_width": 203,
+        "frame_height": 162,
+        "frames": 40,
+        "offset_x": -45,
+        "offset_y": -88,
+        "release": 0.375,
+        "impact": 0.6,
+        "reach": {
+          "kind": "authored",
+          "frame": 15,
+          "impact_style": "lotus",
+          "impact_width": 126
+        }
+      }
+    }
+  },
+  "matchkid": {
+    "hit": true,
+    "casts": {
+      "match_flick": {
+        "frame_width": 194,
+        "frame_height": 96,
+        "frames": 40,
+        "offset_x": -42,
+        "offset_y": -43,
+        "release": 0.4,
+        "impact": 0.575,
+        "reach": {
+          "kind": "authored",
+          "frame": 16,
+          "impact_style": "ember",
+          "impact_width": 65
+        }
+      },
+      "magic_trick": {
+        "frame_width": 138,
+        "frame_height": 95,
+        "frames": 40,
+        "offset_x": -31,
+        "offset_y": -27,
+        "release": 0.425,
+        "impact": 0.6,
+        "reach": {
+          "kind": "authored",
+          "frame": 17,
+          "impact_style": "ember",
+          "impact_width": 72
+        }
+      }
+    }
+  },
+  "flamemage": {
+    "hit": true,
+    "casts": {
+      "match_flick": {
+        "frame_width": 197,
+        "frame_height": 103,
+        "frames": 40,
+        "offset_x": -38,
+        "offset_y": -47,
+        "release": 0.4,
+        "impact": 0.6,
+        "reach": {
+          "kind": "authored",
+          "frame": 16,
+          "impact_style": "ember",
+          "impact_width": 83
+        }
+      },
+      "fire_ring": {
+        "frame_width": 172,
+        "frame_height": 137,
+        "frames": 40,
+        "offset_x": -58,
+        "offset_y": -63,
+        "release": 0.375,
+        "impact": 0.6,
+        "reach": {
+          "kind": "authored",
+          "frame": 15,
+          "impact_style": "soul",
+          "impact_width": 100
+        }
+      }
+    }
+  },
+  "infernomage": {
+    "hit": true,
+    "casts": {
+      "fire_ring": {
+        "frame_width": 222,
+        "frame_height": 148,
+        "frames": 40,
+        "offset_x": -58,
+        "offset_y": -74,
+        "release": 0.4,
+        "impact": 0.65,
+        "reach": {
+          "kind": "authored",
+          "frame": 16,
+          "impact_style": "soul",
+          "impact_width": 110
+        }
+      },
+      "hellfire": {
+        "frame_width": 208,
+        "frame_height": 139,
+        "frames": 40,
+        "offset_x": -90,
+        "offset_y": -67,
+        "release": 0.375,
+        "impact": 0.6,
+        "reach": {
+          "kind": "authored",
+          "frame": 15,
+          "impact_style": "soul",
+          "impact_width": 133
+        }
+      }
+    }
+  }
+}

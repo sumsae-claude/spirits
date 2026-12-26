@@ -22,9 +22,6 @@ def fam(i):
     return f
 # ── 3·5. 남은 기술: (정령, 기술): (나누기, 묶음, 동작). 나누기 1=한 번에 2=몸/효과 3=출발·복귀·효과
 R={  # (정령, 기술): (나누기, 묶음, 동작)
-('leafkid','leaf_cut'):(2,0,'고개를 흔들어 벚꽃잎을 흩날린다. 꽃잎이 한 장씩 뒤집히며 팔랑인다.'),
-('galemouse','gale_glide'):(3,0,'뛰어올라 날개막을 펴고 활공해 스치며 벤다. 뒤에서 날아 돌아와 착지.'),
-('thornknight','thorn_lance'):(2,0,'뿔에 신록의 빛을 모아 앞발로 땅을 구르면 초록 물결이 땅을 타고 번진다.'),
 ('leafwarrior','leaf_cut'):(2,1,'뿔을 크게 휘둘러 꽃보라를 일으키고, 꽃 회오리가 상대를 감싸 터진다.'),
 ('leafwarrior','leaf_shield'):(2,1,'뿔을 땅에 박으면 끝이 말린 굵은 덩굴 다발이 상대 발밑에서 솟아 휘감는다.'),
 ('thornknight','leaf_shield'):(2,1,'숲사슴보다 굵은 고목 덩굴과 가시 줄기가 상대를 에워싼다.'),
@@ -100,7 +97,7 @@ PAT=[('달려들어 때리기·베기','몸을 낮춰 힘을 모음 → 돌진 �
 ('굴러서 부딪치기','몸을 말아 제자리에서 돌기 → 굴러감 → 부딪쳐 튕김 → 되굴러 와 몸을 폄','cloud_bounce rockling:pebble_toss stone_skin'),
 ('바람에 실어 날리기','뒤로 젖혀 힘을 모음 → 크게 휘두름 → 물결치듯 번지며 날아감 → 상대를 휩쓸고 흩어짐','leaf_cut mud_splash leaf_gale worldtree_shell petal_blade quake storm_lamp'),
 ('쏘기·던지기','겨눔 → 던지거나 쏨 → 돌면서 날아감 → 맞고 튀거나 부서짐','pebble_shot rockshell:pebble_toss shell_slam air_blade'),
-('소리·빛·땅 물결','숨을 들이쉼 → 울거나 구름 → 고리나 물결이 점점 커지며 나아감 → 상대를 흔들고 사라짐','seed_missile sonic_cry night_wing griffin_cry compound_eye thorn_lance'),
+('소리·빛·땅 물결','숨을 들이쉼 → 울거나 구름 → 고리나 물결이 점점 커지며 나아감 → 상대를 흔들고 사라짐','seed_missile sonic_cry night_wing griffin_cry compound_eye'),
 ('덩굴과 꽃이 솟기','땅이나 지팡이에 힘을 넣음 → 상대 쪽에서 자라남 → 휘감거나 후려침 → 시들며 사라짐','leaf_shield rock_slam garden_bloom'),
 ('위에서 떨어지기','하늘로 힘을 올림 → 상대 위에 모임 → 떨어짐 → 바닥에서 퍼짐','mud_shower shadow_dive sky_fluff_wind thunder_crack'),
 ('회오리·감싸기','몸을 돌리거나 두 손을 모음 → 회오리나 구름이 상대를 감쌈 → 조이거나 띄움 → 터지며 풀림','typhoon_tail leaf_storm tail_cyclone mudslide fortress_quake pollen_cloud cotton_wrap')]
@@ -139,7 +136,7 @@ GW=[i for i in FN if D[i]['element'] in('grass','wind')]
 ORDER=[i for e in('grass','wind','fire','water') for i in FN if D[i]['element']==e]
 sk=lambda i:[e['id'] for e in D[i]['skills']]+([D[i]['hidden_skill']] if D[i].get('hidden_skill') else [])
 need={(i,s) for f in ORDER for i in fam(f) for s in sk(i) if s not in P.get(i,{}).get('casts',{})}
-mine={('leafkid','leaf_cut'),('leafwarrior','leaf_cut'),('leafwarrior','leaf_shield'),('thornknight','leaf_shield'),('galemouse','gale_glide'),('typhoonmouse','gale_glide')}
+mine={('leafwarrior','leaf_cut'),('leafwarrior','leaf_shield'),('thornknight','leaf_shield'),('typhoonmouse','gale_glide')}
 assert need|mine==set(R),(need|mine)^set(R)
 nob={i for f in ORDER for i in fam(f) if 'basic' not in P.get(i,{}).get('casts',{})}
 assert nob=={i for f in BASIC for i in fam(f)}
@@ -177,7 +174,7 @@ h1{font-size:24px;margin:0 0 6px}h2{font-size:20px;margin:36px 0 8px}h3{font-siz
 table{width:100%;border-collapse:collapse;margin:10px 0}th,td{padding:7px 4px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 section{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px;margin:0 0 12px}.st{background:var(--st);border-radius:8px;margin:6px 0 2px}.st img{display:block;width:100%;max-width:440px;margin:0 auto}
 .g{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:13px;line-height:1.4;max-width:440px;margin:0 auto}.g b{display:block}.h{color:var(--h)}.f{color:var(--f)}.k{font-size:13px;font-weight:600;white-space:nowrap}ul{padding-left:18px;margin:6px 0}li{margin:5px 0}</style>""")
-w(f'<h1>정령 크기와 공격 제작 계획</h1><p>모두 만들면 <b>{c(T)}크레딧</b>, 다시 만드는 몫 30%를 더하면 약 <b>{r0(T*1.3)}크레딧</b>입니다. 2026-12-26 잔액은 1,057입니다.</p><p class="m">진화하는 25계열 75종 기준. 게임은 아직 바꾸지 않았고 크레딧도 쓰지 않았습니다.</p>')
+w(f'<h1>정령 크기와 공격 제작 계획</h1><p>모두 만들면 <b>{c(T)}크레딧</b>, 다시 만드는 몫 30%를 더하면 약 <b>{r0(T*1.3)}크레딧</b>입니다. 2026-12-26 잔액은 1,010입니다.</p><p class="m">진화하는 25계열 75종 기준. 꽃사슴 꽃잎 날리기, 신록사슴 신록의 파동, 질풍날다람 칼바람 활공은 47크레딧으로 만들어 게임에 적용했고 아래 표에서 뺐습니다.</p>')
 w(f'<h2>1. 정령 크기</h2><p><b>2026-12-26 게임에 적용했습니다.</b> 적용 전에는 모든 그림이 같은 칸에 꽉 차게 들어가 있어, 25계열 중 <b>{len(bad)}계열</b>에 진화하면 오히려 작아지는 단계가 있었습니다. 등급은 진화 단계가 아니라 생김새로 정했습니다. 1단계도 클 수 있고 3단계도 작을 수 있습니다. 진화 전과 등급이 같으면 조금만(6%) 커집니다.</p><table><tr><th>등급</th><th class="n">기준</th><th>해당 정령</th></tr>')
 for t,l in((1,'작음'),(2,'보통'),(3,'큼'),(4,'아주 큼')):
     q=[s['name'] for s in sizes.values() if s['tier']==t];w(f'<tr><td style="white-space:nowrap"><b>{t}</b> {l}</td><td class="n">{TARGET[t]}</td><td>{len(q)}종<br><small>{", ".join(q)}</small></td></tr>')
@@ -202,9 +199,9 @@ bx=lambda n,t:f'<tr><td>{t}</td><td class="n">{n[0]}</td><td class="n">{n[1]}</t
 g=collections.OrderedDict([('기술: 몸과 효과 모두 힉스필드',[k for k in R if k not in FREE_FX]),('기술: 몸만 힉스필드, 효과는 무료',[k for k in R if k in FREE_FX])])
 w('<h2>5. 힉스필드 사용과 크레딧</h2><table><tr><th>구분</th><th class="n">공격</th><th class="n">영상</th><th class="n">크레딧</th></tr>'+''.join(bx((len(v),sum(map(clips,v))),t) for t,v in g.items())+bx((len(nob),len(BASIC)),'기본 공격: 몸은 힉스필드, 타격은 무료')+bx((len(REDO),sum(v[0] for v in REDO.values())),'이미 있는 공격의 그림체 맞추기')+f'<tr><td><b>합계</b></td><td class="n">{len(R)+len(nob)+len(REDO)}</td><td class="n">{r0(T/CLIP)}</td><td class="n"><b>{c(T)}</b></td></tr><tr><td>30% 여유 포함</td><td></td><td></td><td class="n">{r0(T*1.3)}</td></tr></table>')
 w(f'<p>영상 1편은 시작 그림 {IMG}와 4초 영상 {c(VID)}을 더해 {c(CLIP)}크레딧입니다. 크기 맞추기와 속성별 타격 효과는 무료입니다. 크게 키우는 정령은 흐려질 수 있어 원본에서 다시 뽑습니다.</p><p>영상 수가 2~3인 공격은 <b>몸 동작 → 돌아오기 → 효과</b> 순으로 나눠 만들고, 앞 단계를 확인받은 뒤 다음으로 넘어갑니다.</p>')
-B=['시험','1차','2차','3차']
+B=['','1차','2차','3차']
 w('<h3 style="margin-top:20px">만드는 순서</h3><table><tr><th>묶음</th><th class="n">공격</th><th class="n">크레딧</th></tr>')
-for b,t in enumerate(('꽃잎 날리기(꽃사슴), 칼바람 활공(질풍날다람), 신록의 파동','사슴·날다람쥐 나머지 기술','나머지 풀 정령 기술','나머지 바람 정령 기술')):
+for b,t in enumerate(('사슴·날다람쥐 나머지 기술','나머지 풀 정령 기술','나머지 바람 정령 기술'),1):
     q=[k for k in R if R[k][1]==b];w(f'<tr><td><b>{B[b]}</b><br><small>{t}</small></td><td class="n">{len(q)}</td><td class="n">{c(sum(map(clips,q))*CLIP)}</td></tr>')
 w(f'<tr><td><b>4차</b><br><small>기본 공격</small></td><td class="n">{len(nob)}</td><td class="n">{c(cB)}</td></tr><tr><td><b>5차</b><br><small>이미 있는 공격의 그림체 맞추기</small></td><td class="n">{len(REDO)}</td><td class="n">{c(cC)}</td></tr></table><h3 style="margin-top:20px">공격마다</h3>')
 for f in ORDER:

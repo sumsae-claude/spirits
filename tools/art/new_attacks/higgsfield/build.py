@@ -1,0 +1,146 @@
+"""힉스필드 영상 → 게임 공격 시트. 칸마다 몸 둘레만 잘라 담고, 놓을 자리는 칸별 좌표(body/drop)로 적는다.
+실행: python3 tools/art/new_attacks/higgsfield/build.py . <출력 폴더> [leaf_cut|thorn_lance|gale_glide ...]"""
+import sys,json,os,cv2,numpy as np
+from concurrent.futures import ProcessPoolExecutor
+from keyer import read,key,glow
+REPO,OUT=sys.argv[1].rstrip('/')+'/',sys.argv[2].rstrip('/')+'/'
+SZ=json.load(open(REPO+'docs/spirit_size_tiers.json'))['정령']
+G=55.;REACH=328.
+def seq(*p):                            # (시작 칸, 끝 칸, 한 칸에 넘기는 양)
+    o=[]
+    for a,b,s in p:o+=list(np.arange(a,b,s) if b>a else np.arange(a,b,-s))
+    return [int(round(v)) for v in o]
+class Q:                                # 메모리를 아끼려고 8비트로 두고 쓸 때만 푼다
+    def __init__(s,a,k=1.):s.a,s.k=a,k
+    shape=property(lambda s:s.a.shape)
+    def __getitem__(s,i):return s.a[i].astype(np.float32)*(s.k/255)
+    def __mul__(s,k):return Q((s.a*k+.5).astype(np.uint8) if isinstance(k,np.ndarray) else s.a,s.k*(1 if isinstance(k,np.ndarray) else k))
+class Clip:
+    def __init__(s,p,body):s.f=read(p);s.b=body;s.c={}
+    def __getitem__(s,n):
+        n=min(n,len(s.f)-1)
+        if n not in s.c:s.c[n]=((glow(s.f[n]) if s.b=='glow' else key(s.f[n],s.b))*255+.5).astype(np.uint8)
+        return Q(s.c[n])
+def box(q,t=.02,pad=2):
+    m=q[...,3]>t;y,x=np.nonzero(m.any(1))[0],np.nonzero(m.any(0))[0]
+    if not len(x):return None
+    return max(x[0]-pad,0),max(y[0]-pad,0),min(x[-1]+pad+1,q.shape[1]),min(y[-1]+pad+1,q.shape[0])
+def save(cells,p):
+    h,w=cells[0].shape[:2];n=len(cells);a=np.zeros(((n+4)//5*h,5*w,4),np.float32)
+    for k,c in enumerate(cells):a[k//5*h:k//5*h+h,k%5*w:k%5*w+w]=c
+    al=a[...,3:];rgb=np.where(al>1e-3,a[...,:3]/np.maximum(al,1e-3),0)
+    from PIL import Image
+    Image.fromarray((np.dstack([rgb,al]).clip(0,1)*255+.5).astype(np.uint8)).save(p,quality=92,method=4,alpha_quality=95)
+    print(p,a.shape,os.path.getsize(p)//1024,'KB',flush=True)
+def tone(i,q):                          # 전투창 대기 그림과 색을 맞추는 채널별 배율
+    from PIL import Image
+    m=np.asarray(Image.open(REPO+f'assets/spirit_previews/{i}/duel_idle.webp').convert('RGBA')).astype(np.float32)/255;q=q[:]
+    f=lambda a:a[...,:3][a[...,3]>.95].mean(0)
+    g=f(m)/f(q);print(i,'색 배율',g.round(3),flush=True);return np.append(g**(.4 if i=='galemouse' else 1),1).astype(np.float32)
+def body(L,D,p,tn=1.):
+    """L=[(RGBA, 배율, 원본 기준점(x,y), 게임 기준점(x,y))]"""
+    B=[box(q) for q,*_ in L];im=[];pos=[]
+    for (q,s,o,g),b in zip(L,B):
+        w,h=round((b[2]-b[0])*s*D),round((b[3]-b[1])*s*D)
+        im.append(cv2.resize(q[b[1]:b[3],b[0]:b[2]],(w,h),interpolation=cv2.INTER_AREA)*tn);im[-1][...,:3]=np.minimum(im[-1][...,:3],im[-1][...,3:]);pos.append((g[0]+(b[0]-o[0])*s,g[1]+(b[1]-o[1])*s))
+    W,H=max(i.shape[1] for i in im)+2,max(i.shape[0] for i in im)+2;C=[]
+    for i in im:c=np.zeros((H,W,4),np.float32);c[1:1+i.shape[0],1:1+i.shape[1]]=i;C.append(c)
+    save(C,p)
+    return dict(frame_width=W,frame_height=H,frames=len(C),offset_x=-1,offset_y=-1),dict(scale=1/D,foot=0,ground=0,body=[round(float(x),2) for x,_ in pos],drop=[round(float(y),2) for _,y in pos])
+def fx(L,s,D,at,p,skew=0.):
+    """at=(원본 x,y 점이 놓일 게임 자리). skew: 오른쪽으로 갈수록 내려가는 거리(게임 px / 원본 폭)"""
+    (ox,oy),(gx,gy)=at;B=[b for b in map(box,L) if b];b=[min(v[0] for v in B),min(v[1] for v in B),max(v[2] for v in B),max(v[3] for v in B)]
+    w,h=round((b[2]-b[0])*s*D),round((b[3]-b[1])*s*D);ex=int(abs(skew)*D)+1;C=[]
+    for q in L:
+        c=cv2.resize(q[b[1]:b[3],b[0]:b[2]],(w,h),interpolation=cv2.INTER_AREA);c=cv2.copyMakeBorder(c,1,ex,1,1,cv2.BORDER_CONSTANT)
+        if skew:c=cv2.warpAffine(c,np.float32([[1,0,0],[skew*D/(1280*s*D),1,(b[0]*s-ox*s)*skew/(1280*s)]]),(c.shape[1],c.shape[0]),flags=cv2.INTER_LINEAR)
+        y=gy+(b[1]-oy)*s+(np.arange(c.shape[0])-1)/D;c=c*np.clip((86-y)/16,0,1).astype(np.float32)[:,None,None]   # 연출 층 아래 끝(87)에서 반듯하게 잘리지 않게
+        C.append(c)
+    save(C,p);H,W=C[0].shape[:2]
+    m=[round(gx+(b[0]-ox)*s-1/D,2),round(gy+(b[1]-oy)*s-1/D,2),round(1/D,4),round(1/D,4)]
+    return dict(frame_width=W,frame_height=H,frames=len(C),offset_x=0,offset_y=0),[m]*len(C)
+def fade(L,a,b):return [q*float(np.clip(1-(k-a)/(b-a),0,1)) for k,q in enumerate(L)]
+def edge(q,w,right=True):
+    m=np.ones(1280,np.float32);r=np.linspace(0,1,w)**1.0;m[:w]=r
+    if right:m[-w:]=r[::-1]
+    return q*m[None,:,None]
+def clean(q):                           # 꽃잎 사이의 옅은 안개와 흰 줄을 지우고 위아래 끝을 부드럽게
+    from scipy import ndimage as nd
+    q=q[:];a=np.clip((q[...,3]-.4)/.5,0,1);q=q*(a/np.maximum(q[...,3],.01))[...,None]
+    l,n=nd.label(a>.1)
+    if n:
+        i=np.arange(1,n+1);c=q[...,:3];s=nd.mean(c.max(2)-c.min(2),l,i)/np.maximum(nd.mean(c.max(2),l,i),.01);q=q*(~np.isin(l,i[(s<.16)|(nd.sum(a>.1,l,i)<25)]))[...,None]
+    m=np.ones(720,np.float32);m[:50]=np.linspace(0,1,50);m[-50:]=m[:50][::-1];return Q((q*m[:,None,None]*255+.5).clip(0,255).astype(np.uint8))
+def leaf_cut():
+    v,e=Clip('deer.mp4',True),Clip('petal.mp4',False);s=SZ['leafkid']['target']/269;FPS=20
+    a=seq((0,18,1.5),(18,38,3.3),(38,62,1.0),(62,97,2.0));rel=next(k for k,n in enumerate(a) if n>=43)
+    b=seq((0,28,2.4),(28,48,4.5),(48,62,1.8),(62,96,1.7));hit=next(k for k,n in enumerate(b) if n>=62)
+    n=max(len(a),rel+len(b));a+=[96]*(n-len(a))
+    c,f=body([(v[k],s,(460,604),(0,G)) for k in a],1.6,OUT+'leafkid/leaf_cut.webp',tone('leafkid',v[0]))
+    k=.285;mx,my=(826-460)*s-4,G+(262-604)*s                    # 입 앞에서 시작해 상대 가슴에서 터진다
+    g,m=fx(fade([clean(e[i]) for i in b],len(b)-9,len(b)),k,1.4,((0,372),(mx,my)),OUT+'leafkid/leaf_cut_vfx.webp',skew=(8-(my-(372-345)*k))*1280/935)
+    return 'leafkid','leaf_cut',c,f,g,m,rel,hit,n/FPS,dict(field_flash=.12,shake=4.0,shake_time=.22)
+def thorn_lance():
+    import wavefx as wf
+    v=Clip('thorn.mp4',True);s=SZ['thornknight']['target']/294;FPS=20;D=1.4
+    a=seq((0,16,1.6),(16,31,2.1),(31,41,1.0),(41,70,1.15),(70,97,1.35));rel=next(k for k,n in enumerate(a) if n>=35)
+    L,hit=wf.make(D);n=max(len(a),rel+len(L));a+=[96]*(n-len(a))
+    a=[{34:33,35:38,36:38,37:38}.get(k,k) for k in a]                 # 먼지가 번진 두 칸은 바로 다음 자세로
+    sm=lambda z,r:np.convolve(np.pad(z,r,'edge'),np.ones(2*r+1)/(2*r+1),'valid')
+    z=294/sm(np.array([(v[k][...,3]>.4).sum()**.5 for k in a]),4)      # 원본에서 몸이 조금씩 커지는 것을 되돌려 늘 같은 크기로
+    def lean(k,d):                                             # 앞발을 들 때 뒷발굽을 축으로 몸을 앞으로 기울인다 (크기는 그대로)
+        return cv2.warpAffine(v[k][:],cv2.getRotationMatrix2D((335,640),-float(d),1),(1280,760),flags=cv2.INTER_LINEAR)
+    need=[]
+    for k,q in zip(a,z):
+        d=0
+        while d<30 and k<34 and (640-box(lean(k,d),.4,0)[1])*s*q>188:d+=2
+        need.append(d)
+    need=np.array(need,float);need=np.array([np.pad(need,2,'edge')[k:k+5].max() for k in range(n)]);need=sm(need,2);need[np.array(a)>=34]=0;print('기울임',need.max(),'크기 보정',z.min().round(3),z.max().round(3))
+    im=[(lean(k,d) if d>.2 else v[k][:]) for k,d in zip(a,need)]
+    c,f=body([(m,s*q,(480,636),(0,G-.22*d)) for m,q,d in zip(im,z,need)],1.3,OUT+'thornknight/thorn_lance.webp',tone('thornknight',v[0]))
+    B=[t for t in map(box,L) if t];x0,y0,x1,y1=min(t[0] for t in B),min(t[1] for t in B),max(t[2] for t in B),max(t[3] for t in B)
+    L=[q[y0:y1,x0:x1] for q in L];save(L,OUT+'thornknight/thorn_lance_vfx.webp')
+    g=dict(frame_width=x1-x0,frame_height=y1-y0,frames=len(L),offset_x=0,offset_y=0);m=[[round(wf.BX+x0/D,2),round(wf.BY+y0/D,2),round(1/D,4),round(1/D,4)]]*len(L)
+    return 'thornknight','thorn_lance',c,f,g,m,rel,hit,n/FPS,dict(field_flash=.2,shake=10.0,shake_time=.4)
+def gale_glide():
+    v,r,e=Clip('g1.mp4',True),Clip('g2.mp4',True),Clip('wind.mp4',False);s=SZ['galemouse']['target']/184;FPS=22
+    t=cv2.resize(v[96][200:460,780:1190],(205,130));cut=lambda n,cx:cv2.resize(v[n][200:460,max(int(cx)-196,0):max(int(cx)-196,0)+410],(205,130))
+    def cx(n):q=v[n][...,3]>.4;return float((q*np.arange(1280)).sum()/q.sum())
+    sc={n:float(np.abs(cut(n,cx(n))-t).mean()) for n in range(52,86)};lp=min(sc,key=sc.get);print('되풀이 칸',lp,round(sc[lp],4),'중앙값',round(float(np.median(list(sc.values()))),4),flush=True)
+    a1=seq((0,16,2.0),(16,36,5.0),(36,96,2.4));L=[(v[n],s,(218,534),(0,G)) for n in a1]
+    x=(976-218)*s;sp=11.;d=x;n=lp;c0=cx(lp)
+    while d<250+REACH-60:                                       # 상대를 지나 창 밖으로 (날갯짓을 이어서)
+        n+=2.4;sp=min(sp*1.12,24);d+=sp;k=int(round(n));k=k if k<=96 else lp+(k-96)
+        if n>96:n=lp+(n-96)
+        q=v[k];L.append((q,s,(cx(k),534),(d,G)))
+    out=len(L)
+    G2=lambda n:s*(1+(1/1.42-1)*min(n/30,1))
+    x0=(181-511)*G2(0);y0=G-(642-331+80)*G2(0)                  # 복귀 첫 칸에서의 몸 가운데
+    N=11;P=[]
+    for k in range(N):                                          # 왼쪽 밖에서 날아 들어온다. 끝 칸 자세 = 복귀 영상 첫 자세
+        f=96-(N-k)*2.4;P.append((v[int(round(f))],s,(cx(int(round(f))),331),(x0-(N-k)*13.0,G+24-(642-251)*s+(N-k)*.6)))
+    L+=P
+    b2=seq((0,58,2.2));L+=[(r[n],G2(n),(511,642),(0,G+24*(1-min(n/30,1)))) for n in b2]
+    L+=[(v[n],s,(218,534),(0,G)) for n in seq((13,-1,2.6))]
+    c,f=body(L,1.6,OUT+'galemouse/gale_glide.webp',tone('galemouse',v[0]))
+    b=seq((2,18,2.2),(18,34,4.0),(34,50,2.0),(50,78,2.3));hit=next(k for k,n in enumerate(b) if n>=14)
+    near=next(k for k,n in enumerate(a1) if n>=93);rel=near-hit
+    g,m=fx(fade([edge(e[i],60) for i in b],len(b)-7,len(b)),.235,1.4,((640,380),(REACH,2)),OUT+'galemouse/gale_glide_vfx.webp')
+    print('나감',out,'복귀',out+N,'전체',len(L))
+    return 'galemouse','gale_glide',c,f,g,m,rel,hit,len(L)/FPS,dict(field_flash=.3,shake=9.0,shake_time=.32)
+def run(k):
+    return globals()[k]()
+if __name__=='__main__':
+    for i in('leafkid','thornknight','galemouse'):os.makedirs(OUT+i,exist_ok=True)
+    K=sys.argv[3:] or ['leaf_cut','thorn_lance','gale_glide']
+    P=json.load(open(REPO+'data/spirit_previews.json'));Z=json.load(open(REPO+'data/spirit_sizes.json'))
+    for f in('spirit_previews.json','spirit_sizes.json'):
+        if os.path.exists(OUT+f):
+            if f[7]=='p':P=json.load(open(OUT+f))
+            else:Z=json.load(open(OUT+f))
+    with ProcessPoolExecutor(2) as x:
+        for i,k,c,f,g,m,rel,hit,sec,pr in x.map(run,K):
+            n=c['frames'];c.update(seconds=round(sec,2),release=round(rel/n,4),impact=round((rel+hit)/n,4),sync_hit=True,sized=True,effect=dict(g,start_frame=rel,impact_frame=hit),presentation=pr)
+            P[i]['casts'][k]=c;Z[i]['casts'][k]=dict(f,fx=m);print(k,n,'칸',sec,'초 발사',rel,'명중',rel+hit)
+    I=lambda o:o.item()
+    open(OUT+'spirit_previews.json','w').write(json.dumps(P,ensure_ascii=False,default=I,indent='\t')+'\n');json.dump(Z,open(OUT+'spirit_sizes.json','w'),ensure_ascii=False,default=I,separators=(',',':'))

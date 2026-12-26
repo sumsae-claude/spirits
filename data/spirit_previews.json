@@ -1663,23 +1663,29 @@
 		"duel_only": true,
 		"casts": {
 			"leaf_cut": {
-				"frame_width": 121,
-				"frame_height": 107,
-				"frames": 65,
-				"offset_x": -61,
-				"offset_y": -50,
-				"seconds": 3.25,
-				"release": 0.164,
-				"impact": 0.3548,
+				"frame_width": 225,
+				"frame_height": 204,
+				"frames": 69,
+				"offset_x": -1,
+				"offset_y": -1,
+				"seconds": 3.45,
+				"release": 0.3478,
+				"impact": 0.7101,
 				"sync_hit": true,
+				"sized": true,
 				"effect": {
-					"frame_width": 484,
-					"frame_height": 141,
-					"frames": 61,
-					"offset_x": -62,
-					"offset_y": -59,
-					"start_frame": 3,
-					"impact_frame": 20
+					"frame_width": 513,
+					"frame_height": 398,
+					"frames": 45,
+					"offset_x": 0,
+					"offset_y": 0,
+					"start_frame": 24,
+					"impact_frame": 25
+				},
+				"presentation": {
+					"field_flash": 0.12,
+					"shake": 4.0,
+					"shake_time": 0.22
 				}
 			}
 		},
@@ -1768,6 +1774,32 @@
 					"field_flash": 0.15,
 					"shake": 8.0,
 					"shake_time": 0.3
+				}
+			},
+			"thorn_lance": {
+				"frame_width": 296,
+				"frame_height": 265,
+				"frames": 78,
+				"offset_x": -1,
+				"offset_y": -1,
+				"seconds": 3.9,
+				"release": 0.2821,
+				"impact": 0.4872,
+				"sync_hit": true,
+				"sized": true,
+				"effect": {
+					"frame_width": 700,
+					"frame_height": 291,
+					"frames": 56,
+					"offset_x": 0,
+					"offset_y": 0,
+					"start_frame": 22,
+					"impact_frame": 16
+				},
+				"presentation": {
+					"field_flash": 0.2,
+					"shake": 10.0,
+					"shake_time": 0.4
 				}
 			}
 		},
@@ -1934,23 +1966,24 @@
 		"duel_only": true,
 		"casts": {
 			"gale_glide": {
-				"frame_width": 569,
-				"frame_height": 189,
-				"frames": 59,
-				"offset_x": -124,
-				"offset_y": -118,
-				"seconds": 2.95,
-				"release": 0.181,
-				"impact": 0.4586,
+				"frame_width": 243,
+				"frame_height": 165,
+				"frames": 94,
+				"offset_x": -1,
+				"offset_y": -1,
+				"seconds": 4.27,
+				"release": 0.3191,
+				"impact": 0.383,
 				"sync_hit": true,
+				"sized": true,
 				"effect": {
-					"frame_width": 567,
-					"frame_height": 194,
-					"frames": 55,
-					"offset_x": -123,
-					"offset_y": -107,
-					"start_frame": 3,
-					"impact_frame": 24
+					"frame_width": 423,
+					"frame_height": 226,
+					"frames": 33,
+					"offset_x": 0,
+					"offset_y": 0,
+					"start_frame": 30,
+					"impact_frame": 6
 				},
 				"presentation": {
 					"field_flash": 0.3,

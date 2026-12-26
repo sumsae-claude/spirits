@@ -361,7 +361,7 @@ func spirit_preview_cast(s: Spirit, action: Dictionary) -> Dictionary:
 	var fit := spirit_size(s)
 	if not fit.is_empty():
 		clip["fit"] = {"scale": fit["scale"], "foot": fit["foot"], "ground": fit.get("ground", 0.0)}
-		(clip["fit"] as Dictionary).merge(fit["casts"].get(skill, {}))
+		(clip["fit"] as Dictionary).merge(fit["casts"].get(skill, {}), true)   # 힉스필드 공격(sized)은 자기 배율·발밑을 쓴다
 	if clip.has("effect"):
 		clip["effect_path"] = "%s/%s/%s_vfx.webp" % [SPIRIT_PREVIEW_DIR, s.species_id, skill]
 	return clip

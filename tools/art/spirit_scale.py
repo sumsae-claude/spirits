@@ -6,12 +6,13 @@ map   : 지도 그림 배율. 칸을 크게 넘지 않게 등급 차이를 줄�
 ground: 발밑을 같은 땅 높이로 맞추는 세로 이동.
 casts : 공격마다 칸별 보정. body = 앞으로 나간 거리(배율과 상관없이 같은 곳에 닿게 한다),
         drop = 높이 뛰는 칸에서 창 위로 잘리지 않게 내리는 거리, mesh = 몸과 효과가 한 그림일 때 효과 쪽만 덜 키우는 세로 띠,
-        fx = [x, y, 가로 배율, 세로 배율]. 효과는 공격자 쪽에서는 몸 배율, 상대 쪽에서는 원래 크기다."""
+        fx = [x, y, 가로 배율, 세로 배율]. 효과는 공격자 쪽에서는 몸 배율, 상대 쪽에서는 원래 크기다.
+spirit_previews.json에 sized가 있는 공격은 건드리지 않는다. 그 정령의 등급을 바꾸면 new_attacks/higgsfield/build.py로 다시 뽑는다."""
 import json,os
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image
-P=json.load(open('data/spirit_previews.json'));Z=json.load(open('docs/spirit_size_tiers.json'))
+P=json.load(open('data/spirit_previews.json'));OLD=json.load(open('data/spirit_sizes.json'));Z=json.load(open('docs/spirit_size_tiers.json'))
 Z=Z['정령']
 REACH=328.0                             # 전투창에서 두 정령 사이 거리
 MAP={1:58,2:65,3:73,4:82}               # 지도 칸(112px) 안에서 몸 넓이의 제곱근
@@ -51,6 +52,7 @@ def one(i):
     r['map']=round(min(MAP[z['tier']]*(1.03 if bump>1.01 else 1)/ar,c/w,c/hh),3);r['map_foot']=round(bot/112,3)
     r['casts']={};note=[]
     for k,c in e.get('casts',{}).items():
+        if c.get('sized'):r['casts'][k]=OLD[i]['casts'][k];continue      # new_attacks/higgsfield/build.py가 자리까지 정한 공격
         v=fill(frames(p+k+'.webp',c['frame_width'],c['frame_height'],c['frames']));ox=c['offset_x']
         a0=v[0,4];cs=s
         left=v[:,0]-v[0,0];far=left.max();o={}

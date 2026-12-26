@@ -20,7 +20,7 @@ def one(a):
         b=np.full((av.H,av.W,3),v,np.float32);av.LY.update(on=True,body=b.copy())
         for q in(av,av2,av3,av5):q.bg=b
         if kind=='a5':
-            w=m if isinstance(m,tuple) else (m,m);av5.WHO={w[0]:w[1]};c=av5.frame(w[0],f)
+            w=m if isinstance(m,tuple) else (m,m);av5.WHO.clear();av5.WHO[w[0]]=w[1];c=av5.frame(w[0],f)
         elif kind=='a3':av3.use(m);c=av3.fr3(f)
         else:c=(av if kind=='a1' else av2).frame(m,f)
         out.append([np.clip(c,0,1),np.clip(av.LY['body'],0,1)])

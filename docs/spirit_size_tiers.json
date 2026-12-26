@@ -16,24 +16,24 @@
 		},
 		"boulder": {
 			"name": "덩굴콩",
-			"tier": 2,
+			"tier": 1,
 			"now": 71,
-			"target": 76,
-			"scale": 1.07
+			"target": 66,
+			"scale": 0.92
 		},
 		"earthgiant": {
 			"name": "세계수콩",
-			"tier": 4,
+			"tier": 3,
 			"now": 85,
-			"target": 110,
-			"scale": 1.3
+			"target": 92,
+			"scale": 1.08
 		},
 		"leafkid": {
 			"name": "꽃사슴",
-			"tier": 1,
+			"tier": 2,
 			"now": 63,
-			"target": 62,
-			"scale": 0.98
+			"target": 76,
+			"scale": 1.2
 		},
 		"leafwarrior": {
 			"name": "숲사슴",
@@ -65,10 +65,10 @@
 		},
 		"mudgiant": {
 			"name": "풍황민들레",
-			"tier": 3,
+			"tier": 2,
 			"now": 63,
-			"target": 92,
-			"scale": 1.45
+			"target": 81,
+			"scale": 1.28
 		},
 		"mossturtle": {
 			"name": "도토링",
@@ -100,17 +100,17 @@
 		},
 		"flowerfairy": {
 			"name": "초롱령",
-			"tier": 2,
+			"tier": 1,
 			"now": 65,
-			"target": 76,
-			"scale": 1.17
+			"target": 66,
+			"scale": 1.02
 		},
 		"gardenqueen": {
 			"name": "백화선령",
-			"tier": 3,
+			"tier": 2,
 			"now": 69,
-			"target": 92,
-			"scale": 1.33
+			"target": 76,
+			"scale": 1.1
 		},
 		"rockling": {
 			"name": "가시몽",
@@ -142,17 +142,17 @@
 		},
 		"galemouse": {
 			"name": "질풍날다람",
-			"tier": 2,
+			"tier": 1,
 			"now": 95,
-			"target": 76,
-			"scale": 0.8
+			"target": 66,
+			"scale": 0.7
 		},
 		"typhoonmouse": {
 			"name": "천공수호람",
-			"tier": 3,
+			"tier": 2,
 			"now": 101,
-			"target": 92,
-			"scale": 0.91
+			"target": 76,
+			"scale": 0.75
 		},
 		"breezebird": {
 			"name": "삐약호크",
@@ -191,17 +191,17 @@
 		},
 		"shadowbat": {
 			"name": "천공수호박",
-			"tier": 3,
+			"tier": 2,
 			"now": 46,
-			"target": 92,
-			"scale": 2.01
+			"target": 81,
+			"scale": 1.77
 		},
 		"babygriffin": {
 			"name": "꼬마그리폰",
-			"tier": 1,
+			"tier": 2,
 			"now": 74,
-			"target": 62,
-			"scale": 0.84
+			"target": 76,
+			"scale": 1.03
 		},
 		"galegriffin": {
 			"name": "질풍그리폰",
@@ -233,31 +233,31 @@
 		},
 		"stormdragonfly": {
 			"name": "천공수호묘",
-			"tier": 3,
+			"tier": 2,
 			"now": 58,
-			"target": 92,
-			"scale": 1.6
+			"target": 81,
+			"scale": 1.41
 		},
 		"fluffball": {
 			"name": "꼬마구름양",
-			"tier": 1,
+			"tier": 2,
 			"now": 77,
-			"target": 62,
-			"scale": 0.81
+			"target": 76,
+			"scale": 0.99
 		},
 		"cloudfluff": {
 			"name": "뭉게양",
-			"tier": 2,
+			"tier": 3,
 			"now": 75,
-			"target": 76,
-			"scale": 1.01
+			"target": 92,
+			"scale": 1.22
 		},
 		"skyfluff": {
 			"name": "천공수호양",
 			"tier": 3,
 			"now": 63,
-			"target": 92,
-			"scale": 1.45
+			"target": 98,
+			"scale": 1.55
 		},
 		"cloudegg": {
 			"name": "꼬마바람토끼",
@@ -268,17 +268,17 @@
 		},
 		"thundercloud": {
 			"name": "질풍토끼",
-			"tier": 2,
+			"tier": 1,
 			"now": 77,
-			"target": 76,
-			"scale": 0.98
+			"target": 66,
+			"scale": 0.85
 		},
 		"stormdjinn": {
 			"name": "천공수호토끼",
-			"tier": 3,
+			"tier": 2,
 			"now": 75,
-			"target": 92,
-			"scale": 1.23
+			"target": 76,
+			"scale": 1.01
 		},
 		"emberbean": {
 			"name": "불씨콩",
@@ -289,31 +289,31 @@
 		},
 		"blazebean": {
 			"name": "화염콩",
-			"tier": 2,
+			"tier": 1,
 			"now": 62,
-			"target": 76,
-			"scale": 1.22
+			"target": 66,
+			"scale": 1.06
 		},
 		"sunbean": {
 			"name": "태양콩",
-			"tier": 3,
+			"tier": 2,
 			"now": 68,
-			"target": 92,
-			"scale": 1.36
+			"target": 76,
+			"scale": 1.12
 		},
 		"ashfox": {
 			"name": "잿불여우",
-			"tier": 1,
+			"tier": 2,
 			"now": 70,
-			"target": 62,
-			"scale": 0.88
+			"target": 76,
+			"scale": 1.08
 		},
 		"crimsonfox": {
 			"name": "홍련여우",
 			"tier": 2,
 			"now": 56,
-			"target": 76,
-			"scale": 1.36
+			"target": 81,
+			"scale": 1.45
 		},
 		"heavenfox": {
 			"name": "천화여우",
@@ -345,17 +345,17 @@
 		},
 		"torchimp": {
 			"name": "횃불깨비",
-			"tier": 1,
+			"tier": 2,
 			"now": 63,
-			"target": 62,
-			"scale": 0.98
+			"target": 76,
+			"scale": 1.21
 		},
 		"wispimp": {
 			"name": "귀화깨비",
 			"tier": 2,
 			"now": 64,
-			"target": 76,
-			"scale": 1.18
+			"target": 81,
+			"scale": 1.26
 		},
 		"soulking": {
 			"name": "혼불왕",
@@ -373,17 +373,17 @@
 		},
 		"flamemoth": {
 			"name": "불꽃나비",
-			"tier": 2,
+			"tier": 1,
 			"now": 70,
-			"target": 76,
-			"scale": 1.09
+			"target": 66,
+			"scale": 0.94
 		},
 		"skyfiremoth": {
 			"name": "염천나비",
-			"tier": 3,
+			"tier": 2,
 			"now": 74,
-			"target": 92,
-			"scale": 1.24
+			"target": 76,
+			"scale": 1.03
 		},
 		"matchkid": {
 			"name": "성냥꼬마",
@@ -401,10 +401,10 @@
 		},
 		"infernomage": {
 			"name": "업화대마법사",
-			"tier": 3,
+			"tier": 2,
 			"now": 69,
-			"target": 92,
-			"scale": 1.33
+			"target": 81,
+			"scale": 1.17
 		},
 		"dewdrop": {
 			"name": "물방울이",
@@ -429,24 +429,24 @@
 		},
 		"mistwhale": {
 			"name": "안개고래",
-			"tier": 2,
+			"tier": 3,
 			"now": 92,
-			"target": 76,
-			"scale": 0.82
+			"target": 92,
+			"scale": 1.0
 		},
 		"abysswhale": {
 			"name": "심해고래",
-			"tier": 3,
+			"tier": 4,
 			"now": 80,
-			"target": 92,
-			"scale": 1.15
+			"target": 110,
+			"scale": 1.38
 		},
 		"oceanwhale": {
 			"name": "창해고래",
 			"tier": 4,
 			"now": 99,
-			"target": 110,
-			"scale": 1.11
+			"target": 117,
+			"scale": 1.18
 		},
 		"jellykid": {
 			"name": "해파리꼬마",
@@ -485,10 +485,10 @@
 		},
 		"froggeneral": {
 			"name": "개구리장군",
-			"tier": 3,
+			"tier": 2,
 			"now": 108,
-			"target": 92,
-			"scale": 0.85
+			"target": 81,
+			"scale": 0.75
 		},
 		"gatoregg": {
 			"name": "악어알",
@@ -499,10 +499,10 @@
 		},
 		"babygator": {
 			"name": "새끼악어",
-			"tier": 2,
+			"tier": 3,
 			"now": 96,
-			"target": 76,
-			"scale": 0.79
+			"target": 92,
+			"scale": 0.96
 		},
 		"swampgator": {
 			"name": "늪악어왕",

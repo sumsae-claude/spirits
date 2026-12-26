@@ -8,10 +8,12 @@ IMG,VID=.75,4.0   # 2026-12-26 조회: 그림 1장, 영상 4초(seedance_2_0_min
 CLIP=IMG+VID
 # ── 1. 크기 등급 (진화 순서대로)
 TARGET={1:62,2:76,3:92,4:110}   # 전투창에서 몸이 차지하는 넓이의 제곱근(px)
-TIER={'emberbean':(1,2,3),'ashfox':(1,2,3),'cindernewt':(1,2,4),'torchimp':(1,2,3),'glowfairy':(1,2,3),'matchkid':(1,2,3),
-'dewdrop':(1,2,3),'mistwhale':(2,3,4),'jellykid':(1,2,3),'tadpole':(1,2,3),'gatoregg':(1,2,4),'minnow':(1,3,4),
-'pebble':(1,2,4),'mossturtle':(1,2,4),'budling':(1,2,3),'rockling':(1,2,3),'mudball':(1,2,3),'leafkid':(1,3,4),
-'breezebird':(1,2,3),'whirlmouse':(1,2,3),'cloudegg':(1,2,3),'fluffball':(1,2,3),'batling':(1,2,3),'babygriffin':(1,3,4),'dragonfly':(1,2,3)}
+TIER={'emberbean':(1,1,2),'ashfox':(2,2,3),'cindernewt':(1,2,4),'torchimp':(2,2,3),'glowfairy':(1,1,2),'matchkid':(1,2,2),
+'dewdrop':(1,2,3),'mistwhale':(3,4,4),'jellykid':(1,2,3),'tadpole':(1,2,2),'gatoregg':(1,3,4),'minnow':(1,3,4),
+'pebble':(1,1,3),'mossturtle':(1,2,4),'budling':(1,1,2),'rockling':(1,2,3),'mudball':(1,2,2),'leafkid':(2,3,4),
+'breezebird':(1,2,3),'whirlmouse':(1,1,2),'cloudegg':(1,1,2),'fluffball':(2,3,3),'batling':(1,2,2),'babygriffin':(2,3,4),'dragonfly':(1,2,2)}
+# 등급은 진화 단계가 아니라 생김새로 정한다(사용자 결정). 진화 전과 등급이 같으면 6%만 키운다.
+def target(f,n):return round(TARGET[TIER[f][n]]*(1.06 if n and TIER[f][n]==TIER[f][n-1] else 1))
 FN={'emberbean':'불씨콩','ashfox':'여우','cindernewt':'도롱뇽','torchimp':'깨비','glowfairy':'불나비','matchkid':'마법사','dewdrop':'물방울','mistwhale':'고래','jellykid':'해파리','tadpole':'개구리','gatoregg':'악어','minnow':'물고기·용',
 'pebble':'새싹콩','leafkid':'사슴','mudball':'민들레','mossturtle':'참나무','budling':'꽃','rockling':'고슴도치','whirlmouse':'날다람쥐','breezebird':'매','batling':'박쥐','babygriffin':'그리폰','dragonfly':'고양이','fluffball':'구름양','cloudegg':'토끼'}
 def fam(i):
@@ -161,7 +163,7 @@ def row(l,Z,H):
 sizes={}
 for f in ORDER:
     for n,i in enumerate(fam(f)):
-        m=cur(i);a=area(m);t=TIER[f][n];sizes[i]={'name':D[i]['name'],'tier':t,'now':r0(a),'target':TARGET[t],'scale':round(TARGET[t]/a,2),'_m':m}
+        m=cur(i);a=area(m);t=TIER[f][n];sizes[i]={'name':D[i]['name'],'tier':t,'now':r0(a),'target':target(f,n),'scale':round(target(f,n)/a,2),'_m':m}
 bad=[f for f in ORDER if any(sizes[b]['now']<sizes[a]['now']-1 for a,b in zip(fam(f),fam(f)[1:]))]
 json.dump({'기준':'전투창에서 몸이 차지하는 넓이의 제곱근(px)','등급 목표':TARGET,'정령':{i:{k:v for k,v in s.items() if k!='_m'} for i,s in sizes.items()}},open('docs/spirit_size_tiers.json','w'),ensure_ascii=False,indent='\t')
 cA=sum(clips(k) for k in R)*CLIP;cB=len(BASIC)*CLIP;cC=sum(v[0] for v in REDO.values())*CLIP;T=cA+cB+cC
@@ -176,7 +178,7 @@ table{width:100%;border-collapse:collapse;margin:10px 0}th,td{padding:7px 4px;bo
 section{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px;margin:0 0 12px}.st{background:var(--st);border-radius:8px;margin:6px 0 2px}.st img{display:block;width:100%;max-width:440px;margin:0 auto}
 .g{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:13px;line-height:1.4;max-width:440px;margin:0 auto}.g b{display:block}.h{color:var(--h)}.f{color:var(--f)}.k{font-size:13px;font-weight:600;white-space:nowrap}ul{padding-left:18px;margin:6px 0}li{margin:5px 0}</style>""")
 w(f'<h1>정령 크기와 공격 제작 계획</h1><p>모두 만들면 <b>{c(T)}크레딧</b>, 다시 만드는 몫 30%를 더하면 약 <b>{r0(T*1.3)}크레딧</b>입니다. 2026-12-26 잔액은 1,057입니다.</p><p class="m">진화하는 25계열 75종 기준. 게임은 아직 바꾸지 않았고 크레딧도 쓰지 않았습니다.</p>')
-w(f'<h2>1. 정령 크기</h2><p>지금은 모든 그림이 같은 칸에 꽉 차게 들어가 있어, 25계열 중 <b>{len(bad)}계열</b>에 진화하면 오히려 작아지는 단계가 있습니다. 네 등급으로 맞추고, 진화하면 반드시 커지게 정했습니다.</p><table><tr><th>등급</th><th class="n">기준</th><th>해당 정령</th></tr>')
+w(f'<h2>1. 정령 크기</h2><p>지금은 모든 그림이 같은 칸에 꽉 차게 들어가 있어, 25계열 중 <b>{len(bad)}계열</b>에 진화하면 오히려 작아지는 단계가 있습니다. 등급은 진화 단계가 아니라 생김새로 정했습니다. 1단계도 클 수 있고 3단계도 작을 수 있습니다. 진화 전과 등급이 같으면 조금만(6%) 커집니다.</p><table><tr><th>등급</th><th class="n">기준</th><th>해당 정령</th></tr>')
 for t,l in((1,'작음'),(2,'보통'),(3,'큼'),(4,'아주 큼')):
     q=[s['name'] for s in sizes.values() if s['tier']==t];w(f'<tr><td style="white-space:nowrap"><b>{t}</b> {l}</td><td class="n">{TARGET[t]}</td><td>{len(q)}종<br><small>{", ".join(q)}</small></td></tr>')
 w('</table><p class="m">기준 숫자는 전투창에서 몸이 차지하는 넓이로 잰 크기입니다. 날개나 꼬리가 긴 정령도 몸집끼리 비교됩니다. 지도에서는 칸을 넘지 않게 등급 차이를 줄여 적용합니다.</p>')
@@ -219,4 +221,4 @@ for f in ORDER:
 w('<p class="m">표에 없는 공격은 지금 게임에 있는 것을 그대로 씁니다(무료).</p></html>')
 open('docs/higgsfield_attack_plan.html','w').write('\n'.join(o))
 print('합계',T,r0(T*1.3),'기술',cA,'(전부 유료면',full,') 기본',cB,'그림체',cC,'작아지는 계열',len(bad),[FN[f] for f in bad]);print(collections.Counter(s['tier'] for s in sizes.values()),collections.Counter(pat(k) for k in R),max((s['scale'],s['name']) for s in sizes.values()),min((s['scale'],s['name']) for s in sizes.values()))
-print(sum(len(P[i].get('casts',{})) for f in ORDER for i in fam(f)))
+print({n+1:dict(sorted(collections.Counter(v[n] for v in TIER.values()).items())) for n in range(3)})

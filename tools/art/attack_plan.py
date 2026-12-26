@@ -178,7 +178,7 @@ table{width:100%;border-collapse:collapse;margin:10px 0}th,td{padding:7px 4px;bo
 section{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px;margin:0 0 12px}.st{background:var(--st);border-radius:8px;margin:6px 0 2px}.st img{display:block;width:100%;max-width:440px;margin:0 auto}
 .g{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:13px;line-height:1.4;max-width:440px;margin:0 auto}.g b{display:block}.h{color:var(--h)}.f{color:var(--f)}.k{font-size:13px;font-weight:600;white-space:nowrap}ul{padding-left:18px;margin:6px 0}li{margin:5px 0}</style>""")
 w(f'<h1>정령 크기와 공격 제작 계획</h1><p>모두 만들면 <b>{c(T)}크레딧</b>, 다시 만드는 몫 30%를 더하면 약 <b>{r0(T*1.3)}크레딧</b>입니다. 2026-12-26 잔액은 1,057입니다.</p><p class="m">진화하는 25계열 75종 기준. 게임은 아직 바꾸지 않았고 크레딧도 쓰지 않았습니다.</p>')
-w(f'<h2>1. 정령 크기</h2><p>지금은 모든 그림이 같은 칸에 꽉 차게 들어가 있어, 25계열 중 <b>{len(bad)}계열</b>에 진화하면 오히려 작아지는 단계가 있습니다. 등급은 진화 단계가 아니라 생김새로 정했습니다. 1단계도 클 수 있고 3단계도 작을 수 있습니다. 진화 전과 등급이 같으면 조금만(6%) 커집니다.</p><table><tr><th>등급</th><th class="n">기준</th><th>해당 정령</th></tr>')
+w(f'<h2>1. 정령 크기</h2><p><b>2026-12-26 게임에 적용했습니다.</b> 적용 전에는 모든 그림이 같은 칸에 꽉 차게 들어가 있어, 25계열 중 <b>{len(bad)}계열</b>에 진화하면 오히려 작아지는 단계가 있었습니다. 등급은 진화 단계가 아니라 생김새로 정했습니다. 1단계도 클 수 있고 3단계도 작을 수 있습니다. 진화 전과 등급이 같으면 조금만(6%) 커집니다.</p><table><tr><th>등급</th><th class="n">기준</th><th>해당 정령</th></tr>')
 for t,l in((1,'작음'),(2,'보통'),(3,'큼'),(4,'아주 큼')):
     q=[s['name'] for s in sizes.values() if s['tier']==t];w(f'<tr><td style="white-space:nowrap"><b>{t}</b> {l}</td><td class="n">{TARGET[t]}</td><td>{len(q)}종<br><small>{", ".join(q)}</small></td></tr>')
 w('</table><p class="m">기준 숫자는 전투창에서 몸이 차지하는 넓이로 잰 크기입니다. 날개나 꼬리가 긴 정령도 몸집끼리 비교됩니다. 지도에서는 칸을 넘지 않게 등급 차이를 줄여 적용합니다.</p>')
@@ -186,7 +186,7 @@ EL={'grass':'풀','wind':'바람','fire':'불','water':'물'}
 for f in ORDER:
     F=fam(f);A=[sizes[i]['_m'] for i in F];B=[m.resize((int(m.width*sizes[i]['scale']),int(m.height*sizes[i]['scale'])),1) for i,m in zip(F,A)]
     Z=min(1.1,640/max(sum(m.width for m in l) for l in(A,B)));H=int(max(m.height for m in A+B)*Z)+14;a,b=row(A,Z,H),row(B,Z,H)
-    w(f'<section><h3>{EL[D[f]["element"]]} · {FN[f]} 계열</h3><small>지금</small><div class="st"><img alt="지금 크기" src="{uri(a)}"></div><small>정리 후</small><div class="st"><img alt="정리 후 크기" src="{uri(b)}"></div><div class="g">'+''.join(f'<span><b>{sizes[i]["name"]}</b>{sizes[i]["tier"]}등급<br><small>{sizes[i]["now"]} → {sizes[i]["target"]}</small></span>' for i in F)+'</div></section>')
+    w(f'<section><h3>{EL[D[f]["element"]]} · {FN[f]} 계열</h3><small>적용 전</small><div class="st"><img alt="지금 크기" src="{uri(a)}"></div><small>적용 후</small><div class="st"><img alt="정리 후 크기" src="{uri(b)}"></div><div class="g">'+''.join(f'<span><b>{sizes[i]["name"]}</b>{sizes[i]["tier"]}등급<br><small>{sizes[i]["now"]} → {sizes[i]["target"]}</small></span>' for i in F)+'</div></section>')
 w(f'<h2>2. 기본 공격 시안 {len(nob)}개</h2><p>제자리에서 짧게 움직이고, 효과는 기술보다 작게 합니다. 가까운 상대에게는 타격 효과만 붙입니다. 한 계열 3종을 한 영상에 나란히 담아 비용을 줄입니다.</p>')
 for f in [x for x in ORDER if x in BASIC]:
     w(f'<section><h3>{FN[f]} 계열</h3><ul>'+''.join(f'<li><b>{D[i]["name"]}</b> {t}</li>' for i,t in zip(fam(f),BASIC[f]))+'</ul></section>')

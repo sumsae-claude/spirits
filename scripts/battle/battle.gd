@@ -4049,7 +4049,7 @@ func _draw_unit(u: BattleUnit) -> void:
 		# 사라지는 중: 스프라이트만 옅어지며 그린다
 		var vs := (70.0 if u.is_guardian else 60.0) * u.pop
 		if tex != null:
-			var fade_rect := Rect2(p + Vector2(-vs * 0.5, -vs * 0.5 - 6.0), Vector2(vs, vs))
+			var fade_rect := GameData.spirit_map_rect(u.spirit, Rect2(p + Vector2(-vs * 0.5, -vs * 0.5 - 6.0), Vector2(vs, vs)))
 			if native_walk and u.walk_left:
 				fade_rect.size.x *= -1.0
 			draw_texture_rect(tex, fade_rect, false, Color(1, 1, 1, u.fade))
@@ -4090,7 +4090,7 @@ func _draw_unit(u: BattleUnit) -> void:
 		var bob := pose.x
 		var tilt := pose.y
 		var squash := Vector2(1.0 + pose.z, 1.0 - pose.z)
-		var rect := Rect2(p + Vector2(-size * 0.5, -size * 0.5 - 6.0 + bob), Vector2(size, size))
+		var rect := GameData.spirit_map_rect(u.spirit, Rect2(p + Vector2(-size * 0.5, -size * 0.5 - 6.0 + bob), Vector2(size, size)))
 		if native_walk and u.walk_left:
 			rect.size.x *= -1.0
 		if tilt != 0.0 or squash != Vector2.ONE:
@@ -4278,7 +4278,7 @@ func _draw_preview_ghost() -> void:
 		return
 	var p := grid.to_pixel(preview_cell)
 	var tex := GameData.battle_sprite_for(active.spirit)
-	var rect := Rect2(p + Vector2(-30, -36), Vector2(60, 60))
+	var rect := GameData.spirit_map_rect(active.spirit, Rect2(p + Vector2(-30, -36), Vector2(60, 60)))
 	if tex is AnimatedTexture:
 		tex = GameData.summoner_map_frame(tex, posmod(floori(_map_walk_phase(active)), tex.frames))
 	elif GameData.has_spirit_walk(active.spirit):

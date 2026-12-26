@@ -41,6 +41,7 @@ const SPIRIT_PREVIEW_DIR := "res://assets/spirit_previews"
 const WALK_FRAMES := 8
 const WALK_FPS := 5.0
 var _spirit_previews: Dictionary = {}
+var _spirit_sizes: Dictionary = {}      # 정령 크기 등급 (tools/art/spirit_scale.py가 만든다)
 var _spirit_walk_frames: Dictionary = {}
 var theme: Theme
 
@@ -49,6 +50,7 @@ func _ready() -> void:
 	species = _load_json("res://data/spirits.json")
 	skills = _load_json("res://data/skills.json")
 	_spirit_previews = _load_json("res://data/spirit_previews.json")
+	_spirit_sizes = _load_json("res://data/spirit_sizes.json")
 	items = _load_json("res://data/items.json")
 	for iid in items:
 		if str(items[iid].get("kind", "")) == "equip":
@@ -323,6 +325,21 @@ func spirit_preview_walk_frame(s: Spirit, frame: int) -> Texture2D:
 	return _spirit_walk_frames[id][posmod(frame, WALK_FRAMES)]
 
 
+## 정령 크기 보정. 등급이 없는 정령·정령사는 빈 값이고 원래 크기로 그린다.
+func spirit_size(s: Spirit) -> Dictionary:
+	return {} if s == null or s is Summoner else _spirit_sizes.get(s.species_id, {})
+
+
+## 지도에서 정령을 그릴 칸. rect는 등급이 없을 때의 칸이며, 발밑을 고정하고 배율만 바꾼다.
+func spirit_map_rect(s: Spirit, rect: Rect2) -> Rect2:
+	var fit := spirit_size(s)
+	if fit.is_empty() or not has_spirit_walk(s):
+		return rect
+	var size := rect.size * float(fit["map"])
+	var foot := float(fit["map_foot"])
+	return Rect2(rect.position.x + (rect.size.x - size.x) * 0.5, rect.position.y + rect.size.y * foot - size.y * foot, size.x, size.y)
+
+
 func spirit_preview_duel_idle(s: Spirit) -> Dictionary:
 	if s is Summoner or not _spirit_previews.has(s.species_id):
 		return {}
@@ -341,6 +358,10 @@ func spirit_preview_cast(s: Spirit, action: Dictionary) -> Dictionary:
 		return {}
 	var clip := entry.duplicate()
 	clip["path"] = path
+	var fit := spirit_size(s)
+	if not fit.is_empty():
+		clip["fit"] = {"scale": fit["scale"], "foot": fit["foot"], "ground": fit.get("ground", 0.0)}
+		(clip["fit"] as Dictionary).merge(fit["casts"].get(skill, {}))
 	if clip.has("effect"):
 		clip["effect_path"] = "%s/%s/%s_vfx.webp" % [SPIRIT_PREVIEW_DIR, s.species_id, skill]
 	return clip

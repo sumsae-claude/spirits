@@ -131,6 +131,14 @@ func _build(left: Spirit, right: Spirit, bg: Texture2D, left_col: Color, right_c
 				if not rig.is_empty():
 					rig["deform_strength"] = 0.0
 					rig["portrait_faces_left"] = false
+		var fit := GameData.spirit_size(s)
+		if not fit.is_empty():
+			# 크기 등급: 발밑을 고정하고 배율만 바꾼다
+			var k := float(fit["scale"])
+			var from_anchor := -tr.pivot_offset * k + Vector2(0.0, float(fit["foot"]) * (1.0 - k) + float(fit.get("ground", 0.0)))
+			tr.position += tr.pivot_offset + from_anchor
+			tr.size *= k
+			tr.pivot_offset = -from_anchor
 		_home[i] = tr.position
 		_field.add_child(tr)
 		_sprites[i] = tr

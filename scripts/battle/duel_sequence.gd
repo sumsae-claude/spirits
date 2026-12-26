@@ -157,8 +157,36 @@ func _draw_sample(t: float) -> void:
 	var offset := Vector2(float(sample["offset_x"]), float(sample["offset_y"]))
 	if sample_effect != null:
 		_draw_sample_effect(t * count)
-	draw_texture_rect_region(sample_atlas, Rect2(offset, dimensions), Rect2(source, dimensions), Color.WHITE, false, true)
+	# 크기 등급: 발밑을 고정하고 배율을 바꾸되, 돌진은 원래 닿던 곳까지 간다
+	var fit: Dictionary = sample.get("fit", {})
+	var k := float(fit.get("scale", 1.0))
+	var shift := Vector2(0.0, float(fit.get("foot", 0.0)) * (1.0 - k) + float(fit.get("ground", 0.0)))
+	if fit.has("mesh"):
+		_draw_sample_mesh(fit["mesh"], source, dimensions)
+		draw_set_transform(Vector2.ZERO)
+		return
+	if fit.has("drop"):
+		shift.y += float(fit["drop"][frame])
+	if fit.has("body"):
+		shift.x = float(fit["body"][frame])
+	draw_texture_rect_region(sample_atlas, Rect2(offset * k + shift, dimensions * k), Rect2(source, dimensions), Color.WHITE, false, true)
 	draw_set_transform(Vector2.ZERO)
+
+
+## 몸과 효과가 한 그림인 공격: 세로 띠마다 크기를 달리해 효과가 창 밖으로 잘리지 않게 한다.
+## 띠 = [원본 가로 위치(0~1), x, 위, 아래]
+func _draw_sample_mesh(strips: Array, source: Vector2, dimensions: Vector2) -> void:
+	var sheet_size := sample_atlas.get_size()
+	var colors := PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE])
+	for i in strips.size() - 1:
+		var a: Array = strips[i]
+		var b: Array = strips[i + 1]
+		var ua := (source.x + float(a[0]) * dimensions.x) / sheet_size.x
+		var ub := (source.x + float(b[0]) * dimensions.x) / sheet_size.x
+		var top := source.y / sheet_size.y
+		var bottom := (source.y + dimensions.y) / sheet_size.y
+		draw_polygon(PackedVector2Array([Vector2(a[1], a[2]), Vector2(b[1], b[2]), Vector2(b[1], b[3]), Vector2(a[1], a[3])]),
+			colors, PackedVector2Array([Vector2(ua, top), Vector2(ub, top), Vector2(ub, bottom), Vector2(ua, bottom)]), sample_atlas)
 
 
 ## clock: 시전 칸 단위 시각. effect.rate는 시전 한 칸에 넘어가는 이펙트 칸 수(기본 1)이며
@@ -174,7 +202,13 @@ func _draw_sample_effect(clock: float) -> void:
 	var source := Vector2(effect_frame % 5, floori(effect_frame / 5.0)) * dimensions
 	var offset := Vector2(float(effect["offset_x"]), float(effect["offset_y"]))
 	var opacity := 1.0 if hit else 1.0 - smoothstep(float(impact - 4), float(impact), float(effect_frame))
-	draw_texture_rect_region(sample_effect, Rect2(offset, dimensions), Rect2(source, dimensions), Color(1, 1, 1, opacity), false, true)
+	var area := Rect2(offset, dimensions)
+	var fit: Dictionary = sample.get("fit", {})
+	if fit.has("fx"):
+		var m: Array = fit["fx"][effect_frame]
+		var zoom := Vector2(float(m[2]), float(m[3]))
+		area = Rect2(offset * zoom + Vector2(float(m[0]), float(m[1])), dimensions * zoom)
+	draw_texture_rect_region(sample_effect, area, Rect2(source, dimensions), Color(1, 1, 1, opacity), false, true)
 
 
 func _windup(q: float) -> void:

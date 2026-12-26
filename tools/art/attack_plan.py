@@ -9,7 +9,7 @@ CLIP=IMG+VID
 # ── 1. 크기 등급 (진화 순서대로)
 TARGET={1:62,2:76,3:92,4:110}   # 전투창에서 몸이 차지하는 넓이의 제곱근(px)
 TIER={'emberbean':(1,1,2),'ashfox':(2,2,3),'cindernewt':(1,2,4),'torchimp':(2,2,3),'glowfairy':(1,1,2),'matchkid':(1,2,2),
-'dewdrop':(1,2,3),'mistwhale':(3,4,4),'jellykid':(1,2,3),'tadpole':(1,2,2),'gatoregg':(1,3,4),'minnow':(1,3,4),
+'dewdrop':(1,2,3),'mistwhale':(3,4,4),'jellykid':(1,2,3),'tadpole':(1,2,3),'gatoregg':(1,3,4),'minnow':(1,3,4),
 'pebble':(1,1,3),'mossturtle':(1,2,4),'budling':(1,1,2),'rockling':(1,2,3),'mudball':(1,2,2),'leafkid':(2,3,4),
 'breezebird':(1,2,3),'whirlmouse':(1,1,2),'cloudegg':(1,1,2),'fluffball':(2,3,3),'batling':(1,2,2),'babygriffin':(2,3,4),'dragonfly':(1,2,2)}
 # 등급은 진화 단계가 아니라 생김새로 정한다(사용자 결정). 진화 전과 등급이 같으면 6%만 키운다.

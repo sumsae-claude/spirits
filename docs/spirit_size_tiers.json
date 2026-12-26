@@ -485,10 +485,10 @@
 		},
 		"froggeneral": {
 			"name": "개구리장군",
-			"tier": 2,
+			"tier": 3,
 			"now": 108,
-			"target": 81,
-			"scale": 0.75
+			"target": 92,
+			"scale": 0.85
 		},
 		"gatoregg": {
 			"name": "악어알",

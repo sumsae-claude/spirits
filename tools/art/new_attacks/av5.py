@@ -72,8 +72,9 @@ def flutter(c,x,y,ph,s,al,seed=0):
 def curl(bx,by,Ln,lean,cu,f,seed,n=54):
     """땅에서 자라 끝이 고사리처럼 말리는 줄기의 길"""
     q=np.linspace(0,1,n);th=np.deg2rad(-90+lean+22*np.sin(q*5+seed)*(1-q)+cu*q**3.4+10*np.sin(f*.42+seed*1.7+q*3)*q);st=Ln/n*(1-.45*q);return np.stack([bx+np.cumsum(np.cos(th)*st),by+np.cumsum(np.sin(th)*st)],1)
+WHO={}   # 기술 번호 → 그 기술을 쓰는 다른 정령(진화형) 번호
 def frame(m,f):
-    p=P[m];c=bg.copy();hs=HITS[m];h=hs[0];z=p['z'];a0,a1,back=8,A1[m],BACK[m];u=f-a1;dx=dy=rot=0;sx=sy=1;pose='idle';flip=0;bd=0;wk=[.45,1.1,1.3,.6,1.0,1.2][m]
+    p=P[WHO.get(m,m)];c=bg.copy();hs=HITS[m];h=hs[0];z=p['z'];a0,a1,back=8,A1[m],BACK[m];u=f-a1;dx=dy=rot=0;sx=sy=1;pose='idle';flip=0;bd=0;wk=[.45,1.1,1.3,.6,1.0,1.2][m]
     k=-1
     for q in hs:
         if f>=q:k=f-q
@@ -98,7 +99,7 @@ def frame(m,f):
     X,Y=PX+dx,G+dy;al=1
     if m==2 and a0<=f<a1:bd=0;rot=-4*sm((f-a0)/8)
     if m==4 and u>=0 and f<back:   # 뛰어올라 활강 → 상대를 스치고 → 크게 돌아 뒤로 돌아온다
-        T=np.float32([0,8,14,h-a1,h-a1+5,h-a1+12,back-a1-9,back-a1]);xs=np.float32([PX,PX-46,PX-34,FX-70,FX+95,FX+20,PX+70,PX]);ys=np.float32([G,G-62,G-70,G-26,G-48,G-108,G-66,G])
+        T=np.float32([0,8,14,h-a1,h-a1+5,h-a1+12,back-a1-9,back-a1]);xs=np.float32([PX,PX-46,PX-34,FX-70,FX+95,FX+20,PX+70,PX]);ys=np.float32([G,G-62,G-70,G-26,G-48,G-108,G-66,G]) if WHO.get(4,4)==4 else np.float32([G,G-38,G-44,G-18,G-30,G-62,G-46,G])   # 키 큰 천공수호람은 낮게 난다
         def cat(v,t):
             i=int(np.clip(np.searchsorted(T,t,side='right')-1,0,len(T)-2));a,b=T[i],T[i+1];q=(t-a)/(b-a);g=lambda j:(v[min(j+1,len(v)-1)]-v[max(j-1,0)])/(T[min(j+1,len(v)-1)]-T[max(j-1,0)])*(b-a)
             return float((2*q**3-3*q**2+1)*v[i]+(q**3-2*q*q+q)*g(i)+(-2*q**3+3*q*q)*v[i+1]+(q**3-q*q)*g(i+1))
@@ -112,7 +113,7 @@ def frame(m,f):
     fo=foe[:,::-1];fz=175/foe.shape[0];fi=fo
     if 0<=k<6:w=.75*(1-k/6)*min(1,wk+.05);fi=fo.copy();fi[...,:3]=fi[...,:3]*(1-w)+fi[...,3:]*w
     def enemy():LY['on'] or D(c,fi,FX+kn+sh,G-85-lift,fo.shape[1]/2,fo.shape[0]-85/fz,s=fz,rot=kn*.25*(m!=5)+spin)
-    im=p['body'] if pose=='body' else p['idle'];ax=AX[m] if pose=='body' else im.shape[1]/2;base=im.shape[0]
+    im=p['body'] if pose=='body' else p['idle'];ax=AX[WHO.get(m,m)] if pose=='body' else im.shape[1]/2;base=im.shape[0]
     if m==3 and pose=='body':base-=0
     if bd:im,mm=bend(im,bd,im.shape[1]*(.45 if m<2 else .5));base=base+mm
     if m==5 and pose=='body':   # 꼬리가 크게 물결친다
@@ -151,6 +152,7 @@ def frame(m,f):
                 if gr<=.03 or al<=0:continue
                 q=np.linspace(0,gr,int(20+90*gr));an=o+d*q*9.6;R=(74-20*sm((f-h-6)/6)+4*np.sin(f*.8))*(1-.25*q);p=np.stack([FX+kn*.7+np.cos(an)*R,G+2-lift*.6-q*168+np.sin(an)*R*.30],1);wd=17*(1-q/gr*.8)**.7+1.5
                 idx=np.nonzero((np.sin(an)>-.12) if front else (np.sin(an)<=.12))[0]
+                if LY['on'] and not front:idx=idx[np.abs(np.cos(an[idx]))>.70]   # 게임에서는 이펙트가 상대 앞에 그려지므로 몸 뒤로 도는 부분을 뺀다
                 for g in np.split(idx,np.nonzero(np.diff(idx)>1)[0]+1):
                     if len(g)>6:thorn(c,p[g],15,al*(1 if front else .85),j,wv=wd[g])
         for i in range(5):clump(i,False)

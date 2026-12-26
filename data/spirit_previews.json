@@ -1661,15 +1661,120 @@
 	},
 	"leafkid": {
 		"duel_only": true,
-		"casts": {}
+		"casts": {
+			"leaf_cut": {
+				"frame_width": 121,
+				"frame_height": 107,
+				"frames": 65,
+				"offset_x": -61,
+				"offset_y": -50,
+				"seconds": 3.25,
+				"release": 0.164,
+				"impact": 0.3548,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 484,
+					"frame_height": 141,
+					"frames": 61,
+					"offset_x": -62,
+					"offset_y": -59,
+					"start_frame": 3,
+					"impact_frame": 20
+				}
+			}
+		},
+		"duel_idle": {
+			"offset_x": -45,
+			"offset_y": -44
+		}
 	},
 	"leafwarrior": {
 		"duel_only": true,
-		"casts": {}
+		"casts": {
+			"leaf_cut": {
+				"frame_width": 151,
+				"frame_height": 121,
+				"frames": 65,
+				"offset_x": -75,
+				"offset_y": -59,
+				"seconds": 3.25,
+				"release": 0.164,
+				"impact": 0.3548,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 484,
+					"frame_height": 141,
+					"frames": 61,
+					"offset_x": -62,
+					"offset_y": -59,
+					"start_frame": 3,
+					"impact_frame": 20
+				}
+			},
+			"leaf_shield": {
+				"frame_width": 154,
+				"frame_height": 121,
+				"frames": 53,
+				"offset_x": -76,
+				"offset_y": -59,
+				"seconds": 2.65,
+				"release": 0.201,
+				"impact": 0.5293,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 481,
+					"frame_height": 152,
+					"frames": 44,
+					"offset_x": -62,
+					"offset_y": -65,
+					"start_frame": 3,
+					"impact_frame": 25
+				},
+				"presentation": {
+					"field_flash": 0.15,
+					"shake": 8.0,
+					"shake_time": 0.3
+				}
+			}
+		},
+		"duel_idle": {
+			"offset_x": -54,
+			"offset_y": -54
+		}
 	},
 	"thornknight": {
 		"duel_only": true,
-		"casts": {}
+		"casts": {
+			"leaf_shield": {
+				"frame_width": 156,
+				"frame_height": 129,
+				"frames": 53,
+				"offset_x": -78,
+				"offset_y": -66,
+				"seconds": 2.65,
+				"release": 0.201,
+				"impact": 0.5293,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 481,
+					"frame_height": 152,
+					"frames": 44,
+					"offset_x": -62,
+					"offset_y": -65,
+					"start_frame": 3,
+					"impact_frame": 25
+				},
+				"presentation": {
+					"field_flash": 0.15,
+					"shake": 8.0,
+					"shake_time": 0.3
+				}
+			}
+		},
+		"duel_idle": {
+			"offset_x": -54,
+			"offset_y": -60
+		}
 	},
 	"breezebird": {
 		"duel_only": true,
@@ -1798,15 +1903,100 @@
 	},
 	"whirlmouse": {
 		"duel_only": true,
-		"casts": {}
+		"casts": {
+			"gust": {
+				"frame_width": 159,
+				"frame_height": 151,
+				"frames": 53,
+				"offset_x": -89,
+				"offset_y": -92,
+				"seconds": 2.65,
+				"release": 0.201,
+				"impact": 0.4727,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 480,
+					"frame_height": 142,
+					"frames": 43,
+					"offset_x": -62,
+					"offset_y": -64,
+					"start_frame": 3,
+					"impact_frame": 22
+				}
+			}
+		},
+		"duel_idle": {
+			"offset_x": -67,
+			"offset_y": -29
+		}
 	},
 	"galemouse": {
 		"duel_only": true,
-		"casts": {}
+		"casts": {
+			"gale_glide": {
+				"frame_width": 569,
+				"frame_height": 189,
+				"frames": 59,
+				"offset_x": -124,
+				"offset_y": -118,
+				"seconds": 2.95,
+				"release": 0.181,
+				"impact": 0.4586,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 567,
+					"frame_height": 194,
+					"frames": 55,
+					"offset_x": -123,
+					"offset_y": -107,
+					"start_frame": 3,
+					"impact_frame": 24
+				},
+				"presentation": {
+					"field_flash": 0.3,
+					"shake": 9.0,
+					"shake_time": 0.32
+				}
+			}
+		},
+		"duel_idle": {
+			"offset_x": -81,
+			"offset_y": -45
+		}
 	},
 	"typhoonmouse": {
 		"duel_only": true,
-		"casts": {}
+		"casts": {
+			"gale_glide": {
+				"frame_width": 573,
+				"frame_height": 168,
+				"frames": 59,
+				"offset_x": -119,
+				"offset_y": -109,
+				"seconds": 2.95,
+				"release": 0.181,
+				"impact": 0.4586,
+				"sync_hit": true,
+				"effect": {
+					"frame_width": 561,
+					"frame_height": 182,
+					"frames": 55,
+					"offset_x": -117,
+					"offset_y": -95,
+					"start_frame": 3,
+					"impact_frame": 24
+				},
+				"presentation": {
+					"field_flash": 0.3,
+					"shake": 9.0,
+					"shake_time": 0.32
+				}
+			}
+		},
+		"duel_idle": {
+			"offset_x": -75,
+			"offset_y": -68
+		}
 	},
 	"cloudegg": {
 		"duel_only": true,

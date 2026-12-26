@@ -4,19 +4,24 @@ os.environ['SHEET']='1'
 import numpy as np,cv2
 from PIL import Image
 from multiprocessing import Pool
-import av,av2,av3
+import av,av2,av3,av5
 K=.57;STEP=1.5;AXG,AYG=166,121;Y0=G0=av.G-(176/K)   # 전투창 660×208, 서 있는 발 높이 176
 MF=np.float32([[K,0,0],[0,K,-Y0*K]])
 JOBS={'pebble/sprout_spin':('a2',0,31,84),'boulder/rock_slam':('a2',1,39,80),'earthgiant/earth_rumble':('a1',2,36,78),'breezebird/feather_whirl':('a2',2,40,74),
-'thundereagle/thunder_dive':('a2',5,36,84),'stormhawk/gale_rend':('a3',4,61,116),'thundereagle/gale_rend':('a3',5,61,116)}
+'thundereagle/thunder_dive':('a2',5,36,84),'stormhawk/gale_rend':('a3',4,61,116),'thundereagle/gale_rend':('a3',5,61,116),
+'leafkid/leaf_cut':('a5',0,38,100),'leafwarrior/leaf_cut':('a5',(0,1),38,100),'leafwarrior/leaf_shield':('a5',1,46,82),'thornknight/leaf_shield':('a5',(1,2),46,82),
+'whirlmouse/gust':('a5',3,42,82),'galemouse/gale_glide':('a5',4,44,92),'typhoonmouse/gale_glide':('a5',(4,5),44,92)}
+IDLE5={'leafkid':0,'leafwarrior':1,'thornknight':2,'whirlmouse':3,'galemouse':4,'typhoonmouse':5}
 IDLE={'pebble':0,'boulder':1,'earthgiant':2,'breezebird':3,'stormhawk':4,'thundereagle':5}
-PRES={'gale_rend':{'field_flash':1.0,'shake':12.0,'shake_time':.4},'thunder_dive':{'field_flash':.35,'shake':11.0,'shake_time':.45},'earth_rumble':{'field_flash':.25,'shake':9.0,'shake_time':.35}}
+PRES={'gale_glide':{'field_flash':.3,'shake':9.0,'shake_time':.32},'leaf_shield':{'field_flash':.15,'shake':8.0,'shake_time':.3},'gale_rend':{'field_flash':1.0,'shake':12.0,'shake_time':.4},'thunder_dive':{'field_flash':.35,'shake':11.0,'shake_time':.45},'earth_rumble':{'field_flash':.25,'shake':9.0,'shake_time':.35}}
 def one(a):
     kind,m,f=a;out=[]
     for v in(0.,1.):
         b=np.full((av.H,av.W,3),v,np.float32);av.LY.update(on=True,body=b.copy())
-        for q in(av,av2,av3):q.bg=b
-        if kind=='a3':av3.use(m);c=av3.fr3(f)
+        for q in(av,av2,av3,av5):q.bg=b
+        if kind=='a5':
+            w=m if isinstance(m,tuple) else (m,m);av5.WHO={w[0]:w[1]};c=av5.frame(w[0],f)
+        elif kind=='a3':av3.use(m);c=av3.fr3(f)
         else:c=(av if kind=='a1' else av2).frame(m,f)
         out.append([np.clip(c,0,1),np.clip(av.LY['body'],0,1)])
     r=[]
@@ -42,7 +47,7 @@ if __name__=='__main__':
             if sk in PRES:d['presentation']=PRES[sk]
             cfg.setdefault(sp,{'casts':{}})['casts'][sk]=d;print(j,n,sh,sh2,d['seconds'])
     for sp in {j.split('/')[0] for j in sel}:
-        p=av.P[IDLE[sp]];im=p['idle'];z=p['z']
+        p=av5.P[IDLE5[sp]] if sp in IDLE5 else av.P[IDLE[sp]];im=p['idle'];z=p['z']
         if sp=='breezebird':im=av2.wing[0];z*=.80
         q=np.zeros((av.H,av.W,4),np.float32);x,ax,ay=av.PX,im.shape[1]/2,im.shape[0]
         if sp=='breezebird':ax,ay=168,318

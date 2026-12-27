@@ -8,9 +8,9 @@ def read(p):
         ok,f=v.read()
         if not ok:return o
         o.append(f[...,::-1].copy())
-def key(f,body=False,lo=.06,hi=.80):
+def key(f,body=False,lo=.06,hi=.80,bg=None):
     f=f.astype(np.float32)/255
-    e=np.concatenate([f[:14].reshape(-1,3),f[-14:].reshape(-1,3)]);bg=np.median(e,0);green=bg[1]>bg[0]
+    e=np.concatenate([f[:14].reshape(-1,3),f[-14:].reshape(-1,3)]);bg=np.median(e,0) if bg is None else bg;green=bg[1]>bg[0]
     c=(lambda q:q[...,1]-np.maximum(q[...,0],q[...,2])) if green else (lambda q:np.minimum(q[...,0],q[...,2])-q[...,1])
     r=c(f)/c(bg);a=np.clip(1-(r-lo)/(hi-lo),0,1)     # 배경에 가까우면 0
     if green:
@@ -34,6 +34,10 @@ def key(f,body=False,lo=.06,hi=.80):
         gg=np.maximum(rgb[...,1],.02);p=(np.clip((rgb[...,2]/gg-.86)/.1,0,1)*np.clip((rgb[...,0]/gg-1.1)/.08,0,1))[...,None];l=rgb.mean(2,keepdims=True)
         rgb=rgb*(1-p)+l*np.float32([1.2,1.0,.76])*p
     return np.dstack([np.minimum(rgb,a[...,None]),a]).astype(np.float32)
+def shade(q,f,bg=None):
+    """배경과 색은 같고 어둡기만 한 곳(바닥 그림자)을 지운다."""
+    g=f.astype(np.float32)/255;bg=np.median(g[:12].reshape(-1,3),0) if bg is None else bg;k=(g@bg)/(bg@bg);d=np.linalg.norm(g-k[...,None]*bg,axis=-1)
+    return q*(1-np.clip((.16-d)/.06,0,1)*(k>.18))[...,None]
 def glow(f,violet=(965,440)):
     """자주 배경의 초록 빛 효과: 반투명 빛에 섞인 자주를 빼고 연두로 되돌린다. violet=(x,y) 오른쪽 아래의 보랏빛 안개는 남긴다."""
     g=f.astype(np.float32)/255;e=np.concatenate([g[:10].reshape(-1,3),g[-10:].reshape(-1,3)]);bg=np.median(e,0);B=min(bg[0],bg[2])-bg[1]

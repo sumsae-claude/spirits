@@ -1,8 +1,8 @@
 """힉스필드 영상 → 게임 공격 시트. 칸마다 몸 둘레만 잘라 담고, 놓을 자리는 칸별 좌표(body/drop)로 적는다.
-실행: python3 tools/art/new_attacks/higgsfield/build.py . <출력 폴더> [leaf_cut|thorn_lance|gale_glide ...]"""
+실행: python3 tools/art/new_attacks/higgsfield/build.py . <출력 폴더> [leaf_cut|thorn_lance|gale_glide|leaf_storm|gale_storm ...]"""
 import sys,json,os,cv2,numpy as np
 from concurrent.futures import ProcessPoolExecutor
-from keyer import read,key,glow
+from keyer import read,key,glow,shade,SRC
 REPO,OUT=sys.argv[1].rstrip('/')+'/',sys.argv[2].rstrip('/')+'/'
 SZ=json.load(open(REPO+'docs/spirit_size_tiers.json'))['정령']
 G=55.;REACH=328.
@@ -16,10 +16,11 @@ class Q:                                # 메모리를 아끼려고 8비트로 �
     def __getitem__(s,i):return s.a[i].astype(np.float32)*(s.k/255)
     def __mul__(s,k):return Q((s.a*k+.5).astype(np.uint8) if isinstance(k,np.ndarray) else s.a,s.k*(1 if isinstance(k,np.ndarray) else k))
 class Clip:
-    def __init__(s,p,body):s.f=read(p);s.b=body;s.c={}
+    def __init__(s,p,body,sh=False):
+        s.f=read(p);s.b=body;s.c={};s.sh=sh;s.bg=np.median(s.f[0][:12].reshape(-1,3),0).astype(np.float32)/255 if sh else None   # sh: 바닥 그림자 지우기
     def __getitem__(s,n):
         n=min(n,len(s.f)-1)
-        if n not in s.c:s.c[n]=((glow(s.f[n]) if s.b=='glow' else key(s.f[n],s.b))*255+.5).astype(np.uint8)
+        if n not in s.c:s.c[n]=((glow(s.f[n]) if s.b=='glow' else (lambda q:shade(q,s.f[n],s.bg) if s.sh else q)(key(s.f[n],s.b,bg=s.bg)))*255+.5).astype(np.uint8)
         return Q(s.c[n])
 def box(q,t=.02,pad=2):
     m=q[...,3]>t;y,x=np.nonzero(m.any(1))[0],np.nonzero(m.any(0))[0]
@@ -128,11 +129,56 @@ def gale_glide():
     g,m=fx(fade([edge(e[i],60) for i in b],len(b)-7,len(b)),.235,1.4,((640,380),(REACH,2)),OUT+'galemouse/gale_glide_vfx.webp')
     print('나감',out,'복귀',out+N,'전체',len(L))
     return 'galemouse','gale_glide',c,f,g,m,rel,hit,len(L)/FPS,dict(field_flash=.3,shake=9.0,shake_time=.32)
+def leaf_storm():                       # 숲사슴 꽃잎 날리기: 뿔을 두 번 휘둘러 꽃보라 두 줄기 → 상대를 감싸 돌다 터진다
+    import petalfx as pf
+    v=Clip('deer2.mp4',True);s=SZ['leafwarrior']['target']/258;FPS=20
+    a=seq((0,12,2.4),(12,16,1.3),(16,31,4.0))+[31,32,34,35,36,38,40,42,43,44,45,46,48,50,52,54,56]+[58,60,63,65,67,70,72,74,76,79]+seq((80,97,1.0));rel=a.index(43)
+    im={}
+    for k in {*a,*range(11),96}:
+        q=v[k][:]
+        if k==42:q[:58]=0                                       # 뿔 위의 빠른 줄 잔상
+        im[k]=q
+    def lean(k,d):return cv2.warpAffine(im[k],cv2.getRotationMatrix2D((300,630),-float(d),1),(1280,760),flags=cv2.INTER_LINEAR) if d>.2 else im[k]
+    need=[]
+    for k in a:                                                 # 창 위로 넘칠 때만 뒷발굽을 축으로 앞으로 기울인다
+        d=0
+        while d<34 and 30<k<43 and (630-box(lean(k,d),.4,0)[1])*s>173:d+=2
+        need.append(d)
+    need=np.array(need,float);need=np.maximum(need,np.convolve(np.pad(need,2,'edge'),[.1,.25,.3,.25,.1],'valid'));print('기울임',need.max())
+    second=a.index(67)
+    L,hit=pf.make(SRC+'petal_sprites.webp',1.4,FPS,lambda w:((128,-34),(112,-14))[w],X=REACH,waves=((0.,.32,84),((second-rel)/FPS,.24,46)),burst=(second-rel)/FPS+.75,end=(second-rel)/FPS+1.95)
+    n=max(len(a),rel+len(L));a+=([96]+seq((0,10,1.0),(10,0,1.0))+[96]*99)[:n-len(a)];need=np.append(need,np.zeros(n-len(need)))
+    c,f=body([(lean(k,d),s,(470,630),(0,G)) for k,d in zip(a,need)],1.36,OUT+'leafwarrior/leaf_cut.webp',tone('leafwarrior',v[0]))
+    B=[t for t in map(box,L) if t];x0,y0,x1,y1=min(t[0] for t in B),min(t[1] for t in B),max(t[2] for t in B),max(t[3] for t in B)
+    save([q[y0:y1,x0:x1] for q in L],OUT+'leafwarrior/leaf_cut_vfx.webp')
+    g=dict(frame_width=x1-x0,frame_height=y1-y0,frames=len(L),offset_x=0,offset_y=0);m=[[round(pf.X0+x0/1.4,2),round(pf.Y0+y0/1.4,2),round(1/1.4,4),round(1/1.4,4)]]*len(L)
+    return 'leafwarrior','leaf_cut',c,f,g,m,rel,hit,n/FPS,dict(field_flash=.24,shake=8.0,shake_time=.34)
+def gale_storm():                       # 천공수호람 칼바람 활공: 망토를 펴고 베고 지나가면 벤 자리에 회오리가 서서 터진다
+    v,r,e=Clip('ty1.mp4',True,True),Clip('ty2.mp4',True,True),Clip('storm.mp4',False,True);s=SZ['typhoonmouse']['target']/220;FPS=22
+    def cxy(c,n):q=c[n][...,3]>.4;return float((q.sum(0)*np.arange(1280)).sum()/q.sum()),float((q.sum(1)*np.arange(720)).sum()/q.sum())
+    def cut(n):x,y=cxy(v,n);M=np.float32([[.5,0,128-x*.5],[0,.5,72-y*.5]]);return cv2.warpAffine(v[n][:],M,(256,144))
+    t=cut(86);sc={n:float(np.abs(cut(n)-t).mean()) for n in range(58,77)};lp=min(sc,key=sc.get);print('되풀이 칸',lp,round(sc[lp],4),'중앙값',round(float(np.median(list(sc.values()))),4),flush=True)
+    a1=seq((0,12,2.0),(12,40,5.6),(40,58,1.5),(58,86,2.5))+[86];L=[(v[n],s,(230,519),(0,G)) for n in a1];X=[(cxy(v,n)[0]-230)*s for n in a1]
+    c0=cxy(v,86);d=X[-1];yb=G+(c0[1]-519)*s;sp=max(X[-1]-X[-3],14)/2;n=lp
+    while d<REACH+300:
+        sp=min(max(sp,9)*1.16,30);d+=sp;n+=2.2;n=lp+(n-86) if n>86 else n;k=int(round(n));c=cxy(v,k);L.append((v[k],s,c,(d,yb)));X.append(d)
+    out=len(L);near=next(k for k,x in enumerate(X) if x>=REACH-40)
+    c0=cxy(r,0);x0,y0=(c0[0]-230)*s,G+(c0[1]-520)*s;N=11
+    for k in range(N):f=int(round(86-(N-k)*2.4));w=N-k;L.append((v[f],s,cxy(v,f),(x0-w*22.,y0-w*1.6)))
+    foot=lambda n:520+16*float(np.clip((n-24)/16,0,1));side=lambda n:230+11*float(np.clip((n-60)/25,0,1))
+    L+=[(r[n],s,(side(n),foot(n)),(0,G)) for n in seq((0,20,2.4),(20,46,2.0),(46,66,5.0),(66,97,2.5))]
+    c,f=body(L,1.35,OUT+'typhoonmouse/gale_glide.webp',tone('typhoonmouse',v[0]))
+    b=seq((2,9,1.2),(9,24,5.0),(24,42,2.0),(42,72,2.1))+[74,75]+seq((77,96,1.5));hit=next(k for k,n in enumerate(b) if n>=5);rel=near-hit
+    yy,xx=np.mgrid[:720,:1280].astype(np.float32);R=np.hypot((xx-655)/640,(yy-370)/365);M=np.clip((1-R)/.3,0,1)[...,None]
+    burst=lambda i:edge(e[i]*M if i>=74 else e[i],70)            # 터지는 바람이 화면 끝에서 네모나게 끊기지 않게
+    g,m=fx(fade([burst(i) for i in b],len(b)-6,len(b)),.29,1.4,((655,635),(REACH,G+2)),OUT+'typhoonmouse/gale_glide_vfx.webp')
+    print('나감',out,'복귀',out+N,'전체',len(L),'효과 끝',rel+len(b))
+    return 'typhoonmouse','gale_glide',c,f,g,m,rel,hit,len(L)/FPS,dict(field_flash=.34,shake=11.0,shake_time=.4)
 def run(k):
     return globals()[k]()
 if __name__=='__main__':
-    for i in('leafkid','thornknight','galemouse'):os.makedirs(OUT+i,exist_ok=True)
-    K=sys.argv[3:] or ['leaf_cut','thorn_lance','gale_glide']
+    for i in('leafkid','thornknight','galemouse','leafwarrior','typhoonmouse'):os.makedirs(OUT+i,exist_ok=True)
+    K=sys.argv[3:] or ['leaf_cut','thorn_lance','gale_glide','leaf_storm','gale_storm']
     P=json.load(open(REPO+'data/spirit_previews.json'));Z=json.load(open(REPO+'data/spirit_sizes.json'))
     for f in('spirit_previews.json','spirit_sizes.json'):
         if os.path.exists(OUT+f):

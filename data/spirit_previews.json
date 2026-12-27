@@ -1989,6 +1989,32 @@
 					"start_frame": 3,
 					"impact_frame": 22
 				}
+			},
+			"tail_cyclone": {
+				"frame_width": 274,
+				"frame_height": 164,
+				"frames": 54,
+				"offset_x": -1,
+				"offset_y": -1,
+				"seconds": 2.7,
+				"release": 0.2222,
+				"impact": 0.7778,
+				"sync_hit": true,
+				"sized": true,
+				"effect": {
+					"frame_width": 727,
+					"frame_height": 284,
+					"frames": 42,
+					"offset_x": 0,
+					"offset_y": 0,
+					"start_frame": 12,
+					"impact_frame": 30
+				},
+				"presentation": {
+					"field_flash": 0.16,
+					"shake": 6.0,
+					"shake_time": 0.26
+				}
 			}
 		},
 		"duel_idle": {
@@ -2024,6 +2050,32 @@
 					"shake": 9.0,
 					"shake_time": 0.32
 				}
+			},
+			"air_blade": {
+				"frame_width": 292,
+				"frame_height": 189,
+				"frames": 52,
+				"offset_x": -1,
+				"offset_y": -1,
+				"seconds": 2.6,
+				"release": 0.25,
+				"impact": 0.7115,
+				"sync_hit": true,
+				"sized": true,
+				"effect": {
+					"frame_width": 681,
+					"frame_height": 279,
+					"frames": 39,
+					"offset_x": 0,
+					"offset_y": 0,
+					"start_frame": 13,
+					"impact_frame": 24
+				},
+				"presentation": {
+					"field_flash": 0.2,
+					"shake": 8.0,
+					"shake_time": 0.3
+				}
 			}
 		},
 		"duel_idle": {
@@ -2058,6 +2110,32 @@
 					"field_flash": 0.34,
 					"shake": 11.0,
 					"shake_time": 0.4
+				}
+			},
+			"typhoon_tail": {
+				"frame_width": 263,
+				"frame_height": 188,
+				"frames": 64,
+				"offset_x": -1,
+				"offset_y": -1,
+				"seconds": 3.2,
+				"release": 0.3438,
+				"impact": 0.6719,
+				"sync_hit": true,
+				"sized": true,
+				"effect": {
+					"frame_width": 644,
+					"frame_height": 299,
+					"frames": 42,
+					"offset_x": 0,
+					"offset_y": 0,
+					"start_frame": 22,
+					"impact_frame": 21
+				},
+				"presentation": {
+					"field_flash": 0.32,
+					"shake": 12.0,
+					"shake_time": 0.5
 				}
 			}
 		},

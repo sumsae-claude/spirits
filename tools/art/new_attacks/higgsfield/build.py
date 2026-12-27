@@ -174,11 +174,50 @@ def gale_storm():                       # 천공수호람 칼바람 활공: 망�
     g,m=fx(fade([burst(i) for i in b],len(b)-6,len(b)),.29,1.4,((655,635),(REACH,G+2)),OUT+'typhoonmouse/gale_glide_vfx.webp')
     print('나감',out,'복귀',out+N,'전체',len(L),'효과 끝',rel+len(b))
     return 'typhoonmouse','gale_glide',c,f,g,m,rel,hit,len(L)/FPS,dict(field_flash=.34,shake=11.0,shake_time=.4)
+class Third:                            # 세 정령을 나란히 찍은 영상에서 한 마리만 (칸 -1 = 대기 그림)
+    def __init__(s,p,still,a,b):
+        s.f=[f[:,a:b] for f in read(p)];s.still=cv2.cvtColor(cv2.imread(SRC+still),cv2.COLOR_BGR2RGB)[:,a:b];s.c={};s.bg=np.median(s.f[0][:12].reshape(-1,3),0).astype(np.float32)/255
+    def __getitem__(s,n):
+        if n not in s.c:
+            f=s.still if n<0 else s.f[min(n,len(s.f)-1)];g=np.float32([1,0,1]) if n<0 else s.bg;s.c[n]=shade(key(f,True,bg=g),f,g)
+        return s.c[n].copy()
+def rootsq(q):return float((q[...,3]>.4).sum())**.5
+def deer(i,k,x,a,L,hit,rel,FPS,D,pr,lim):
+    """x=(왼쪽, 오른쪽, 발 가운데) 원본 좌표. a=칸 차례. 창 위로 넘치면 뒷발굽을 축으로 기울이거나(lean) 덜 뛰게(drop) 한다."""
+    import plantfx as pf
+    v=Third('deer3.mp4','deer3_start.png',x[0],x[1]);s=SZ[i]['target']/rootsq(v[-1]);cx=x[2]-x[0];n=max(len(a),rel+len(L));a=a+[-1]*(n-len(a));I=[];need=[]
+    piv=(cx-(x[2]-x[0])*.52,610)
+    for m in a:
+        q=v[m];d=0.
+        if lim[0]=='lean':
+            r=q
+            while d<30 and (612-box(r,.4,0)[1])*s>lim[1]:d+=2;r=cv2.warpAffine(q,cv2.getRotationMatrix2D(piv,-d,1),(q.shape[1]+60,760),flags=cv2.INTER_LINEAR)
+        else:d=max((610-box(q,.4,0)[1])*s-lim[1],0)
+        I.append(q);need.append(d)
+    need=np.array(need,float);need=np.maximum(need,np.convolve(np.pad(need,2,'edge'),[.1,.25,.3,.25,.1],'valid'));print(i,'넘침 보정',lim[0],need.max().round(1))
+    if lim[0]=='lean':I=[cv2.warpAffine(q,cv2.getRotationMatrix2D(piv,-float(d),1),(q.shape[1]+60,760),flags=cv2.INTER_LINEAR) if d>.2 else q for q,d in zip(I,need)];need=need*0
+    c,f=body([(q,s,(cx,608),(0,G+d)) for q,d in zip(I,need)],D,OUT+f'{i}/{k}.webp',tone(i,v[-1]))
+    B=[t for t in map(box,L) if t];x0,y0,x1,y1=min(t[0] for t in B),min(t[1] for t in B),max(t[2] for t in B),max(t[3] for t in B);E=1.4
+    save([q[y0:y1,x0:x1] for q in L],OUT+f'{i}/{k}_vfx.webp')
+    g=dict(frame_width=x1-x0,frame_height=y1-y0,frames=len(L),offset_x=0,offset_y=0);m=[[round(pf.X0+x0/E,2),round(pf.Y0+y0/E,2),round(1/E,4),round(1/E,4)]]*len(L)
+    return i,k,c,f,g,m,rel,hit,n/FPS,pr
+def leaf_whirl():                       # 꽃사슴 잎새 폭풍: 폴짝 돌면 잎 회오리가 일어 상대에게 옮겨 간다
+    import plantfx as pf
+    a=[-1]+seq((0,12,.75),(12,36,1.15),(36,72,2.2))+[-1];rel=a.index(13);L,hit=pf.whirl(SRC+'plant_sprites.webp',1.4,20)
+    return deer('leafkid','leaf_storm',(0,425,205),a,L,hit,rel,20,1.9,dict(field_flash=.16,shake=6.0,shake_time=.26),('drop',168))
+def vine_stab():                        # 숲사슴 덩굴 찌르기: 뿔을 땅에 박으면 덩굴이 땅을 뚫고 가 상대를 감아 조인다
+    import plantfx as pf
+    a=[-1]+seq((0,20,2.6),(20,28,1.3),(28,50,1.5),(50,72,1.7))+seq((10,-1,2.0))+[-1];rel=next(k for k,n in enumerate(a) if n>=25);L,hit=pf.vines(SRC+'plant_sprites.webp',1.4,20,start=112)
+    return deer('leafwarrior','leaf_shield',(425,845,625),a,L,hit,rel,20,1.7,dict(field_flash=.2,shake=8.0,shake_time=.32),('lean',178))
+def thorn_stab():                       # 신록사슴 덩굴 찌르기: 앞발을 내리찍고 뿔을 박으면 가시 고목 덩굴이 덮친다
+    import plantfx as pf
+    a=[-1]+seq((0,24,2.4),(24,36,1.3),(36,66,1.7),(66,80,1.7))+seq((8,-1,2.0))+[-1];rel=next(k for k,n in enumerate(a) if n>=30);L,hit=pf.vines(SRC+'plant_sprites.webp',1.4,20,thorn=True,start=128)
+    return deer('thornknight','leaf_shield',(845,1280,1028),a,L,hit,rel,20,1.5,dict(field_flash=.28,shake=11.0,shake_time=.42),('lean',186))
 def run(k):
     return globals()[k]()
 if __name__=='__main__':
     for i in('leafkid','thornknight','galemouse','leafwarrior','typhoonmouse'):os.makedirs(OUT+i,exist_ok=True)
-    K=sys.argv[3:] or ['leaf_cut','thorn_lance','gale_glide','leaf_storm','gale_storm']
+    K=sys.argv[3:] or ['leaf_cut','thorn_lance','gale_glide','leaf_storm','gale_storm','leaf_whirl','vine_stab','thorn_stab']
     P=json.load(open(REPO+'data/spirit_previews.json'));Z=json.load(open(REPO+'data/spirit_sizes.json'))
     for f in('spirit_previews.json','spirit_sizes.json'):
         if os.path.exists(OUT+f):
@@ -187,6 +226,6 @@ if __name__=='__main__':
     with ProcessPoolExecutor(2) as x:
         for i,k,c,f,g,m,rel,hit,sec,pr in x.map(run,K):
             n=c['frames'];c.update(seconds=round(sec,2),release=round(rel/n,4),impact=round((rel+hit)/n,4),sync_hit=True,sized=True,effect=dict(g,start_frame=rel,impact_frame=hit),presentation=pr)
-            P[i]['casts'][k]=c;Z[i]['casts'][k]=dict(f,fx=m);print(k,n,'칸',sec,'초 발사',rel,'명중',rel+hit)
+            P[i]['casts'][k]=c;Z[i].setdefault('casts',{})[k]=dict(f,fx=m);print(k,n,'칸',sec,'초 발사',rel,'명중',rel+hit)
     I=lambda o:o.item()
     open(OUT+'spirit_previews.json','w').write(json.dumps(P,ensure_ascii=False,default=I,indent='\t')+'\n');json.dump(Z,open(OUT+'spirit_sizes.json','w'),ensure_ascii=False,default=I,separators=(',',':'))

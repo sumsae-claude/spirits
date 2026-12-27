@@ -22,10 +22,7 @@ def fam(i):
     return f
 # ── 3·5. 남은 기술: (정령, 기술): (나누기, 묶음, 동작). 나누기 1=한 번에 2=몸/효과 3=출발·복귀·효과
 R={  # (정령, 기술): (나누기, 묶음, 동작)
-('leafwarrior','leaf_shield'):(2,1,'뿔을 땅에 박으면 끝이 말린 굵은 덩굴 다발이 상대 발밑에서 솟아 휘감는다.'),
-('thornknight','leaf_shield'):(2,1,'숲사슴보다 굵은 고목 덩굴과 가시 줄기가 상대를 에워싼다.'),
 ('typhoonmouse','typhoon_tail'):(2,1,'두 손을 모아 내밀면 거대한 회오리가 상대를 띄워 돌리고 떨어뜨린다.'),
-('leafkid','leaf_storm'):(2,1,'제자리에서 빙글 돌며 잎사귀 소용돌이를 일으킨다.'),
 ('galemouse','air_blade'):(2,1,'꼬리와 팔을 휘둘러 두꺼운 바람 칼날 두 장을 엇갈려 보낸다.'),
 ('whirlmouse','tail_cyclone'):(1,1,'꼬리를 풍차처럼 돌려 작은 회오리를 일으킨다.'),
 ('mudball','mud_splash'):(1,2,'볼을 부풀렸다가 후 불어 홀씨를 퍼뜨린다.'),
@@ -88,7 +85,7 @@ R={  # (정령, 기술): (나누기, 묶음, 동작)
 }
 
 # 효과는 무료로 그리고 몸만 힉스필드로 만드는 것: 잔 알갱이가 날아가거나, 몸으로 부딪쳐 타격 효과만 필요한 공격
-FREE_FX={('mudball','mud_shower'),('mudlump','mud_splash'),('mossturtle','pebble_shot'),('oaktortoise','leaf_gale'),('budling','pollen_cloud'),('flowerfairy','seed_missile'),('rockshell','pebble_toss'),('rockshell','shell_slam'),('rockfort','shell_slam'),('boulder','quake'),('leafkid','leaf_storm'),
+FREE_FX={('mudball','mud_shower'),('mudlump','mud_splash'),('mossturtle','pebble_shot'),('oaktortoise','leaf_gale'),('budling','pollen_cloud'),('flowerfairy','seed_missile'),('rockshell','pebble_toss'),('rockshell','shell_slam'),('rockfort','shell_slam'),('boulder','quake'),
 ('mossturtle','moss_bash'),('rockling','pebble_toss'),('rockling','stone_skin'),('batling','bat_bite'),('nightbat','bat_bite'),('babygriffin','griffin_scratch'),('galegriffin','griffin_scratch'),('dragonfly','wing_buzz'),('kingdragonfly','wing_buzz'),('fluffball','fluff_puff'),('cloudfluff','fluff_puff'),('cloudfluff','cloud_bounce'),('cloudegg','egg_roll'),('thundercloud','egg_roll')}
 PAT=[('달려들어 때리기·베기','몸을 낮춰 힘을 모음 → 돌진 → 닿는 순간 살짝 멈칫하고 타격 → 튕기듯 돌아와 착지','mud_hug moss_bash bat_bite griffin_scratch wing_buzz needle_tail storm_wings fluff_puff egg_roll zap_kick griffin_talon'),
 ('날아서 스치기·내리꽂기','솟구침 → 빠르게 활공하거나 급강하 → 지나가며 타격 → 뒤에서 날아 돌아와 착지','gale_glide griffin_swoop'),
@@ -134,7 +131,7 @@ GW=[i for i in FN if D[i]['element'] in('grass','wind')]
 ORDER=[i for e in('grass','wind','fire','water') for i in FN if D[i]['element']==e]
 sk=lambda i:[e['id'] for e in D[i]['skills']]+([D[i]['hidden_skill']] if D[i].get('hidden_skill') else [])
 need={(i,s) for f in ORDER for i in fam(f) for s in sk(i) if s not in P.get(i,{}).get('casts',{})}
-mine={('leafwarrior','leaf_shield'),('thornknight','leaf_shield')}
+mine=set()   # 게임에 있지만 다시 만들기로 한 것
 assert need|mine==set(R),(need|mine)^set(R)
 nob={i for f in ORDER for i in fam(f) if 'basic' not in P.get(i,{}).get('casts',{})}
 assert nob=={i for f in BASIC for i in fam(f)}
@@ -172,7 +169,7 @@ h1{font-size:24px;margin:0 0 6px}h2{font-size:20px;margin:36px 0 8px}h3{font-siz
 table{width:100%;border-collapse:collapse;margin:10px 0}th,td{padding:7px 4px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 section{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px;margin:0 0 12px}.st{background:var(--st);border-radius:8px;margin:6px 0 2px}.st img{display:block;width:100%;max-width:440px;margin:0 auto}
 .g{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:13px;line-height:1.4;max-width:440px;margin:0 auto}.g b{display:block}.h{color:var(--h)}.f{color:var(--f)}.k{font-size:13px;font-weight:600;white-space:nowrap}ul{padding-left:18px;margin:6px 0}li{margin:5px 0}</style>""")
-w(f'<h1>정령 크기와 공격 제작 계획</h1><p>모두 만들면 <b>{c(T)}크레딧</b>, 다시 만드는 몫 30%를 더하면 약 <b>{r0(T*1.3)}크레딧</b>입니다. 2026-12-26 잔액은 989.25입니다.</p><p class="m">진화하는 25계열 75종 기준. 꽃사슴·숲사슴 꽃잎 날리기, 신록사슴 신록의 파동, 질풍날다람·천공수호람 칼바람 활공 5개는 67.75크레딧으로 만들어 게임에 적용했고 아래 표에서 뺐습니다.</p>')
+w(f'<h1>정령 크기와 공격 제작 계획</h1><p>모두 만들면 <b>{c(T)}크레딧</b>, 다시 만드는 몫 30%를 더하면 약 <b>{r0(T*1.3)}크레딧</b>입니다. 2026-12-26 잔액은 989.25입니다.</p><p class="m">진화하는 25계열 75종 기준. 꽃사슴·숲사슴 꽃잎 날리기, 신록사슴 신록의 파동, 질풍날다람·천공수호람 칼바람 활공, 꽃사슴 잎새 폭풍, 숲사슴·신록사슴 덩굴 찌르기 8개는 72.5크레딧으로 만들어 게임에 적용했고 아래 표에서 뺐습니다.</p>')
 w(f'<h2>1. 정령 크기</h2><p><b>2026-12-26 게임에 적용했습니다.</b> 적용 전에는 모든 그림이 같은 칸에 꽉 차게 들어가 있어, 25계열 중 <b>{len(bad)}계열</b>에 진화하면 오히려 작아지는 단계가 있었습니다. 등급은 진화 단계가 아니라 생김새로 정했습니다. 1단계도 클 수 있고 3단계도 작을 수 있습니다. 진화 전과 등급이 같으면 조금만(6%) 커집니다.</p><table><tr><th>등급</th><th class="n">기준</th><th>해당 정령</th></tr>')
 for t,l in((1,'작음'),(2,'보통'),(3,'큼'),(4,'아주 큼')):
     q=[s['name'] for s in sizes.values() if s['tier']==t];w(f'<tr><td style="white-space:nowrap"><b>{t}</b> {l}</td><td class="n">{TARGET[t]}</td><td>{len(q)}종<br><small>{", ".join(q)}</small></td></tr>')

@@ -5,10 +5,10 @@ def atlas(p):
     a=cv2.cvtColor(cv2.imread(p,cv2.IMREAD_UNCHANGED),cv2.COLOR_BGRA2RGBA).astype(np.float32)/255;a[...,:3]*=a[...,3:]
     S=[a[i//6*72:i//6*72+72,i%6*72:i%6*72+72] for i in range(24)];return S[:16],S[16:20],S[20:22]   # 꽃잎, 꽃송이, 잎
 sm=lambda x,a,b:(lambda u:u*u*(3-2*u))(np.clip((x-a)/(b-a),0,1))
-def put(c,s,x,y,size,rot,flip,D,al=1.,dim=0.):
+def put(c,s,x,y,size,rot,flip,D,al=1.,dim=0.,x0=None):
     """flip: 뒤집히는 각도(폭이 cos로 좁아졌다 넓어진다)"""
     k=size*D/64;f=np.cos(flip);f=np.sign(f or 1)*max(abs(f),.16);cr,sr=np.cos(rot),np.sin(rot)
-    M=k*np.float32([[cr*f,-sr],[sr*f,cr]]);r=int(size*D*.62)+3;cx,cy=(x-X0)*D,(y-Y0)*D;ix,iy=int(cx),int(cy)
+    M=k*np.float32([[cr*f,-sr],[sr*f,cr]]);r=int(size*D*.62)+3;cx,cy=(x-(X0 if x0 is None else x0))*D,(y-Y0)*D;ix,iy=int(cx),int(cy)
     if ix<-r or iy<-r or ix>c.shape[1]+r or iy>c.shape[0]+r:return
     if k<1:s=cv2.GaussianBlur(s,(0,0),max(.5/k-.5,.01))           # 줄일 때 거칠어지지 않게
     t=np.float32([r+cx-ix,r+cy-iy])-M@np.float32([36,36]);q=cv2.warpAffine(s,np.hstack([M,t[:,None]]),(2*r,2*r),flags=cv2.INTER_LINEAR)

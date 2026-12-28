@@ -2228,14 +2228,14 @@
 				"sync_hit": true,
 				"sized": true,
 				"effect": {
-					"frame_width": 797,
-					"frame_height": 318,
+					"frame_width": 741,
+					"frame_height": 292,
 					"frames": 38,
 					"offset_x": 0,
 					"offset_y": 0,
+					"keep_on_miss": true,
 					"start_frame": 9,
-					"impact_frame": 17,
-					"keep_on_miss": true
+					"impact_frame": 17
 				},
 				"presentation": {
 					"field_flash": 0.2,

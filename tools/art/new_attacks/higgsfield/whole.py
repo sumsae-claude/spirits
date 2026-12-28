@@ -37,16 +37,26 @@ def frame(n):
     elif n<=86:p=solo(n)
     else:p=solo(n) if n<97 else still
     q=raw(n);h=np.zeros(q.shape[:2],np.float32);h[430 if n<74 else 370:,:440]=1;
-    x,y=np.arange(1280,dtype=np.float32)[None],np.arange(720,dtype=np.float32)[:,None];r=np.clip((x-432-.35*np.abs(y-525))/70,0,1);taper=np.where((x<520)&(y>455)&(y<600),r,1) if n<72 else 1   # 손을 떠난 칼날의 끝을 뾰족하게
+    x,y=np.arange(1280,dtype=np.float32)[None],np.arange(720,dtype=np.float32)[:,None];r=np.clip((x-432-.35*np.abs(y-525))/70,0,1);taper=(np.where((x<520)&(y>455)&(y<600),r,1) if n<50 else 1-(1-np.clip((x-(432-.35*np.abs(y-525)))/130,0,1))*np.clip((y-330)/110,0,1)*np.clip((760-y)/110,0,1)*(x<760)) if n<78 else 1   # 손을 떠난 칼날의 끝을 뾰족하게
+    if 50<=n<=56:taper=taper*(1-(1-np.clip((428-y)/75,0,1))*np.clip((330-x)/70,0,1))          # 몸 뒤로 사라지는 칼날 꼬리는 스러지듯 끝난다
     return p,mint(cut(q,np.maximum(grow(p[...,3],7)*h,0))*(np.ones((720,1280),np.float32)*taper)[...,None].astype(np.float32))
+YT,YB=gy+(-121-b.G)/S,gy+(87-b.G)/S                       # 전투 창 위·아래 끝(원본 좌표)
+def fit(n,e):
+    """효과를 전투 창 안에 담는다. 칼날은 몸(y 400 아래)은 그대로 두고 위쪽만 눌러 담고, 터짐과 회오리는 상대 자리에서 통째로 줄인다."""
+    h,w=e.shape[:2];x,y=np.meshgrid(np.arange(w,dtype=np.float32),np.arange(h,dtype=np.float32));y0,r,k=400.,120.,.70
+    o=y0-y;q=r*(1+k)/2;d=np.where(o<=0,o,np.where(o<q,(1-np.sqrt(np.maximum(1-2*np.clip(o,0,q)*(1-k)/r,0)))*r/(1-k),r+(o-q)/k))
+    y1=y0-d;t=sm(n,40,51);z,cy=.75,426.;v=sm(x,430,800)*t
+    x2=1062+(x-1062)/z;y2=402+(y-cy)/z;mx=x+(x2-x)*v;my=y1+(y2-y1)*v
+    g=cv2.remap(e,mx.astype(np.float32),my.astype(np.float32),cv2.INTER_LINEAR,borderValue=0)
+    return g*(np.clip((y-YT-2)/22,0,1)*np.clip((YB-2-y)/16,0,1)).astype(np.float32)[...,None]
 def gale():
     idx=list(range(0,93,2));bodyn=[n if n<=84 else {86:6,88:4,90:2,92:0}[n] for n in idx];hit=idx.index(52);B,E=[],[]
     for n,m in zip(idx,bodyn):
         p,e=frame(n);dx,dy=195*sm(n,37,52),42*sm(n,37,52)      # 영상은 상대보다 조금 앞 위에서 터진다: 두 번째 칼날이 나는 동안 옮긴다
         if m!=n:p=solo(m)
         if e is not None:
-            e=cv2.warpAffine(e,np.float32([[1,0,dx],[0,1,dy]]),(W,720));e[:135]=0
-            if p is not None and n>38:e[:,:1280]*=1-cv2.erode(p[...,3],np.ones((3,3)))[...,None]        # 몸이 칼날보다 앞
+            e=cv2.warpAffine(e,np.float32([[1,0,dx],[0,1,dy]]),(W,780));e=e*(np.clip((np.arange(780)-dy-3)/34,0,1)*np.clip((717+dy-np.arange(780))/40,0,1)).astype(np.float32)[:,None,None] if n>=50 else e;e=fit(n,e)      # 원본 위 끝에서 잘린 빛은 옅게 풀고 창 안에 담는다
+            if p is not None and n>38:e[:720,:1280]*=1-cv2.erode(p[...,3],np.ones((3,3)))[...,None]        # 몸이 칼날보다 앞
         if p is None:p=np.zeros((720,1280,4),np.float32);p[gy-60:gy-40,cx-10:cx+10]=.021             # 이 칸의 몸은 효과 시트에 함께 있다
         B.append(p);E.append(e)
     rel=next(k for k,e in enumerate(E) if e is not None);o=b.OUT+'galemouse/air_blade'

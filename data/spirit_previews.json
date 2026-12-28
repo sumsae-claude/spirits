@@ -1625,15 +1625,180 @@
 	},
 	"budling": {
 		"duel_only": true,
-		"casts": {}
+		"casts": {
+			"seed_missile": {
+				"frame_width": 132,
+				"frame_height": 130,
+				"frames": 39,
+				"offset_x": -1,
+				"offset_y": -1,
+				"seconds": 1.95,
+				"release": 0.0769,
+				"impact": 0.5385,
+				"sync_hit": true,
+				"sized": true,
+				"effect": {
+					"frame_width": 615,
+					"frame_height": 180,
+					"frames": 36,
+					"offset_x": 0,
+					"offset_y": 0,
+					"start_frame": 3,
+					"impact_frame": 18,
+					"keep_on_miss": true
+				},
+				"presentation": {
+					"field_flash": 0.08,
+					"shake": 3.0,
+					"shake_time": 0.16
+				}
+			},
+			"pollen_cloud": {
+				"frame_width": 158,
+				"frame_height": 135,
+				"frames": 43,
+				"offset_x": -1,
+				"offset_y": -1,
+				"seconds": 2.15,
+				"release": 0.1628,
+				"impact": 0.5581,
+				"sync_hit": true,
+				"sized": true,
+				"effect": {
+					"frame_width": 613,
+					"frame_height": 163,
+					"frames": 36,
+					"offset_x": 0,
+					"offset_y": 0,
+					"start_frame": 7,
+					"impact_frame": 17,
+					"keep_on_miss": true
+				},
+				"presentation": {
+					"field_flash": 0.08,
+					"shake": 3.0,
+					"shake_time": 0.16
+				}
+			}
+		}
 	},
 	"flowerfairy": {
 		"duel_only": true,
-		"casts": {}
+		"casts": {
+			"seed_missile": {
+				"frame_width": 487,
+				"frame_height": 124,
+				"frames": 41,
+				"offset_x": -1,
+				"offset_y": -1,
+				"seconds": 2.05,
+				"release": 0.0488,
+				"impact": 0.4878,
+				"sync_hit": true,
+				"sized": true,
+				"effect": {
+					"frame_width": 711,
+					"frame_height": 267,
+					"frames": 39,
+					"offset_x": 0,
+					"offset_y": 0,
+					"start_frame": 2,
+					"impact_frame": 18,
+					"keep_on_miss": true
+				},
+				"presentation": {
+					"field_flash": 0.17,
+					"shake": 6.5,
+					"shake_time": 0.26
+				}
+			},
+			"petal_blade": {
+				"frame_width": 498,
+				"frame_height": 129,
+				"frames": 46,
+				"offset_x": -1,
+				"offset_y": -1,
+				"seconds": 2.3,
+				"release": 0.0435,
+				"impact": 0.7174,
+				"sync_hit": true,
+				"sized": true,
+				"effect": {
+					"frame_width": 784,
+					"frame_height": 272,
+					"frames": 44,
+					"offset_x": 0,
+					"offset_y": 0,
+					"start_frame": 2,
+					"impact_frame": 31,
+					"keep_on_miss": true
+				},
+				"presentation": {
+					"field_flash": 0.17,
+					"shake": 6.5,
+					"shake_time": 0.26
+				}
+			}
+		}
 	},
 	"gardenqueen": {
 		"duel_only": true,
-		"casts": {}
+		"casts": {
+			"petal_blade": {
+				"frame_width": 551,
+				"frame_height": 238,
+				"frames": 45,
+				"offset_x": -1,
+				"offset_y": -1,
+				"seconds": 2.25,
+				"release": 0.2667,
+				"impact": 0.6889,
+				"sync_hit": true,
+				"sized": true,
+				"effect": {
+					"frame_width": 797,
+					"frame_height": 280,
+					"frames": 33,
+					"offset_x": 0,
+					"offset_y": 0,
+					"start_frame": 12,
+					"impact_frame": 19,
+					"keep_on_miss": true
+				},
+				"presentation": {
+					"field_flash": 0.24,
+					"shake": 9.0,
+					"shake_time": 0.36
+				}
+			},
+			"garden_bloom": {
+				"frame_width": 614,
+				"frame_height": 138,
+				"frames": 48,
+				"offset_x": -1,
+				"offset_y": -1,
+				"seconds": 2.4,
+				"release": 0.0417,
+				"impact": 0.7292,
+				"sync_hit": true,
+				"sized": true,
+				"effect": {
+					"frame_width": 793,
+					"frame_height": 280,
+					"frames": 46,
+					"offset_x": 0,
+					"offset_y": 0,
+					"start_frame": 2,
+					"impact_frame": 33,
+					"keep_on_miss": true
+				},
+				"presentation": {
+					"field_flash": 0.28,
+					"shake": 10.5,
+					"shake_time": 0.42
+				}
+			}
+		}
 	},
 	"rockling": {
 		"duel_only": true,

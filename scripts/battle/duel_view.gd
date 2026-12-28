@@ -488,6 +488,7 @@ func _skill_title(text: String, col: Color) -> void:
 	band.position = Vector2(0, 8)
 	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_field.add_child(band)
+	_field.move_child(band, 1)   # 배경 바로 위: 기술 이름 띠가 정령과 효과를 가려 잘린 것처럼 보이지 않게 한다
 	var l := _lbl(text, 34, col.lightened(0.55))
 	l.add_theme_constant_override("outline_size", 8)
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))

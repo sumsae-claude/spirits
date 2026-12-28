@@ -34,12 +34,6 @@ R={  # (정령, 기술): (나누기, 묶음, 동작)
 ('oaktortoise','leaf_gale'):(2,2,'지팡이를 휘둘러 낙엽 바람을 휘몰아 보낸다.'),
 ('worldtortoise','leaf_gale'):(2,2,'수관을 크게 흔들어 숲 전체의 낙엽이 몰아친다.'),
 ('worldtortoise','worldtree_shell'):(2,2,'가지 팔을 뻗어 초록 숨결을 내뿜고, 상대 둘레에 꽃과 나무가 자란다.'),
-('budling','seed_missile'):(1,2,'꽃 방울을 흔들어 음표와 꽃잎이 섞인 소리 물결을 보낸다.'),
-('budling','pollen_cloud'):(2,2,'방울을 톡 털어 노란 꽃가루 구름이 상대를 감싼다.'),
-('flowerfairy','seed_missile'):(2,2,'방울꽃 지팡이를 울려 소리 물결이 겹겹이 퍼진다.'),
-('flowerfairy','petal_blade'):(2,2,'춤추듯 한 바퀴 돌아 보랏빛 꽃바람을 날린다.'),
-('gardenqueen','petal_blade'):(2,2,'날개를 펴고 두 바퀴 돌아 여러 색 꽃바람을 크게 휘감아 보낸다.'),
-('gardenqueen','garden_bloom'):(2,2,'지팡이를 들면 상대 발밑에 꽃밭이 피어나고 한꺼번에 만개한다.'),
 ('rockling','pebble_toss'):(3,2,'공처럼 몸을 말아 굴러가 콕콕 찌르고 돌아온다.'),
 ('rockling','stone_skin'):(3,2,'가시를 세우고 단단히 말아 튀어 올라 내리찍는다.'),
 ('rockshell','pebble_toss'):(2,2,'등을 튕겨 잎 가시 여러 개를 빠르게 쏜다.'),
@@ -82,7 +76,7 @@ R={  # (정령, 기술): (나누기, 묶음, 동작)
 }
 
 # 효과는 무료로 그리고 몸만 힉스필드로 만드는 것: 잔 알갱이가 날아가거나, 몸으로 부딪쳐 타격 효과만 필요한 공격
-FREE_FX={('mudball','mud_shower'),('mudlump','mud_splash'),('mossturtle','pebble_shot'),('oaktortoise','leaf_gale'),('budling','pollen_cloud'),('flowerfairy','seed_missile'),('rockshell','pebble_toss'),('rockshell','shell_slam'),('rockfort','shell_slam'),('boulder','quake'),
+FREE_FX={('mudball','mud_shower'),('mudlump','mud_splash'),('mossturtle','pebble_shot'),('oaktortoise','leaf_gale'),('rockshell','pebble_toss'),('rockshell','shell_slam'),('rockfort','shell_slam'),('boulder','quake'),
 ('mossturtle','moss_bash'),('rockling','pebble_toss'),('rockling','stone_skin'),('batling','bat_bite'),('nightbat','bat_bite'),('babygriffin','griffin_scratch'),('galegriffin','griffin_scratch'),('dragonfly','wing_buzz'),('kingdragonfly','wing_buzz'),('fluffball','fluff_puff'),('cloudfluff','fluff_puff'),('cloudfluff','cloud_bounce'),('cloudegg','egg_roll'),('thundercloud','egg_roll')}
 PAT=[('달려들어 때리기·베기','몸을 낮춰 힘을 모음 → 돌진 → 닿는 순간 살짝 멈칫하고 타격 → 튕기듯 돌아와 착지','mud_hug moss_bash bat_bite griffin_scratch wing_buzz needle_tail storm_wings fluff_puff egg_roll zap_kick griffin_talon'),
 ('날아서 스치기·내리꽂기','솟구침 → 빠르게 활공하거나 급강하 → 지나가며 타격 → 뒤에서 날아 돌아와 착지','gale_glide griffin_swoop'),
@@ -166,7 +160,7 @@ h1{font-size:24px;margin:0 0 6px}h2{font-size:20px;margin:36px 0 8px}h3{font-siz
 table{width:100%;border-collapse:collapse;margin:10px 0}th,td{padding:7px 4px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 section{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px;margin:0 0 12px}.st{background:var(--st);border-radius:8px;margin:6px 0 2px}.st img{display:block;width:100%;max-width:440px;margin:0 auto}
 .g{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:13px;line-height:1.4;max-width:440px;margin:0 auto}.g b{display:block}.h{color:var(--h)}.f{color:var(--f)}.k{font-size:13px;font-weight:600;white-space:nowrap}ul{padding-left:18px;margin:6px 0}li{margin:5px 0}</style>""")
-w(f'<h1>정령 크기와 공격 제작 계획</h1><p>모두 만들면 <b>{c(T)}크레딧</b>, 다시 만드는 몫 30%를 더하면 약 <b>{r0(T*1.3)}크레딧</b>입니다. 2026-12-26 잔액은 989.25입니다.</p><p class="m">진화하는 25계열 75종 기준. 꽃사슴·숲사슴 꽃잎 날리기, 신록사슴 신록의 파동, 질풍날다람·천공수호람 칼바람 활공, 꽃사슴 잎새 폭풍, 숲사슴·신록사슴 덩굴 찌르기, 꼬마날다람 꼬리 회오리, 질풍날다람 바람칼날, 천공수호람 천공의 대폭풍 11개는 77.25크레딧으로 만들어 게임에 적용했고 아래 표에서 뺐습니다.</p>')
+w(f'<h1>정령 크기와 공격 제작 계획</h1><p>모두 만들면 <b>{c(T)}크레딧</b>, 다시 만드는 몫 30%를 더하면 약 <b>{r0(T*1.3)}크레딧</b>입니다. 2026-12-28 잔액은 943.75입니다.</p><p class="m">진화하는 25계열 75종 기준. 꽃사슴·숲사슴 꽃잎 날리기, 신록사슴 신록의 파동, 질풍날다람·천공수호람 칼바람 활공, 꽃사슴 잎새 폭풍, 숲사슴·신록사슴 덩굴 찌르기, 꼬마날다람 꼬리 회오리, 질풍날다람 바람칼날, 천공수호람 천공의 대폭풍 11개는 77.25크레딧으로 만들어 게임에 적용했고 아래 표에서 뺐습니다. 방울링 딸랑 울림·꽃가루 구름, 초롱령 딸랑 울림·꽃바람 춤, 백화선령 꽃바람 춤·백화 만발 6개도 2026-12-28에 20크레딧으로 만들어 적용했습니다. 이때부터 한 영상에 기술 둘을 함께 찍어(4크레딧, 기술당 2크레딧) 아래 표의 예상보다 싸게 들 수 있습니다.</p>')
 w(f'<h2>1. 정령 크기</h2><p><b>2026-12-26 게임에 적용했습니다.</b> 적용 전에는 모든 그림이 같은 칸에 꽉 차게 들어가 있어, 25계열 중 <b>{len(bad)}계열</b>에 진화하면 오히려 작아지는 단계가 있었습니다. 등급은 진화 단계가 아니라 생김새로 정했습니다. 1단계도 클 수 있고 3단계도 작을 수 있습니다. 진화 전과 등급이 같으면 조금만(6%) 커집니다.</p><table><tr><th>등급</th><th class="n">기준</th><th>해당 정령</th></tr>')
 for t,l in((1,'작음'),(2,'보통'),(3,'큼'),(4,'아주 큼')):
     q=[s['name'] for s in sizes.values() if s['tier']==t];w(f'<tr><td style="white-space:nowrap"><b>{t}</b> {l}</td><td class="n">{TARGET[t]}</td><td>{len(q)}종<br><small>{", ".join(q)}</small></td></tr>')

@@ -220,10 +220,12 @@ def tail_whirl():                       # 꼬마날다람 꼬리 회오리: 꼬�
     import windfx as wf
     a=[-1]+seq((1,20,2.4),(20,44,1.25),(44,60,1.8),(60,96,2.6))+[-1];rel=next(k for k,n in enumerate(a) if n>=24);L,hit=wf.tail_twister(SRC+'wind_sprites.webp',1.4,20)
     return deer('whirlmouse','tail_cyclone',(0,415,200),a,L,hit,rel,20,2.0,dict(field_flash=.16,shake=6.0,shake_time=.26),('drop',170),'mouse3',615,.76)
-def twin_blades():                      # 질풍날다람 바람칼날: 두 번 베어 낸 두꺼운 칼날 두 장이 엇갈려 X자로 꽂힌다
+def twin_blades():                      # 질풍날다람 바람칼날 옛 버전(몸 영상 + 코드 칼날): 두 번 베어 낸 두꺼운 칼날 두 장이 엇갈려 X자로 꽂힌다
     import windfx as wf
     a=[-1]+seq((1,20,2.2),(20,30,1.3),(30,50,1.7))+[50]+seq((57,74,2.0),(74,96,2.2))+[-1];rel=next(k for k,n in enumerate(a) if n>=24);g=(a.index(50)-rel)/20;L,hit=wf.air_blades(SRC+'wind_sprites.webp',1.4,20,g)
     return deer('galemouse','air_blade',(432,848,610),a,L,hit,rel,20,2.0,dict(field_flash=.2,shake=8.0,shake_time=.3),('lean',173),'mouse3',615,.76)
+def gale_whole():                       # 질풍날다람 바람칼날(적용본): 몸과 스킬을 한 영상에 함께 찍음
+    import whole;return whole.gale()
 def king_storm():                       # 천공수호람 천공의 대폭풍: 두 손을 모았다 내밀면 창을 가득 채우는 회오리가 솟는다
     import windfx as wf
     a=[-1]+seq((1,16,2.2),(16,50,3.6),(50,58,1.0),(58,76,.85),(76,96,2.0))+[-1];rel=next(k for k,n in enumerate(a) if n>=54);L,hit=wf.sky_storm(SRC+'wind_sprites.webp',1.4,20)
@@ -232,7 +234,7 @@ def run(k):
     return globals()[k]()
 if __name__=='__main__':
     for i in('leafkid','thornknight','galemouse','leafwarrior','typhoonmouse','whirlmouse'):os.makedirs(OUT+i,exist_ok=True)
-    K=sys.argv[3:] or ['leaf_cut','thorn_lance','gale_glide','leaf_storm','gale_storm','leaf_whirl','vine_stab','thorn_stab','tail_whirl','twin_blades','king_storm']
+    K=sys.argv[3:] or ['leaf_cut','thorn_lance','gale_glide','leaf_storm','gale_storm','leaf_whirl','vine_stab','thorn_stab','tail_whirl','gale_whole','king_storm']
     P=json.load(open(REPO+'data/spirit_previews.json'));Z=json.load(open(REPO+'data/spirit_sizes.json'))
     for f in('spirit_previews.json','spirit_sizes.json'):
         if os.path.exists(OUT+f):

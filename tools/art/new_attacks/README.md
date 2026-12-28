@@ -38,7 +38,7 @@
 - 2차 의견(2026-12-26, **적용하지 않기로 함, 게임에는 이전 버전**): 진화형이 같은 기술을 쓰면 더 세 보여야 하고, 몸이 굳은 채 움직이면 안 된다.
   - 진화형(숲사슴 꽃잎 날리기, 신록사슴 덩굴 찌르기, 천공수호람 칼바람 활공)은 `av5.py`의 `E` 분기에서 효과를 키운다.
   - 칼바람 활공은 `limb()`으로 앞발·날개막·꼬리·다리·머리를 관절별로 휘고, 상대를 벤 뒤 화면 밖으로 나갔다가 뒤에서 돌아온다.
-- **힉스필드로 다시 만들어 적용함(2026-12-26, 47크레딧)**: 꽃잎 날리기(꽃사슴), 신록의 파동(신록사슴), 칼바람 활공(질풍날다람). 2026-12-27에 꽃잎 날리기(숲사슴), 칼바람 활공(천공수호람)도 적용함(20.75크레딧). 같은 날 잎새 폭풍(꽃사슴), 덩굴 찌르기(숲사슴·신록사슴)도 적용함(4.75크레딧). 이어서 꼬리 회오리(꼬마날다람), 바람칼날(질풍날다람), 천공의 대폭풍(천공수호람)도 적용함(4.75크레딧). 아래 「힉스필드 공격」 참고.
+- **힉스필드로 다시 만들어 적용함(2026-12-26, 47크레딧)**: 꽃잎 날리기(꽃사슴), 신록의 파동(신록사슴), 칼바람 활공(질풍날다람). 2026-12-27에 꽃잎 날리기(숲사슴), 칼바람 활공(천공수호람)도 적용함(20.75크레딧). 같은 날 잎새 폭풍(꽃사슴), 덩굴 찌르기(숲사슴·신록사슴)도 적용함(4.75크레딧). 이어서 꼬리 회오리(꼬마날다람), 바람칼날(질풍날다람), 천공의 대폭풍(천공수호람)도 적용함(4.75크레딧). 2026-12-28 바람칼날(질풍날다람)은 몸과 스킬을 함께 찍은 영상으로 다시 바꿈(4크레딧). 아래 「힉스필드 공격」 참고.
 
 ## 불 12종 기술 23개 (게임 적용 완료)
 
@@ -57,14 +57,16 @@ python3 tools/art/new_attacks/fire_casts.py art/spirit_sheets/fire_motion <출�
 
 ## 힉스필드 공격 (`higgsfield/`, 게임 적용 완료 11개)
 
-`python3 tools/art/new_attacks/higgsfield/build.py . <출력 폴더> [leaf_cut|thorn_lance|gale_glide|leaf_storm|gale_storm|leaf_whirl|vine_stab|thorn_stab|tail_whirl|twin_blades|king_storm ...]` — `art/attack_sources/higgsfield/`의 영상에서 배경을 빼고 몸·효과 시트와 `spirit_previews.json`·`spirit_sizes.json` 전체본을 만든다. 시트는 `assets/spirit_previews/<정령>/`에, JSON 둘은 `data/`에 넣는다.
+`python3 tools/art/new_attacks/higgsfield/build.py . <출력 폴더> [leaf_cut|thorn_lance|gale_glide|leaf_storm|gale_storm|leaf_whirl|vine_stab|thorn_stab|tail_whirl|gale_whole|king_storm ...]` — `art/attack_sources/higgsfield/`의 영상에서 배경을 빼고 몸·효과 시트와 `spirit_previews.json`·`spirit_sizes.json` 전체본을 만든다. 시트는 `assets/spirit_previews/<정령>/`에, JSON 둘은 `data/`에 넣는다.
 
 - 규격: 칸마다 몸 둘레만 담고 놓을 자리를 `spirit_sizes.json`의 `casts`에 칸별로 적는다. `spirit_previews.json`에는 `sized: true`를 붙이고, `spirit_scale.py`는 이 공격을 건드리지 않는다.
 - 보관한 영상은 저장소 용량 때문에 다시 압축한 것이다. 앞의 3개는 게임 시트를 압축 전 원본으로 뽑아서, 다시 뽑으면 칸 수와 타이밍은 같고 화소는 조금 다르다.
 - `leaf_storm`(숲사슴 꽃잎 날리기) = 몸(`deer2`) + 꽃잎 낱장(`petal_sprites.webp`)을 하나씩 날리는 코드(`petalfx.py`, 크레딧 없음). `gale_storm`(천공수호람 칼바람 활공) = 출발(`ty1`) + 복귀(`ty2`) + 바람(`storm`). 바닥 그림자는 `keyer.shade`가 지운다.
 - **셋씩 찍기(싼 방식)**: 정령 셋을 한 화면에 세워 영상 한 편(`deer3`, 4크레딧)으로 몸동작을 찍고, 효과는 재료 그림 한 장(`plant_sprites.webp`, 0.75크레딧)을 `plantfx.py`가 움직인다. 제자리에서 쓰는 기술에 맞고, 달려드는 기술은 하나나 둘씩 찍는다. `leaf_whirl`=꽃사슴 `leaf_storm`(잎새 폭풍), `vine_stab`·`thorn_stab`=숲사슴·신록사슴 `leaf_shield`(덩굴 찌르기). 함수 이름 `leaf_storm`은 숲사슴 꽃잎 날리기이니 헷갈리지 말 것.
 - `plantfx.stalk`: 곧은 줄기 그림을 길에 맞춰 휘어 붙인다. 끝 모양은 그대로 두고 밑동을 밀어내므로 자라는 것처럼 보인다.
-- 날다람쥐 셋(`mouse3` + `wind_sprites.webp`, `windfx.py`): `tail_whirl`=꼬마날다람 `tail_cyclone`, `twin_blades`=질풍날다람 `air_blade`, `king_storm`=천공수호람 `typhoon_tail`. 회오리는 띠 여러 가닥이 저마다 다른 높이에서 깔때기 둘레를 돈다(그림을 키우지 않는다). 재료의 폭풍 띠(둘째 줄)는 파도처럼 보여 쓰지 않는다. 영상에서 탁해진 털빛은 `lift`가 대기 그림만큼 밝힌다.
+- 날다람쥐 셋(`mouse3` + `wind_sprites.webp`, `windfx.py`): `tail_whirl`=꼬마날다람 `tail_cyclone`, `twin_blades`=질풍날다람 `air_blade` 옛 버전(지금은 `gale_whole`), `king_storm`=천공수호람 `typhoon_tail`. 회오리는 띠 여러 가닥이 저마다 다른 높이에서 깔때기 둘레를 돈다(그림을 키우지 않는다). 재료의 폭풍 띠(둘째 줄)는 파도처럼 보여 쓰지 않는다. 영상에서 탁해진 털빛은 `lift`가 대기 그림만큼 밝힌다.
+- **몸과 스킬 함께 찍기**(`whole.py`, `gale_whole`=질풍날다람 `air_blade`): 정령을 화면 왼쪽에 세우고(상대까지의 거리 328이 화면 안에 들어오게) 스킬까지 한 영상으로 찍는다. 손끝에서 스킬이 이어져 나와 따로 만든 것보다 세 보인다. 영상 모델은 상대 자리보다 조금 앞에서 터뜨리므로 코드로 옮긴다. 같은 지시로 비교하니 2.0 미니(4크레딧)가 2.6 플래시(6크레딧)보다 먹선이 또렷했다.
+- `effect.keep_on_miss`: 빗나가도 스킬은 끝까지 나오고 상대만 피한다(사용자 의견). 없으면 예전처럼 명중 직전에 흐려져 사라진다.
 - 꽃잎·잎·홀씨처럼 낱개가 날리는 효과는 영상으로 만들면 털실 뭉치처럼 나왔다. 낱장 그림을 코드로 날리는 쪽이 낫고 싸다.
 - 신록의 파동 = 몸(`thorn`) + 땅에 퍼지는 고리(`wavefx.py`, 그림 `pulse`에서 코드로 움직임) + 솟는 덩굴(`vine`, `vinefx.py`).
 

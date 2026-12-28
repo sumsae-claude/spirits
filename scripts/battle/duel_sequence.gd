@@ -196,12 +196,13 @@ func _draw_sample_effect(clock: float) -> void:
 	var rate := float(effect.get("rate", 1))
 	var effect_frame := floori(minf(clock, float(sample["frames"]) - 0.001) * rate) - int(float(effect["start_frame"]) * rate)
 	var impact := int(effect["impact_frame"])
-	if effect_frame < 0 or effect_frame >= int(effect["frames"]) or (not hit and effect_frame >= impact):
+	var fades := not hit and not bool(effect.get("keep_on_miss", false))   # keep_on_miss: 빗나가도 연출은 끝까지, 상대만 피한다
+	if effect_frame < 0 or effect_frame >= int(effect["frames"]) or (fades and effect_frame >= impact):
 		return
 	var dimensions := Vector2(float(effect["frame_width"]), float(effect["frame_height"]))
 	var source := Vector2(effect_frame % 5, floori(effect_frame / 5.0)) * dimensions
 	var offset := Vector2(float(effect["offset_x"]), float(effect["offset_y"]))
-	var opacity := 1.0 if hit else 1.0 - smoothstep(float(impact - 4), float(impact), float(effect_frame))
+	var opacity := 1.0 if not fades else 1.0 - smoothstep(float(impact - 4), float(impact), float(effect_frame))
 	var area := Rect2(offset, dimensions)
 	var fit: Dictionary = sample.get("fit", {})
 	if fit.has("fx"):

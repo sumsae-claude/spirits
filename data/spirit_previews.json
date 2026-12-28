@@ -2052,24 +2052,25 @@
 				}
 			},
 			"air_blade": {
-				"frame_width": 292,
-				"frame_height": 189,
-				"frames": 52,
+				"frame_width": 204,
+				"frame_height": 120,
+				"frames": 47,
 				"offset_x": -1,
 				"offset_y": -1,
-				"seconds": 2.6,
-				"release": 0.25,
-				"impact": 0.7115,
+				"seconds": 2.35,
+				"release": 0.1915,
+				"impact": 0.5532,
 				"sync_hit": true,
 				"sized": true,
 				"effect": {
-					"frame_width": 681,
-					"frame_height": 279,
-					"frames": 39,
+					"frame_width": 797,
+					"frame_height": 318,
+					"frames": 38,
 					"offset_x": 0,
 					"offset_y": 0,
-					"start_frame": 13,
-					"impact_frame": 24
+					"start_frame": 9,
+					"impact_frame": 17,
+					"keep_on_miss": true
 				},
 				"presentation": {
 					"field_flash": 0.2,

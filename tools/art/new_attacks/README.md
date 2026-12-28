@@ -55,7 +55,7 @@ python3 tools/art/new_attacks/fire_casts.py art/spirit_sheets/fire_motion <출�
 - 화산룡 용암 숨결: 용암뇽보다 커 보이도록 입에서 멀어질수록 1.5배까지 키운다.
 - 업화대마법사 불꽃 고리: 고리 세 개가 좁은 간격으로 차례로 나오고 세 번째가 두 정령의 중간쯤에 선다.
 
-## 힉스필드 공격 (`higgsfield/`, 게임 적용 완료 17개)
+## 힉스필드 공격 (`higgsfield/`, 게임 적용 완료 23개)
 
 `python3 tools/art/new_attacks/higgsfield/build.py . <출력 폴더> [leaf_cut|thorn_lance|gale_glide|leaf_storm|gale_storm|leaf_whirl|vine_stab|thorn_stab|tail_whirl|gale_whole|king_storm ...]` — `art/attack_sources/higgsfield/`의 영상에서 배경을 빼고 몸·효과 시트와 `spirit_previews.json`·`spirit_sizes.json` 전체본을 만든다. 시트는 `assets/spirit_previews/<정령>/`에, JSON 둘은 `data/`에 넣는다.
 
@@ -71,6 +71,11 @@ python3 tools/art/new_attacks/fire_casts.py art/spirit_sheets/fire_motion <출�
   - 새 영상은 먼저 `edge.py <영상>`으로 화면 끝에 닿은 칸을 잰다. `bell.py`는 창 밖으로 넘치는 효과를 창 안으로 눌러 담고 `잘림 검사`를 찍는다(전부 `없음`이어야 한다).
   - 방울링은 영상의 방울·꽃가루가 한 줄로 굳은 채 미끄러져서, 그림만 오려 코드로 튀고 구르게 했다. 초롱령은 직선 빛살을 빼고 회오리를 속이 비치는 바람 띠로 바꿨다.
   - 단계 규칙: 1단계 약하게, 2단계 더 강하게, 3단계 가장 화려하게. 크기가 아니라 이펙트의 화려함으로 차이를 낸다.
+- **원본 효과 그대로 쓰기**(`dand.py`, 민들레 계열 6개, 기술당 2크레딧): `python3 tools/art/new_attacks/higgsfield/dand.py . <출력 폴더> [seed1|rain1|seed2|slash2|slash3|storm3 ...]` (약 30초). 원본은 `dand1`(홀씨몽 홀씨 세례·홀씨비), `dand2`(질풍홀씨 홀씨 세례·질풍 격참), `dand3`(풍황민들레 질풍 격참·천풍 대폭풍).
+  - **힉스필드 효과를 스스로 판단해 다시 그리거나 덧붙이지 않는다**(사용자 결정). 고칠 곳은 사용자가 말할 때만 손댄다. 시안을 보여 줄 때는 손대지 않은 원본 영상을 같이 보낸다.
+  - 여기서 한 것은 배경 빼기, 목표 표시(1단계 회색 원판, 2단계 십자) 지우기, 창을 넘치는 효과를 고르게 줄이거나 끝에서 옅게 하기, 천풍 대폭풍에서 위가 잘린 꽃을 같은 꽃의 아래쪽으로 채우기뿐이다. 게임 시트는 다시 압축하기 전 원본으로 뽑았다.
+  - 시작 그림은 `kframe.py`(다른 계열에도 쓰는 `bell_frame.py`)로 만든다. 민들레 값: `python3 kframe.py <출력 png> grass_dandelion <위 단계 0~2> <아래 단계 0~2> 62,76,81 0,6,6 .30`.
+  - 지시문에 `invisible target`(보이지 않는 목표 지점)이라고 쓴 이 3편에서, 시작 그림에 없던 회색 원판과 십자 표시가 생겨 지워야 했다. 다음에는 `target`이라는 말을 쓰지 말고 빈 자리의 위치만 적는다(방울 계열은 `empty space at the far right`로 써서 표식이 없었다).
 - `clip_check.py`: 게임에 넣은 새 공격 전부에서 효과가 창 끝에 걸려 잘리는지 잰다. 새 공격을 넣을 때마다 돌린다. 2026-12-28에 이 검사로 찾은 7개(천공의 대폭풍, 천공수호람 칼바람 활공, 신록의 파동, 숲사슴 꽃잎 날리기, 꽃사슴 잎새 폭풍, 신록사슴 덩굴 찌르기, 꼬리 회오리)를 창 안에 담았다. 낱잎은 `build.rim`이 창 끝에서 옅어지게 한다.
 - 기술 이름 띠는 배경 바로 위에 그린다(`duel_view.gd` `_skill_title`). 정령·효과 위에 그리면 위쪽이 잘려 보인다.
 - `effect.keep_on_miss`: 빗나가도 스킬은 끝까지 나오고 상대만 피한다(사용자 의견). 2026-12-28부터 힉스필드 공격 전부에 켠다. 없으면 명중 직전에 흐려져 사라진다.

@@ -1845,7 +1845,8 @@
 					"offset_x": 0,
 					"offset_y": 0,
 					"start_frame": 24,
-					"impact_frame": 25
+					"impact_frame": 25,
+					"keep_on_miss": true
 				},
 				"presentation": {
 					"field_flash": 0.12,
@@ -1865,13 +1866,14 @@
 				"sync_hit": true,
 				"sized": true,
 				"effect": {
-					"frame_width": 790,
-					"frame_height": 299,
+					"frame_width": 785,
+					"frame_height": 290,
 					"frames": 46,
 					"offset_x": 0,
 					"offset_y": 0,
 					"start_frame": 18,
-					"impact_frame": 28
+					"impact_frame": 28,
+					"keep_on_miss": true
 				},
 				"presentation": {
 					"field_flash": 0.16,
@@ -1900,13 +1902,14 @@
 				"sync_hit": true,
 				"sized": true,
 				"effect": {
-					"frame_width": 565,
-					"frame_height": 299,
+					"frame_width": 542,
+					"frame_height": 290,
 					"frames": 52,
 					"offset_x": 0,
 					"offset_y": 0,
 					"start_frame": 21,
-					"impact_frame": 28
+					"impact_frame": 28,
+					"keep_on_miss": true
 				},
 				"presentation": {
 					"field_flash": 0.24,
@@ -1932,7 +1935,8 @@
 					"offset_x": 0,
 					"offset_y": 0,
 					"start_frame": 13,
-					"impact_frame": 18
+					"impact_frame": 18,
+					"keep_on_miss": true
 				},
 				"presentation": {
 					"field_flash": 0.2,
@@ -1962,12 +1966,13 @@
 				"sized": true,
 				"effect": {
 					"frame_width": 539,
-					"frame_height": 299,
+					"frame_height": 290,
 					"frames": 42,
 					"offset_x": 0,
 					"offset_y": 0,
 					"start_frame": 16,
-					"impact_frame": 19
+					"impact_frame": 19,
+					"keep_on_miss": true
 				},
 				"presentation": {
 					"field_flash": 0.28,
@@ -1988,12 +1993,13 @@
 				"sized": true,
 				"effect": {
 					"frame_width": 700,
-					"frame_height": 291,
+					"frame_height": 274,
 					"frames": 56,
 					"offset_x": 0,
 					"offset_y": 0,
 					"start_frame": 22,
-					"impact_frame": 16
+					"impact_frame": 16,
+					"keep_on_miss": true
 				},
 				"presentation": {
 					"field_flash": 0.2,
@@ -2168,12 +2174,13 @@
 				"sized": true,
 				"effect": {
 					"frame_width": 727,
-					"frame_height": 284,
+					"frame_height": 276,
 					"frames": 42,
 					"offset_x": 0,
 					"offset_y": 0,
 					"start_frame": 12,
-					"impact_frame": 30
+					"impact_frame": 30,
+					"keep_on_miss": true
 				},
 				"presentation": {
 					"field_flash": 0.16,
@@ -2208,7 +2215,8 @@
 					"offset_x": 0,
 					"offset_y": 0,
 					"start_frame": 30,
-					"impact_frame": 6
+					"impact_frame": 6,
+					"keep_on_miss": true
 				},
 				"presentation": {
 					"field_flash": 0.3,
@@ -2264,13 +2272,14 @@
 				"sync_hit": true,
 				"sized": true,
 				"effect": {
-					"frame_width": 512,
-					"frame_height": 294,
+					"frame_width": 480,
+					"frame_height": 276,
 					"frames": 48,
 					"offset_x": 0,
 					"offset_y": 0,
 					"start_frame": 37,
-					"impact_frame": 3
+					"impact_frame": 3,
+					"keep_on_miss": true
 				},
 				"presentation": {
 					"field_flash": 0.34,
@@ -2290,13 +2299,14 @@
 				"sync_hit": true,
 				"sized": true,
 				"effect": {
-					"frame_width": 644,
-					"frame_height": 299,
+					"frame_width": 630,
+					"frame_height": 290,
 					"frames": 42,
 					"offset_x": 0,
 					"offset_y": 0,
 					"start_frame": 22,
-					"impact_frame": 21
+					"impact_frame": 21,
+					"keep_on_miss": true
 				},
 				"presentation": {
 					"field_flash": 0.32,

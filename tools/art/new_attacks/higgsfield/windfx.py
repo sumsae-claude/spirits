@@ -30,8 +30,8 @@ def strip(c,tex,x,y,W,D,z=None,back=None,mask=None,vert=True,u0=0.,u1=1.,al=1.):
         zz=z[i] if z is not None else 1;quad(c,t,[H[i],H[i+1],B[i+1],B[i]],1-.30*max(-zz,0),al,mask if zz<0 else None)
 class Twister:
     """n가닥 띠가 도는 회오리. at(t)로 그 순간의 띠들을 돌려준다"""
-    def __init__(s,tex,cols,n,h,r0,r1,W,om,seed=1,ell=.27,lean=6.):
-        R=np.random.default_rng(seed);s.p=[dict(a=(j+.5)/n+R.uniform(-.25,.25)/n,th=R.uniform(0,6.28),om=om*R.uniform(.85,1.2),len=R.uniform(.62,1.0)*2*np.pi,W=W*R.uniform(.8,1.2),pitch=R.uniform(.10,.17),t=tint(tex,cols[j%len(cols)]),ph=R.uniform(0,6),up=R.uniform(.10,.2)) for j in range(n)];s.h,s.r0,s.r1,s.ell,s.lean=h,r0,r1,ell,lean
+    def __init__(s,tex,cols,n,h,r0,r1,W,om,seed=1,ell=.27,lean=6.,pw=1.25,flare=.75):
+        R=np.random.default_rng(seed);s.p=[dict(a=(j+.5)/n+R.uniform(-.25,.25)/n,th=R.uniform(0,6.28),om=om*R.uniform(.85,1.2),len=R.uniform(.62,1.0)*2*np.pi,W=W*R.uniform(.8,1.2),pitch=R.uniform(.10,.17),t=tint(tex,cols[j%len(cols)]),ph=R.uniform(0,6),up=R.uniform(.10,.2)) for j in range(n)];s.h,s.r0,s.r1,s.ell,s.lean,s.pw,s.fl=h,r0,r1,ell,lean,pw,flare
     def draw(s,c,D,t,X,grow,wide,fade,back,mask,sway=1.):
         """grow: 아래에서 위로 자란 만큼. wide: 옆으로 벌어진 배수. fade: 0이면 온전, 1이면 띠가 다 풀림"""
         L=sorted(s.p,key=lambda p:p['a'])
@@ -39,8 +39,8 @@ class Twister:
             a=(p['a']+p['up']*t)%1.;edge=min(sm(a,0,.10),1-sm(a,.88,1.));g=float(np.clip((grow-a)*4,0,1))*edge
             le=p['len']*g*(1-fade)
             if le<.35:continue
-            n=max(int(le/.17),4);b=np.linspace(0,1,n+1);th=p['th']+p['om']*t+le*b;hh=a+p['pitch']*(b-.5)*g;r=(s.r0+(s.r1-s.r0)*np.clip(hh,0,1.1)**1.25)*wide*(1+.05*np.sin(t*11+p['ph']))
-            x=X+r*np.cos(th)+sway*s.lean*np.sin(t*5.5+a*3.4)*a;y=GY-5-s.h*hh+r*s.ell*np.sin(th);W=p['W']*(.55+.75*a)*min(g*1.4,1)*(1-fade*.6)*np.sin(np.pi*np.clip(b,.03,.97))**.35
+            n=max(int(le/.17),4);b=np.linspace(0,1,n+1);th=p['th']+p['om']*t+le*b;hh=a+p['pitch']*(b-.5)*g;r=(s.r0+(s.r1-s.r0)*np.clip(hh,0,1.1)**s.pw)*wide*(1+.05*np.sin(t*11+p['ph']))
+            x=X+r*np.cos(th)+sway*s.lean*np.sin(t*5.5+a*3.4)*a;y=GY-5-s.h*hh+r*s.ell*np.sin(th);W=p['W']*(1.3-s.fl+s.fl*a)*min(g*1.4,1)*(1-fade*.6)*np.sin(np.pi*np.clip(b,.03,.97))**.35
             strip(c,p['t'],x,y,W,D,np.sin(th),back,mask)
 def ring(L,PF,X,t,r,size,n,om,g,seed=0):              # 회오리 밑동을 도는 바람 뭉치
     for k in range(n):
@@ -112,7 +112,7 @@ def air_blades(p,D,fps,gap,X=328.,seed=6):
     return O,int(round(hit*fps))
 def sky_storm(p,D,fps,X=328.,seed=9):
     """천공수호람 천공의 대폭풍: 두 손에서 쏟아진 돌개바람이 상대 발밑에 박혀 창을 가득 채우는 회오리로 솟구치고, 세차게 조였다 터진다"""
-    RB,CR,PF,FE,ST=load(p);R=np.random.default_rng(seed);T=Twister(RB,(MINT,TEAL,AQUA,DEEP,MINT,AQUA),15,176,26,92,37,10.5,seed,lean=9.);T2=Twister(RB,(DEEP,TEAL),6,150,16,56,30,-8,seed+1,lean=6.);t1,hit,end=.30,1.06,2.10;O=[]
+    RB,CR,PF,FE,ST=load(p);R=np.random.default_rng(seed);T=Twister(RB,(MINT,TEAL,AQUA,DEEP,MINT,AQUA),24,140,15,98,23,10.5,seed,ell=.21,lean=9.,pw=1.75,flare=.45);T2=Twister(RB,(DEEP,TEAL),8,126,10,72,20,-8,seed+1,ell=.21,lean=7.,pw=1.6,flare=.45);TR=Twister(RB,(MINT,AQUA,TEAL,MINT),7,1,98,100,17,9.,seed+2,ell=.21,lean=9.,flare=0.);t1,hit,end=.30,1.06,2.10;O=[]
     S=scatter(R,PF,FE,ST,58,80,215,(-95,45),.22,1.25);fe=[dict(s=(FE+ST+PF)[k%9],th=k*2.4,om=R.uniform(7,11),h=R.uniform(.05,1),size=R.uniform(15,25),vf=R.uniform(4,8) if k%9<4 else 0.) for k in range(26)];mk=body_mask(D,X)
     for k in range(int(round(end*fps))):
         t=k/fps;c=big(D);w=max(t-hit-.30,0);L=[];ho=sm(t,t1+.35,t1+.7)*0
@@ -122,12 +122,19 @@ def sky_storm(p,D,fps,X=328.,seed=9):
         g=1.25*sm(t,t1-.06,t1+.52);sq=1-.26*sm(t,hit-.16,hit)+.20*sm(t,hit+.02,hit+.2);wd=sq*(1+1.9*w);fd=sm(w,.0,.44);tt=t+.5*sm(t,t1+.3,hit)*(t-t1)
         if t>=t1-.06:
             T.draw(c,D,tt,X,g,wd,fd,True,mk);T2.draw(c,D,tt,X,g,wd,fd,True,mk);T2.draw(c,D,tt,X,g,wd*.9,fd,False,None);T.draw(c,D,tt,X,g,wd,fd,False,None)
+            rg=sm(g,.95,1.2)*(1-fd)
+            for j in range(6):                                  # 밑동을 도는 띠: 구름과 깔때기 사이가 비지 않게
+                th=TR.p[j]['th']+12.*tt+np.linspace(0,5.2,22);hh=.03+.045*j;r=(15+83*hh**1.75)*wd;x=X+r*np.cos(th);y=GY-5-140*hh+r*.21*np.sin(th);bg=sm(g,hh,hh+.2)*(1-fd)
+                if bg>.05:strip(c,TR.p[j]['t'],x,y,17*bg*np.sin(np.pi*np.linspace(.03,.97,22))**.35,D,np.sin(th),False,None)
+            for j in range(7):                                  # 깔때기 입구를 도는 띠: 위가 잘리지 않고 둥글게 닫혀 보인다
+                p=TR.p[j];th=p['th']+9.*tt+np.linspace(0,p['len']*1.05,30);hh=.93+.035*(j%3);r=(15+83*hh**1.75)*wd*(1+.03*np.sin(t*11+j));x=X+r*np.cos(th)+9*np.sin(tt*5.5+hh*3.4)*hh;y=GY-5-140*hh+r*.21*np.sin(th)
+                if rg>.05:strip(c,p['t'],x,y,17*rg*np.sin(np.pi*np.linspace(.03,.97,30))**.35,D,np.sin(th),False,None)
         c=down(c)
         if t>=t1:
             gg=sm(t,t1,t1+.25)*(1-fd);ring(L,PF,X,t,40*wd,36,7,8,gg);ring(L,PF,X,t,66*wd,27,6,-6,gg*sm(t,t1+.2,t1+.5),.4)
             for q in fe:
-                th=q['th']+q['om']*tt;r=(34+66*q['h'])*wd;z=np.sin(th)
-                if z>-.35:L.append((z,q['s'],X+r*np.cos(th),GY-10-q['h']*158+r*.27*z,q['size']*sm(g,q['h'],q['h']+.2)*(1-fd),th if q['vf'] else .1*np.sin(th),q['vf']*t,1.,max(-z,0)*.2))
+                th=q['th']+q['om']*tt;r=(24+74*q['h']**1.6)*wd;z=np.sin(th)
+                if z>-.35:L.append((z,q['s'],X+r*np.cos(th),GY-10-q['h']*120+r*.20*z,q['size']*sm(g,q['h'],q['h']+.2)*(1-fd),th if q['vf'] else .1*np.sin(th),q['vf']*t,1.,max(-z,0)*.2))
         flush(c,L,D)
         if t>=hit-1e-6:fly(c,S,X,t-hit+.5/fps,D)
         O.append(close(c,D))

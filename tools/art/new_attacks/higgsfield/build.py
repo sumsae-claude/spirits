@@ -60,6 +60,9 @@ def fx(L,s,D,at,p,skew=0.):
     save(C,p);H,W=C[0].shape[:2]
     m=[round(gx+(b[0]-ox)*s-1/D,2),round(gy+(b[1]-oy)*s-1/D,2),round(1/D,4),round(1/D,4)]
     return dict(frame_width=W,frame_height=H,frames=len(C),offset_x=0,offset_y=0),[m]*len(C)
+def rim(L,X0,Y0,D):
+    """전투 창 위(-121)와 양옆(-166, 494)을 벗어나는 낱잎·바람이 반듯하게 잘리지 않고 끝에서 스러지게 한다."""
+    h,w=L[0].shape[:2];y=Y0+np.arange(h)/D;x=X0+np.arange(w)/D;m=(np.clip((y+119)/11,0,1)[:,None]*(np.clip((x+164)/10,0,1)*np.clip((492-x)/14,0,1))[None])[...,None].astype(np.float32);return [q*m for q in L]
 def fade(L,a,b):return [q*float(np.clip(1-(k-a)/(b-a),0,1)) for k,q in enumerate(L)]
 def edge(q,w,right=True):
     m=np.ones(1280,np.float32);r=np.linspace(0,1,w)**1.0;m[:w]=r
@@ -99,6 +102,7 @@ def thorn_lance():
     need=np.array(need,float);need=np.array([np.pad(need,2,'edge')[k:k+5].max() for k in range(n)]);need=sm(need,2);need[np.array(a)>=34]=0;print('기울임',need.max(),'크기 보정',z.min().round(3),z.max().round(3))
     im=[(lean(k,d) if d>.2 else v[k][:]) for k,d in zip(a,need)]
     c,f=body([(m,s*q,(480,636),(0,G-.22*d)) for m,q,d in zip(im,z,need)],1.3,OUT+'thornknight/thorn_lance.webp',tone('thornknight',v[0]))
+    L=rim(L,wf.BX,wf.BY,D)
     B=[t for t in map(box,L) if t];x0,y0,x1,y1=min(t[0] for t in B),min(t[1] for t in B),max(t[2] for t in B),max(t[3] for t in B)
     L=[q[y0:y1,x0:x1] for q in L];save(L,OUT+'thornknight/thorn_lance_vfx.webp')
     g=dict(frame_width=x1-x0,frame_height=y1-y0,frames=len(L),offset_x=0,offset_y=0);m=[[round(wf.BX+x0/D,2),round(wf.BY+y0/D,2),round(1/D,4),round(1/D,4)]]*len(L)
@@ -149,6 +153,7 @@ def leaf_storm():                       # 숲사슴 꽃잎 날리기: 뿔을 두
     L,hit=pf.make(SRC+'petal_sprites.webp',1.4,FPS,lambda w:((128,-34),(112,-14))[w],X=REACH,waves=((0.,.32,84),((second-rel)/FPS,.24,46)),burst=(second-rel)/FPS+.75,end=(second-rel)/FPS+1.95)
     n=max(len(a),rel+len(L));a+=([96]+seq((0,10,1.0),(10,0,1.0))+[96]*99)[:n-len(a)];need=np.append(need,np.zeros(n-len(need)))
     c,f=body([(lean(k,d),s,(470,630),(0,G)) for k,d in zip(a,need)],1.36,OUT+'leafwarrior/leaf_cut.webp',tone('leafwarrior',v[0]))
+    L=rim(L,pf.X0,pf.Y0,1.4)
     B=[t for t in map(box,L) if t];x0,y0,x1,y1=min(t[0] for t in B),min(t[1] for t in B),max(t[2] for t in B),max(t[3] for t in B)
     save([q[y0:y1,x0:x1] for q in L],OUT+'leafwarrior/leaf_cut_vfx.webp')
     g=dict(frame_width=x1-x0,frame_height=y1-y0,frames=len(L),offset_x=0,offset_y=0);m=[[round(pf.X0+x0/1.4,2),round(pf.Y0+y0/1.4,2),round(1/1.4,4),round(1/1.4,4)]]*len(L)
@@ -170,8 +175,11 @@ def gale_storm():                       # 천공수호람 칼바람 활공: 망�
     c,f=body(L,1.35,OUT+'typhoonmouse/gale_glide.webp',tone('typhoonmouse',v[0]))
     b=seq((2,9,1.2),(9,24,5.0),(24,42,2.0),(42,72,2.1))+[74,75]+seq((77,96,1.5));hit=next(k for k,n in enumerate(b) if n>=5);rel=near-hit
     yy,xx=np.mgrid[:720,:1280].astype(np.float32);R=np.hypot((xx-655)/640,(yy-370)/365);M=np.clip((1-R)/.3,0,1)[...,None]
-    burst=lambda i:edge(e[i]*M if i>=74 else e[i],70)            # 터지는 바람이 화면 끝에서 네모나게 끊기지 않게
-    g,m=fx(fade([burst(i) for i in b],len(b)-6,len(b)),.29,1.4,((655,635),(REACH,G+2)),OUT+'typhoonmouse/gale_glide_vfx.webp')
+    top=np.clip((np.arange(720)-4)/46,0,1).astype(np.float32)[:,None,None];ang=np.degrees(np.arctan2(yy-330,xx-660))
+    sweep=lambda q,u:q*np.clip((u-((280-ang)%360)/360)/.09+.5,0,1).astype(np.float32)[...,None]      # 원본 첫 칸들은 칼날이 위 끝에서 잘려 있어, 온전한 칸을 왼쪽 위부터 그어 낸다
+    whole=lambda i:e[i][:] if i>4 else sweep(e[6][:],(.27,.47,.66)[min([n for n in b if n<=4].index(i),2)])
+    burst=lambda i:edge((e[i]*M if i>=74 else whole(i))*top,70)            # 터지는 바람이 화면 끝에서 네모나게 끊기지 않게
+    g,m=fx(fade([burst(i) for i in b],len(b)-6,len(b)),.274,1.4,((655,635),(REACH,G+2)),OUT+'typhoonmouse/gale_glide_vfx.webp')
     print('나감',out,'복귀',out+N,'전체',len(L),'효과 끝',rel+len(b))
     return 'typhoonmouse','gale_glide',c,f,g,m,rel,hit,len(L)/FPS,dict(field_flash=.34,shake=11.0,shake_time=.4)
 class Third:                            # 세 정령을 나란히 찍은 영상에서 한 마리만 (칸 -1 = 대기 그림)
@@ -200,6 +208,7 @@ def deer(i,k,x,a,L,hit,rel,FPS,D,pr,lim,src='deer3',gy=610,lf=1.):
     need=np.array(need,float);need=np.maximum(need,np.convolve(np.pad(need,2,'edge'),[.1,.25,.3,.25,.1],'valid'));print(i,'넘침 보정',lim[0],need.max().round(1))
     if lim[0]=='lean':I=[cv2.warpAffine(q,cv2.getRotationMatrix2D(piv,-float(d),1),(q.shape[1]+60,760),flags=cv2.INTER_LINEAR) if d>.2 else q for q,d in zip(I,need)];need=need*0
     c,f=body([(q,s,(cx,gy-2),(0,G+d)) for q,d in zip(I,need)],D,OUT+f'{i}/{k}.webp',tone(i,v[-1]))
+    L=rim(L,pf.X0,pf.Y0,1.4)
     B=[t for t in map(box,L) if t];x0,y0,x1,y1=min(t[0] for t in B),min(t[1] for t in B),max(t[2] for t in B),max(t[3] for t in B);E=1.4
     save([q[y0:y1,x0:x1] for q in L],OUT+f'{i}/{k}_vfx.webp')
     g=dict(frame_width=x1-x0,frame_height=y1-y0,frames=len(L),offset_x=0,offset_y=0);m=[[round(pf.X0+x0/E,2),round(pf.Y0+y0/E,2),round(1/E,4),round(1/E,4)]]*len(L)
@@ -242,7 +251,7 @@ if __name__=='__main__':
             else:Z=json.load(open(OUT+f))
     with ProcessPoolExecutor(2) as x:
         for i,k,c,f,g,m,rel,hit,sec,pr in x.map(run,K):
-            n=c['frames'];c.update(seconds=round(sec,2),release=round(rel/n,4),impact=round((rel+hit)/n,4),sync_hit=True,sized=True,effect=dict(g,start_frame=rel,impact_frame=hit),presentation=pr)
+            n=c['frames'];c.update(seconds=round(sec,2),release=round(rel/n,4),impact=round((rel+hit)/n,4),sync_hit=True,sized=True,effect=dict(g,start_frame=rel,impact_frame=hit,keep_on_miss=True),presentation=pr)
             P[i]['casts'][k]=c;Z[i].setdefault('casts',{})[k]=dict(f,fx=m);print(k,n,'칸',sec,'초 발사',rel,'명중',rel+hit)
     I=lambda o:o.item()
     open(OUT+'spirit_previews.json','w').write(json.dumps(P,ensure_ascii=False,default=I,indent='\t')+'\n');json.dump(Z,open(OUT+'spirit_sizes.json','w'),ensure_ascii=False,default=I,separators=(',',':'))

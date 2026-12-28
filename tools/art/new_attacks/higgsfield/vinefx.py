@@ -1,7 +1,7 @@
 """힉스필드로 찍은 '덩굴이 솟는' 영상(vine.mp4)을 상대 발밑에 놓을 칸으로 바꾼다."""
 import cv2,numpy as np
 from keyer import read
-F=None;SC=.160;W0,H0=834,1112
+F=None;SC=.150;W0,H0=834,1112
 def cell(n):
     """영상 n번째 칸 → 배경을 뺀 그림(곱해진 색)"""
     global F
@@ -31,4 +31,5 @@ def frame(n,D,op=1.,beam=1.):
     q=cell(n)
     if beam<1:                                          # 가늘게 남는 빛줄기는 지우고 안개와 잎만 둔다
         x=np.abs(np.arange(W0)-W0/2);q=q*(1-(1-beam)*np.clip((190-x)/60,0,1))[None,:,None].astype(np.float32)
+    t=np.clip((np.arange(q.shape[0])-6)/(230 if n>=56 else 70),0,1)**1.3;q=q*t[:,None,None].astype(np.float32)      # 빛기둥과 덩굴 끝이 위에서 반듯하게 끊기지 않고 스러진다
     s=SC*D;return cv2.resize(q,None,fx=s,fy=s,interpolation=cv2.INTER_AREA)*float(op)
